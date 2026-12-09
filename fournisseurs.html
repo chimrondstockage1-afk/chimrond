@@ -18,6 +18,7 @@ button:active{opacity:.85}
 .fournisseur b{font-size:17px}
 .small{color:#666;font-size:14px}
 .del{background:#c0392b;margin-top:8px}
+.modif{background:#f39c12;margin-top:8px}
 .search{background:#eef2f5}
 </style>
 </head>
@@ -66,6 +67,7 @@ function afficher(){
       <b>${f.nom}</b><br>
       <span class="small">📞 ${f.telephone || "-"}</span><br>
       <span class="small">📍 ${f.adresse || "-"}</span><br>
+      <button class="modif" onclick="modifierFournisseur('${f.id}')">Modifier</button>
       <button class="del" onclick="supprimer('${f.id}')">Supprimer</button>
     </div>
   `).join("");
@@ -93,6 +95,21 @@ async function supprimer(id){
     method:"DELETE",
     headers:{ "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
   });
+  charger();
+}
+async function modifierFournisseur(id){
+  const f = fournisseurs.find(x => x.id === id);
+  if(!f) return;
+  let nouveauNom = prompt("Nom fournisseur:", f.nom);
+  if(!nouveauNom) return;
+  let nouveauTel = prompt("Téléphone:", f.telephone || "");
+  let nouvelleAdresse = prompt("Adresse:", f.adresse || "");
+  const res = await fetch(SUPABASE_URL + "/rest/v1/fournisseurs?id=eq." + id, {
+    method:"PATCH",
+    headers:{ "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type":"application/json", "Prefer":"return=representation" },
+    body: JSON.stringify({ nom: nouveauNom, telephone: nouveauTel, adresse: nouvelleAdresse })
+  });
+  if(!res.ok){ alert("Erreur modification"); return; }
   charger();
 }
 charger();

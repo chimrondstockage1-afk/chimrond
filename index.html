@@ -22,6 +22,43 @@
 <p id="msgAdd"></p>
 <ul id="liste"></ul>
 
+  <h3>Clients</h3>
+<input id="nomClient" placeholder="Nom client">
+<input id="telClient" placeholder="Téléphone / WhatsApp">
+<input id="adrClient" placeholder="Adresse">
+<button onclick="ajouterClient()">Ajouter Client</button>
+<p id="msgClient"></p>
+<ul id="listeClients"></ul>
+
+<script>
+async function ajouterClient(){
+  const nom = document.getElementById('nomClient').value.trim();
+  const tel = document.getElementById('telClient').value.trim();
+  const adr = document.getElementById('adrClient').value.trim();
+  if(!supabaseClient){ document.getElementById('msgClient').innerText = 'D’abord cliquez Enregistrer'; return; }
+  if(!nom){ document.getElementById('msgClient').innerText = 'Écrivez le nom'; return; }
+
+  const { data, error } = await supabaseClient
+    .from('clients')
+    .insert([{ nom: nom, telephone: tel, whatsapp: tel, adresse: adr }]);
+
+  if(error){
+    document.getElementById('msgClient').innerText = 'Erreur: ' + error.message;
+    alert('Erreur: ' + error.message);
+  } else {
+    document.getElementById('msgClient').innerText = 'Client ajouté: ' + nom;
+    chargerClients();
+  }
+}
+
+async function chargerClients(){
+  if(!supabaseClient) return;
+  const { data, error } = await supabaseClient.from('clients').select('*').order('id', {ascending: false});
+  if(error) return;
+  document.getElementById('listeClients').innerHTML = data.map(c => `<li>${c.nom} - ${c.telephone || ''} - ${c.adresse || ''}</li>`).join('');
+}
+</script>
+
 <script>
 let supabaseClient = null;
 

@@ -41,7 +41,7 @@
 <button class="btn" id="bAdd">+ Ajouter le cheque</button>
 <button class="btn2" id="bCancel" style="width:100%;margin-top:8px;display:none">Annuler modification</button>
 </div>
-<div id="liste"></div></div>
+<div id="compteur" style="background:#eff6ff;padding:10px;border-radius:8px;margin-bottom:10px;font-size:14px"></div><div id="liste"></div></div>
 <div id="viewer"><button onclick="document.getElementById('viewer').style.display='none'">X Fermer</button><img id="viewerImg"></div>
 <script>
 
@@ -126,8 +126,16 @@ function badgeJours(d2){
 }
 
 var liste=[];
-try{liste=JSON.parse(localStorage.getItem("chimrond_fournisseurs_v4")||"[]");}catch(e){liste=[];}
-function save(){try{localStorage.setItem("chimrond_fournisseurs_v4",JSON.stringify(liste));}catch(e){alert("Photo trop grande, prenez la photo de plus loin");}}
+function loadListe(){
+  var keys=["chimrond_fournisseurs_v4","chimrond_clients_v5","chimrond_fournisseurs_v5","chimrond_clients_v3","chimrond_fournisseurs_v3","chimrond_cheques_clients","chimrond_cheques_fournisseurs"];
+  for(var i=0;i<keys.length;i++){
+    try{ var v=JSON.parse(localStorage.getItem(keys[i])||"[]"); if(Array.isArray(v) && v.length>0){ liste=v; window._keyUtilisee=keys[i]; return; } }catch(e){}
+  }
+  liste=[];
+}
+loadListe();
+function fmtMontant(x){ return (parseFloat(x)||0).toFixed(2); }
+function save(){try{localStorage.setItem(window._keyUtilisee||"chimrond_fournisseurs_v4",JSON.stringify(liste));}catch(e){alert("Photo trop grande, prenez la photo de plus loin");}}
 function setHint(t){document.getElementById("imgHint").textContent=t;}
 function showPhoto(url){
   var im=document.getElementById("imgPrev");
@@ -164,9 +172,22 @@ document.getElementById("bAdd").onclick=function(){
   else{ liste.unshift(obj); alert("Cheque ajoute ✅"); }
   save(); resetForm(); afficher();
 };
+
+function recupererCheques(){
+  var keys=["chimrond_clients_v4","chimrond_fournisseurs_v4","chimrond_clients_v5","chimrond_fournisseurs_v5"];
+  var best=[]; var bestKey="";
+  keys.forEach(function(k){ try{ var v=JSON.parse(localStorage.getItem(k)||"[]"); if(v.length>best.length){ best=v; bestKey=k; } }catch(e){} });
+  if(best.length===0){ alert("Aucun cheque trouve dans aucune cle. Ne supprimez rien, envoyez-moi une capture de Dashboard."); return; }
+  liste=best; window._keyUtilisee=bestKey;
+  try{ localStorage.setItem("chimrond_fournisseurs_v4", JSON.stringify(liste)); }catch(e){}
+  alert("Récupéré "+best.length+" chèque(s) depuis "+bestKey+" ✅");
+  location.reload();
+}
+
 function afficher(){
   var box=document.getElementById("liste");
-  if(liste.length===0){box.innerHTML='<div class="box">Aucun cheque pour le moment.</div>';return;}
+  var cp=document.getElementById("compteur"); if(cp) cp.innerHTML="📊 Cheques trouves dans cette page : <b>"+liste.length+"</b> &nbsp; | &nbsp; Cle : "+(window._keyUtilisee||"chimrond_fournisseurs_v4");
+  if(liste.length===0){ box.innerHTML='<div class="box">Aucun cheque dans cette page.<br><br>🔍 Diagnostic : Dashboard voit les cheques, donc ils sont encore dans le telephone.<br>Si vous voyez ce message, cliquez sur <b>Récupérer</b> ci-dessous.</div><button class="btn" onclick="recupererCheques()">🔄 Récupérer les chèques du Dashboard</button>'; return; }
   box.innerHTML="";
   for(var k=0;k<liste.length;k++){
     var c=liste[k]; var div=document.createElement("div"); div.className="item";
@@ -174,7 +195,7 @@ function afficher(){
     if(c.photo){ ph=document.createElement("img"); ph.className="thumb"; ph.src=c.photo; (function(p){ ph.onclick=function(){ var v=document.getElementById("viewerImg"); v.src=""; setTimeout(function(){v.src=p;},50); document.getElementById("viewer").style.display="flex"; }; })(c.photo); }
     else{ ph=document.createElement("div"); ph.className="nophoto"; ph.textContent="Pas de photo"; }
     var info=document.createElement("div"); info.className="info";
-    var b=document.createElement("b"); b.textContent=c.nom+" - "+c.montant.toFixed(2)+" DH";
+    var b=document.createElement("b"); b.textContent=c.nom+" - "+fmtMontant(c.montant)+" DH";
     var m=document.createElement("div"); m.className="muted"; m.innerHTML="N "+c.numero+"<br>Date reception: "+(c.d1||"-")+"<br>Date depot: "+(c.d2||"-")+" "+badgeJours(c.d2)+"<br>Banque: "+(c.banque||"-")+(c.tel?"<br>📞 "+c.tel:"")+(c.adresse?"<br>📍 "+c.adresse:"");
     var badge=document.createElement("span"); badge.className="badge "+(c.statut==="en attente"?"a":"e"); badge.textContent=c.statut;
     var acts=document.createElement("div"); acts.style.cssText="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap";
@@ -185,27 +206,6 @@ function afficher(){
       bStat.onclick=function(){
         var nouveau = x.statut==="en attente" ? "encaisse" : "en attente";
         // CONFIRMATION - c'est ca qui empeche le changement par erreur
-        var ok = confirm("Changer le statut ?\n\n"+x.nom+" - "+x.montant.toFixed(2)+" DH - N "+x.numero+"\n\nDe : "+x.statut+"\nVers : "+nouveau+"\n\nConfirmer ?");
+        var ok = confirm("Changer le statut ?\n\n"+x.nom+" - "+fmtMontant(x.montant)+" DH - N "+x.numero+"\n\nDe : "+x.statut+"\nVers : "+nouveau+"\n\nConfirmer ?");
         if(!ok) return;
-        for(var j=0;j<liste.length;j++){ if(liste[j].id===x.id) liste[j].statut=nouveau; }
-        save(); afficher(); alert("Statut change en : "+nouveau+" ✅");
-      };
-      bEdit.onclick=function(){
-        editId=x.id;
-        document.getElementById("nom").value = ["Lpi 2","Hiba H Color"].indexOf(x.nom)!==-1 ? x.nom : "Autre";
-        if(document.getElementById("nom").value==="Autre"){ /* nom garde en memoire, on le demandera a l'enregistrement si besoin */ }
-        // On garde le nom original dans une variable pour l'enregistrement
-        window._nomEdit = x.nom;
-        document.getElementById("numero").value=x.numero;
-        document.getElementById("d1").value=x.d1||""; document.getElementById("d2").value=x.d2||"";
-        document.getElementById("montant").value=x.montant; document.getElementById("banque").value=x.banque||"";
-        document.getElementById("statut").value=x.statut;
-        photo=x.photo||""; lastFile=null;
-        var im=document.getElementById("imgPrev");
-        if(photo){ im.src=photo; im.style.display="block"; setHint("Photo actuelle - gardez-la ou choisissez une nouvelle"); } else { im.src=""; im.style.display="none"; setHint("Aucune photo pour le moment"); }
-        document.getElementById("formTitle").textContent="Modifier Cheque - "+x.nom+" - "+x.montant.toFixed(2)+" DH";
-        document.getElementById("bAdd").textContent="💾 Enregistrer modification";
-        document.getElementById("bCancel").style.display="block";
-        window.scrollTo({top:0,behavior:"smooth"});
-      };
-      bDel.onclick=function(){ if(!confirm("Supprimer ce cheque ?\n\n"+x.nom+" - "+x.montant.toFixed(2)+" DH - N "+x.numero)) return; liste=liste.filter(function(y){return y.id!==x.id;}
+        for(var j=0;j<liste.len

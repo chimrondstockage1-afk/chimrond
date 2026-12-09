@@ -36,10 +36,10 @@
 
 <div class="grid">
 <div class="card"><small>📊 Solde (Encaissé Clients - Encaissé Fournisseurs)</small><b id="solde">0 DH</b></div>
-<div class="card"><small>📅 À déposer dans les 7 jours</small><b id="soon">0 chèque(s)</b><span class="muted" id="soonMontant"></span></div>
+<div class="card"><small>📅 À déposer dans les 15 jours</small><b id="soon">0 chèque(s)</b><span class="muted" id="soonMontant"></span></div>
 </div>
 
-<div class="box"><h2>⚠️ Chèques à déposer bientôt - Date dépôt dans 7 jours ou dépassée</h2><div id="alerts"></div></div>
+<div class="box"><h2>⚠️ Chèques à déposer bientôt - Date dépôt dans 15 jours ou dépassée</h2><div id="alerts"></div></div>
 <div class="box"><h2>🕒 Derniers chèques Clients</h2><div id="lastClients"></div><button class="btn" onclick="go('cheques-clients.html')">Voir tous les chèques Clients</button></div>
 <div class="box"><h2>🕒 Derniers chèques Fournisseurs</h2><div id="lastFourn"></div><button class="btn" onclick="go('cheques-fournisseurs.html')">Voir tous les chèques Fournisseurs</button></div>
 <div class="box"><h2>👥 Clients & Fournisseurs</h2><div class="muted" id="counts"></div></div>
@@ -91,7 +91,7 @@ renderList("lastFourn", chFourn, "Fournisseur");
 
 // Alertes : depot dans 7 jours ou depasse
 var today=new Date(); today.setHours(0,0,0,0);
-var in7=new Date(today); in7.setDate(in7.getDate()+7);
+var in7=new Date(today); in7.setDate(in7.getDate()+15);
 var alerts=[];
 [chClients.map(function(c){return {c:c,t:"Client"};}), chFourn.map(function(c){return {c:c,t:"Fournisseur"};})].flat().forEach(function(o){
   if(o.c.statut!=="en attente" || !o.c.d2) return;

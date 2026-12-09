@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Dashboard</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f3f4f6}header{background:#0f3a5f;color:#fff;padding:16px}header h1{margin:0;font-size:21px}header p{margin:4px 0 0;opacity:.85;font-size:13px}.wrap{max-width:980px;margin:0 auto;padding:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.card{background:#fff;border-radius:12px;padding:16px}.card small{color:#666}.card b{font-size:24px;display:block;margin-top:4px}.green b{color:#0f7a3d}.red b{color:#b91c1c}.orange b{color:#b45309}.box{background:#fff;border-radius:12px;padding:15px;margin-bottom:14px}.box h2{margin:0 0 10px;font-size:17px}.item{display:flex;gap:10px;padding:10px 0;border-top:1px solid #eee;align-items:center}.item:first-child{border:0}.thumb{width:60px;height:60px;object-fit:cover;border-radius:8px;background:#eee}.info{flex:1}.muted{color:#666;font-size:12px;line-height:1.5}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}.a{background:#fef3c7;color:#92400e}.e{background:#dcfce7;color:#166534}.urgent{background:#fee2e2;color:#991b1b}.btn{padding:11px;border:0;border-radius:8px;background:#0f3a5f;color:#fff;font-weight:700;width:100%;cursor:pointer;margin-top:8px}.btn2{padding:9px 10px;border:0;border-radius:8px;background:#eef2f7;font-weight:700;cursor:pointer}.nav{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:14px}.nav button{padding:12px;border:0;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}@media(max-width:600px){.grid{grid-template-columns:1fr}.nav{grid-template-columns:1fr 1fr}}</style></head>
+<body><header><h1>CHIMROND - Dashboard</h1><p>Vue d'ensemble - Clients & Fournisseurs</p></header>
+<div class="wrap">
+<div class="nav"><button onclick="go('clients.html')">👥 Clients</button><button onclick="go('fournisseurs.html')">🏭 Fournisseurs</button><button onclick="go('cheques-clients.html')">💰 Chèques Clients</button><button onclick="go('cheques-fournisseurs.html')">🧾 Chèques Fournisseurs</button></div>
+
+<div class="grid">
+<div class="card green"><small>💰 Entrant - Chèques Clients Encaissés</small><b id="inEnc">0 DH</b><span class="muted" id="inEncNb"></span></div>
+<div class="card red"><small>💸 Sortant - Chèques Fournisseurs Encaissés</small><b id="outEnc">0 DH</b><span class="muted" id="outEncNb"></span></div>
+<div class="card orange"><small>⏳ En attente - Clients</small><b id="inAtt">0 DH</b><span class="muted" id="inAttNb"></span></div>
+<div class="card orange"><small>⏳ En attente - Fournisseurs</small><b id="outAtt">0 DH</b><span class="muted" id="outAttNb"></span></div>
+</div>
+
+<div class="grid">
+<div class="card"><small>📊 Solde (Encaissé Clients - Encaissé Fournisseurs)</small><b id="solde">0 DH</b></div>
+<div class="card"><small>📅 À déposer dans les 7 jours</small><b id="soon">0 chèque(s)</b><span class="muted" id="soonMontant"></span></div>
+</div>
+
+<div class="box"><h2>⚠️ Chèques à déposer bientôt - Date dépôt dans 7 jours ou dépassée</h2><div id="alerts"></div></div>
+<div class="box"><h2>🕒 Derniers chèques Clients</h2><div id="lastClients"></div><button class="btn" onclick="go('cheques-clients.html')">Voir tous les chèques Clients</button></div>
+<div class="box"><h2>🕒 Derniers chèques Fournisseurs</h2><div id="lastFourn"></div><button class="btn" onclick="go('cheques-fournisseurs.html')">Voir tous les chèques Fournisseurs</button></div>
+<div class="box"><h2>👥 Clients & Fournisseurs</h2><div class="muted" id="counts"></div></div>
+<button class="btn2" style="width:100%" onclick="location.reload()">🔄 Actualiser Dashboard</button>
+</div>
+<script>
+function get(k){ try{ return JSON.parse(localStorage.getItem(k)||"[]"); }catch(e){ return []; } }
+function go(f){ window.location.href=f; }
+function fmt(n){ return n.toFixed(2)+" DH"; }
+function sum(list, statut){ return list.filter(function(c){return c.statut===statut;}).reduce(function(s,c){return s+ (parseFloat(c.montant)||0);},0); }
+function count(list, statut){ return list.filter(function(c){return c.statut===statut;}).length; }
+
+var chClients = get("chimrond_clients_v4");
+var chFourn = get("chimrond_fournisseurs_v4");
+var clients = get("chimrond_clients_list");
+var fournisseurs = get("chimrond_fournisseurs_list");
+
+var inEnc = sum(chClients,"encaisse"), inAtt = sum(chClients,"en attente");
+var outEnc = sum(chFourn,"encaisse"), outAtt = sum(chFourn,"en attente");
+
+document.getElementById("inEnc").textContent = fmt(inEnc);
+document.getElementById("inEncNb").textContent = count(chClients,"encaisse")+" chèque(s)";
+document.getElementById("outEnc").textContent = fmt(outEnc);
+document.getElementById("outEncNb").textContent = count(chFourn,"encaisse")+" chèque(s)";
+document.getElementById("inAtt").textContent = fmt(inAtt);
+document.getElementById("inAttNb").textContent = count(chClients,"en attente")+" chèque(s)";
+document.getElementById("outAtt").textContent = fmt(outAtt);
+document.getElementById("outAttNb").textContent = count(chFourn,"en attente")+" chèque(s)";
+document.getElementById("solde").textContent = fmt(inEnc - outEnc);
+document.getElementById("counts").innerHTML = "Clients : <b>"+clients.length+"</b> &nbsp; | &nbsp; Fournisseurs : <b>"+fournisseurs.length+"</b> &nbsp; | &nbsp; Total chèques : <b>"+(chClients.length+chFourn.length)+"</b>";
+
+function renderList(elId, list, typeLabel){
+  var box=document.getElementById(elId);
+  if(list.length===0){ box.innerHTML='<div class="muted">Aucun chèque pour le moment.</div>'; return; }
+  box.innerHTML="";
+  list.slice(0,5).forEach(function(c){
+    var d=document.createElement("div"); d.className="item";
+    var img=document.createElement("img"); img.className="thumb"; img.src=c.photo||""; img.onerror=function(){img.style.display="none";}; if(!c.photo) img.style.display="none";
+    var info=document.createElement("div"); info.className="info";
+    var b=document.createElement("b"); b.textContent=c.nom+" - "+fmt(parseFloat(c.montant)||0);
+    var m=document.createElement("div"); m.className="muted"; m.innerHTML=typeLabel+" - N "+c.numero+"<br>Date réception: "+(c.d1||"-")+" | Date dépôt: "+(c.d2||"-");
+    var badge=document.createElement("span"); badge.className="badge "+(c.statut==="en attente"?"a":"e"); badge.textContent=c.statut;
+    info.appendChild(b); info.appendChild(m); info.appendChild(badge);
+    d.appendChild(img); d.appendChild(info); box.appendChild(d);
+  });
+}
+renderList("lastClients", chClients, "Client");
+renderList("lastFourn", chFourn, "Fournisseur");
+
+// Alertes : depot dans 7 jours ou depasse
+var today=new Date(); today.setHours(0,0,0,0);
+var in7=new Date(today); in7.setDate(in7.getDate()+7);
+var alerts=[];
+[chClients.map(function(c){return {c:c,t:"Client"};}), chFourn.map(function(c){return {c:c,t:"Fournisseur"};})].flat().forEach(function(o){
+  if(o.c.statut!=="en attente" || !o.c.d2) return;
+  var d=new Date(o.c.d2); d.setHours(0,0,0,0);
+  if(d<=in7) alerts.push({c:o.c, t:o.t, d:d, late: d<today});
+});
+alerts.sort(function(a,b){return a.d-b.d;});
+document.getElementById("soon").textContent = alerts.length+" chèque(s)";
+document.getElementById("soonMontant").textContent = "Total : "+fmt(alerts.reduce(function(s,a){return s+(parseFloat(a.c.montant)||0);},0));
+var ab=document.getElementById("alerts");
+if(alerts.length===0){ ab.innerHTML='<div class="muted">Aucun chèque urgent ✅</div>'; }
+else{
+  ab.innerHTML="";
+  alerts.forEach(function(a){
+    var d=document.createElement("div"); d.className="item";
+    var info=document.createElement("div"); info.className="info";
+    var b=document.createElement("b"); b.textContent=a.t+" - "+a.c.nom+" - "+fmt(parseFloat(a.c.montant)||0);
+    var m=document.createElement("div"); m.className="muted"; m.innerHTML="N "+a.c.numero+" | Date dépôt: "+a.c.d2+" | Banque: "+(a.c.banque||"-");
+    var badge=document.createElement("span"); badge.className="badge "+(a.late?"urgent":"a"); badge.textContent= a.late ? "⚠️ DÉPASSÉ - À déposer" : "⏳ À déposer bientôt";
+    info.appendChild(b); info.appendChild(m); info.appendChild(badge); d.appendChild(info); ab.appendChild(d);
+  });
+}
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

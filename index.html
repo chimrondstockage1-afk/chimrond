@@ -1,105 +1,102 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHIMROND - STOCKAGE</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-<body>
-<h2>CHIMROND - STOCKAGE</h2>
-
-<h3>Connexion Supabase</h3>
-<input id="url" placeholder="Supabase URL" style="width:100%">
-<input id="key" placeholder="Anon / Publishable Key" style="width:100%">
-<button onclick="saveConn()">Enregistrer</button>
-<p id="msgConn"></p>
-
-<h3>Ajouter Produit</h3>
-<input id="nom" placeholder="Nom produit">
-<input id="qte" type="number" placeholder="Quantité">
-<button onclick="ajouter()">Ajouter</button>
-<p id="msgAdd"></p>
-<ul id="liste"></ul>
-
-<h3>Clients</h3>
-<input id="nomClient" placeholder="Nom client">
-<input id="telClient" placeholder="Téléphone / WhatsApp">
-<input id="adrClient" placeholder="Adresse">
-<button onclick="ajouterClient()">Ajouter Client</button>
-<p id="msgClient"></p>
-<ul id="listeClients"></ul>
-
+<html lang="fr"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHIMROND - ACCUEIL</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;margin:0;background:#f4f6f8}
+header{background:#0b2a4a;color:white;padding:15px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:5px 0 0;opacity:.8}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:white}
+nav a{background:#0b2a4a;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:14px}
+nav a.active{background:#f39c12}
+.container{padding:15px;max-width:900px;margin:auto}
+.card{background:white;border-radius:10px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+input{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:12px;background:#0b2a4a;color:white;border:none;border-radius:8px;font-size:16px;cursor:pointer}
+button:active{opacity:.85}
+.item{border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px}
+.item b{font-size:17px}
+.small{color:#666;font-size:14px}
+.del{background:#c0392b;margin-top:8px}
+.modif{background:#f39c12;margin-top:8px}
+.search{background:#eef2f5}
+.menu-btn{display:block;background:#0b2a4a;color:white;text-decoration:none;text-align:center;padding:16px;border-radius:10px;margin-bottom:10px;font-size:18px}
+.menu-btn span{opacity:.8;font-size:14px;display:block;margin-top:4px}
+</style></head>
+<body><header><h1>CHIMROND</h1><p>Gestion - Accueil</p></header>
+<nav>
+<a href="index.html">🏠 Accueil</a>
+<a href="clients.html">👥 Clients</a>
+<a href="fournisseurs.html">🏭 Fournisseurs</a>
+<a href="produits.html">📦 Produits</a>
+</nav>
+<div class="container">
+<div class="card"><h3>🔌 Connexion Supabase</h3>
+<input id="url" placeholder="Supabase URL"><input id="key" placeholder="Anon / Publishable Key">
+<button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
+<div class="card"><h3>📋 Menu</h3>
+<a class="menu-btn" href="clients.html">👥 Clients<span>Ajouter, modifier, rechercher</span></a>
+<a class="menu-btn" href="fournisseurs.html">🏭 Fournisseurs<span>Ajouter, modifier, rechercher</span></a>
+<a class="menu-btn" href="produits.html">📦 Produits / Stockage<span>Stock, quantités</span></a>
+</div>
+<div class="card"><h3>📊 Totaux</h3>
+<p class="small">Clients: <b id="totalClients">-</b> | Fournisseurs: <b id="totalFournisseurs">-</b> | Produits: <b id="totalProduits">-</b></p>
+<button onclick="chargerTotaux()">Actualiser les totaux</button></div>
+</div>
 <script>
 let supabaseClient = null;
-
 function saveConn(){
   const url = document.getElementById('url').value.trim();
   const key = document.getElementById('key').value.trim();
+  if(!url || !key){ alert("Dir URL w Key"); return; }
   localStorage.setItem('sb_url', url);
   localStorage.setItem('sb_key', key);
   supabaseClient = window.supabase.createClient(url, key);
   document.getElementById('msgConn').innerText = 'Enregistré - Connexion créée';
-  charger();
-  chargerClients();
+  if(typeof charger==='function') charger();
+  if(typeof chargerClients==='function') chargerClients();
 }
-
-async function ajouter(){
-  const nom = document.getElementById('nom').value.trim();
-  const qte = parseInt(document.getElementById('qte').value);
-  if(!supabaseClient){ document.getElementById('msgAdd').innerText = 'D’abord cliquez Enregistrer'; return; }
-  if(!nom){ document.getElementById('msgAdd').innerText = 'Écrivez le nom'; return; }
-  const { data, error } = await supabaseClient.from('produits').insert([{ nom: nom, quantite: qte }]);
-  if(error){
-    document.getElementById('msgAdd').innerText = 'Erreur: ' + error.message;
-    alert('Erreur Supabase: ' + error.message);
-  } else {
-    document.getElementById('msgAdd').innerText = 'Produit ajouté: ' + nom;
-    charger();
-  }
-}
-
-async function charger(){
-  if(!supabaseClient) return;
-  const { data, error } = await supabaseClient.from('produits').select('*');
-  if(error){ console.log(error); return; }
-  document.getElementById('liste').innerHTML = data.map(p => `<li>${p.nom} - ${p.quantite}</li>`).join('');
-}
-
-async function ajouterClient(){
-  const nom = document.getElementById('nomClient').value.trim();
-  const tel = document.getElementById('telClient').value.trim();
-  const adr = document.getElementById('adrClient').value.trim();
-  if(!supabaseClient){ document.getElementById('msgClient').innerText = 'D’abord cliquez Enregistrer'; return; }
-  if(!nom){ document.getElementById('msgClient').innerText = 'Écrivez le nom'; return; }
-  const { data, error } = await supabaseClient.from('clients').insert([{ nom: nom, telephone: tel, whatsapp: tel, adresse: adr }]);
-  if(error){
-    document.getElementById('msgClient').innerText = 'Erreur: ' + error.message;
-    alert('Erreur: ' + error.message);
-  } else {
-    document.getElementById('msgClient').innerText = 'Client ajouté: ' + nom;
-    chargerClients();
-  }
-}
-
-async function chargerClients(){
-  if(!supabaseClient) return;
-  const { data, error } = await supabaseClient.from('clients').select('*').order('id', {ascending: false});
-  if(error) return;
-  document.getElementById('listeClients').innerHTML = data.map(c => `<li>${c.nom} - ${c.telephone || ''} - ${c.adresse || ''}</li>`).join('');
-}
-
-window.onload = () => {
+function initConn(){
   const url = localStorage.getItem('sb_url');
   const key = localStorage.getItem('sb_key');
   if(url && key){
     document.getElementById('url').value = url;
     document.getElementById('key').value = key;
     supabaseClient = window.supabase.createClient(url, key);
-    charger();
-    chargerClients();
+    return true;
   }
+  return false;
 }
-</script>
-</body>
-</html>
+
+async function chargerTotaux(){
+  if(!supabaseClient){ alert("D’abord Enregistrer la connexion"); return; }
+  const c = await supabaseClient.from('clients').select('id',{count:'exact',head:true});
+  const f = await supabaseClient.from('fournisseurs').select('id',{count:'exact',head:true});
+  const p = await supabaseClient.from('produits').select('id',{count:'exact',head:true});
+  document.getElementById('totalClients').innerText = c.count ?? 0;
+  document.getElementById('totalFournisseurs').innerText = f.count ?? 0;
+  document.getElementById('totalProduits').innerText = p.count ?? 0;
+}
+window.onload = () => { if(initConn()) chargerTotaux(); }
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

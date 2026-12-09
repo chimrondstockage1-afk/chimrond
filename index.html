@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND</title><style>body{font-family:sans-serif;background:#0f172a;color:#fff;padding:16px}h1{color:#facc15}input,button{padding:12px;margin:6px 0;width:100%;border-radius:10px;border:none}button{background:#facc15;font-weight:700}.card{background:#1e293b;padding:12px;border-radius:12px;margin:10px 0}</style></head>
+<body><h1>CHIMROND - STOCKAGE</h1>
+<div class="card"><h3>Connexion Supabase</h3><input id="url" placeholder="Supabase URL"><input id="key" placeholder="Anon Key"><button onclick="save()">Enregistrer</button></div>
+<div class="card"><h3>Ajouter Produit</h3><input id="nom" placeholder="Nom produit"><input id="qte" type="number" placeholder="Quantité"><button onclick="add()">Ajouter</button></div>
+<div id="list"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let supa=null;
+function save(){localStorage.setItem('u',url.value);localStorage.setItem('k',key.value);init();alert('Enregistré')}
+function init(){const u=localStorage.getItem('u'),k=localStorage.getItem('k');if(u&&k){url.value=u;key.value=k;supa=window.supabase.createClient(u,k);load()}}
+async function load(){if(!supa)return;let {data}=await supa.from('chimrond_data').select('*').order('id',{ascending:false});list.innerHTML=(data||[]).map(d=>`<div class="card"><b>${d.nom||d.name||'Produit'}</b> - ${d.qte||d.quantite||''} <button onclick="del(${d.id})">Supprimer</button></div>`).join('')}
+async function add(){if(!supa)return alert('Entrez URL + Key d’abord');await supa.from('chimrond_data').insert([{nom:nom.value,qte:qte.value}]);load()}
+async function del(id){await supa.from('chimrond_data').delete().eq('id',id);load()}
+init();
+</script></body></html>

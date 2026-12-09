@@ -28,7 +28,7 @@
 <div style="max-width:900px;margin:10px auto 0;padding:0 14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button onclick="window.location.href='index.html'" style="padding:11px;border:0;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)">🏠 Dashboard</button><button onclick="window.location.href='clients.html'" style="padding:11px;border:0;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)">👥 Clients</button><button onclick="window.location.href='fournisseurs.html'" style="padding:11px;border:0;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)">🏭 Fournisseurs</button><button onclick="window.location.href='produits.html'" style="padding:11px;border:0;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)">📦 Produits</button><button onclick="window.location.href='cheques-clients.html'" style="padding:11px;border:0;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)">💰 Chèques Clients</button><button onclick="window.location.href='cheques-fournisseurs.html'" style="padding:11px;border:0;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)">🧾 Chèques Fournisseurs</button></div>
 <div class="wrap">
 <div class="box"><h2 style="margin:0" id="formTitle">Ajouter Cheque</h2>
-<label>Client</label><select id="nom" onchange="onNomChange()"></select><div id="infoClient" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px;margin-top:8px;font-size:13px;line-height:1.6;color:#333;display:none"></div>
+<label>🔍 Rechercher Client (taper le nom)</label><input id="searchNom" placeholder="Ex: Soufiane..." oninput="filtrerNoms()"><label>Client</label><select id="nom" onchange="onNomChange()"></select><div id="infoClient" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px;margin-top:8px;font-size:13px;line-height:1.6;color:#333;display:none"></div>
 <label>Numero de cheque</label><input id="numero" placeholder="Ex: 667777">
 <div class="row"><div><label>Date reception / Date cheque</label><input id="d1" type="date"></div><div><label>Date depot banque</label><input id="d2" type="date"></div></div>
 <div class="row"><div><label>Montant (DH)</label><input id="montant" type="number" step="0.01"></div><div><label>Banque</label><input id="banque" placeholder="Banque Populaire"></div></div>
@@ -52,10 +52,29 @@ function chargerNoms(){
   var def=document.createElement("option"); def.value=""; def.textContent="-- Choisir Client --"; sel.appendChild(def);
   for(var i=0;i<listeContacts.length;i++){ var o=document.createElement("option"); o.value=listeContacts[i].nom; o.textContent=listeContacts[i].nom; sel.appendChild(o); }
   var a=document.createElement("option"); a.value="Autre"; a.textContent="Autre... (ecrire)"; sel.appendChild(a);
-  // Garder les anciens noms Lpi 2 / Hiba si pas encore dans la liste
-  ["Lpi 2","Hiba H Color"].forEach(function(n){ var existe=false; for(var j=0;j<listeContacts.length;j++){ if(listeContacts[j].nom===n) existe=true; } if(!existe){ var o2=document.createElement("option"); o2.value=n; o2.textContent=n; sel.appendChild(o2); } });
+  if(listeContacts.length===0){ var ib=document.getElementById("infoClient"); if(ib){ ib.style.display="block"; ib.textContent="Aucun Client enregistre. Allez d abord a la page Clients pour en ajouter un."; } }
+  // PAS de melange : on ne met QUE les contacts de cette page (Clients OU Fournisseurs)
 }
 function cleanTel2(t){ t=(t||"").replace(/[^0-9+]/g,""); if(t.startsWith("0")) t="212"+t.slice(1); if(t.startsWith("+")) t=t.slice(1); return t; }
+
+function filtrerNoms(){
+  var q=(document.getElementById("searchNom").value||"").toLowerCase();
+  var sel=document.getElementById("nom");
+  var saved=sel.value;
+  sel.innerHTML="";
+  var def=document.createElement("option"); def.value=""; def.textContent="-- Choisir --"; sel.appendChild(def);
+  var count=0;
+  for(var i=0;i<listeContacts.length;i++){
+    if(q && listeContacts[i].nom.toLowerCase().indexOf(q)===-1) continue;
+    var o=document.createElement("option"); o.value=listeContacts[i].nom; o.textContent=listeContacts[i].nom; sel.appendChild(o); count++;
+  }
+  var a=document.createElement("option"); a.value="Autre"; a.textContent="Autre... (ecrire)"; sel.appendChild(a);
+  if(listeContacts.length===0){ var ib=document.getElementById("infoClient"); if(ib){ ib.style.display="block"; ib.textContent="Aucun Client enregistre. Allez d abord a la page Clients pour en ajouter un."; } }
+  if(count===0 && q){ var info=document.getElementById("infoClient"); if(info){ info.style.display="block"; info.textContent="Aucun resultat pour '"+q+"' - Verifiez dans la page "+"Clients"; } }
+  // Si l'ancien choix existe encore, le garder
+  for(var j=0;j<sel.options.length;j++){ if(sel.options[j].value===saved) sel.value=saved; }
+}
+
 function onNomChange(){
   var nom=document.getElementById("nom").value;
   var box=document.getElementById("infoClient");
@@ -173,4 +192,4 @@ document.getElementById("bAdd").onclick = function(){
   } else { _oldAdd(); }
 };
 chargerNoms(); afficher();
-</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(hre
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=

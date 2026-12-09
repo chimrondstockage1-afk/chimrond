@@ -1,17 +1,77 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHIMROND</title><style>body{font-family:sans-serif;background:#0f172a;color:#fff;padding:16px}h1{color:#facc15}input,button{padding:12px;margin:6px 0;width:100%;border-radius:10px;border:none}button{background:#facc15;font-weight:700}.card{background:#1e293b;padding:12px;border-radius:12px;margin:10px 0}</style></head>
-<body><h1>CHIMROND - STOCKAGE</h1>
-<div class="card"><h3>Connexion Supabase</h3><input id="url" placeholder="Supabase URL"><input id="key" placeholder="Anon Key"><button onclick="save()">Enregistrer</button></div>
-<div class="card"><h3>Ajouter Produit</h3><input id="nom" placeholder="Nom produit"><input id="qte" type="number" placeholder="Quantité"><button onclick="add()">Ajouter</button></div>
-<div id="list"></div>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHIMROND - STOCKAGE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<h2>CHIMROND - STOCKAGE</h2>
+
+<h3>Connexion Supabase</h3>
+<input id="url" placeholder="Supabase URL" style="width:100%">
+<input id="key" placeholder="Anon / Publishable Key" style="width:100%">
+<button onclick="saveConn()">Enregistrer</button>
+<p id="msgConn"></p>
+
+<h3>Ajouter Produit</h3>
+<input id="nom" placeholder="Nom produit">
+<input id="qte" type="number" placeholder="Quantité">
+<button onclick="ajouter()">Ajouter</button>
+<p id="msgAdd"></p>
+<ul id="liste"></ul>
+
 <script>
-let supa=null;
-function save(){localStorage.setItem('u',url.value);localStorage.setItem('k',key.value);init();alert('Enregistré')}
-function init(){const u=localStorage.getItem('u'),k=localStorage.getItem('k');if(u&&k){url.value=u;key.value=k;supa=window.supabase.createClient(u,k);load()}}
-async function load(){if(!supa)return;let {data}=await supa.from('chimrond_data').select('*').order('id',{ascending:false});list.innerHTML=(data||[]).map(d=>`<div class="card"><b>${d.nom||d.name||'Produit'}</b> - ${d.qte||d.quantite||''} <button onclick="del(${d.id})">Supprimer</button></div>`).join('')}
-async function add(){if(!supa)return alert('Entrez URL + Key d’abord');await supa.from('chimrond_data').insert([{nom:nom.value,qte:qte.value}]);load()}
-async function del(id){await supa.from('chimrond_data').delete().eq('id',id);load()}
-init();
-</script></body></html>
+let supabaseClient = null;
+
+function saveConn(){
+  const url = document.getElementById('url').value.trim();
+  const key = document.getElementById('key').value.trim();
+  localStorage.setItem('sb_url', url);
+  localStorage.setItem('sb_key', key);
+  supabaseClient = window.supabase.createClient(url, key);
+  document.getElementById('msgConn').innerText = 'Enregistré - Connexion créée';
+  charger();
+}
+
+async function ajouter(){
+  const nom = document.getElementById('nom').value.trim();
+  const qte = parseInt(document.getElementById('qte').value);
+  if(!supabaseClient){ document.getElementById('msgAdd').innerText = 'D’abord cliquez Enregistrer'; return; }
+  if(!nom){ document.getElementById('msgAdd').innerText = 'Écrivez le nom'; return; }
+
+  const { data, error } = await supabaseClient
+    .from('produits')
+    .insert([{ nom: nom, quantite: qte }]);
+
+  if(error){
+    document.getElementById('msgAdd').innerText = 'Erreur: ' + error.message;
+    alert('Erreur Supabase: ' + error.message);
+  } else {
+    document.getElementById('msgAdd').innerText = 'Produit ajouté: ' + nom;
+    charger();
+  }
+}
+
+async function charger(){
+  if(!supabaseClient) return;
+  const { data, error } = await supabaseClient.from('produits').select('*');
+  if(error){ console.log(error); return; }
+  document.getElementById('liste').innerHTML = data.map(p => `<li>${p.nom} - ${p.quantite}</li>`).join('');
+}
+
+// Recharger connexion si déjà enregistrée
+window.onload = () => {
+  const url = localStorage.getItem('sb_url');
+  const key = localStorage.getItem('sb_key');
+  if(url && key){
+    document.getElementById('url').value = url;
+    document.getElementById('key').value = key;
+    supabaseClient = window.supabase.createClient(url, key);
+    charger();
+  }
+}
+</script>
+</body>
+</html>

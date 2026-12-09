@@ -70,6 +70,7 @@ function saveConn(){
   supabaseClient = window.supabase.createClient(url, key);
   document.getElementById('msgConn').innerText = 'Enregistré - Connexion créée';
   charger();
+  chargerClients();
 }
 
 async function ajouter(){

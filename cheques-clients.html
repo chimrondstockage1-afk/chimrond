@@ -106,7 +106,26 @@ function onNomChange(){
   box.appendChild(btn);
 }
 
-var photo=""; var lastFile=null; var editId=null; var liste=[];
+var photo=""; var lastFile=null; var editId=null; 
+function joursRestants(d2){
+  if(!d2) return "";
+  var today=new Date(); today.setHours(0,0,0,0);
+  var d=new Date(d2); d.setHours(0,0,0,0);
+  var diff=Math.round((d-today)/86400000);
+  if(diff<0) return "⛔ Dépassé de "+Math.abs(diff)+" jour(s)";
+  if(diff===0) return "🔴 Aujourd'hui !";
+  if(diff===1) return "🟠 Demain - Reste 1 jour";
+  if(diff<=3) return "🟠 Reste "+diff+" jours";
+  if(diff<=7) return "🟡 Reste "+diff+" jours";
+  return "🟢 Reste "+diff+" jours";
+}
+function badgeJours(d2){
+  var s=joursRestants(d2); if(!s) return "";
+  var bg = s.indexOf("Dépassé")!==-1 ? "#fee2e2;color:#991b1b" : s.indexOf("Aujourd")!==-1 ? "#fee2e2;color:#991b1b" : s.indexOf("Demain")!==-1 || s.indexOf("Reste 1")!==-1 || s.indexOf("Reste 2")!==-1 || s.indexOf("Reste 3")!==-1 ? "#fef3c7;color:#92400e" : "#dcfce7;color:#166534";
+  return '<span style="display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;background:'+bg.split(";")[0]+';color:'+bg.split(";")[1]+'">'+s+'</span>';
+}
+
+var liste=[];
 try{liste=JSON.parse(localStorage.getItem("chimrond_clients_v4")||"[]");}catch(e){liste=[];}
 function save(){try{localStorage.setItem("chimrond_clients_v4",JSON.stringify(liste));}catch(e){alert("Photo trop grande, prenez la photo de plus loin");}}
 function setHint(t){document.getElementById("imgHint").textContent=t;}
@@ -156,7 +175,7 @@ function afficher(){
     else{ ph=document.createElement("div"); ph.className="nophoto"; ph.textContent="Pas de photo"; }
     var info=document.createElement("div"); info.className="info";
     var b=document.createElement("b"); b.textContent=c.nom+" - "+c.montant.toFixed(2)+" DH";
-    var m=document.createElement("div"); m.className="muted"; m.innerHTML="N "+c.numero+"<br>Date reception: "+(c.d1||"-")+"<br>Date depot: "+(c.d2||"-")+"<br>Banque: "+(c.banque||"-")+(c.tel?"<br>📞 "+c.tel:"")+(c.adresse?"<br>📍 "+c.adresse:"");
+    var m=document.createElement("div"); m.className="muted"; m.innerHTML="N "+c.numero+"<br>Date reception: "+(c.d1||"-")+"<br>Date depot: "+(c.d2||"-")+" "+badgeJours(c.d2)+"<br>Banque: "+(c.banque||"-")+(c.tel?"<br>📞 "+c.tel:"")+(c.adresse?"<br>📍 "+c.adresse:"");
     var badge=document.createElement("span"); badge.className="badge "+(c.statut==="en attente"?"a":"e"); badge.textContent=c.statut;
     var acts=document.createElement("div"); acts.style.cssText="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap";
     var bStat=document.createElement("button"); bStat.className="btn2"; bStat.textContent="Changer statut";
@@ -191,22 +210,4 @@ function afficher(){
       };
       bDel.onclick=function(){ if(!confirm("Supprimer ce cheque ?\n\n"+x.nom+" - "+x.montant.toFixed(2)+" DH - N "+x.numero)) return; liste=liste.filter(function(y){return y.id!==x.id;}); save(); afficher(); };
     })(c);
-    // Si on est en modification et le nom est Autre, on utilise le nom garde
-    acts.appendChild(bStat); acts.appendChild(bEdit); acts.appendChild(bDel);
-    info.appendChild(b); info.appendChild(m); info.appendChild(badge); info.appendChild(acts);
-    div.appendChild(ph); div.appendChild(info); box.appendChild(div);
-  }
-}
-// Gestion du nom Autre en modification : on intercepte l'enregistrement
-var _oldAdd = document.getElementById("bAdd").onclick;
-document.getElementById("bAdd").onclick = function(){
-  if(editId && window._nomEdit){
-    // On remplace temporairement la valeur Autre par le vrai nom
-    var sel=document.getElementById("nom");
-    var tmp=document.createElement("option"); tmp.value=window._nomEdit; tmp.textContent=window._nomEdit; tmp.selected=true; sel.appendChild(tmp);
-    _oldAdd();
-    window._nomEdit=null;
-  } else { _oldAdd(); }
-};
-chargerNoms(); afficher();
-</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","producti
+    // Si on est e

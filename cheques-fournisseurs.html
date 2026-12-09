@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="fr"><head><style>
+<!DOCTYPE html>
+<html lang="fr"><head><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -19,7 +20,11 @@
 :where(code, pre, kbd, samp) {
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
-</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CHIMROND - Chèques Fournisseurs</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+</style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHIMROND - Chèques Fournisseurs</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
 body{font-family:Arial;margin:0;background:#f4f6f8}
 header{background:#0b2a4a;color:white;padding:15px;text-align:center}
 header h1{margin:0;font-size:22px}
@@ -38,20 +43,30 @@ button:active{opacity:.85}
 .del{background:#c0392b;margin-top:8px}
 .modif{background:#f39c12;margin-top:8px}
 .search{background:#eef2f5}
-.menu-btn{display:block;background:#0b2a4a;color:white;text-decoration:none;text-align:center;padding:16px;border-radius:10px;margin-bottom:10px;font-size:18px}
-.menu-btn span{opacity:.8;font-size:14px;display:block;margin-top:4px}
 .cheque-photo{width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-top:8px;cursor:pointer;border:1px solid #ddd}
-.photo-btn{background:#27ae60;margin-top:8px}
 .photo-row{display:flex;gap:8px}
 .photo-row button{flex:1}
 .photo-row .file-btn{background:#2980b9}
 .photo-row .cam-btn{background:#27ae60}
 </style></head>
-<body><header><h1>CHIMROND</h1><p>Chèques Fournisseurs</p></header><nav><a href="index.html">🏠 Accueil</a><a href="clients.html">👥 Clients</a><a href="fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html">📦 Produits</a><a href="cheques-clients.html">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html" class="active">🧾 Chèques Fournisseurs</a></nav>
-<div class="container"><div class="card"><h3>🔌 Connexion</h3><input id="url" placeholder="Supabase URL"><input id="key" placeholder="Anon / Publishable Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
+<body><header><h1>CHIMROND</h1><p>Chèques Fournisseurs</p></header>
+<nav><a href="index.html">🏠 Accueil</a><a href="clients.html">👥 Clients</a><a href="fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html">📦 Produits</a><a href="cheques-clients.html">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html" class="active">🧾 Chèques Fournisseurs</a></nav>
+<div class="container">
+<div class="card"><h3>🔌 Connexion</h3><input id="url" placeholder="Supabase URL"><input id="key" placeholder="Anon / Publishable Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
 <div class="card"><h3>➕ Ajouter Chèque</h3>
 <label class="small">Fournisseur</label><select id="parentId"></select>
-<input id="numero" placeholder="N° Chèque *"><input id="montant" type="number" placeholder="Montant DH *"><input id="dateEch" type="date"><input id="banque" placeholder="Banque"><select id="statut"><option value="en attente">En attente</option><option value="encaissé">Encaissé</option><option value="impayé">Impayé</option></select><label class="small">📷 Photo du chèque (optionnel)</label><div class="photo-row"><button type="button" class="cam-btn" onclick="document.getElementById('photoCamera').click()">📷 Prendre photo</button><button type="button" class="file-btn" onclick="document.getElementById('photoFile').click()">📁 Choisir fichier</button></div><input id="photoCamera" type="file" accept="image/*" capture="environment" style="display:none" onchange="onPhotoChange(event)"><input id="photoFile" type="file" accept="image/*" style="display:none" onchange="onPhotoChange(event)"><input id="photo" type="hidden"><img id="previewPhoto" class="cheque-photo" style="display:none">
+<input id="numero" placeholder="N° Chèque *"><input id="montant" type="number" placeholder="Montant DH *">
+<label class="small">📅 Date réception / Date chèque</label>
+<input id="dateEch" type="date">
+<label class="small">🏦 Date dépôt banque</label>
+<input id="dateDepot" type="date">
+<input id="banque" placeholder="Banque">
+<select id="statut"><option value="en attente">En attente</option><option value="encaissé">Encaissé</option><option value="impayé">Impayé</option></select>
+<label class="small">📷 Photo du chèque (optionnel)</label>
+<div class="photo-row"><button type="button" class="cam-btn" onclick="document.getElementById('photoCamera').click()">📷 Prendre photo</button><button type="button" class="file-btn" onclick="document.getElementById('photoFile').click()">📁 Choisir fichier</button></div>
+<input id="photoCamera" type="file" accept="image/*" capture="environment" style="display:none" onchange="onPhotoChange(event)">
+<input id="photoFile" type="file" accept="image/*" style="display:none" onchange="onPhotoChange(event)">
+<input id="photo" type="hidden"><img id="previewPhoto" class="cheque-photo" style="display:none">
 <button onclick="ajouterCheque()">Ajouter Chèque</button><p id="msg" class="small"></p></div>
 <div class="card search"><input id="recherche" placeholder="🔍 Rechercher..." oninput="afficherCheques()"></div>
 <div class="card"><h3>📋 Liste des Chèques</h3><p class="small">Total: <b id="totalMontant">0</b> DH</p><div id="liste">Chargement...</div></div></div>
@@ -73,7 +88,6 @@ function initConn(){
   if(url&&key){ document.getElementById('url').value=url; document.getElementById('key').value=key; supabaseClient=window.supabase.createClient(url,key); return true; }
   return false;
 }
-
 let cheques=[]; let parents=[]; let photoData="";
 function onPhotoChange(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const max=1000; let w=img.width, h=img.height; if(w>max){ h=h*max/w; w=max; } const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h); photoData=cv.toDataURL('image/jpeg',0.75); const p=document.getElementById('previewPhoto'); p.src=photoData; p.style.display='block'; }; img.src=r.result; }; r.readAsDataURL(f); }
 function voirPhoto(id){ const c=cheques.find(x=>String(x.id)===String(id)); if(c && c.photo){ const w=window.open(''); w.document.write('<img src="'+c.photo+'" style="width:100%">'); } }
@@ -82,7 +96,7 @@ async function chargerParents(){ if(!supabaseClient) return; const {data}=await 
 async function chargerCheques(){ if(!supabaseClient) return; const {data,error}=await supabaseClient.from('cheques_fournisseurs').select('*').order('date_echeance',{ascending:true}); if(error){alert('Erreur: '+error.message);return;} cheques=data||[]; afficherCheques(); }
 function nomParent(id){ const p=parents.find(x=>String(x.id)===String(id)); return p?p.nom:'-'; }
 function afficherCheques(){ const q=document.getElementById('recherche').value.toLowerCase(); const liste=document.getElementById('liste'); const filtres=cheques.filter(c=>nomParent(c.fournisseur_id).toLowerCase().includes(q)||(c.numero_cheque||"").toLowerCase().includes(q)||(c.banque||"").toLowerCase().includes(q)); if(!filtres.length){liste.innerHTML="Aucun chèque trouvé.";document.getElementById('totalMontant').innerText="0";return;} let total=0; filtres.forEach(c=>total+=parseFloat(c.montant)||0); document.getElementById('totalMontant').innerText=total.toFixed(2); liste.innerHTML=filtres.map(c=>`<div class="item"><b>${nomParent(c.fournisseur_id)} - ${parseFloat(c.montant||0).toFixed(2)} DH</b><br><span class="small">🧾 N° ${c.numero_cheque||"-"} | 📅 ${c.date_echeance||"-"} | 🏦 ${c.banque||"-"} | Statut: ${c.statut||"en attente"}</span><br>${c.photo?`<img src="${c.photo}" class="cheque-photo" onclick="voirPhoto('${c.id}')">`:`<span class="small">📷 Pas de photo</span>`}<br><div class="photo-row"><button class="cam-btn" onclick="changerPhoto('${c.id}','camera')">📷 Caméra</button><button class="file-btn" onclick="changerPhoto('${c.id}','fichier')">📁 Fichier</button></div><br><button class="modif" onclick="modifierCheque('${c.id}')">Modifier</button><button class="del" onclick="supprimerCheque('${c.id}')">Supprimer</button></div>`).join(""); }
-async function ajouterCheque(){ const pid=document.getElementById('parentId').value; const numero=document.getElementById('numero').value.trim(); const montant=parseFloat(document.getElementById('montant').value)||0; const dateEch=document.getElementById('dateEch').value||null; const banque=document.getElementById('banque').value.trim(); const statut=document.getElementById('statut').value; if(!supabaseClient){alert("D’abord Enregistrer");return;} if(!numero||!montant){alert("Dir N° Chèque w Montant");return;} const payload={numero_cheque:numero,montant:montant,date_echeance:dateEch,banque:banque,statut:statut,photo:photoData||null}; payload['fournisseur_id']=pid; const {error}=await supabaseClient.from('cheques_fournisseurs').insert([payload]); if(error){alert('Erreur: '+error.message);return;} document.getElementById('numero').value="";document.getElementById('montant').value="";document.getElementById('banque').value="";document.getElementById('photoCamera').value="";document.getElementById('photoFile').value="";document.getElementById('previewPhoto').style.display="none";photoData=""; chargerCheques(); }
+async function ajouterCheque(){ const pid=document.getElementById('parentId').value; const numero=document.getElementById('numero').value.trim(); const montant=parseFloat(document.getElementById('montant').value)||0; const dateEch=document.getElementById('dateEch').value||null; const dateDepot=document.getElementById('dateDepot').value||null; const banque=document.getElementById('banque').value.trim(); const statut=document.getElementById('statut').value; if(!supabaseClient){alert("D’abord Enregistrer");return;} if(!numero||!montant){alert("Dir N° Chèque w Montant");return;} const payload={numero_cheque:numero,montant:montant,date_echeance:dateEch,date_depot:dateDepot,banque:banque,statut:statut,photo:photoData||null}; payload['fournisseur_id']=pid; const {error}=await supabaseClient.from('cheques_fournisseurs').insert([payload]); if(error){alert('Erreur: '+error.message);return;} document.getElementById('numero').value="";document.getElementById('montant').value="";document.getElementById('dateEch').value="";document.getElementById('dateDepot').value="";document.getElementById('banque').value="";document.getElementById('photoCamera').value="";document.getElementById('photoFile').value="";document.getElementById('previewPhoto').style.display="none";photoData=""; chargerCheques(); }
 async function modifierCheque(id){ const c=cheques.find(x=>String(x.id)===String(id)); if(!c) return; let m=prompt("Montant:",c.montant); if(m===null) return; let d=prompt("Date échéance (AAAA-MM-JJ):",c.date_echeance||""); if(d===null) return; let b=prompt("Banque:",c.banque||""); if(b===null) return; let s=prompt("Statut (en attente / encaissé / impayé):",c.statut||"en attente"); if(s===null) return; const {error}=await supabaseClient.from('cheques_fournisseurs').update({montant:parseFloat(m)||0,date_echeance:d||null,banque:b.trim(),statut:s.trim()}).eq('id',id); if(error){alert(error.message);return;} chargerCheques(); }
 async function supprimerCheque(id){ if(!confirm("Wach bghiti tmseh had chèque ?")) return; await supabaseClient.from('cheques_fournisseurs').delete().eq('id',id); chargerCheques(); }
 async function charger(){ await chargerParents(); await chargerCheques(); }

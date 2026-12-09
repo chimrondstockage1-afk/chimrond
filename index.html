@@ -40,9 +40,36 @@ button:active{opacity:.85}
 .search{background:#eef2f5}
 .menu-btn{display:block;background:#0b2a4a;color:white;text-decoration:none;text-align:center;padding:16px;border-radius:10px;margin-bottom:10px;font-size:18px}
 .menu-btn span{opacity:.8;font-size:14px;display:block;margin-top:4px}
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.dash-box{border-radius:10px;padding:14px;text-align:center;color:white}
+.dash-in{background:#27ae60}
+.dash-out{background:#c0392b}
+.dash-box b{font-size:22px;display:block;margin:4px 0}
+.dash-box span{font-size:13px;opacity:.9}
+.solde{border-radius:10px;padding:14px;text-align:center;background:#0b2a4a;color:white}
+.solde b{font-size:26px;display:block;margin:4px 0}
+.solde-pos{color:#2ecc71}
+.solde-neg{color:#e74c3c}
+.ech-item{border:1px solid #eee;border-radius:8px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.ech-in{border-left:5px solid #27ae60}
+.ech-out{border-left:5px solid #c0392b}
+.ech-urgent{background:#fff3cd;border-color:#f39c12}
 </style></head>
 <body><header><h1>CHIMROND</h1><p>Gestion - Accueil</p></header><nav><a href="index.html" class="active">🏠 Accueil</a><a href="clients.html">👥 Clients</a><a href="fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html">📦 Produits</a><a href="cheques-clients.html">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html">🧾 Chèques Fournisseurs</a></nav>
 <div class="container"><div class="card"><h3>🔌 Connexion</h3><input id="url" placeholder="Supabase URL"><input id="key" placeholder="Anon / Publishable Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
+<div class="card"><h3>📊 Dashboard</h3>
+<div class="dash">
+<div class="dash-box dash-in">💰 Entrées<br><b id="dashIn">0 DH</b><span id="dashInDetail">0 chèque</span></div>
+<div class="dash-box dash-out">💸 Sorties<br><b id="dashOut">0 DH</b><span id="dashOutDetail">0 chèque</span></div>
+</div>
+<div class="solde">⚖️ Solde (Entrées - Sorties)<br><b id="dashSolde">0 DH</b><span id="dashSoldeDetail">-</span></div>
+<p class="small" style="margin-top:10px">⏳ En attente: Clients <b id="dashAttClients">0 DH</b> | Fournisseurs <b id="dashAttFour">0 DH</b><br>✅ Encaissé: Clients <b id="dashEncClients">0 DH</b> | Fournisseurs <b id="dashEncFour">0 DH</b></p>
+<button onclick="chargerTotaux()">🔄 Actualiser Dashboard</button></div>
+<div class="card"><h3>⏰ Échéances - 7 prochains jours</h3>
+<p class="small">Chèques à encaisser / à payer avant 7 jours (en attente seulement)</p>
+<div id="listeEcheances">Chargement...</div>
+<p class="small">Total à recevoir: <b id="echInTotal">0 DH</b> | Total à payer: <b id="echOutTotal">0 DH</b></p>
+</div>
 <div class="card"><h3>📋 Menu</h3>
 <a class="menu-btn" href="clients.html">👥 Clients<span>Ajouter, modifier, rechercher</span></a>
 <a class="menu-btn" href="fournisseurs.html">🏭 Fournisseurs<span>Ajouter, modifier, rechercher</span></a>
@@ -64,6 +91,7 @@ function saveConn(){
   if(typeof charger==='function') charger();
   if(typeof chargerClients==='function') chargerClients();
   if(typeof chargerCheques==='function') chargerCheques();
+  if(typeof chargerTotaux==='function') chargerTotaux();
 }
 function initConn(){
   const url=localStorage.getItem('sb_url'); const key=localStorage.getItem('sb_key');
@@ -71,6 +99,8 @@ function initConn(){
   return false;
 }
 
+function fmt(n){ return (n||0).toFixed(2)+' DH'; }
+function somme(liste, statut){ let s=0; (liste||[]).forEach(x=>{ if(!statut || (x.statut||'en attente')===statut) s+=parseFloat(x.montant)||0; }); return s; }
 async function chargerTotaux(){ if(!supabaseClient){alert("D’abord Enregistrer");return;}
  const c=await supabaseClient.from('clients').select('id',{count:'exact',head:true});
  const f=await supabaseClient.from('fournisseurs').select('id',{count:'exact',head:true});
@@ -78,6 +108,43 @@ async function chargerTotaux(){ if(!supabaseClient){alert("D’abord Enregistrer
  document.getElementById('totalClients').innerText=c.count??0;
  document.getElementById('totalFournisseurs').innerText=f.count??0;
  document.getElementById('totalProduits').innerText=p.count??0;
+ // Dashboard - Cheques
+ const cc=await supabaseClient.from('cheques_clients').select('montant,statut,date_echeance,numero_cheque,client_id');
+ const cf=await supabaseClient.from('cheques_fournisseurs').select('montant,statut,date_echeance,numero_cheque,fournisseur_id');
+ const inTotal=somme(cc.data); const outTotal=somme(cf.data);
+ const inAtt=somme(cc.data,'en attente'); const outAtt=somme(cf.data,'en attente');
+ const inEnc=somme(cc.data,'encaissé'); const outEnc=somme(cf.data,'encaissé');
+ const solde=inTotal-outTotal;
+ document.getElementById('dashIn').innerText=fmt(inTotal);
+ document.getElementById('dashOut').innerText=fmt(outTotal);
+ document.getElementById('dashInDetail').innerText=(cc.data||[]).length+' chèque';
+ document.getElementById('dashOutDetail').innerText=(cf.data||[]).length+' chèque';
+ const el=document.getElementById('dashSolde'); el.innerText=fmt(solde); el.className=solde>=0?'solde-pos':'solde-neg';
+ document.getElementById('dashSoldeDetail').innerText=solde>=0?'Positif ✅':'Négatif ⚠️ - Sorties supérieures aux entrées';
+ document.getElementById('dashAttClients').innerText=fmt(inAtt);
+ document.getElementById('dashAttFour').innerText=fmt(outAtt);
+ document.getElementById('dashEncClients').innerText=fmt(inEnc);
+ document.getElementById('dashEncFour').innerText=fmt(outEnc);
+ // Echeances 7 jours
+ const nomsC=await supabaseClient.from('clients').select('id,nom');
+ const nomsF=await supabaseClient.from('fournisseurs').select('id,nom');
+ const mapC={}; (nomsC.data||[]).forEach(x=>mapC[String(x.id)]=x.nom);
+ const mapF={}; (nomsF.data||[]).forEach(x=>mapF[String(x.id)]=x.nom);
+ const today=new Date(); today.setHours(0,0,0,0);
+ const limit=new Date(today); limit.setDate(limit.getDate()+7);
+ function estEcheance(c){ if(!c.date_echeance) return false; if((c.statut||'en attente')!=='en attente') return false; const d=new Date(c.date_echeance); d.setHours(0,0,0,0); return d>=today && d<=limit; }
+ const echIn=(cc.data||[]).filter(estEcheance).sort((a,b)=>new Date(a.date_echeance)-new Date(b.date_echeance));
+ const echOut=(cf.data||[]).filter(estEcheance).sort((a,b)=>new Date(a.date_echeance)-new Date(b.date_echeance));
+ document.getElementById('echInTotal').innerText=fmt(somme(echIn));
+ document.getElementById('echOutTotal').innerText=fmt(somme(echOut));
+ const box=document.getElementById('listeEcheances');
+ if(!echIn.length && !echOut.length){ box.innerHTML='<span class="small">Aucune échéance dans les 7 prochains jours.</span>'; }
+ else {
+   let html='';
+   echIn.forEach(c=>{ const diff=Math.round((new Date(c.date_echeance)-today)/86400000); html+='<div class="item ech-item ech-in '+(diff<=2?'ech-urgent':'')+'"><span>💰 '+(mapC[String(c.client_id)]||'-')+'<br><span class="small">N° '+(c.numero_cheque||'-')+' | '+c.date_echeance+' | '+(diff===0?'Aujourd\'hui':diff===1?'Demain':'Dans '+diff+' jours')+'</span></span><b>'+fmt(c.montant)+'</b></div>'; });
+   echOut.forEach(c=>{ const diff=Math.round((new Date(c.date_echeance)-today)/86400000); html+='<div class="item ech-item ech-out '+(diff<=2?'ech-urgent':'')+'"><span>💸 '+(mapF[String(c.fournisseur_id)]||'-')+'<br><span class="small">N° '+(c.numero_cheque||'-')+' | '+c.date_echeance+' | '+(diff===0?'Aujourd\'hui':diff===1?'Demain':'Dans '+diff+' jours')+'</span></span><b>'+fmt(c.montant)+'</b></div>'; });
+   box.innerHTML=html;
+ }
 }
 window.onload=()=>{ if(initConn()) chargerTotaux(); }
 </script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

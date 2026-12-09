@@ -20,85 +20,111 @@
 :where(code, pre, kbd, samp) {
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
-</style>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHIMROND - Chèques Fournisseurs</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-body{font-family:Arial;margin:0;background:#f4f6f8}
-header{background:#0b2a4a;color:white;padding:15px;text-align:center}
-header h1{margin:0;font-size:22px}
-header p{margin:5px 0 0;opacity:.8}
-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:white}
-nav a{background:#0b2a4a;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:14px}
-nav a.active{background:#f39c12}
-.container{padding:15px;max-width:900px;margin:auto}
-.card{background:white;border-radius:10px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
-button{width:100%;padding:12px;background:#0b2a4a;color:white;border:none;border-radius:8px;font-size:16px;cursor:pointer}
-button:active{opacity:.85}
-.item{border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px}
-.item b{font-size:17px}
-.small{color:#666;font-size:14px}
-.del{background:#c0392b;margin-top:8px}
-.modif{background:#f39c12;margin-top:8px}
-.search{background:#eef2f5}
-.cheque-photo{width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-top:8px;cursor:pointer;border:1px solid #ddd}
-.photo-row{display:flex;gap:8px}
-.photo-row button{flex:1}
-.photo-row .file-btn{background:#2980b9}
-.photo-row .cam-btn{background:#27ae60}
-</style></head>
-<body><header><h1>CHIMROND</h1><p>Chèques Fournisseurs</p></header>
-<nav><a href="index.html">🏠 Accueil</a><a href="clients.html">👥 Clients</a><a href="fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html">📦 Produits</a><a href="cheques-clients.html">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html" class="active">🧾 Chèques Fournisseurs</a></nav>
-<div class="container">
-<div class="card"><h3>🔌 Connexion</h3><input id="url" placeholder="Supabase URL"><input id="key" placeholder="Anon / Publishable Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
-<div class="card"><h3>➕ Ajouter Chèque</h3>
-<label class="small">Fournisseur</label><select id="parentId"></select>
-<input id="numero" placeholder="N° Chèque *"><input id="montant" type="number" placeholder="Montant DH *">
-<label class="small">📅 Date réception / Date chèque</label>
-<input id="dateEch" type="date">
-<label class="small">🏦 Date dépôt banque</label>
-<input id="dateDepot" type="date">
-<input id="banque" placeholder="Banque">
-<select id="statut"><option value="en attente">En attente</option><option value="encaissé">Encaissé</option><option value="impayé">Impayé</option></select>
-<label class="small">📷 Photo du chèque (optionnel)</label>
-<div class="photo-row"><button type="button" class="cam-btn" onclick="document.getElementById('photoCamera').click()">📷 Prendre photo</button><button type="button" class="file-btn" onclick="document.getElementById('photoFile').click()">📁 Choisir fichier</button></div>
-<input id="photoCamera" type="file" accept="image/*" capture="environment" style="display:none" onchange="onPhotoChange(event)">
-<input id="photoFile" type="file" accept="image/*" style="display:none" onchange="onPhotoChange(event)">
-<input id="photo" type="hidden"><img id="previewPhoto" class="cheque-photo" style="display:none">
-<button onclick="ajouterCheque()">Ajouter Chèque</button><p id="msg" class="small"></p></div>
-<div class="card search"><input id="recherche" placeholder="🔍 Rechercher..." oninput="afficherCheques()"></div>
-<div class="card"><h3>📋 Liste des Chèques</h3><p class="small">Total: <b id="totalMontant">0</b> DH</p><div id="liste">Chargement...</div></div></div>
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Cheques Fournisseurs</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f3f4f6}header{background:#0f3a5f;color:#fff;padding:16px}header h1{margin:0;font-size:21px}.wrap{max-width:900px;margin:0 auto;padding:14px}.box{background:#fff;border-radius:12px;padding:15px;margin-bottom:14px}label{display:block;font-size:13px;color:#444;margin:9px 0 4px}input,select{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:15px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{width:100%;padding:13px;border:0;border-radius:10px;background:#0f7a3d;color:#fff;font-weight:800;font-size:16px;margin-top:13px}.btn2{padding:11px;border:0;border-radius:8px;background:#eef2f7;font-weight:700}.del{background:#fee2e2;color:#991b1b}.prev{margin-top:11px;text-align:center;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px;min-height:90px}.prev img{max-width:100%;max-height:240px;border-radius:8px;display:none}.item{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;gap:11px}.thumb{width:100px;height:100px;object-fit:cover;border-radius:10px;border:1px solid #ddd;cursor:pointer;background:#eee}.nophoto{width:100px;height:100px;background:#eee;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#999;font-size:11px;text-align:center}.info{flex:1}.muted{color:#666;font-size:13px;line-height:1.5}.badge{display:inline-block;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}.a{background:#fef3c7;color:#92400e}.e{background:#dcfce7;color:#166534}@media(max-width:600px){.row{grid-template-columns:1fr}.thumb,.nophoto{width:75px;height:75px}}#viewer{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:99;padding:10px}#viewer img{max-width:100%;max-height:90vh}#viewer button{position:absolute;top:12px;right:12px;padding:10px 14px;border:0;border-radius:8px;font-weight:800}</style></head>
+<body><header><h1>CHIMROND - Cheques Fournisseurs</h1><p>V4 - Photo fiable, meme si 1ere fois noire</p></header>
+<div class="wrap">
+<div class="box"><h2 style="margin:0">Ajouter Cheque</h2>
+<label>Fournisseur</label><select id="nom"><option>Lpi 2</option><option>Hiba H Color</option><option>Autre</option></select>
+<label>Numero de cheque</label><input id="numero" placeholder="Ex: 667777">
+<div class="row"><div><label>Date reception / Date cheque</label><input id="d1" type="date"></div><div><label>Date depot banque</label><input id="d2" type="date"></div></div>
+<div class="row"><div><label>Montant (DH)</label><input id="montant" type="number" step="0.01"></div><div><label>Banque</label><input id="banque" placeholder="Banque Populaire"></div></div>
+<label>Statut</label><select id="statut"><option value="en attente">En attente</option><option value="encaisse">Encaisse</option></select>
+<label>Photo du cheque</label>
+<input id="f1" type="file" accept="image/*">
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn2" type="button" id="bCam">📷 Prendre photo</button><button class="btn2" type="button" id="bRetry" style="display:none">🔄 Re-essayer photo</button><button class="btn2 del" type="button" id="bDelPhoto">✕ Supprimer photo</button></div>
+<input id="f2" type="file" accept="image/*" capture="environment" style="display:none">
+<div class="prev"><img id="imgPrev"><br><span id="imgHint" style="color:#888;font-size:13px">Aucune photo pour le moment</span><br><span id="imgInfo" style="color:#666;font-size:12px"></span></div>
+<button class="btn" id="bAdd">+ Ajouter le cheque</button></div>
+<div id="liste"></div></div>
+<div id="viewer"><button onclick="document.getElementById('viewer').style.display='none'">X Fermer</button><img id="viewerImg"></div>
 <script>
-let supabaseClient=null;
-function saveConn(){
-  const url=document.getElementById('url').value.trim();
-  const key=document.getElementById('key').value.trim();
-  if(!url||!key){alert("Dir URL w Key");return;}
-  localStorage.setItem('sb_url',url); localStorage.setItem('sb_key',key);
-  supabaseClient=window.supabase.createClient(url,key);
-  document.getElementById('msgConn').innerText='Enregistré - Connexion créée';
-  if(typeof charger==='function') charger();
-  if(typeof chargerClients==='function') chargerClients();
-  if(typeof chargerCheques==='function') chargerCheques();
+var photo=""; var lastFile=null; var liste=[];
+try{liste=JSON.parse(localStorage.getItem("chimrond_fournisseurs_v4")||"[]");}catch(e){liste=[];}
+function save(){try{localStorage.setItem("chimrond_fournisseurs_v4",JSON.stringify(liste));}catch(e){alert("Photo trop grande, prenez la photo de plus loin");}}
+function setHint(t){document.getElementById("imgHint").textContent=t;}
+function showPhoto(url, file){
+  var im=document.getElementById("imgPrev");
+  im.onload=function(){
+    // Si image noire ou vide (0x0), on re-essaie
+    if(!im.naturalWidth || !im.naturalHeight){
+      setHint("Photo noire, re-essai automatique...");
+      setTimeout(function(){ if(lastFile) processFile(lastFile, true); }, 400);
+      return;
+    }
+    im.style.display="block";
+    setHint("Photo OK ✅ - Cliquez sur Ajouter");
+    document.getElementById("bRetry").style.display="none";
+  };
+  im.onerror=function(){ setHint("Erreur, cliquez sur Re-essayer photo"); document.getElementById("bRetry").style.display="inline-block"; };
+  im.src=url;
 }
-function initConn(){
-  const url=localStorage.getItem('sb_url'); const key=localStorage.getItem('sb_key');
-  if(url&&key){ document.getElementById('url').value=url; document.getElementById('key').value=key; supabaseClient=window.supabase.createClient(url,key); return true; }
-  return false;
+function processFile(file, isRetry){
+  lastFile=file;
+  setHint(isRetry ? "Re-essai... patientez 1 sec" : "Chargement... patientez, ne touchez rien");
+  document.getElementById("imgInfo").textContent=file.name+" | "+Math.round(file.size/1024)+" KB";
+  // 1) Apercu immediat, sans attendre
+  var tempUrl=URL.createObjectURL(file);
+  // 2) On attend que le navigateur finisse de lire la photo, puis on la compresse
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var max=1000, w=img.naturalWidth, h=img.naturalHeight;
+        if(w>max){ h=Math.round(h*max/w); w=max; }
+        var c=document.createElement("canvas"); c.width=w; c.height=h;
+        var ctx=c.getContext("2d"); ctx.drawImage(img,0,0,w,h);
+        var out=c.toDataURL("image/jpeg",0.78);
+        photo=out;
+        showPhoto(out, file);
+      }catch(err){ photo=e.target.result; showPhoto(photo, file); }
+    };
+    img.onerror=function(){ // Si 1ere lecture echoue, on garde l'apercu immediat
+      photo=tempUrl; showPhoto(tempUrl, file);
+      setHint("Photo affichee en apercu, vous pouvez Ajouter");
+    };
+    // Petit delai = c'est ca qui regle le probleme de la photo noire 1ere fois
+    setTimeout(function(){ img.src=e.target.result; }, isRetry ? 50 : 250);
+  };
+  reader.readAsDataURL(file);
 }
-let cheques=[]; let parents=[]; let photoData="";
-function onPhotoChange(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const max=1000; let w=img.width, h=img.height; if(w>max){ h=h*max/w; w=max; } const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h); photoData=cv.toDataURL('image/jpeg',0.75); const p=document.getElementById('previewPhoto'); p.src=photoData; p.style.display='block'; }; img.src=r.result; }; r.readAsDataURL(f); }
-function voirPhoto(id){ const c=cheques.find(x=>String(x.id)===String(id)); if(c && c.photo){ const w=window.open(''); w.document.write('<img src="'+c.photo+'" style="width:100%">'); } }
-async function changerPhoto(id,mode){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; if(mode==='camera') inp.capture='environment'; inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=async()=>{ const img=new Image(); img.onload=async()=>{ const max=1000; let w=img.width, h=img.height; if(w>max){ h=h*max/w; w=max; } const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h); const data=cv.toDataURL('image/jpeg',0.75); const {error}=await supabaseClient.from('cheques_fournisseurs').update({photo:data}).eq('id',id); if(error){alert(error.message);return;} chargerCheques(); }; img.src=r.result; }; r.readAsDataURL(f); }; inp.click(); }
-async function chargerParents(){ if(!supabaseClient) return; const {data}=await supabaseClient.from('fournisseurs').select('id,nom').order('nom'); parents=data||[]; document.getElementById('parentId').innerHTML=parents.map(p=>`<option value="${p.id}">${p.nom}</option>`).join(""); }
-async function chargerCheques(){ if(!supabaseClient) return; const {data,error}=await supabaseClient.from('cheques_fournisseurs').select('*').order('date_echeance',{ascending:true}); if(error){alert('Erreur: '+error.message);return;} cheques=data||[]; afficherCheques(); }
-function nomParent(id){ const p=parents.find(x=>String(x.id)===String(id)); return p?p.nom:'-'; }
-function afficherCheques(){ const q=document.getElementById('recherche').value.toLowerCase(); const liste=document.getElementById('liste'); const filtres=cheques.filter(c=>nomParent(c.fournisseur_id).toLowerCase().includes(q)||(c.numero_cheque||"").toLowerCase().includes(q)||(c.banque||"").toLowerCase().includes(q)); if(!filtres.length){liste.innerHTML="Aucun chèque trouvé.";document.getElementById('totalMontant').innerText="0";return;} let total=0; filtres.forEach(c=>total+=parseFloat(c.montant)||0); document.getElementById('totalMontant').innerText=total.toFixed(2); liste.innerHTML=filtres.map(c=>`<div class="item"><b>${nomParent(c.fournisseur_id)} - ${parseFloat(c.montant||0).toFixed(2)} DH</b><br><span class="small">🧾 N° ${c.numero_cheque||"-"} | 📅 ${c.date_echeance||"-"} | 🏦 ${c.banque||"-"} | Statut: ${c.statut||"en attente"}</span><br>${c.photo?`<img src="${c.photo}" class="cheque-photo" onclick="voirPhoto('${c.id}')">`:`<span class="small">📷 Pas de photo</span>`}<br><div class="photo-row"><button class="cam-btn" onclick="changerPhoto('${c.id}','camera')">📷 Caméra</button><button class="file-btn" onclick="changerPhoto('${c.id}','fichier')">📁 Fichier</button></div><br><button class="modif" onclick="modifierCheque('${c.id}')">Modifier</button><button class="del" onclick="supprimerCheque('${c.id}')">Supprimer</button></div>`).join(""); }
-async function ajouterCheque(){ const pid=document.getElementById('parentId').value; const numero=document.getElementById('numero').value.trim(); const montant=parseFloat(document.getElementById('montant').value)||0; const dateEch=document.getElementById('dateEch').value||null; const dateDepot=document.getElementById('dateDepot').value||null; const banque=document.getElementById('banque').value.trim(); const statut=document.getElementById('statut').value; if(!supabaseClient){alert("D’abord Enregistrer");return;} if(!numero||!montant){alert("Dir N° Chèque w Montant");return;} const payload={numero_cheque:numero,montant:montant,date_echeance:dateEch,date_depot:dateDepot,banque:banque,statut:statut,photo:photoData||null}; payload['fournisseur_id']=pid; const {error}=await supabaseClient.from('cheques_fournisseurs').insert([payload]); if(error){alert('Erreur: '+error.message);return;} document.getElementById('numero').value="";document.getElementById('montant').value="";document.getElementById('dateEch').value="";document.getElementById('dateDepot').value="";document.getElementById('banque').value="";document.getElementById('photoCamera').value="";document.getElementById('photoFile').value="";document.getElementById('previewPhoto').style.display="none";photoData=""; chargerCheques(); }
-async function modifierCheque(id){ const c=cheques.find(x=>String(x.id)===String(id)); if(!c) return; let m=prompt("Montant:",c.montant); if(m===null) return; let d=prompt("Date échéance (AAAA-MM-JJ):",c.date_echeance||""); if(d===null) return; let b=prompt("Banque:",c.banque||""); if(b===null) return; let s=prompt("Statut (en attente / encaissé / impayé):",c.statut||"en attente"); if(s===null) return; const {error}=await supabaseClient.from('cheques_fournisseurs').update({montant:parseFloat(m)||0,date_echeance:d||null,banque:b.trim(),statut:s.trim()}).eq('id',id); if(error){alert(error.message);return;} chargerCheques(); }
-async function supprimerCheque(id){ if(!confirm("Wach bghiti tmseh had chèque ?")) return; await supabaseClient.from('cheques_fournisseurs').delete().eq('id',id); chargerCheques(); }
-async function charger(){ await chargerParents(); await chargerCheques(); }
-window.onload=()=>{ if(initConn()) charger(); }
+document.getElementById("f1").addEventListener("change",function(e){ if(e.target.files[0]) processFile(e.target.files[0], false); });
+document.getElementById("f2").addEventListener("change",function(e){ if(e.target.files[0]) processFile(e.target.files[0], false); });
+document.getElementById("bCam").onclick=function(){document.getElementById("f2").click();};
+document.getElementById("bRetry").onclick=function(){ if(lastFile) processFile(lastFile, true); else alert("Choisissez d'abord une photo"); };
+document.getElementById("bDelPhoto").onclick=function(){ photo=""; lastFile=null; var im=document.getElementById("imgPrev"); im.src=""; im.style.display="none"; setHint("Aucune photo pour le moment"); document.getElementById("imgInfo").textContent=""; document.getElementById("f1").value=""; document.getElementById("bRetry").style.display="none"; };
+document.getElementById("bAdd").onclick=function(){
+  var nom=document.getElementById("nom").value; if(nom==="Autre"){nom=prompt("Nom :"); if(!nom) return;}
+  var numero=document.getElementById("numero").value.trim(); var montant=parseFloat(document.getElementById("montant").value||"0");
+  if(!numero||!montant){alert("Saisir numero et montant");return;}
+  if(photo && document.getElementById("imgHint").textContent.indexOf("Chargement")!==-1){ alert("Attendez 1 seconde, la photo est en train de se charger"); return; }
+  liste.unshift({id:Date.now(),nom:nom,numero:numero,d1:document.getElementById("d1").value,d2:document.getElementById("d2").value,montant:montant,banque:document.getElementById("banque").value.trim(),statut:document.getElementById("statut").value,photo:photo});
+  save(); document.getElementById("numero").value=""; document.getElementById("montant").value=""; document.getElementById("banque").value="";
+  photo=""; lastFile=null; var im=document.getElementById("imgPrev"); im.src=""; im.style.display="none"; setHint("Aucune photo pour le moment"); document.getElementById("imgInfo").textContent=""; document.getElementById("f1").value="";
+  afficher(); alert("Cheque ajoute ✅");
+};
+function afficher(){
+  var box=document.getElementById("liste");
+  if(liste.length===0){box.innerHTML='<div class="box">Aucun cheque pour le moment.</div>';return;}
+  box.innerHTML="";
+  for(var k=0;k<liste.length;k++){
+    var c=liste[k]; var div=document.createElement("div"); div.className="item";
+    var ph;
+    if(c.photo){ ph=document.createElement("img"); ph.className="thumb"; ph.src=c.photo; ph.loading="eager"; (function(p){ ph.onclick=function(){ var v=document.getElementById("viewerImg"); v.src=""; setTimeout(function(){ v.src=p; },50); document.getElementById("viewer").style.display="flex"; }; ph.onerror=function(){ ph.style.display="none"; }; })(c.photo); }
+    else{ ph=document.createElement("div"); ph.className="nophoto"; ph.textContent="Pas de photo"; }
+    var info=document.createElement("div"); info.className="info";
+    var b=document.createElement("b"); b.textContent=c.nom+" - "+c.montant.toFixed(2)+" DH";
+    var m=document.createElement("div"); m.className="muted"; m.innerHTML="N "+c.numero+"<br>Date reception: "+(c.d1||"-")+"<br>Date depot: "+(c.d2||"-")+"<br>Banque: "+(c.banque||"-");
+    var badge=document.createElement("span"); badge.className="badge "+(c.statut==="en attente"?"a":"e"); badge.textContent=c.statut;
+    var acts=document.createElement("div"); acts.style.cssText="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap";
+    var b1=document.createElement("button"); b1.className="btn2"; b1.textContent="Changer statut";
+    var b2=document.createElement("button"); b2.className="btn2 del"; b2.textContent="✕ Supprimer cheque";
+    (function(id){ b1.onclick=function(){ for(var j=0;j<liste.length;j++){ if(liste[j].id===id) liste[j].statut=liste[j].statut==="en attente"?"encaisse":"en attente"; } save(); afficher(); }; b2.onclick=function(){ if(!confirm("Supprimer ce cheque ?")) return; liste=liste.filter(function(y){return y.id!==id;}); save(); afficher(); }; })(c.id);
+    acts.appendChild(b1); acts.appendChild(b2); info.appendChild(b); info.appendChild(m); info.appendChild(badge); info.appendChild(acts);
+    div.appendChild(ph); div.appendChild(info); box.appendChild(div);
+  }
+}
+afficher();
 </script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

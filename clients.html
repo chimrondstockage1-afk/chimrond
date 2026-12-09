@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="fr"><head><style>
+<!DOCTYPE html>
+<html lang="fr"><head><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -19,68 +20,60 @@
 :where(code, pre, kbd, samp) {
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
-</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CHIMROND - Chèques Clients</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
-body{font-family:Arial;margin:0;background:#f4f6f8}
-header{background:#0b2a4a;color:white;padding:15px;text-align:center}
-header h1{margin:0;font-size:22px}
-header p{margin:5px 0 0;opacity:.8}
-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:white}
-nav a{background:#0b2a4a;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:14px}
-nav a.active{background:#f39c12}
-.container{padding:15px;max-width:900px;margin:auto}
-.card{background:white;border-radius:10px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
-button{width:100%;padding:12px;background:#0b2a4a;color:white;border:none;border-radius:8px;font-size:16px;cursor:pointer}
-button:active{opacity:.85}
-.item{border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px}
-.item b{font-size:17px}
-.small{color:#666;font-size:14px}
-.del{background:#c0392b;margin-top:8px}
-.modif{background:#f39c12;margin-top:8px}
-.search{background:#eef2f5}
-.menu-btn{display:block;background:#0b2a4a;color:white;text-decoration:none;text-align:center;padding:16px;border-radius:10px;margin-bottom:10px;font-size:18px}
-.menu-btn span{opacity:.8;font-size:14px;display:block;margin-top:4px}
-.cheque-photo{width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-top:8px;cursor:pointer;border:1px solid #ddd}
-.photo-btn{background:#27ae60;margin-top:8px}
-</style></head>
-<body><header><h1>CHIMROND</h1><p>Chèques Clients</p></header><nav><a href="index.html">🏠 Accueil</a><a href="clients.html">👥 Clients</a><a href="fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html">📦 Produits</a><a href="cheques-clients.html" class="active">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html">🧾 Chèques Fournisseurs</a></nav>
-<div class="container"><div class="card"><h3>🔌 Connexion</h3><input id="url" placeholder="Supabase URL"><input id="key" placeholder="Anon / Publishable Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
-<div class="card"><h3>➕ Ajouter Chèque</h3>
-<label class="small">Client</label><select id="parentId"></select>
-<input id="numero" placeholder="N° Chèque *"><input id="montant" type="number" placeholder="Montant DH *"><input id="dateEch" type="date"><input id="banque" placeholder="Banque"><select id="statut"><option value="en attente">En attente</option><option value="encaissé">Encaissé</option><option value="impayé">Impayé</option></select><label class="small">📷 Photo du chèque - Caméra ou Fichier (optionnel)</label><input id="photo" type="file" accept="image/*" onchange="onPhotoChange(event)"><img id="previewPhoto" class="cheque-photo" style="display:none">
-<button onclick="ajouterCheque()">Ajouter Chèque</button><p id="msg" class="small"></p></div>
-<div class="card search"><input id="recherche" placeholder="🔍 Rechercher..." oninput="afficherCheques()"></div>
-<div class="card"><h3>📋 Liste des Chèques</h3><p class="small">Total: <b id="totalMontant">0</b> DH</p><div id="liste">Chargement...</div></div></div>
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Clients</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f3f4f6}header{background:#0f3a5f;color:#fff;padding:16px}header h1{margin:0;font-size:21px}header p{margin:4px 0 0;opacity:.85;font-size:13px}.wrap{max-width:900px;margin:0 auto;padding:14px}.top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.top div{background:#fff;border-radius:12px;padding:12px}.top b{font-size:20px;display:block}.box{background:#fff;border-radius:12px;padding:15px;margin-bottom:14px}label{display:block;font-size:13px;color:#444;margin:9px 0 4px}input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:15px}textarea{height:60px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{width:100%;padding:13px;border:0;border-radius:10px;background:#0f7a3d;color:#fff;font-weight:800;font-size:16px;margin-top:13px;cursor:pointer}.btn2{padding:10px 12px;border:0;border-radius:8px;background:#eef2f7;font-weight:700;cursor:pointer}.wa{background:#25D366;color:#fff}.del{background:#fee2e2;color:#991b1b}.edit{background:#dbeafe;color:#1e40af}.item{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px}.item b{font-size:17px}.muted{color:#666;font-size:13px;line-height:1.6;margin-top:4px}.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.search{margin-bottom:14px}@media(max-width:600px){.top{grid-template-columns:1fr}.row{grid-template-columns:1fr}}</style></head>
+<body><header><h1>CHIMROND - Clients</h1><p>Gestion des Clients</p></header>
+<div class="wrap">
+<div class="top"><div><small>Nombre total</small><b id="tNb">0</b></div><div><small>Recherche</small><b style="font-size:14px;color:#666" id="tFiltre">Tous affiches</b></div></div>
+<div class="box"><h2 style="margin:0" id="formTitle">Ajouter Client</h2>
+<label>Nom *</label><input id="nom" placeholder="Ex: Lpi 2">
+<div class="row"><div><label>Telephone / WhatsApp *</label><input id="tel" placeholder="Ex: 0661122334" inputmode="tel"></div><div><label>Ville</label><input id="ville" placeholder="Ex: Taza"></div></div>
+<label>Adresse</label><textarea id="adresse" placeholder="Adresse complete"></textarea>
+<label>Note</label><input id="note" placeholder="Ex: Client regulier">
+<button class="btn" id="bAdd">+ Ajouter</button>
+<button class="btn2" id="bCancel" style="width:100%;margin-top:8px;display:none">Annuler modification</button>
+</div>
+<div class="box search"><label>Rechercher</label><input id="q" placeholder="Rechercher par nom, telephone, ville..."></div>
+<div id="liste"></div></div>
 <script>
-let supabaseClient=null;
-function saveConn(){
-  const url=document.getElementById('url').value.trim();
-  const key=document.getElementById('key').value.trim();
-  if(!url||!key){alert("Dir URL w Key");return;}
-  localStorage.setItem('sb_url',url); localStorage.setItem('sb_key',key);
-  supabaseClient=window.supabase.createClient(url,key);
-  document.getElementById('msgConn').innerText='Enregistré - Connexion créée';
-  if(typeof charger==='function') charger();
-  if(typeof chargerClients==='function') chargerClients();
-  if(typeof chargerCheques==='function') chargerCheques();
+var KEY="chimrond_clients_list";
+var liste=[]; try{liste=JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){liste=[];}
+var editId=null;
+function cleanTel(t){ t=(t||"").replace(/[^0-9+]/g,""); if(t.startsWith("0")) t="212"+t.slice(1); if(t.startsWith("+")) t=t.slice(1); return t; }
+function save(){ localStorage.setItem(KEY, JSON.stringify(liste)); }
+function resetForm(){ document.getElementById("nom").value=""; document.getElementById("tel").value=""; document.getElementById("ville").value=""; document.getElementById("adresse").value=""; document.getElementById("note").value=""; editId=null; document.getElementById("formTitle").textContent="Ajouter Client"; document.getElementById("bAdd").textContent="+ Ajouter"; document.getElementById("bCancel").style.display="none"; }
+document.getElementById("bCancel").onclick=function(){ resetForm(); };
+document.getElementById("bAdd").onclick=function(){
+  var nom=document.getElementById("nom").value.trim();
+  var tel=document.getElementById("tel").value.trim();
+  if(!nom || !tel){ alert("Saisir nom et telephone"); return; }
+  var obj={ id: editId || Date.now(), nom:nom, tel:tel, ville:document.getElementById("ville").value.trim(), adresse:document.getElementById("adresse").value.trim(), note:document.getElementById("note").value.trim() };
+  if(editId){ for(var i=0;i<liste.length;i++){ if(liste[i].id===editId) liste[i]=obj; } alert("Modifie ✅"); }
+  else{ liste.unshift(obj); alert("Ajoute ✅"); }
+  save(); resetForm(); afficher();
+};
+function afficher(){
+  var q=(document.getElementById("q").value||"").toLowerCase();
+  var fil=liste.filter(function(x){ return (x.nom+" "+x.tel+" "+(x.ville||"")+" "+(x.adresse||"")).toLowerCase().indexOf(q)!==-1; });
+  document.getElementById("tNb").textContent=liste.length;
+  document.getElementById("tFiltre").textContent= q ? fil.length+" resultat(s)" : "Tous affiches";
+  var box=document.getElementById("liste");
+  if(fil.length===0){ box.innerHTML='<div class="box">Aucun '+ "client" +' pour le moment.</div>'; return; }
+  box.innerHTML="";
+  for(var k=0;k<fil.length;k++){
+    var c=fil[k]; var div=document.createElement("div"); div.className="item";
+    var b=document.createElement("b"); b.textContent=c.nom;
+    var m=document.createElement("div"); m.className="muted"; m.innerHTML="📞 "+c.tel+"<br>📍 "+(c.adresse||"-")+(c.ville ? " - "+c.ville : "")+"<br>📝 "+(c.note||"-");
+    var acts=document.createElement("div"); acts.className="acts";
+    var wa=document.createElement("button"); wa.className="btn2 wa"; wa.textContent="💬 WhatsApp";
+    var ed=document.createElement("button"); ed.className="btn2 edit"; ed.textContent="✏️ Modifier";
+    var de=document.createElement("button"); de.className="btn2 del"; de.textContent="✕ Supprimer";
+    (function(x){ wa.onclick=function(){ window.open("https://wa.me/"+cleanTel(x.tel),"_blank"); }; ed.onclick=function(){ editId=x.id; document.getElementById("nom").value=x.nom; document.getElementById("tel").value=x.tel; document.getElementById("ville").value=x.ville||""; document.getElementById("adresse").value=x.adresse||""; document.getElementById("note").value=x.note||""; document.getElementById("formTitle").textContent="Modifier "+x.nom; document.getElementById("bAdd").textContent="💾 Enregistrer"; document.getElementById("bCancel").style.display="block"; window.scrollTo({top:0,behavior:"smooth"}); }; de.onclick=function(){ if(!confirm("Supprimer "+x.nom+" ?")) return; liste=liste.filter(function(y){return y.id!==x.id;}); save(); afficher(); }; })(c);
+    acts.appendChild(wa); acts.appendChild(ed); acts.appendChild(de);
+    div.appendChild(b); div.appendChild(m); div.appendChild(acts); box.appendChild(div);
+  }
 }
-function initConn(){
-  const url=localStorage.getItem('sb_url'); const key=localStorage.getItem('sb_key');
-  if(url&&key){ document.getElementById('url').value=url; document.getElementById('key').value=key; supabaseClient=window.supabase.createClient(url,key); return true; }
-  return false;
-}
-
-let cheques=[]; let parents=[]; let photoData="";
-function onPhotoChange(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const max=1000; let w=img.width, h=img.height; if(w>max){ h=h*max/w; w=max; } const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h); photoData=cv.toDataURL('image/jpeg',0.75); const p=document.getElementById('previewPhoto'); p.src=photoData; p.style.display='block'; }; img.src=r.result; }; r.readAsDataURL(f); }
-function voirPhoto(id){ const c=cheques.find(x=>String(x.id)===String(id)); if(c && c.photo){ const w=window.open(''); w.document.write('<img src="'+c.photo+'" style="width:100%">'); } }
-async function changerPhoto(id){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';  inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=async()=>{ const img=new Image(); img.onload=async()=>{ const max=1000; let w=img.width, h=img.height; if(w>max){ h=h*max/w; w=max; } const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h); const data=cv.toDataURL('image/jpeg',0.75); const {error}=await supabaseClient.from('cheques_clients').update({photo:data}).eq('id',id); if(error){alert(error.message);return;} chargerCheques(); }; img.src=r.result; }; r.readAsDataURL(f); }; inp.click(); }
-async function chargerParents(){ if(!supabaseClient) return; const {data}=await supabaseClient.from('clients').select('id,nom').order('nom'); parents=data||[]; document.getElementById('parentId').innerHTML=parents.map(p=>`<option value="${p.id}">${p.nom}</option>`).join(""); }
-async function chargerCheques(){ if(!supabaseClient) return; const {data,error}=await supabaseClient.from('cheques_clients').select('*').order('date_echeance',{ascending:true}); if(error){alert('Erreur: '+error.message);return;} cheques=data||[]; afficherCheques(); }
-function nomParent(id){ const p=parents.find(x=>String(x.id)===String(id)); return p?p.nom:'-'; }
-function afficherCheques(){ const q=document.getElementById('recherche').value.toLowerCase(); const liste=document.getElementById('liste'); const filtres=cheques.filter(c=>nomParent(c.client_id).toLowerCase().includes(q)||(c.numero_cheque||"").toLowerCase().includes(q)||(c.banque||"").toLowerCase().includes(q)); if(!filtres.length){liste.innerHTML="Aucun chèque trouvé.";document.getElementById('totalMontant').innerText="0";return;} let total=0; filtres.forEach(c=>total+=parseFloat(c.montant)||0); document.getElementById('totalMontant').innerText=total.toFixed(2); liste.innerHTML=filtres.map(c=>`<div class="item"><b>${nomParent(c.client_id)} - ${parseFloat(c.montant||0).toFixed(2)} DH</b><br><span class="small">🧾 N° ${c.numero_cheque||"-"} | 📅 ${c.date_echeance||"-"} | 🏦 ${c.banque||"-"} | Statut: ${c.statut||"en attente"}</span><br>${c.photo?`<img src="${c.photo}" class="cheque-photo" onclick="voirPhoto('${c.id}')">`:`<span class="small">📷 Pas de photo</span>`}<br><button class="photo-btn" onclick="changerPhoto('${c.id}')">📷 Photo</button><br><button class="modif" onclick="modifierCheque('${c.id}')">Modifier</button><button class="del" onclick="supprimerCheque('${c.id}')">Supprimer</button></div>`).join(""); }
-async function ajouterCheque(){ const pid=document.getElementById('parentId').value; const numero=document.getElementById('numero').value.trim(); const montant=parseFloat(document.getElementById('montant').value)||0; const dateEch=document.getElementById('dateEch').value||null; const banque=document.getElementById('banque').value.trim(); const statut=document.getElementById('statut').value; if(!supabaseClient){alert("D’abord Enregistrer");return;} if(!numero||!montant){alert("Dir N° Chèque w Montant");return;} const payload={numero_cheque:numero,montant:montant,date_echeance:dateEch,banque:banque,statut:statut,photo:photoData||null}; payload['client_id']=pid; const {error}=await supabaseClient.from('cheques_clients').insert([payload]); if(error){alert('Erreur: '+error.message);return;} document.getElementById('numero').value="";document.getElementById('montant').value="";document.getElementById('banque').value="";document.getElementById('photo').value="";document.getElementById('previewPhoto').style.display="none";photoData=""; chargerCheques(); }
-async function modifierCheque(id){ const c=cheques.find(x=>String(x.id)===String(id)); if(!c) return; let m=prompt("Montant:",c.montant); if(m===null) return; let d=prompt("Date échéance (AAAA-MM-JJ):",c.date_echeance||""); if(d===null) return; let b=prompt("Banque:",c.banque||""); if(b===null) return; let s=prompt("Statut (en attente / encaissé / impayé):",c.statut||"en attente"); if(s===null) return; const {error}=await supabaseClient.from('cheques_clients').update({montant:parseFloat(m)||0,date_echeance:d||null,banque:b.trim(),statut:s.trim()}).eq('id',id); if(error){alert(error.message);return;} chargerCheques(); }
-async function supprimerCheque(id){ if(!confirm("Wach bghiti tmseh had chèque ?")) return; await supabaseClient.from('cheques_clients').delete().eq('id',id); chargerCheques(); }
-async function charger(){ await chargerParents(); await chargerCheques(); }
-window.onload=()=>{ if(initConn()) charger(); }
+document.getElementById("q").addEventListener("input", afficher);
+afficher();
 </script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

@@ -23,7 +23,7 @@ button:active{opacity:.85}
 .search{background:#eef2f5}
 </style></head>
 <body><header><h1>CHIMROND</h1><p>Gestion des Produits / Stockage</p></header><nav><a href="index.html">🏠 Accueil</a><a href="clients.html">👥 Clients</a><a href="fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html" class="active">📦 Produits</a><a href="cheques-clients.html">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html">🧾 Chèques Fournisseurs</a></nav>
-<div class="container"><div class="card"><h3>🔌 Connexion</h3><input id="url" placeholder="Supabase URL">
+<div class="container"><div class="card"><h3>🔌 Connexion</h3><input id="url" type="password" placeholder="Supabase URL">
 <input id="key" type="password" placeholder="Anon / Publishable Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
 <div class="card"><h3>➕ Ajouter Produit</h3><input id="nom" placeholder="Nom produit *"><input id="qte" type="number" placeholder="Quantité"><button onclick="ajouter()">Ajouter Produit</button><p id="msgAdd" class="small"></p></div>
 <div class="card search"><input id="rechercheProd" placeholder="🔍 Rechercher un produit..." oninput="afficherProduits()"></div>

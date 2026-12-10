@@ -3,9 +3,17 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <style>body{font-family:Arial;margin:0;background:#f4f6f8}header{background:#0b2a4a;color:#fff;padding:15px;text-align:center}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;opacity:.8}nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:#fff}nav a{background:#0b2a4a;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:14px}nav a.active{background:#f39c12}.container{padding:15px;max-width:900px;margin:auto}.card{background:#fff;border-radius:10px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}button{width:100%;padding:12px;background:#0b2a4a;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer}button:active{opacity:.85}button:disabled{opacity:.6}.item{border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px}.item b{font-size:17px}.small{color:#666;font-size:14px}.del{background:#c0392b;margin-top:8px}.modif{background:#f39c12;margin-top:8px}.statut{background:#0f7a3d;margin-top:8px}.imp{background:#6b21a8;margin-top:8px}
-img.photo{width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-top:8px;cursor:pointer}
-img.photo-large{max-height:none;object-fit:contain}
-.btn-small{width:auto;padding:6px 12px;font-size:13px;background:#eef2f5;color:#0b2a4a}.btn-cancel{width:100%;margin-top:8px;background:#eef2f5;color:#333;display:none}
+img.photo{width:150px;height:110px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid #ddd}
+img.photo-large{width:100%;height:auto;max-height:none}
+.cheque-layout{display:flex;gap:12px;align-items:flex-start}
+.cheque-info{flex:1;min-width:0}
+.cheque-photo-box{flex-shrink:0;text-align:center}
+.photo-hint{font-size:11px;color:#888;margin-top:4px}
+.btn-small{width:auto;padding:6px 12px;font-size:13px;background:#eef2f5;color:#0b2a4a}.btn-cancel{width:100%;margin-top:8px;background:#eef2f5;color:#333;display:none}.btn-del-edit{width:100%;margin-top:8px;background:#c0392b;display:none}.btn-del-photo{width:100%;margin-top:8px;background:#e67e22;display:none}
+.form-flex{display:flex;gap:12px;align-items:flex-start}
+.form-photo-box{flex:1;text-align:center}
+.form-btns{flex:1}
+@media(max-width:600px){ .cheque-layout{flex-direction:column} img.photo{width:100%;height:180px} .form-flex{flex-direction:column} }
 @media print{ body *{visibility:hidden} .print-area, .print-area *{visibility:visible} .print-area{position:absolute;left:0;top:0;width:100%} }
 </style></head>
 <body><header><h1>CHIMROND</h1><p>Chèques Fournisseurs</p></header><nav><a href="index.html">🏠 Accueil</a><a href="clients.html">👥 Clients</a><a href="fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html">📦 Produits</a><a href="cheques-clients.html">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html" class="active">🧾 Chèques Fournisseurs</a></nav>
@@ -21,10 +29,13 @@ img.photo-large{max-height:none;object-fit:contain}
 <label>Date échéance</label><input id="dateEch" type="date">
 <label>Date dépôt à la banque</label><input id="dateDepot" type="date">
 <label>Photo chèque</label><input id="photoInput" type="file" accept="image/*" capture="environment">
-<img id="photoPreview" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-top:8px">
-<p id="photoInfo" class="small"></p>
-<button id="btnAjouter" onclick="ajouter()">Ajouter Chèque</button>
+<div class="form-flex">
+<div class="form-photo-box"><img id="photoPreview" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:8px"><p id="photoInfo" class="small"></p></div>
+<div class="form-btns"><button id="btnAjouter" onclick="ajouter()">Ajouter Chèque</button>
+<button id="btnDelPhoto" class="btn-del-photo" onclick="supprimerPhotoSeule()">🖼️ Supprimer la photo seulement</button>
 <button id="btnCancel" class="btn-cancel" onclick="annulerModif()">Annuler modification</button>
+<button id="btnDelEdit" class="btn-del-edit" onclick="supprimerDepuisForm()">🗑️ Supprimer ce chèque</button></div>
+</div>
 <p id="msgAdd" class="small"></p></div>
 <div class="card"><input id="recherche" placeholder="🔍 Rechercher par fournisseur, numéro, banque..." oninput="afficher()"></div>
 <div class="card"><h3>📋 Liste des Chèques</h3><div id="liste">Chargement...</div></div></div>
@@ -58,12 +69,14 @@ document.getElementById('photoInput').addEventListener('change',function(e){ con
 async function charger(){ if(!supabaseClient) return; const {data,error}=await supabaseClient.from('cheques_fournisseurs').select('*').order('date_echeance',{ascending:true}); if(error){ document.getElementById('liste').innerHTML="Erreur: "+error.message; return; } cheques=data||[]; afficher(); }
 function joursRestants(d){ if(!d) return ""; const today=new Date(); today.setHours(0,0,0,0); const ech=new Date(d); ech.setHours(0,0,0,0); const diff=Math.ceil((ech-today)/(1000*60*60*24)); if(diff<0) return "Dépassé de "+Math.abs(diff)+" jour(s)"; if(diff===0) return "Aujourd'hui"; return "Reste "+diff+" jours"; }
 function togglePhoto(el){ el.classList.toggle('photo-large'); }
-function afficher(){ const q=document.getElementById('recherche').value.toLowerCase(); const liste=document.getElementById('liste'); const fil=cheques.filter(c=>((getNomCheque(c)+" "+(c.numero_cheque||"")+" "+(c.banque||"")).toLowerCase().includes(q))); if(!fil.length){liste.innerHTML="Aucun chèque trouvé.";return;} liste.innerHTML=fil.map(c=>`<div class="item print-area"><b>${getNomCheque(c)}</b> - ${Number(c.montant||0).toFixed(2)} DH<br><span class="small">N°: ${c.numero_cheque||'-'} | Banque: ${c.banque||'-'}<br>Date échéance: ${c.date_echeance||'-'} | ${joursRestants(c.date_echeance)}<br>Date dépôt: ${c.date_depot||'-'}<br>Statut: ${c.statut||'En attente'}</span>${c.photo?`<img class="photo" src="${c.photo}" onclick="togglePhoto(this)" title="Cliquer pour agrandir / réduire">`:""}<br><span class="small">👆 Cliquer sur la photo pour agrandir</span><br><button class="statut" onclick="changerStatut('${c.id}','${c.statut||''}')">Changer statut</button><button class="modif" onclick="modifier('${c.id}')">✏️ Modifier</button><button class="imp" onclick="window.print()">🖨️ Imprimer</button><button class="del" onclick="supprimer('${c.id}')">Supprimer</button></div>`).join(""); }
+function afficher(){ const q=document.getElementById('recherche').value.toLowerCase(); const liste=document.getElementById('liste'); const fil=cheques.filter(c=>((getNomCheque(c)+" "+(c.numero_cheque||"")+" "+(c.banque||"")).toLowerCase().includes(q))); if(!fil.length){liste.innerHTML="Aucun chèque trouvé.";return;} liste.innerHTML=fil.map(c=>`<div class="item print-area"><div class="cheque-layout"><div class="cheque-info"><b>${getNomCheque(c)}</b> - ${Number(c.montant||0).toFixed(2)} DH<br><span class="small">N°: ${c.numero_cheque||'-'} | Banque: ${c.banque||'-'}<br>Date échéance: ${c.date_echeance||'-'} | ${joursRestants(c.date_echeance)}<br>Date dépôt: ${c.date_depot||'-'}<br>Statut: ${c.statut||'En attente'}</span><br><button class="statut" onclick="changerStatut('${c.id}','${c.statut||''}')">Changer statut</button><button class="modif" onclick="modifier('${c.id}')">✏️ Modifier</button><button class="imp" onclick="window.print()">🖨️ Imprimer</button><button class="del" onclick="supprimer('${c.id}')">Supprimer</button></div>${c.photo?`<div class="cheque-photo-box"><img class="photo" src="${c.photo}" onclick="togglePhoto(this)" title="Cliquer pour agrandir"><div class="photo-hint">👆 Agrandir</div></div>`:""}</div></div>`).join(""); }
 function resetForm(){
   editId=null; oldPhoto=""; photoData="";
   document.getElementById('formTitle').textContent="➕ Ajouter Chèque Fournisseur";
   document.getElementById('btnAjouter').textContent="Ajouter Chèque";
   document.getElementById('btnCancel').style.display='none';
+  document.getElementById('btnDelEdit').style.display='none';
+  document.getElementById('btnDelPhoto').style.display='none';
   document.getElementById('fourNom').value=""; document.getElementById('montant').value=""; document.getElementById('numero').value=""; document.getElementById('banque').value="Banque Populaire"; document.getElementById('dateEch').value=""; document.getElementById('dateDepot').value=""; document.getElementById('photoInput').value=""; document.getElementById('photoPreview').style.display='none'; document.getElementById('photoInfo').textContent=""; document.getElementById('fourSelect').value="";
 }
 function annulerModif(){ resetForm(); }
@@ -76,7 +89,6 @@ async function ajouter(){
     btn.disabled=true; btn.textContent="En cours...";
     document.getElementById('msgAdd').textContent="Envoi en cours...";
     const selId=document.getElementById('fourSelect').value||null;
-    // إلا بدلنا التصويرة، كنستعملو الجديدة، إلا لا، كنبقاو القديمة
     const photoFinale = photoData || oldPhoto || null;
     const obj={ fournisseur:nom, fournisseur_id:selId, numero_cheque:document.getElementById('numero').value.trim(), banque:document.getElementById('banque').value.trim(), montant:montant, date_echeance:document.getElementById('dateEch').value||null, date_depot:document.getElementById('dateDepot').value||null, photo:photoFinale };
     let res;
@@ -88,13 +100,15 @@ async function ajouter(){
   } catch(err){ alert("Erreur: "+err.message); }
   finally{ btn.disabled=false; btn.textContent= editId ? "💾 Enregistrer modification" : "Ajouter Chèque"; if(!editId) btn.textContent="Ajouter Chèque"; }
 }
-// MODIFIER NOUVEAU - كيعمر الفورم بحال شيك جديد
 function modifier(id){
   const c=cheques.find(x=>String(x.id)===String(id)); if(!c) return;
   editId=c.id; oldPhoto=c.photo||""; photoData="";
   document.getElementById('formTitle').textContent="✏️ Modifier Chèque - "+getNomCheque(c);
   document.getElementById('btnAjouter').textContent="💾 Enregistrer modification";
   document.getElementById('btnCancel').style.display='block';
+  document.getElementById('btnDelEdit').style.display='block';
+  // زر مسح التصويرة كيبان غير إلا كانت كاينة تصويرة
+  document.getElementById('btnDelPhoto').style.display= c.photo ? 'block' : 'none';
   document.getElementById('fourNom').value=getNomCheque(c);
   document.getElementById('fourSelect').value=c.fournisseur_id||"";
   document.getElementById('numero').value=c.numero_cheque||"";
@@ -106,7 +120,26 @@ function modifier(id){
   else{ document.getElementById('photoPreview').style.display='none'; document.getElementById('photoInfo').textContent="Aucune photo - choisissez-en une"; }
   window.scrollTo({top:0, behavior:'smooth'});
 }
+// --- NOUVEAU: مسح التصويرة بوحدها ---
+async function supprimerPhotoSeule(){
+  if(!editId) return;
+  if(!confirm("Supprimer seulement la photo de ce chèque ? Le chèque restera avec son montant et ses dates.")) return;
+  // 1. نمسحو من Supabase
+  const res = await supabaseClient.from('cheques_fournisseurs').update({photo:null}).eq('id', editId);
+  if(res.error){ alert("Erreur: "+res.error.message); return; }
+  // 2. نمسحو من الفورم
+  oldPhoto=""; photoData="";
+  document.getElementById('photoPreview').style.display='none';
+  document.getElementById('photoInput').value="";
+  document.getElementById('photoInfo').textContent="Photo supprimée ✅ - vous pouvez ajouter la vraie photo plus tard";
+  document.getElementById('btnDelPhoto').style.display='none';
+  // 3. نحدثو اللائحة
+  const c = cheques.find(x=>String(x.id)===String(editId)); if(c) c.photo=null;
+  afficher();
+  alert("Photo supprimée ✅ - Le chèque est toujours là");
+}
+async function supprimerDepuisForm(){ if(!editId) return; await supprimer(editId); }
 async function changerStatut(id,statutActuel){ const nouveau = statutActuel==='Encaissé' ? 'En attente' : 'Encaissé'; await supabaseClient.from('cheques_fournisseurs').update({statut:nouveau}).eq('id',id); charger(); }
-async function supprimer(id){ if(!confirm("Supprimer ce chèque ?")) return; await supabaseClient.from('cheques_fournisseurs').delete().eq('id',id); charger(); }
+async function supprimer(id){ if(!confirm("Supprimer ce chèque ?")) return; await supabaseClient.from('cheques_fournisseurs').delete().eq('id',id); if(String(id)===String(editId)) resetForm(); charger(); }
 window.onload=async ()=>{ if(initConn()){ cacherConnexion(); demarrerRealtime(); await chargerFournisseurs(); await charger(); } }
 </script></body></html>

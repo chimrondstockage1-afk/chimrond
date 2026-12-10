@@ -1,5 +1,8 @@
 <!DOCTYPE html><html lang="fr"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CHIMROND - PRODUITS</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CHIMROND - PRODUITS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
 body{font-family:Arial;margin:0;background:#f4f6f8}
 header{background:#0b2a4a;color:white;padding:15px;text-align:center}
 header h1{margin:0;font-size:22px}
@@ -25,20 +28,24 @@ button:active{opacity:.85}
 <div class="card search"><input id="rechercheProd" placeholder="🔍 Rechercher un produit..." oninput="afficherProduits()"></div>
 <div class="card"><h3>📋 Liste des Produits</h3><div id="liste">Chargement...</div></div></div>
 <script>
-let supabaseClient=null;
+let supabaseClient = getSupabase();
 function saveConn(){
   const url=document.getElementById('url').value.trim();
   const key=document.getElementById('key').value.trim();
   if(!url||!key){alert("Dir URL w Key");return;}
-  localStorage.setItem('sb_url',url); localStorage.setItem('sb_key',key);
-  supabaseClient=window.supabase.createClient(url,key);
+  saveSupabaseConn(url,key);
+  supabaseClient=getSupabase();
   document.getElementById('msgConn').innerText='Enregistré - Connexion créée';
+  demarrerRealtime();
   charger();
 }
 function initConn(){
   const url=localStorage.getItem('sb_url'); const key=localStorage.getItem('sb_key');
-  if(url&&key){ document.getElementById('url').value=url; document.getElementById('key').value=key; supabaseClient=window.supabase.createClient(url,key); return true; }
+  if(url&&key){ document.getElementById('url').value=url; document.getElementById('key').value=key; supabaseClient=getSupabase(); return true; }
   return false;
+}
+function demarrerRealtime(){
+  activerRealtime(supabaseClient, 'produits', function(){ charger(); });
 }
 let produits=[];
 async function charger(){ if(!supabaseClient) return; const {data,error}=await supabaseClient.from('produits').select('*').order('id',{ascending:false}); if(error){ document.getElementById('liste').innerHTML="Erreur: "+error.message; return; } produits=data||[]; afficherProduits(); }
@@ -54,7 +61,6 @@ async function ajouter(){
   const qte=parseInt(document.getElementById('qte').value)||0;
   if(!supabaseClient){alert("D’abord Enregistrer");return;}
   if(!nom){alert("Écrivez le nom");return;}
-  // ID كيتزاد تلقائيا من Supabase - ما كنصاوبوهش حنا
   const {error}=await supabaseClient.from('produits').insert([{nom:nom,quantite:qte}]);
   if(error){alert('Erreur: '+error.message);return;}
   document.getElementById('nom').value="";document.getElementById('qte').value=""; charger();
@@ -70,6 +76,6 @@ async function supprimerProduit(id){
   if(!confirm("Wach bghiti tmseh had produit ?")) return;
   await supabaseClient.from('produits').delete().eq('id',id); charger();
 }
-window.onload=()=>{ if(initConn()) charger(); }
+window.onload=()=>{ if(initConn()){ demarrerRealtime(); charger(); } }
 </script>
 </body></html>

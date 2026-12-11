@@ -51,8 +51,9 @@ button{width:100%;padding:11px;background:#0b2a4a;color:#fff;border:none;border-
 <div class="card"><div class="tot"><div><span class="small">En attente</span><b id="tAtt">0 DH</b></div><div><span class="small">Payé</span><b id="tEnc">0 DH</b></div><div><span class="small">Annulé</span><b id="tAnn">0 DH</b></div><div><span class="small">Total (sans Annulé)</span><b id="tTot">0 DH</b></div></div>
 <div class="fil"><button id="fAtt" class="on" onclick="setF('En attente')">⏳ À payer</button><button id="fEnc" onclick="setF('Payé')">✅ Déjà payé</button><button id="fAnn" onclick="setF('Annulé')">🚫 Annulé</button><button id="fTout" onclick="setF('tout')">📋 Tout</button></div>
 <div class="fil"><button id="btnTri" onclick="toggleTri()">🔥 Urgents : OFF</button></div></div>
+<div class="card" style="padding:12px"><button class="btnNew" onclick="openForm()">➕ Nouveau Chèque</button></div>
 <div class="card"><input id="rech" placeholder="🔍 Rechercher..." oninput="show()"><div class="dates"><div><label>Du</label><input id="dateDe" type="date" onchange="show()"></div><div><label>Au</label><input id="dateAu" type="date" onchange="show()"></div></div><button class="btn2 gr" onclick="resetDates()">Effacer les dates</button><p class="small">Recherche par Date échéance</p></div>
-<div class="card"><h3>📋 Liste</h3><div id="liste">Chargement...</div><button class="btnNew" onclick="openForm()">➕ Nouveau Chèque</button></div></div>
+<div class="card"><h3>📋 Liste</h3><div id="liste">Chargement...</div></div></div>
 <div id="photoModal" onclick="closePhoto()"><img id="photoBig" src=""><button onclick="closePhoto()">✕ Fermer</button></div>
 <script>
 var sb=null, cheques=[], fournisseurs=[], photoData="", editId=null, oldPhoto="", filtre="En attente", tri=false;

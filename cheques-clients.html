@@ -41,7 +41,7 @@ flex-direction:column;padding:12px}
 #photoModal button{width:auto;margin-top:12px;background:#c0392b}
 @media(max-width:600px){.lay{flex-direction:column}.box{width:100%}.box img{height:170px}}
 </style></head>
-<body><header><h1>CHIMROND</h1><p>Cheques Clients - v1006.5 Imprimer cheque seul + WhatsApp - SANS date_depot - SANS CDN</p></header>
+<body><header><h1>CHIMROND</h1><p>Cheques Clients - v1006.5 FIX V5 - WhatsApp auto + Imprimer - SANS date_depot - SANS CDN</p></header>
 <nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html" class="active">Cheques Clients</a><a href="cheques-fournisseurs.html">Cheques Fournisseurs</a></nav>
 <div class="c">
 <div class="card" id="connBox"><h3>Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
@@ -181,6 +181,16 @@ function startRT(){
 }
 function nom(c){if(c.client) return c.client; if(c.client_id){var f=clients.find(function(x){return String(x.id)===String(c.client_id)});
  if(f) return f.nom;} return "Sans nom";}
+function telOf(c){
+  var t=c.telephone||c.whatsapp||c.tel||c.phone||c.numero||c.gsm||c.tel_whatsapp||'';
+  if(t) return String(t);
+  if(c.client_id){var f=clients.find(function(x){return String(x.id)===String(c.client_id)});
+    if(f) return String(f.telephone||f.whatsapp||f.tel||f.phone||f.numero||f.gsm||f.tel_whatsapp||'');}
+  if(c.client){var f2=clients.find(function(x){return (x.nom||'').toLowerCase().trim()===(c.client||'').toLowerCase().trim()});
+    if(f2) return String(f2.telephone||f2.whatsapp||f2.tel||f2.phone||f2.numero||f2.gsm||f2.tel_whatsapp||'');}
+  return '';
+}
+function telNorm(t){t=String(t||'').replace(/[^0-9+]/g,''); if(!t) return ''; if(t.charAt(0)==='+') t=t.slice(1); if(t.charAt(0)==='0') t='212'+t.slice(1); return t;}
 function statutOf(c){
   var s=c.statut||'En attente';
   if(s==='Encaisse'||s==='Encaissé'||s==='Payé'||s==='Paye') s='Paye';
@@ -205,7 +215,7 @@ function refreshSyncBar(){var p=getPending(); document.getElementById('syncBar')
 function isTemp(id){return String(id||'').indexOf('TEMP_')===0;}
 function isPendingId(id){var p=getPending(); for(var i=0;i<p.length;i++){if(String(p[i].id)===String(id)||String(p[i].tempId)===String(id)) return true;
 } return false;}
-async function loadF(){if(!sb) return; try{var r=await sb.from('clients').select('id,nom').order('nom'); if(r.error) return;
+async function loadF(){if(!sb) return; try{var r=await sb.from('clients').select('*').order('nom'); if(r.error){ r=await sb.from('clients').select('id,nom').order('nom'); } if(r.error) return;
  clients=r.data||[]; try{localStorage.setItem('chimrond_cli_cache',JSON.stringify(clients));}catch(e){} document.getElementById('cliSelect').innerHTML='<option value="">-- Choisir client --</option>'+clients.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");
 }catch(e){try{var s=localStorage.getItem('chimrond_cli_cache'); if(s){clients=JSON.parse(s); document.getElementById('cliSelect').innerHTML='<option value="">-- Choisir client --</option>'+clients.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");
 }}catch(e2){}}}
@@ -250,7 +260,7 @@ function show(){var q=document.getElementById('rech').value.toLowerCase(), L=doc
 }); if(dDe) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance>=dDe;}); if(dAu) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance<=dAu;
 }); if(filtre!=='tout') fil=fil.filter(function(c){return statutOf(c)===filtre;}); if(tri) fil=fil.slice().sort(function(x,y){return diff(x.date_echeance)-diff(y.date_echeance);
 }); if(!fil.length){L.innerHTML="Aucun cheque.";return;} L.innerHTML=fil.map(function(c){var s=statutOf(c); var pend=isPendingId(c.id)?' <span class="st" style="background:#e67e22">Non envoye</span>':'';
- var ligneNote=(s==="Impaye"&&c.note_impaye)?"<div class=\"note-impaye\">Motif Impaye: "+String(c.note_impaye).replace(/</g,"&lt;")+"</div>":"";var btnRedeport=s==="Impaye"?"<button class=\"btn-redepot\" onclick=\"redepotCheque('"+c.id+"')\">Re-deposer</button>":"";return '<div class="item'+(s==='Annule'?' annule':s==='Impaye'?' impaye':'')+'"><div class="head"><b>'+nom(c)+'</b><div class="head-right">'+badge(c.date_echeance)+statutBadge(s)+pend+'<button class="statut btnStatutUnder" onclick="chgStatut(\''+c.id+'\')">Changer statut</button>'+'</div></div><div class="lay"><div class="info"><b>'+Number(c.montant||0).toFixed(2)+' DH</b><br><span class="small">N: '+(c.numero_cheque||'-')+' | '+(c.banque||'-')+'<br>Echeance: '+(c.date_echeance||'-')+' | '+txtJ(c.date_echeance)+'<br>Depot: '+(c.date_depot||c.date_echeance||'-')+'</span>'+ligneNote+'<div class="act"><button class="modif" onclick="editCh(\''+c.id+'\')">Modifier</button><button class="imp" onclick="printCh(\''+c.id+'\')">Imprimer</button><button class="wa" onclick="whatsappCh(\''+c.id+'\')">WhatsApp</button><button class="del" onclick="delCh(\''+c.id+'\')">Supprimer</button></div>'+btnRedeport+'</div></div>'+(c.photo?'<div class="box"><img src="'+c.photo+'" onclick="openPhoto(\''+c.id+'\')"><div class="small">Agrandir</div></div>':'')+'</div></div>';
+ var ligneNote=(s==="Impaye"&&c.note_impaye)?"<div class=\"note-impaye\">Motif Impaye: "+String(c.note_impaye).replace(/</g,"&lt;")+"</div>":"";var btnRedeport=s==="Impaye"?"<button class=\"btn-redepot\" onclick=\"redepotCheque('"+c.id+"')\">Re-deposer</button>":"";return '<div class="item'+(s==='Annule'?' annule':s==='Impaye'?' impaye':'')+'"><div class="head"><b>'+nom(c)+'</b><div class="head-right">'+badge(c.date_echeance)+statutBadge(s)+pend+'<button class="statut btnStatutUnder" onclick="chgStatut(\''+c.id+'\')">Changer statut</button>'+'</div></div><div class="lay"><div class="info"><b>'+Number(c.montant||0).toFixed(2)+' DH</b><br><span class="small">N: '+(c.numero_cheque||'-')+' | '+(c.banque||'-')+'<br>Echeance: '+(c.date_echeance||'-')+' | '+txtJ(c.date_echeance)+'<br>Depot: '+(c.date_depot||c.date_echeance||'-')+'<br>WhatsApp: '+(telOf(c)||'-')+'</span>'+ligneNote+'<div class="act"><button class="modif" onclick="editCh(\''+c.id+'\')">Modifier</button><button class="imp" onclick="printCh(\''+c.id+'\')">Imprimer</button><button class="wa" onclick="whatsappCh(\''+c.id+'\')">WhatsApp</button><button class="del" onclick="delCh(\''+c.id+'\')">Supprimer</button></div>'+btnRedeport+'</div></div>'+(c.photo?'<div class="box"><img src="'+c.photo+'" onclick="openPhoto(\''+c.id+'\')"><div class="small">Agrandir</div></div>':'')+'</div></div>';
 }).join("");}
 function openForm(){resetForm(); document.getElementById('formCard').style.display='block'; window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -310,10 +320,10 @@ async function delFromForm(){if(editId) delCh(editId);}
 function _escHtml(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function printCh(id){
   var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
-  var w=window.open('','_blank'); if(!w){alert('Autorise les fenetres pop-up');return;}
-  w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque - '+_escHtml(nom(c))+'</title><style>body{font-family:Arial;padding:24px}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;max-width:480px}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.b{font-weight:bold}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}@media print{button{display:none}}</style></head><body>'
+  var htmlDoc='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque - '+_escHtml(nom(c))+'</title><style>@page{size:A4;margin:12mm}body{font-family:Arial;padding:0;margin:0}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;width:100%;max-width:100%;box-sizing:border-box}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}.box img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}@media print{button{display:none!important}.box{border:2px solid #000}}</style></head><body>'
     +'<div class="box"><h2>CHIMROND</h2><p class="small">Cheque Client</p>'
     +'<div class="row"><span>Client</span><b>'+_escHtml(nom(c))+'</b></div>'
+    +'<div class="row"><span>WhatsApp</span><b>'+_escHtml(telOf(c)||'-')+'</b></div>'
     +'<div class="row"><span>Numero</span><b>'+_escHtml(c.numero_cheque||'-')+'</b></div>'
     +'<div class="row"><span>Banque</span><b>'+_escHtml(c.banque||'-')+'</b></div>'
     +'<div class="row"><span>Echeance</span><b>'+_escHtml(c.date_echeance||'-')+'</b></div>'
@@ -322,10 +332,13 @@ function printCh(id){
     +(statutOf(c)==='Impaye'&&c.note_impaye?'<div class="row"><span>Motif Impaye</span><b>'+_escHtml(c.note_impaye)+'</b></div>':'')
     +'<div class="tot">'+Number(c.montant||0).toFixed(2)+' DH</div>'
     +'<p class="small">Imprime le '+_todayStr()+'</p>'
-    +(c.photo?'<img src="'+c.photo+'" style="width:100%;border-radius:8px;margin-top:10px">':'')
+    +(c.photo?'<img src="'+c.photo+'">':'')
     +'<br><button onclick="window.print()" style="width:100%;padding:12px;background:#0b2a4a;color:#fff;border:none;border-radius:8px;margin-top:12px">Imprimer</button></div>'
-    +'</body></html>');
-  w.document.close();
+    +'</body></html>';
+  var w=null; try{w=window.open('','_blank');}catch(e){w=null;}
+  if(w){ w.document.write(htmlDoc); w.document.close(); w.focus(); setTimeout(function(){try{w.print();}catch(e){}},400); return; }
+  var fr=document.getElementById('printFrame'); if(!fr){fr=document.createElement('iframe'); fr.id='printFrame'; fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;'; document.body.appendChild(fr);}
+  var d=fr.contentDocument||fr.contentWindow.document; d.open(); d.write(htmlDoc); d.close(); setTimeout(function(){try{fr.contentWindow.focus(); fr.contentWindow.print();}catch(e){alert('Impression bloquee - autorise les pop-up');}},400);
 }
 function whatsappCh(id){
   var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
@@ -333,10 +346,9 @@ function whatsappCh(id){
   var msg = s==='Impaye'
     ? 'Bonjour '+nom(c)+',\nVotre cheque N: '+(c.numero_cheque||'-')+' de '+Number(c.montant||0).toFixed(2)+' DH est revenu Impaye ('+(c.note_impaye||'sans provision')+').\nMerci de nous contacter pour le re-depot.\nCHIMROND'
     : 'Bonjour '+nom(c)+',\nRappel : votre cheque N: '+(c.numero_cheque||'-')+' de '+Number(c.montant||0).toFixed(2)+' DH, echeance '+(c.date_echeance||'-')+' ('+s+').\nMerci.\nCHIMROND';
-  var tel=prompt('Numero WhatsApp du client (ex: 0612345678) :','');
-  if(tel===null) return; tel=String(tel).replace(/[^0-9+]/g,'');
-  if(tel.charAt(0)==='0') tel='212'+tel.slice(1);
-  if(!tel){alert('Numero invalide');return;}
+  var tel=telNorm(telOf(c));
+  if(!tel){ var inp=prompt('Numero WhatsApp du client (ex: 0612345678) :',''); if(inp===null) return; tel=telNorm(inp); }
+  if(!tel){alert('Numero invalide - aucun numero enregistre pour ce client');return;}
   window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
 }
 function _todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}

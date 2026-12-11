@@ -46,7 +46,7 @@ flex-direction:column;padding:12px}
 #photoModal button{width:auto;margin-top:12px;background:#c0392b}
 @media(max-width:600px){.lay{flex-direction:column}.box{width:100%}.box img{height:170px}}
 </style></head>
-<body><header><h1>CHIMROND</h1><p>Cheques Clients - v1007 DAF1 - SANS date_depot - SANS CDN</p></header>
+<body><header><h1>CHIMROND</h1><p>Cheques Clients - v1008 FIX - AVEC date_depot - SANS CDN</p></header>
 <nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html" class="active">Cheques Clients</a><a href="cheques-fournisseurs.html">Cheques Fournisseurs</a></nav>
 <div class="c">
 <div class="card" id="connBox"><h3>Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
@@ -79,7 +79,7 @@ flex-direction:column;padding:12px}
 /* --- v1004: SANS CDN, fetch REST direct (comme v1003 qui marche) --- */
 function _sbConn(){return {u:localStorage.getItem('sb_url')||'', k:localStorage.getItem('sb_key')||''};}
 function _sbHeaders(){var c=_sbConn(); return {'apikey':c.k,'Authorization':'Bearer '+c.k,'Content-Type':'application/json','Prefer':'return=representation'};}
-function _cleanForDb(d){var out={}; var allowed=['client','client_id','numero_cheque','banque','montant','date_echeance','statut','photo','note_impaye','date_statut']; for(var k in d){if(allowed.indexOf(k)>=0 && k!=='date_depot') out[k]=d[k];} return out;}
+function _cleanForDb(d){var out={}; var allowed=['client','client_id','numero_cheque','banque','montant','date_echeance','date_depot','statut','photo','note_impaye','date_statut']; for(var k in d){if(allowed.indexOf(k)>=0) out[k]=d[k];} return out;}
 async function _rest(method, table, query, body){
   var c=_sbConn(); var url=c.u+'/rest/v1/'+table+(query||'');
   try{
@@ -96,7 +96,7 @@ function _makeQuery(table, cols){
     order:function(col,opt){this._order=col; return this._run();},
     _run:async function(){
       var q='?select='+encodeURIComponent(this._cols);
-      if(this._order) q+='&order='+encodeURIComponent(this._order)+(this._order==='nom'?'.asc':'');
+      if(this._order) q+='&order='+encodeURIComponent(this._order+'.asc');
       if(this._limit) q+='&limit='+this._limit;
       // for cheques: order by date_echeance asc if requested
       var res=await _rest('GET', table, q);

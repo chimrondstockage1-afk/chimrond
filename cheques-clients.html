@@ -66,7 +66,7 @@ flex-direction:column;padding:12px}
 <div class="fil"><button id="btnTri" onclick="toggleTri()">Urgents : OFF</button></div></div>
 <div class="card" style="padding:12px"><button class="btnNew" onclick="openForm()">Nouveau Cheque</button></div>
 <div class="card"><input id="rech" placeholder="Rechercher..." oninput="show()"><div class="dates"><div><label>Du</label><input id="dateDe" type="date" onchange="show()"></div><div><label>Au</label><input id="dateAu" type="date" onchange="show()"></div></div><button class="btn2 gr" onclick="resetDates()">Effacer les dates</button><p class="small">Recherche par Date echeance</p></div>
-<div class="card"><h3>Liste</h3><button class="btn2 gr" onclick="showJournal()">Cheques supprimes (historique)</button><div id="journalCard" style="display:none;margin-top:10px"></div><div id="liste">Chargement...</div></div></div>
+<div class="card"><h3>Liste</h3><button class="btn2 gr" onclick="showJournal()">Cheques supprimes (historique)</button><div id="journalCard" style="display:none;margin:10px 0 16px 0;padding:10px;background:#fff8e1;border:2px solid #f39c12;border-radius:10px"></div><div style="border-top:2px solid #0b2a4a;margin:6px 0 10px 0"></div><p class="small" style="text-align:center">--- Cheques encore actifs ci-dessous ---</p><div id="liste">Chargement...</div></div></div>
 <div id="photoModal" onclick="closePhoto()"><img id="photoBig" src=""><button onclick="closePhoto()">Fermer</button></div>
 
 <script>
@@ -359,7 +359,7 @@ function showJournal(){
   var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_c_suppr_journal')||'[]'); }catch(e){ j=[]; }
   if(!j.length){ card.innerHTML='<p class="small">Aucune suppression enregistree.</p>'; }
   else{
-    card.innerHTML='<b>Cheques supprimes ('+j.length+')</b><button class="btn2 del2" style="margin-top:6px" onclick="clearJournal()">Effacer l\'historique des cheques</button>'
+    card.innerHTML='<div style="text-align:center"><b>--- HISTORIQUE : CHEQUES SUPPRIMES ---</b><br><span class="small">Ceux-ci sont deja supprimes, ils ne sont plus dans la liste ci-dessous</span></div><b>Cheques supprimes ('+j.length+')</b><button class="btn2 del2" style="margin-top:6px" onclick="clearJournal()">Effacer l\'historique des cheques</button>'
       + j.map(function(x){ return '<div style="border:1px solid #eee;border-radius:8px;padding:8px;margin-top:6px"><b>'+(x.client||'-')+'</b> - '+Number(x.montant||0).toFixed(2)+' DH<br><span class="small">N: '+(x.numero||'-')+' | Echeance: '+(x.echeance||'-')+' | Supprime le: '+(x.date||'-')+'<br>Raison: '+(x.raison||'-')+'</span></div>'; }).join('');
   }
   card.style.display='block'; card.scrollIntoView({behavior:'smooth',block:'nearest'});

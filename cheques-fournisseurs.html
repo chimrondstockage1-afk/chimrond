@@ -124,15 +124,30 @@ function showJournal(){
   if(!j.length){ card.innerHTML='<p class="small">Aucune suppression enregistree.</p>'; }
   else{
     card.innerHTML='<div style="text-align:center"><b>--- HISTORIQUE : CHEQUES SUPPRIMES ---</b><br><span class="small">Ceux-ci sont deja supprimes, ils ne sont plus dans la liste ci-dessous</span></div><b>Cheques supprimes ('+j.length+')</b><button class="btn2 del2" style="margin-top:6px" onclick="clearJournal()">Effacer l\'historique des cheques</button>'
-      + j.map(function(x){ return '<div style="border:1px solid #eee;border-radius:8px;padding:8px;margin-top:6px"><b>'+(x.fournisseur||'-')+'</b> - '+Number(x.montant||0).toFixed(2)+' DH<br><span class="small">N: '+(x.numero||'-')+' | Echeance: '+(x.echeance||'-')+' | Supprime le: '+(x.date||'-')+'<br>Raison: '+(x.raison||'-')+'</span></div>'; }).join('');
+      + j.map(function(x,idx){ return '<div style="border:1px solid #eee;border-radius:8px;padding:8px;margin-top:6px"><b>'+(x.fournisseur||'-')+'</b> - '+Number(x.montant||0).toFixed(2)+' DH<br><span class="small">N: '+(x.numero||'-')+' | Echeance: '+(x.echeance||'-')+' | Supprime le: '+(x.date||'-')+'<br>Raison: '+(x.raison||'-')+'</span><button class="btn2" style="background:#0f7a3d;margin-top:6px" onclick="restoreCheque('+idx+')">Restaurer ce cheque</button></div>'; }).join('');
   }
   card.style.display='block'; card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function restoreCheque(idx){
+  var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_f_suppr_journal')||'[]'); }catch(e){ j=[]; }
+  var x=j[idx]; if(!x) return;
+  if(!confirm("Restaurer ce cheque ?\n\nFournisseur : "+(x.fournisseur||'-')+"\nMontant : "+Number(x.montant||0).toFixed(2)+" DH\nN: "+(x.numero||'-'))) return;
+  var payload={fournisseur:x.fournisseur, fournisseur_id:x.fournisseur_id||null, numero_cheque:x.numero||'', banque:x.banque||'Banque Populaire', montant:Number(x.montant||0), date_echeance:x.echeance||null, date_depot:x.depot||null, statut:'En attente'};
+  try{
+    if(!sb || !navigator.onLine){ alert('Pas de connexion - reconnecte-toi et reessaie'); return; }
+    var r=await sb.from('cheques_fournisseurs').insert([payload]);
+    if(r.error) throw new Error(r.error.message);
+    j.splice(idx,1); localStorage.setItem('chimrond_chq_f_suppr_journal', JSON.stringify(j));
+    alert('Cheque restaure : '+(x.fournisseur||''));
+    document.getElementById('journalCard').style.display='none';
+    load();
+  }catch(e){ alert('Erreur restauration : '+e.message); }
 }
 function clearJournal(){ if(!confirm('Effacer tout l\'historique des cheques supprimes ?')) return; localStorage.removeItem('chimrond_chq_f_suppr_journal'); showJournal(); showJournal(); }
 function _logSuppression(c, raison){
   try{
     var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_f_suppr_journal')||'[]'); }catch(e){ j=[]; }
-    j.unshift({date:_todayStr(), fournisseur:nom(c), numero:c.numero_cheque||'', montant:Number(c.montant||0), echeance:c.date_echeance||'', raison:raison||''});
+    j.unshift({date:_todayStr(), fournisseur:nom(c), fournisseur_id:c.fournisseur_id||null, numero:c.numero_cheque||'', montant:Number(c.montant||0), echeance:c.date_echeance||'', banque:c.banque||'Banque Populaire', depot:c.date_depot||'', statut:c.statut||'En attente', raison:raison||''});
     localStorage.setItem('chimrond_chq_f_suppr_journal', JSON.stringify(j.slice(0,200)));
   }catch(e){}
 }

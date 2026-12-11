@@ -22,7 +22,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 <body>
 <header><b>CHIMROND</b><div>Factures Clients - v1 - Ventes</div></header>
 <nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="cheques-clients.html">Cheques Clients</a><a href="cheques-fournisseurs.html">Cheques Fournisseurs</a><a href="factures-clients.html" class="active">Factures Clients</a></nav>
-<div class="wrap">
+<div class="wrap"><div id="syncBar" style="display:none;background:#fff3cd;border:1px solid #f0c36d;border-radius:10px;padding:10px;margin:10px 0;text-align:center;font-size:13px">⏳ <span id="syncCount">0</span> modification(s) non envoyee(s) - <button onclick="syncPending()" style="background:#0f7a3d;color:#fff;border:none;padding:7px 14px;border-radius:7px;cursor:pointer">Envoyer vers Supabase</button> <span id="syncMsg"></span></div><div id="connInfo" style="font-size:11px;color:#666;text-align:center"></div>
 <div class="cards">
 <div class="card"><b id="tTotal">0.00 DH</b><span>Total Factures</span></div>
 <div class="card"><b id="tPaye">0.00 DH</b><span>Paye</span></div>
@@ -84,9 +84,37 @@ function saveFacture(){
   var tot=calc();
   var f={client:client,num:document.getElementById('fNum').value||'',date:document.getElementById('fDate').value,statut:document.getElementById('fStatut').value,note:document.getElementById('fNote').value,lignes:lignes,ht:tot.ht,tva:tot.tva,ttc:tot.ttc};
   if(editIdx>=0) factures[editIdx]=f; else factures.unshift(f);
-  localStorage.setItem(KEY,JSON.stringify(factures)); closeModal(); render(); alert('Facture enregistree : '+fmt(tot.ttc));
+  localStorage.setItem(KEY,JSON.stringify(factures)); queuePending({client:f.client,num:f.num,date:f.date,statut:f.statut,note:f.note,lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc}); syncPending(); closeModal(); var SUPABASE_TABLE='factures_clients'; var PENDING_KEY='chimrond_factures_pending';
+
+// --- OFFLINE + AUTO-SYNC (meme logique que Cheques) ---
+function sbConf(){ try{ return {url:localStorage.getItem('sb_url')||'', key:localStorage.getItem('sb_key')||''} }catch(e){ return {url:'',key:''} } }
+function getPending(){ try{ return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]') }catch(e){ return [] } }
+function setPending(p){ try{ localStorage.setItem(PENDING_KEY, JSON.stringify(p)) }catch(e){} }
+function refreshSyncBar(){ var p=getPending(); var b=document.getElementById('syncBar'); if(!b) return; b.style.display=p.length?'block':'none'; document.getElementById('syncCount').textContent=p.length; var c=sbConf(); document.getElementById('connInfo').textContent=c.url?'Connecte Supabase ✔ - Auto-Sync actif':'Non connecte Supabase - sauvegarde locale seulement (utilise la meme Connexion que Cheques)'; }
+async function sbInsert(table, row){
+  var c=sbConf(); if(!c.url||!c.key) throw new Error('no-conn');
+  var r=await fetch(c.url+'/rest/v1/'+table, {method:'POST', headers:{'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json','Prefer':'return=representation'}, body:JSON.stringify(row)});
+  if(!r.ok) throw new Error('Supabase '+r.status);
+  return await r.json();
 }
-function render(){
+async function trySyncOne(p){ return await sbInsert(SUPABASE_TABLE, p.data); }
+async function syncPending(){
+  var p=getPending(); if(!p.length){ refreshSyncBar(); return; }
+  if(!navigator.onLine){ document.getElementById('syncMsg').textContent='Pas de connexion'; return; }
+  var c=sbConf(); if(!c.url){ document.getElementById('syncMsg').textContent='Connecte-toi d abord dans Cheques (Connexion)'; return; }
+  document.getElementById('syncMsg').textContent='Envoi...';
+  var rest=[];
+  for(var i=0;i<p.length;i++){ try{ await trySyncOne(p[i]); }catch(e){ rest.push(p[i]); } }
+  setPending(rest); refreshSyncBar();
+  document.getElementById('syncMsg').textContent=rest.length?('Reste '+rest.length+' - verifie la table '+SUPABASE_TABLE+' dans Supabase'):'✔ Tout envoye vers Supabase';
+}
+function queuePending(data){ var p=getPending(); p.push({data:data, at:new Date().toISOString()}); setPending(p); refreshSyncBar(); }
+window.addEventListener('online', function(){ syncPending(); });
+document.addEventListener('DOMContentLoaded', function(){ refreshSyncBar(); });
+
+render(); alert('Facture enregistree : '+fmt(tot.ttc));
+}
+function render(){ refreshSyncBar();
   var q=(document.getElementById('search').value||'').toLowerCase();
   var list=factures.filter(function(f){ return (filtre==='Tout'||f.statut===filtre) && (f.client.toLowerCase().includes(q)||(f.num||'').toLowerCase().includes(q)) });
   var tot=0,paye=0,att=0; factures.forEach(function(f){tot+=Number(f.ttc||0); if(f.statut==='Paye')paye+=Number(f.ttc||0); if(f.statut==='En attente')att+=Number(f.ttc||0)});

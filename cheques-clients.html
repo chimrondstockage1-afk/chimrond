@@ -21,7 +21,7 @@ button{padding:13px 16px;border:0;border-radius:10px;font-weight:700;cursor:poin
 .badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}.en-attente{background:#f59e0b;color:#000}.encaisse{background:#16a34a}.annule{background:#dc2626}.hors-ligne{background:#6b7280}
 @media(max-width:600px){.grid{grid-template-columns:1fr 1fr}header h1{font-size:28px}}
 </style></head><body>
-<header><h1>CHIMROND</h1><p>Cheques Clients - v1002 FIX 401 - SANS date_depot</p></header>
+<header><h1>CHIMROND</h1><p>Cheques Clients - v1003 FIX DOUBLON - SANS date_depot</p></header>
 <nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="#" class="on">Cheques Clients</a><a href="cheques-fournisseurs.html">Cheques Fournisseurs</a></nav>
 <div class="wrap">
 
@@ -71,7 +71,25 @@ function loadLocal(){try{cheques=JSON.parse(localStorage.getItem(CHEQUES_KEY)||'
 function saveLocal(){localStorage.setItem(CHEQUES_KEY,JSON.stringify(cheques))}
 function getPending(){try{return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]')}catch(e){return []}}
 function setPending(p){localStorage.setItem(PENDING_KEY,JSON.stringify(p))}
-function dedup(arr){var seen={};var out=[];arr.forEach(function(x){var k=x.local_id||x.id||(x.numero+'|'+x.montant+'|'+x.client);if(!seen[k]){seen[k]=1;out.push(x)}});return out}
+function dedup(arr){
+  // Meme cheque = meme client + meme numero + meme montant + meme date.
+  // La version Supabase (id sans local_) gagne, la version locale en double est jete.
+  var seen={}; var out=[];
+  arr.forEach(function(x){
+    var k=(x.client||'').toLowerCase().trim()+'|'+(x.numero||'').trim()+'|'+String(x.montant)+'|'+(x.date_depot||x.date_recu||'');
+    var isDb = x.id && String(x.id).indexOf('local_')!==0;
+    if(!seen[k]){ seen[k]=1; out.push(x); }
+    else {
+      // Si on a deja la version locale et que celle-ci est la version DB, on la remplace
+      for(var i=0;i<out.length;i++){
+        var o=out[i];
+        var ko=(o.client||'').toLowerCase().trim()+'|'+(o.numero||'').trim()+'|'+String(o.montant)+'|'+(o.date_depot||o.date_recu||'');
+        if(ko===k && isDb){ out[i]=x; break; }
+      }
+    }
+  });
+  return out;
+}
 function fmt(n){return (Number(n)||0).toLocaleString('fr-MA')+' DH'}
 
 function init(){

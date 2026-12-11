@@ -9,7 +9,6 @@
 img.photo{width:100%;height:105px;object-fit:cover;border-radius:6px;cursor:pointer;display:block;background:#f4f6f8}
 img.photo-large{height:220px}
 .photo-hint{font-size:11px;color:#888;margin-top:5px}
-/* --- أزرار اللائحة صغار - 2 فالسطر --- */
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .actions button{padding:8px 6px;font-size:13px;margin:0;border-radius:7px}
 .btn-small{width:auto;padding:6px 12px;font-size:13px;background:#eef2f5;color:#0b2a4a}.btn-cancel{width:100%;margin-top:8px;background:#eef2f5;color:#333;display:none}.btn-del-edit{width:100%;margin-top:8px;background:#c0392b;display:none}.btn-del-photo{width:100%;margin-top:8px;background:#e67e22;display:none}
@@ -30,7 +29,12 @@ img.photo-large{height:220px}
 </style></head>
 <body><header><h1>CHIMROND</h1><p>Chèques Fournisseurs</p></header><nav><a href="index.html">🏠 Accueil</a><a href="clients.html">👥 Clients</a><a href="fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html">📦 Produits</a><a href="cheques-clients.html">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html" class="active">🧾 Chèques Fournisseurs</a></nav>
 <div class="container">
-<div class="card" id="connBox"><h3>🔌 Connexion</h3><input id="url" type="password" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon / Publishable Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
+<div class="card" id="connBox"><h3>🔌 Connexion</h3>
+<p class="small" id="diagConn" style="color:#c0392b"></p>
+<input id="url" type="text" placeholder="Supabase URL - https://xxxx.supabase.co">
+<input id="key" type="password" placeholder="Anon / Publishable Key">
+<button onclick="toggleKey()" style="background:#eef2f5;color:#333;padding:8px;font-size:13px">👁️ Afficher / Cacher la Key</button>
+<button onclick="saveConn()">Enregistrer + Tester connexion</button><p id="msgConn" class="small"></p></div>
 <div class="card" id="connOk" style="display:none;padding:10px 15px"><span class="small">✅ Connecté à Supabase</span> <button class="btn-small" onclick="montrerConnexion()" style="float:right">Modifier connexion</button><div style="clear:both"></div></div>
 <button onclick="ouvrirFormAjout()" style="margin-bottom:15px">➕ Nouveau Chèque</button>
 <div class="card" id="formCard" style="display:none"><h3 id="formTitle">➕ Ajouter Chèque Fournisseur</h3>
@@ -58,12 +62,29 @@ img.photo-large{height:220px}
 <div class="card"><input id="recherche" placeholder="🔍 Rechercher par fournisseur, numéro, banque..." oninput="afficher()"></div>
 <div class="card"><h3>📋 Liste des Chèques</h3><div id="liste">Chargement...</div></div></div>
 <script>
-let supabaseClient=getSupabase(); let cheques=[]; let fournisseurs=[]; let photoData=""; let editId=null; let oldPhoto=""; let filtreActuel='En attente'; let triUrgent=false;
+let supabaseClient=null; let cheques=[]; let fournisseurs=[]; let photoData=""; let editId=null; let oldPhoto=""; let filtreActuel='En attente'; let triUrgent=false;
+function toggleKey(){ const k=document.getElementById('key'); k.type = k.type==='password' ? 'text' : 'password'; }
 function montrerConnexion(){ document.getElementById('connBox').style.display='block'; document.getElementById('connOk').style.display='none'; }
 function cacherConnexion(){ document.getElementById('connBox').style.display='none'; document.getElementById('connOk').style.display='block'; }
-function saveConn(){ const url=document.getElementById('url').value.trim(); const key=document.getElementById('key').value.trim(); if(!url||!key){alert("Dir URL w Key");return;} saveSupabaseConn(url,key); supabaseClient=getSupabase(); document.getElementById('msgConn').innerText='Enregistré'; cacherConnexion(); demarrerRealtime(); charger(); chargerFournisseurs(); }
-function initConn(){ const url=localStorage.getItem('sb_url'); const key=localStorage.getItem('sb_key'); if(url&&key){ document.getElementById('url').value=url; document.getElementById('key').value=key; supabaseClient=getSupabase(); return true; } return false; }
-function demarrerRealtime(){ activerRealtime(supabaseClient,'cheques_fournisseurs',function(){ charger(); }); }
+async function saveConn(){
+  const url=document.getElementById('url').value.trim(); const key=document.getElementById('key').value.trim();
+  if(!url||!key){ document.getElementById('msgConn').textContent="Dir URL w Key"; return; }
+  if(typeof getSupabase==='undefined'){ document.getElementById('msgConn').textContent="ERREUR: fichier supabase-config.js manquant sur Vercel ! Uploadih."; document.getElementById('diagConn').textContent="supabase-config.js ma kaynch"; return; }
+  try{ saveSupabaseConn(url,key); supabaseClient=getSupabase(); }catch(e){ document.getElementById('msgConn').textContent="Erreur création client: "+e.message; return; }
+  document.getElementById('msgConn').textContent="Test en cours...";
+  const {data,error}=await supabaseClient.from('cheques_fournisseurs').select('id').limit(1);
+  if(error){ document.getElementById('msgConn').textContent="ERREUR Supabase: "+error.message; document.getElementById('diagConn').textContent=error.message; return; }
+  document.getElementById('msgConn').textContent="Connecté ✅ - "+(data?data.length:0)+" ligne testée";
+  cacherConnexion(); demarrerRealtime(); charger(); chargerFournisseurs();
+}
+function initConn(){
+  if(typeof getSupabase==='undefined'){ document.getElementById('diagConn').textContent="⚠️ supabase-config.js manquant - vérifie Vercel / GitHub"; return false; }
+  const url=localStorage.getItem('sb_url'); const key=localStorage.getItem('sb_key');
+  if(url&&key){ document.getElementById('url').value=url; document.getElementById('key').value=key; try{ supabaseClient=getSupabase(); }catch(e){ document.getElementById('diagConn').textContent=e.message; return false; } return true; }
+  document.getElementById('diagConn').textContent="Aucune connexion enregistrée - entre URL + Key puis Enregistrer";
+  return false;
+}
+function demarrerRealtime(){ try{ activerRealtime(supabaseClient,'cheques_fournisseurs',function(){ charger(); }); }catch(e){} }
 function getNomCheque(c){ if(c.fournisseur && c.fournisseur.trim()) return c.fournisseur; if(c.fournisseur_id){ const f = fournisseurs.find(x=>String(x.id)===String(c.fournisseur_id)); if(f) return f.nom || ""; } return "Sans nom"; }
 async function chargerFournisseurs(){ if(!supabaseClient) return; const {data}=await supabaseClient.from('fournisseurs').select('id,nom').order('nom'); fournisseurs=data||[]; const sel=document.getElementById('fourSelect'); sel.innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(f=>`<option value="${f.id}">${f.nom||''}</option>`).join(""); }
 document.getElementById('fourSelect').addEventListener('change',function(){ const f=fournisseurs.find(x=>String(x.id)===String(this.value)); if(f) document.getElementById('fourNom').value=f.nom||""; });
@@ -145,4 +166,18 @@ function modifier(id){
   document.getElementById('btnAjouter').textContent="💾 Enregistrer modification";
   document.getElementById('btnCancel').style.display='block';
   document.getElementById('btnDelEdit').style.display='block';
-  document
+  document.getElementById('btnDelPhoto').style.display= c.photo ? 'block' : 'none';
+  document.getElementById('fourNom').value=getNomCheque(c);
+  document.getElementById('fourSelect').value=c.fournisseur_id||"";
+  document.getElementById('numero').value=c.numero_cheque||"";
+  document.getElementById('banque').value=c.banque||"Banque Populaire";
+  document.getElementById('montant').value=c.montant||"";
+  document.getElementById('dateEch').value=c.date_echeance||"";
+  document.getElementById('dateDepot').value=c.date_depot||"";
+  if(c.photo){ const p=document.getElementById('photoPreview'); p.src=c.photo; p.style.display='block'; document.getElementById('photoInfo').textContent="Photo actuelle - choisissez une nouvelle pour la remplacer"; }
+  else{ document.getElementById('photoPreview').style.display='none'; document.getElementById('photoInfo').textContent="Aucune photo - choisissez-en une"; }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+async function supprimerPhotoSeule(){
+  if(!editId) return;
+  if(!confirm("Supprimer seulement la photo de ce chèque ?

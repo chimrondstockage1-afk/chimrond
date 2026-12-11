@@ -115,6 +115,13 @@ function telOf(c){
 }
 function telNorm(t){t=String(t||'').replace(/[^0-9+]/g,''); if(!t) return ''; if(t.charAt(0)==='+') t=t.slice(1); if(t.charAt(0)==='0') t='212'+t.slice(1); return t;}
 function _escHtml(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function _logSuppression(c, raison){
+  try{
+    var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_f_suppr_journal')||'[]'); }catch(e){ j=[]; }
+    j.unshift({date:_todayStr(), fournisseur:nom(c), numero:c.numero_cheque||'', montant:Number(c.montant||0), echeance:c.date_echeance||'', raison:raison||''});
+    localStorage.setItem('chimrond_chq_f_suppr_journal', JSON.stringify(j.slice(0,200)));
+  }catch(e){}
+}
 function _todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function statutOf(c){
   var s=c.statut||'En attente';
@@ -296,16 +303,27 @@ async function chgStatut(id){
 async function redepotCheque(id){
   var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
   if(statutOf(c)!=='Impaye'){alert('Ce cheque n est pas Impaye.');return;}
-  var nv=c.date_echeance||'';
+  var orig=c.date_echeance||'';
+  function fmtFr(iso){ if(!iso) return ''; var a=String(iso).split('-'); if(a.length!==3) return iso; return a[2]+'/'+a[1]+'/'+a[0]; }
+  function parseDate(txt){
+    txt=String(txt||'').trim();
+    if(!txt) return null;
+    var m=txt.match(/^(\d{1,2})[\/\-. ]+(\d{1,2})[\/\-. ]+(\d{2,4})$/);
+    if(m){ var j=parseInt(m[1],10), mo=parseInt(m[2],10), an=parseInt(m[3],10); if(an<100) an+=2000; if(j<1||j>31||mo<1||mo>12) return null; var iso=an+'-'+('0'+mo).slice(-2)+'-'+('0'+j).slice(-2); if(isNaN(new Date(iso).getTime())) return null; var chk=new Date(iso); if(chk.getUTCDate()!==j||chk.getUTCMonth()+1!==mo) return null; return iso; }
+    var m2=txt.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if(m2){ var an2=parseInt(m2[1],10), mo2=parseInt(m2[2],10), j2=parseInt(m2[3],10); if(j2<1||j2>31||mo2<1||mo2>12) return null; var iso2=an2+'-'+('0'+mo2).slice(-2)+'-'+('0'+j2).slice(-2); if(isNaN(new Date(iso2).getTime())) return null; return iso2; }
+    var m3=txt.match(/^(\d{8})$/);
+    if(m3){ return parseDate(m3[1].slice(0,2)+'/'+m3[1].slice(2,4)+'/'+m3[1].slice(4)); }
+    return null;
+  }
+  var nv=orig;
   while(true){
-    var rep=prompt('Nouvelle date echeance pour re-depot\nTu peux ecrire 20/12/2026 ou 2026-12-20 :', nv);
+    var rep=prompt('Nouvelle date echeance pour re-depot\nEcris : 15/12/2026', fmtFr(orig));
     if(rep===null) return;
-    rep=rep.trim();
-    if(rep===''){ nv=c.date_echeance||''; break; }
-    var m=rep.match(/^([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{4})$/);
-    if(m){ rep=m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2); }
-    if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(rep) || isNaN(new Date(rep).getTime())){ alert('Date invalide.\nEcris par ex : 20/12/2026'); nv=rep; continue; }
-    nv=rep; break;
+    if(String(rep).trim()===''){ nv=orig; break; }
+    var parsed=parseDate(rep);
+    if(!parsed){ alert('Date invalide : "'+rep+'"\nEcris par ex : 15/12/2026'); continue; }
+    nv=parsed; break;
   }
   if(!confirm("Re-deposer ce cheque ?\n\nFournisseur : "+nom(c)+"\nMontant : "+Number(c.montant||0).toFixed(2)+" DH\nNouvelle echeance : "+(nv||c.date_echeance)+"\nStatut : Impaye -> En attente")) return;
   var dstat=_todayStr(); c.statut='En attente'; c.date_statut=dstat; if(nv) c.date_echeance=nv;
@@ -315,7 +333,12 @@ async function redepotCheque(id){
 }
 async function delCh(id){
   if(busy[id]) return; var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
-  if(!confirm("Supprimer CE cheque seulement ?\n\nFournisseur : "+nom(c)+"\nMontant : "+Number(c.montant||0).toFixed(2)+" DH")) return;
+    var raison=prompt('Raison de suppression du cheque ?\n\nFournisseur : '+nom(c)+'\nMontant : '+Number(c.montant||0).toFixed(2)+' DH\nN: '+(c.numero_cheque||'-')+'\n\nEcris la raison (ex : cheque annule / erreur saisie / double) :','');
+  if(raison===null) return;
+  raison=String(raison||'').trim();
+  if(!raison){ if(!confirm('Supprimer sans ecrire la raison ?')) return; raison='Sans raison'; }
+  if(!confirm("Supprimer CE cheque seulement ?\n\nFournisseur : "+nom(c)+"\nMontant : "+Number(c.montant||0).toFixed(2)+" DH\nRaison : "+raison)) return;
+  _logSuppression(c, raison);
 
   if(!navigator.onLine||isTemp(id)){
     cheques=cheques.filter(function(x){return String(x.id)!==String(id)}); var p=getPending(); if(isTemp(id)){p=p.filter(function(op){return String(op.tempId)!==String(id);

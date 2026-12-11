@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND -  Production IndustrielleDes produits détergent Cosmétiques Et Dérivés</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Cheques Fournisseurs - v1006.5 FIX V5 Fournisseurs - WhatsApp auto + Imprimer cheque seul - SANS CDN</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b2a4a">
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
@@ -38,8 +38,8 @@ flex-direction:column;padding:12px}
 #photoModal button{width:auto;margin-top:12px;background:#c0392b}
 @media(max-width:600px){.lay{flex-direction:column}.box{width:100%}.box img{height:170px}}
 </style></head>
-<body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs - v1006.5 FIX V5 Fournisseurs </p></header>
-<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html">Cheques Clients</a></nav>
+<body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs - v1006.5 FIX V5 Fournisseurs - WhatsApp auto + Imprimer cheque seul - SANS CDN</p></header>
+<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html">Cheques Clients</a><a href="cheques-fournisseurs.html" class="active">Cheques Fournisseurs - v1006.5 FIX V5 Fournisseurs - WhatsApp auto + Imprimer cheque seul - SANS CDN</a></nav>
 <div class="c">
 <div class="card" id="connBox"><h3>Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
 <div class="card" id="connOk" style="display:none;padding:9px 14px"><span class="small">Connecte</span> <button onclick="showConn()" style="width:auto;float:right;padding:5px 10px;background:#eef2f5;color:#333;font-size:12px">Modifier</button><div style="clear:both"></div></div>
@@ -63,7 +63,7 @@ flex-direction:column;padding:12px}
 <div class="fil"><button id="btnTri" onclick="toggleTri()">Urgents : OFF</button></div></div>
 <div class="card" style="padding:12px"><button class="btnNew" onclick="openForm()">Nouveau Cheque</button></div>
 <div class="card"><input id="rech" placeholder="Rechercher..." oninput="show()"><div class="dates"><div><label>Du</label><input id="dateDe" type="date" onchange="show()"></div><div><label>Au</label><input id="dateAu" type="date" onchange="show()"></div></div><button class="btn2 gr" onclick="resetDates()">Effacer les dates</button><p class="small">Recherche par Date echeance</p></div>
-<div class="card"><h3>Liste</h3><div id="liste">Chargement...</div></div></div>
+<div class="card"><h3>Liste</h3><button class="btn2 gr" onclick="showJournal()">Cheques supprimes (historique)</button><div id="journalCard" style="display:none;margin-top:10px"></div><div id="liste">Chargement...</div></div></div>
 <div id="photoModal" onclick="closePhoto()"><img id="photoBig" src=""><button onclick="closePhoto()">Fermer</button></div>
 
 <script>
@@ -117,6 +117,18 @@ function telOf(c){
 }
 function telNorm(t){t=String(t||'').replace(/[^0-9+]/g,''); if(!t) return ''; if(t.charAt(0)==='+') t=t.slice(1); if(t.charAt(0)==='0') t='212'+t.slice(1); return t;}
 function _escHtml(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function showJournal(){
+  var card=document.getElementById('journalCard');
+  if(card.style.display==='block'){ card.style.display='none'; return; }
+  var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_f_suppr_journal')||'[]'); }catch(e){ j=[]; }
+  if(!j.length){ card.innerHTML='<p class="small">Aucune suppression enregistree.</p>'; }
+  else{
+    card.innerHTML='<b>Cheques supprimes ('+j.length+')</b><button class="btn2 del2" style="margin-top:6px" onclick="clearJournal()">Effacer l\'historique des cheques</button>'
+      + j.map(function(x){ return '<div style="border:1px solid #eee;border-radius:8px;padding:8px;margin-top:6px"><b>'+(x.fournisseur||'-')+'</b> - '+Number(x.montant||0).toFixed(2)+' DH<br><span class="small">N: '+(x.numero||'-')+' | Echeance: '+(x.echeance||'-')+' | Supprime le: '+(x.date||'-')+'<br>Raison: '+(x.raison||'-')+'</span></div>'; }).join('');
+  }
+  card.style.display='block'; card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function clearJournal(){ if(!confirm('Effacer tout l\'historique des cheques supprimes ?')) return; localStorage.removeItem('chimrond_chq_f_suppr_journal'); showJournal(); showJournal(); }
 function _logSuppression(c, raison){
   try{
     var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_f_suppr_journal')||'[]'); }catch(e){ j=[]; }

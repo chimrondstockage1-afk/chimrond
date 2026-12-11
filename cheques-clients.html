@@ -179,8 +179,10 @@ function startRT(){
     );
   }catch(e){}
 }
-function nom(c){if(c.client) return c.client; if(c.client_id){var f=clients.find(function(x){return String(x.id)===String(c.client_id)});
- if(f) return f.nom;} return "Sans nom";}
+function nom(c){
+  if(c.client_id){var f=clients.find(function(x){return String(x.id)===String(c.client_id)}); if(f&&f.nom) return f.nom;}
+  if(c.client){var f2=clients.find(function(x){return (x.nom||'').toLowerCase().trim()===(c.client||'').toLowerCase().trim()}); if(f2&&f2.nom) return f2.nom; return c.client;}
+  return "Sans nom";}
 function telOf(c){
   var t=c.telephone||c.whatsapp||c.tel||c.phone||c.numero||c.gsm||c.tel_whatsapp||'';
   if(t) return String(t);
@@ -216,8 +218,8 @@ function isTemp(id){return String(id||'').indexOf('TEMP_')===0;}
 function isPendingId(id){var p=getPending(); for(var i=0;i<p.length;i++){if(String(p[i].id)===String(id)||String(p[i].tempId)===String(id)) return true;
 } return false;}
 async function loadF(){if(!sb) return; try{var r=await sb.from('clients').select('*').order('nom'); if(r.error){ r=await sb.from('clients').select('id,nom').order('nom'); } if(r.error) return;
- clients=r.data||[]; try{localStorage.setItem('chimrond_cli_cache',JSON.stringify(clients));}catch(e){} document.getElementById('cliSelect').innerHTML='<option value="">-- Choisir client --</option>'+clients.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");
-}catch(e){try{var s=localStorage.getItem('chimrond_cli_cache'); if(s){clients=JSON.parse(s); document.getElementById('cliSelect').innerHTML='<option value="">-- Choisir client --</option>'+clients.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");
+ clients=r.data||[]; try{localStorage.setItem('chimrond_cli_cache',JSON.stringify(clients));}catch(e){} try{show();}catch(e){} document.getElementById('cliSelect').innerHTML='<option value="">-- Choisir client --</option>'+clients.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");
+}catch(e){try{var s=localStorage.getItem('chimrond_cli_cache'); if(s){clients=JSON.parse(s); try{show();}catch(e){} document.getElementById('cliSelect').innerHTML='<option value="">-- Choisir client --</option>'+clients.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");
 }}catch(e2){}}}
 document.getElementById('cliSelect').addEventListener('change',function(){var f=clients.find(function(x){return String(x.id)===String(this.value)},this);
  if(f) document.getElementById('cliNom').value=f.nom||"";});

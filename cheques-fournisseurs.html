@@ -102,8 +102,10 @@ function startRT(){
     );
   }catch(e){}
 }
-function nom(c){if(c.fournisseur) return c.fournisseur; if(c.fournisseur_id){var f=fournisseurs.find(function(x){return String(x.id)===String(c.fournisseur_id)});
- if(f) return f.nom;} return "Sans nom";}
+function nom(c){
+  if(c.fournisseur_id){var f=fournisseurs.find(function(x){return String(x.id)===String(c.fournisseur_id)}); if(f&&f.nom) return f.nom;}
+  if(c.fournisseur){var f2=fournisseurs.find(function(x){return (x.nom||'').toLowerCase().trim()===(c.fournisseur||'').toLowerCase().trim()}); if(f2&&f2.nom) return f2.nom; return c.fournisseur;}
+  return "Sans nom";}
 function telOf(c){
   var t=c.telephone||c.whatsapp||c.tel||c.phone||c.numero||c.gsm||c.tel_whatsapp||'';
   if(t) return String(t);
@@ -148,8 +150,8 @@ function isTemp(id){return String(id||'').indexOf('TEMP_')===0;}
 function isPendingId(id){var p=getPending(); for(var i=0;i<p.length;i++){if(String(p[i].id)===String(id)||String(p[i].tempId)===String(id)) return true;
 } return false;}
 async function loadF(){if(!sb) return; try{var r=await sb.from('fournisseurs').select('*').order('nom'); if(r.error){ r=await sb.from('fournisseurs').select('id,nom').order('nom'); } if(r.error) return;
- fournisseurs=r.data||[]; try{localStorage.setItem('chimrond_four_cache',JSON.stringify(fournisseurs));}catch(e){} document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");
-}catch(e){try{var s=localStorage.getItem('chimrond_four_cache'); if(s){fournisseurs=JSON.parse(s); document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");
+ fournisseurs=r.data||[]; try{localStorage.setItem('chimrond_four_cache',JSON.stringify(fournisseurs));}catch(e){} try{show();}catch(e){} document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");
+}catch(e){try{var s=localStorage.getItem('chimrond_four_cache'); if(s){fournisseurs=JSON.parse(s); try{show();}catch(e){} document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");
 }}catch(e2){}}}
 document.getElementById('fourSelect').addEventListener('change',function(){var f=fournisseurs.find(function(x){return String(x.id)===String(this.value)},this);
  if(f) document.getElementById('fourNom').value=f.nom||"";});
@@ -192,7 +194,7 @@ function show(){var q=document.getElementById('rech').value.toLowerCase(), L=doc
 }); if(dDe) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance>=dDe;}); if(dAu) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance<=dAu;
 }); if(filtre!=='tout') fil=fil.filter(function(c){return statutOf(c)===filtre;}); if(tri) fil=fil.slice().sort(function(x,y){return diff(x.date_echeance)-diff(y.date_echeance);
 }); if(!fil.length){L.innerHTML="Aucun cheque.";return;} L.innerHTML=fil.map(function(c){var s=statutOf(c); var pend=isPendingId(c.id)?' <span class="st" style="background:#e67e22">Non envoye</span>':'';
- var ligneNote=(s==="Impaye"&&c.note_impaye)?"<div class=\"note-impaye\">Motif Impaye: "+String(c.note_impaye).replace(/</g,"&lt;")+"</div>":"";var btnRedeport=s==="Impaye"?"<button class=\"btn-redepot\" onclick=\"redepotCheque('"+c.id+"')\">Re-deposer</button>":"";return '<div class="item'+(s==='Annule'?' annule':s==='Impaye'?' impaye':'')+'"><div class="head"><b>'+nom(c)+'</b><div class="head-right">'+badge(c.date_echeance)+statutBadge(s)+pend+'<button class="statut btnStatutUnder" onclick="chgStatut(\''+c.id+'\')">Changer statut</button>'+'</div></div><div class="lay"><div class="info"><b>'+Number(c.montant||0).toFixed(2)+' DH</b><br><span class="small">N: '+(c.numero_cheque||'-')+' | '+(c.banque||'-')+'<br>Echeance: '+(c.date_echeance||'-')+' | '+txtJ(c.date_echeance)+'<br>Depot: '+(c.date_depot||c.date_echeance||'-')+'<br>WhatsApp: '+(telOf(c)||'-')+'</span>'+ligneNote+'<div class="act"><button class="modif" onclick="editCh(\''+c.id+'\')">Modifier</button><button class="imp" onclick="printCh(\''+c.id+'\')">Imprimer</button><button class="wa" onclick="whatsappCh(\''+c.id+'\')">WhatsApp</button><button class="del" onclick="delCh(\''+c.id+'\')">Supprimer</button></div>'+btnRedeport+'</div></div>'+(c.photo?'<div class="box"><img src="'+c.photo+'" onclick="openPhoto(\''+c.id+'\')"><div class="small">Agrandir</div></div>':'')+'</div></div>';
+ var ligneNote=(s==="Impaye"&&c.note_impaye)?"<div class=\"note-impaye\">Motif Impaye: "+String(c.note_impaye).replace(/</g,"&lt;")+"</div>":"";var btnRedeport=s==="Impaye"?"<button class=\"btn-redepot\" onclick=\"redepotCheque('"+c.id+"')\">Re-deposer</button>":"";return '<div class="item'+(s==='Annule'?' annule':s==='Impaye'?' impaye':'')+'"><div class="head"><b>'+nom(c)+'</b><div class="head-right">'+badge(c.date_echeance)+'<button class="statut btnStatutUnder" onclick="chgStatut(\''+c.id+'\')">Changer statut</button>'+statutBadge(s)+pend+'</div></div><div class="lay"><div class="info"><b>'+Number(c.montant||0).toFixed(2)+' DH</b><br><span class="small">N: '+(c.numero_cheque||'-')+' | '+(c.banque||'-')+'<br>Echeance: '+(c.date_echeance||'-')+' | '+txtJ(c.date_echeance)+'<br>Depot: '+(c.date_depot||c.date_echeance||'-')+'<br>WhatsApp: '+(telOf(c)||'-')+'</span>'+ligneNote+'<div class="act"><button class="modif" onclick="editCh(\''+c.id+'\')">Modifier</button><button class="imp" onclick="printCh(\''+c.id+'\')">Imprimer</button><button class="wa" onclick="whatsappCh(\''+c.id+'\')">WhatsApp</button><button class="del" onclick="delCh(\''+c.id+'\')">Supprimer</button></div>'+btnRedeport+'</div></div>'+(c.photo?'<div class="box"><img src="'+c.photo+'" onclick="openPhoto(\''+c.id+'\')"><div class="small">Agrandir</div></div>':'')+'</div></div>';
 }).join("");}
 function openForm(){resetForm(); document.getElementById('formCard').style.display='block'; window.scrollTo({top:0,behavior:'smooth'});
 }

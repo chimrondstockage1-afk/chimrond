@@ -83,11 +83,9 @@ function startRT(){try{activerRealtime(sb,'cheques_fournisseurs',function(){load
 function nom(c){if(c.fournisseur) return c.fournisseur; if(c.fournisseur_id){var f=fournisseurs.find(function(x){return String(x.id)===String(c.fournisseur_id)}); if(f) return f.nom;} return "Sans nom";}
 function statutOf(c){var s=c.statut||'En attente'; if(s==='Encaissé') s='Payé'; return s;}
 function statutBadge(s){if(s==='Payé') return '<span class="st st-paye">✅ Payé</span>'; if(s==='Annulé') return '<span class="st st-ann">🚫 Annulé</span>'; return '<span class="st st-att">⏳ En attente</span>';}
-// ETAPE 2 - CACHE
 function saveCache(){try{var sansPhoto=cheques.map(function(c){var n={}; for(var k in c){if(k!=='photo') n[k]=c[k];} return n;}); localStorage.setItem('chimrond_chq_f_cache',JSON.stringify(sansPhoto)); localStorage.setItem('chimrond_chq_f_date',new Date().toLocaleString('fr-FR'));}catch(e){}}
 function loadCache(){try{var s=localStorage.getItem('chimrond_chq_f_cache'); if(!s) return false; cheques=JSON.parse(s); var d=localStorage.getItem('chimrond_chq_f_date')||''; document.getElementById('offlineBar').style.display='block'; document.getElementById('offlineTxt').textContent='Liste enregistrée le : '+d+' - Photos non disponibles hors-ligne'; show(); return true;}catch(e){return false;}}
 function hideOfflineBar(){document.getElementById('offlineBar').style.display='none';}
-// ETAPE 3 - FILE D'ATTENTE OFFLINE
 function getPending(){try{return JSON.parse(localStorage.getItem('chimrond_chq_f_pending')||'[]');}catch(e){return [];}}
 function setPending(p){try{localStorage.setItem('chimrond_chq_f_pending',JSON.stringify(p));}catch(e){alert("Mémoire téléphone pleine - envoyez d'abord les modifications");}}
 function refreshSyncBar(){var p=getPending(); document.getElementById('syncBar').style.display=p.length?'block':'none'; document.getElementById('syncCount').textContent=p.length;}
@@ -96,8 +94,48 @@ function isPendingId(id){var p=getPending(); for(var i=0;i<p.length;i++){if(Stri
 async function loadF(){if(!sb) return; try{var r=await sb.from('fournisseurs').select('id,nom').order('nom'); if(r.error) return; fournisseurs=r.data||[]; try{localStorage.setItem('chimrond_four_cache',JSON.stringify(fournisseurs));}catch(e){} document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");}catch(e){try{var s=localStorage.getItem('chimrond_four_cache'); if(s){fournisseurs=JSON.parse(s); document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");}}catch(e2){}}}
 document.getElementById('fourSelect').addEventListener('change',function(){var f=fournisseurs.find(function(x){return String(x.id)===String(this.value)},this); if(f) document.getElementById('fourNom').value=f.nom||"";});
 document.getElementById('photoInput').addEventListener('change',function(e){var f=e.target.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(ev){var im=new Image(); im.onload=function(){var mx=1200,w=im.width,h=im.height; if(w>mx){h=Math.round(h*mx/w);w=mx;} if(h>mx){w=Math.round(w*mx/h);h=mx;} var cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(im,0,0,w,h); photoData=cv.toDataURL('image/jpeg',0.7); var p=document.getElementById('photoPreview'); p.src=photoData; p.style.display='block'; document.getElementById('photoInfo').textContent="Photo prête";}; im.src=ev.target.result;}; rd.readAsDataURL(f);});
-async function load(){if(!sb){loadCache(); refreshSyncBar(); return;} try{var r=await sb.from('cheques_fournisseurs').select('*').order('date_echeance',{ascending:true}); if(r.error){if(!loadCache()){document.getElementById('liste').textContent="Erreur: "+r.error.message;} refreshSyncBar(); return;} // Si on a des modifications en attente, on ne les ecrase pas : on fusionne
-  var pend=getPending(); var fromDb=r.data||[]; if(pend.length){var map={}; fromDb.forEach(function(c){map[String(c.id)]=c;}); pend.forEach(function(op){if(op.type==='insert'){var exists=fromDb.find(function(x){return String(x.id)===String(op.tempId)}); if(!exists) fromDb.push(op.data);} else if(op.type==='delete'){fromDb=fromDb.filter(function(x){return String(x.id)!==String(op.id);});} else if(op.type==='update'||op.type==='statut'){var idx=fromDb.findIndex(function(x){return String(x.id)===String(op.id)}); if(idx>=0){for(var k in op.data) fromDb[idx][k]=op.data[k];}}});} cheques=fromDb; hideOfflineBar(); saveCache(); refreshSyncBar(); show();}catch(e){if(!loadCache()){document.getElementById('liste').textContent="Pas de connexion - aucune liste enregistrée";} refreshSyncBar();}}
+async function load(){if(!sb){loadCache(); refreshSyncBar(); return;} try{var r=await sb.from('cheques_fournisseurs').select('*').order('date_echeance',{ascending:true}); if(r.error){if(!loadCache()){document.getElementById('liste').textContent="Erreur: "+r.error.message;} refreshSyncBar(); return;} var pend=getPending(); var fromDb=r.data||[]; if(pend.length){pend.forEach(function(op){if(op.type==='insert'){var exists=fromDb.find(function(x){return String(x.id)===String(op.tempId)}); if(!exists) fromDb.push(op.data);} else if(op.type==='delete'){fromDb=fromDb.filter(function(x){return String(x.id)!==String(op.id);});} else if(op.type==='update'||op.type==='statut'){var idx=fromDb.findIndex(function(x){return String(x.id)===String(op.id)}); if(idx>=0){for(var k in op.data) fromDb[idx][k]=op.data[k];}}});} cheques=fromDb; hideOfflineBar(); saveCache(); refreshSyncBar(); show();}catch(e){if(!loadCache()){document.getElementById('liste').textContent="Pas de connexion - aucune liste enregistrée";} refreshSyncBar();}}
 function diff(d){if(!d) return 9999; var t=new Date(); t.setHours(0,0,0,0); var e=new Date(d); e.setHours(0,0,0,0); return Math.ceil((e-t)/86400000);}
 function badge(d){var x=diff(d); if(x===9999) return '<span class="badge g">Sans date</span>'; if(x<0) return '<span class="badge r">⚠️ Dépassé '+Math.abs(x)+' j</span>'; if(x===0) return '<span class="badge o">📅 Aujourd\'hui</span>'; if(x<=7) return '<span class="badge o">⏳ Reste '+x+' j</span>'; return '<span class="badge v">✅ Reste '+x+' j</span>';}
-function txtJ(d){var x=diff(d);
+function txtJ(d){var x=diff(d); if(x===9999) return ""; if(x<0) return "Dépassé "+Math.abs(x)+" j"; if(x===0) return "Aujourd'hui"; return "Reste "+x+" jours";}
+function setF(f){filtre=f; document.getElementById('fAtt').classList.toggle('on',f==='En attente'); document.getElementById('fEnc').classList.toggle('on',f==='Payé'); document.getElementById('fAnn').classList.toggle('on',f==='Annulé'); document.getElementById('fTout').classList.toggle('on',f==='tout'); show();}
+function toggleTri(){tri=!tri; document.getElementById('btnTri').textContent=tri?"🔥 Urgents : ON":"🔥 Urgents : OFF"; if(tri) setF('En attente'); else show();}
+function resetDates(){document.getElementById('dateDe').value=""; document.getElementById('dateAu').value=""; show();}
+function openPhoto(id){var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c||!c.photo) return; document.getElementById('photoBig').src=c.photo; document.getElementById('photoModal').classList.add('open');}
+function closePhoto(){document.getElementById('photoModal').classList.remove('open'); document.getElementById('photoBig').src="";}
+function show(){
+  var q=document.getElementById('rech').value.toLowerCase(), L=document.getElementById('liste'), a=0, e2=0, an=0;
+  var dDe=document.getElementById('dateDe').value, dAu=document.getElementById('dateAu').value;
+  cheques.forEach(function(c){var m=Number(c.montant||0); var s=statutOf(c); if(s==='Payé') e2+=m; else if(s==='Annulé') an+=m; else a+=m;});
+  document.getElementById('tAtt').textContent=a.toFixed(2)+' DH'; document.getElementById('tEnc').textContent=e2.toFixed(2)+' DH'; document.getElementById('tAnn').textContent=an.toFixed(2)+' DH'; document.getElementById('tTot').textContent=(a+e2).toFixed(2)+' DH';
+  var fil=cheques.filter(function(c){return (nom(c)+" "+(c.numero_cheque||"")+" "+(c.banque||"")).toLowerCase().includes(q);});
+  if(dDe) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance>=dDe;});
+  if(dAu) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance<=dAu;});
+  if(filtre!=='tout') fil=fil.filter(function(c){return statutOf(c)===filtre;});
+  if(tri) fil=fil.slice().sort(function(x,y){return diff(x.date_echeance)-diff(y.date_echeance);});
+  if(!fil.length){L.innerHTML="Aucun chèque.";return;}
+  L.innerHTML=fil.map(function(c){var s=statutOf(c); var pend=isPendingId(c.id)?' <span class="st" style="background:#e67e22">⏳ Non envoyé</span>':''; return '<div class="item'+(s==='Annulé'?' annule':'')+'"><div class="head"><b>'+nom(c)+'</b>'+badge(c.date_echeance)+'</div><div class="lay"><div class="info"><b>'+Number(c.montant||0).toFixed(2)+' DH</b> '+statutBadge(s)+pend+'<br><span class="small">N°: '+(c.numero_cheque||'-')+' | '+(c.banque||'-')+'<br>Échéance: '+(c.date_echeance||'-')+' | '+txtJ(c.date_echeance)+'<br>Dépôt: '+(c.date_depot||'-')+'</span><div class="act"><button class="statut" onclick="chgStatut(\''+c.id+'\')">Changer statut</button><button class="modif" onclick="editCh(\''+c.id+'\')">✏️ Modifier</button><button class="imp" onclick="window.print()">🖨️ Imprimer</button><button class="del" onclick="delCh(\''+c.id+'\')">Supprimer</button></div></div>'+(c.photo?'<div class="box"><img src="'+c.photo+'" onclick="openPhoto(\''+c.id+'\')"><div class="small">👆 Agrandir</div></div>':'')+'</div></div>';}).join("");
+}
+function openForm(){resetForm(); document.getElementById('formCard').style.display='block'; window.scrollTo({top:0,behavior:'smooth'});}
+function closeForm(){document.getElementById('formCard').style.display='none'; resetForm();}
+function resetForm(){editId=null; oldPhoto=""; photoData=""; document.getElementById('formTitle').textContent="➕ Ajouter Chèque"; document.getElementById('btnSave').textContent="Ajouter Chèque"; document.getElementById('btnDelPhoto').style.display='none'; document.getElementById('btnDel').style.display='none'; document.getElementById('fourNom').value=""; document.getElementById('montant').value=""; document.getElementById('numero').value=""; document.getElementById('banque').value="Banque Populaire"; document.getElementById('dateEch').value=""; document.getElementById('dateDepot').value=""; document.getElementById('photoInput').value=""; document.getElementById('photoPreview').style.display='none'; document.getElementById('photoInfo').textContent=""; document.getElementById('fourSelect').value="";}
+async function saveCheque(){
+  var nm=document.getElementById('fourNom').value.trim(), mo=parseFloat(document.getElementById('montant').value)||0;
+  if(!nm||!mo){alert("Nom et montant obligatoires");return;}
+  var o={fournisseur:nm, fournisseur_id:document.getElementById('fourSelect').value||null, numero_cheque:document.getElementById('numero').value.trim(), banque:document.getElementById('banque').value.trim(), montant:mo, date_echeance:document.getElementById('dateEch').value||null, date_depot:document.getElementById('dateDepot').value||null, photo:photoData||oldPhoto||null};
+  var offline=!navigator.onLine||!sb||isTemp(editId);
+  if(!offline){
+    try{
+      var r; if(editId){r=await sb.from('cheques_fournisseurs').update(o).eq('id',editId);} else {o.statut='En attente'; r=await sb.from('cheques_fournisseurs').insert([o]);}
+      if(r.error) throw new Error(r.error.message);
+      alert(editId?"Modifié ✅":"Ajouté ✅"); closeForm(); load(); return;
+    }catch(e){ offline=true; }
+  }
+  var pend=getPending();
+  if(editId){
+    var idx=cheques.findIndex(function(x){return String(x.id)===String(editId)});
+    if(idx>=0){ for(var k in o) cheques[idx][k]=o[k]; }
+    if(isTemp(editId)){ for(var i=0;i<pend.length;i++){ if(String(pend[i].tempId)===String(editId)){ for(var k2 in o) pend[i].data[k2]=o[k2]; } } }
+    else { pend.push({type:'update', id:editId, data:[STRIPPED] }
+  } else {
+    var tmp='TEMP_'+Date.now(); var nc={id:tmp}; for(var k3 in o) nc[k3]=o[k3]; nc.statut='En attente'; cheques.push(nc); pend.push({type:'insert', tempId

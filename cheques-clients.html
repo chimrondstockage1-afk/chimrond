@@ -21,7 +21,7 @@ button{padding:13px 16px;border:0;border-radius:10px;font-weight:700;cursor:poin
 .badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}.en-attente{background:#f59e0b;color:#000}.encaisse{background:#16a34a}.annule{background:#dc2626}.hors-ligne{background:#6b7280}
 @media(max-width:600px){.grid{grid-template-columns:1fr 1fr}header h1{font-size:28px}}
 </style></head><body>
-<header><h1>CHIMROND</h1><p>Cheques Clients - v1000 SANS CDN</p></header>
+<header><h1>CHIMROND</h1><p>Cheques Clients - v1001 FIX 400 - SANS CDN</p></header>
 <nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="#" class="on">Cheques Clients</a><a href="cheques-fournisseurs.html">Cheques Fournisseurs</a></nav>
 <div class="wrap">
 
@@ -98,10 +98,11 @@ function testerConn(silent){
   })}).catch(function(e){ showMsg('ERREUR RESEAU : '+e.message+' - Mode hors-ligne, tes chèques restent enregistrés en local'); render(); return false });
 }
 function normalizeFromDb(x){
-  return {id:x.id, local_id:x.local_id||x.id, client:x.client||x.client_nom||'', numero:x.numero||'', montant:Number(x.montant||0), date_recu:x.date_recu||'', date_depot:x.date_depot||x.date_encaissement||'', banque:x.banque||'', tel:x.tel||x.telephone||'', note:x.note||'', statut:x.statut||'attente', created_at:x.created_at||''};
+  return {id:x.id, local_id:x.id, client:x.client||x.client_nom||'', numero:x.numero_cheque||x.numero||'', montant:Number(x.montant||0), date_recu:x.date_recu||x.date_echeance||'', date_depot:x.date_depot||x.date_echeance||'', banque:x.banque||'', tel:'', note:'', statut:(x.statut==='Paye'||x.statut==='Encaisse'||x.statut==='Encaissé')?'encaisse':(x.statut==='Annule'||x.statut==='Annulé')?'annule':'attente', created_at:x.created_at||''};
 }
 function toDb(x){
-  return {local_id:x.local_id, client:x.client, numero:x.numero, montant:x.montant, date_recu:x.date_recu||null, date_depot:x.date_depot||null, banque:x.banque, tel:x.tel, note:x.note, statut:x.statut};
+  // Colonnes qui existent vraiment dans cheques_clients : client, numero_cheque, banque, montant, date_echeance, date_depot, statut
+  return {client:x.client, numero_cheque:x.numero, banque:x.banque, montant:x.montant, date_echeance:x.date_depot||x.date_recu||null, date_depot:x.date_depot||null, statut:x.statut==='encaisse'?'Paye':x.statut==='annule'?'Annule':'En attente'};
 }
 function saveCheque(){
   if(saveEnCours) return; saveEnCours=true; $('btnSave').textContent='Enregistrement...'; $('btnSave').disabled=true;
@@ -119,7 +120,7 @@ function saveCheque(){
     var c=getConn();
     if(c.url&&c.key&&navigator.onLine){
       fetch(c.url+'/rest/v1/cheques_clients',{method:'POST',headers:headers(),body:JSON.stringify(toDb(ch))})
-      .then(function(r){return r.text().then(function(t){ if(r.status===201||r.status===200){$('saveMsg').textContent='Chèque synchronisé avec Supabase'; testerConn(true);} else { var p=getPending(); p.push(ch); setPending(p); $('saveMsg').textContent='Sauvegardé en local, sera synchronisé après (HTTP '+r.status+')'; updateSyncInfo(); } })})
+      .then(function(r){return r.text().then(function(t){ if(r.status===201||r.status===200){$('saveMsg').textContent='Chèque synchronisé avec Supabase'; testerConn(true);} else { var p=getPending(); p.push(ch); setPending(p); $('saveMsg').textContent='Sauvegardé en local, sera synchronisé après (HTTP '+r.status+' : '+t.slice(0,200)+')'; updateSyncInfo(); } })})
       .catch(function(){var p=getPending();p.push(ch);setPending(p);$('saveMsg').textContent='Hors-ligne : sauvegardé en local, synchro auto au retour internet';updateSyncInfo();});
     } else { var p=getPending(); p.push(ch); setPending(p); updateSyncInfo(); $('saveMsg').textContent='Hors-ligne : sauvegardé en local, synchro auto au retour internet'; }
   } finally { setTimeout(function(){saveEnCours=false;$('btnSave').textContent='+ Ajouter le chèque';$('btnSave').disabled=false},800); }
@@ -138,13 +139,13 @@ function setFiltre(f){filtre=f; $('fAtt').className=f==='attente'?'btn':'btn-gra
 function changerStatut(local_id,statut){
   var ch=cheques.find(function(c){return c.local_id===local_id}); if(!ch) return; ch.statut=statut; saveLocal(); render();
   var c=getConn(); if(c.url&&c.key&&navigator.onLine){
-    fetch(c.url+'/rest/v1/cheques_clients?local_id=eq.'+encodeURIComponent(local_id),{method:'PATCH',headers:headers(),body:JSON.stringify({statut:statut})}).catch(function(){});
+    fetch(c.url+'/rest/v1/cheques_clients?id=eq.'+encodeURIComponent(local_id),{method:'PATCH',headers:headers(),body:JSON.stringify({statut:statut})}).catch(function(){});
   }
 }
 function supprimer(local_id){
   if(!confirm('Supprimer ce chèque ?')) return;
   cheques=cheques.filter(function(c){return c.local_id!==local_id}); saveLocal(); render();
-  var c=getConn(); if(c.url&&c.key&&navigator.onLine){ fetch(c.url+'/rest/v1/cheques_clients?local_id=eq.'+encodeURIComponent(local_id),{method:'DELETE',headers:headers()}).catch(function(){}); }
+  var c=getConn(); if(c.url&&c.key&&navigator.onLine){ fetch(c.url+'/rest/v1/cheques_clients?id=eq.'+encodeURIComponent(local_id),{method:'DELETE',headers:headers()}).catch(function(){}); }
 }
 function render(){
   var list=cheques.filter(function(c){ if(filtre==='attente') return c.statut==='attente'; if(filtre==='encaisse') return c.statut==='encaisse'||c.statut==='paye'; return c.statut==='annule'; });

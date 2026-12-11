@@ -251,10 +251,10 @@ async function delCh(id){
  p2.push({type:'delete', id:id}); setPending(p2); saveCache(); refreshSyncBar(); show(); alert("Supprime hors-ligne");} finally{delete busy[id];
 }
 }
-async function syncPending(){
+async function syncPending(silent){
   if(syncEnCours) return; syncEnCours=true;
   try{
-  var pend=getPending(); if(!pend.length){alert("Rien a envoyer"); return;}
+  var pend=getPending(); if(!pend.length){ if(!silent) alert("Rien a envoyer"); return; }
   if(!navigator.onLine){alert("Pas de connexion"); return;}
   if(!sb){alert("Reconnectez-vous"); return;}
   document.getElementById('syncMsg').textContent="Envoi en cours...";
@@ -272,10 +272,13 @@ async function syncPending(){
       var r2=await sb.from('cheques_clients').insert([d3]).select('id').single(); if(r2&&r2.error) throw new Error(r2.error.message); ok++; continue; }catch(e2){ firstErr=e2.message||String(e2); } }
     rest.push(op); }}
   setPending(rest); refreshSyncBar(); document.getElementById('syncMsg').textContent= ok+" envoye(s), "+rest.length+" restant(s)"+(rest.length&&firstErr?" - Erreur: "+firstErr:"");
-  if(!rest.length){alert("Tout est envoye");} else {alert(ok+" envoye(s), "+rest.length+" a reessayer - Erreur: "+firstErr);}
+  if(!rest.length){ if(!silent) alert("Tout est envoye"); } else { alert(ok+" envoye(s), "+rest.length+" a reessayer - Erreur: "+firstErr); }
   load();
-  }finally{ syncEnCours=false; }
+  }catch(e){ console.log(e); }finally{ syncEnCours=false; }
 }
-window.onload=function(){if(init()){hideConn(); startRT(); loadF(); load();} refreshSyncBar();};
-window.addEventListener('online', function(){ refreshSyncBar(); if(getPending().length) syncPending(); });
+window.onload=function(){if(init()){hideConn(); startRT(); loadF(); load();} refreshSyncBar(); setTimeout(function(){ if(navigator.onLine && getPending().length) syncPending(true); }, 800);};
+window.addEventListener('online', function(){ refreshSyncBar(); if(getPending().length) syncPending(true); });
+window.addEventListener('online', () => { syncPending(true); });
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && navigator.onLine && getPending().length) syncPending(true); });
+setInterval(function(){ if(navigator.onLine && getPending().length && !syncEnCours) syncPending(true); }, 15000);
 </script></body></html>

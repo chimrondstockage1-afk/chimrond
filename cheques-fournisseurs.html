@@ -1,10 +1,9 @@
 <!DOCTYPE html><html lang="fr"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Cheques Fournisseurs</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Cheques Fournisseurs - v1005 AUTO-SYNC - SANS CDN</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b2a4a">
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
+<!-- SANS CDN - fetch REST direct -->
 <style>
 body{font-family:Arial;margin:0;background:#f4f6f8}header{background:#0b2a4a;color:#fff;padding:14px;text-align:center}
 nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:#fff}nav a{background:#0b2a4a;color:#fff;
@@ -39,8 +38,8 @@ flex-direction:column;padding:12px}
 #photoModal button{width:auto;margin-top:12px;background:#c0392b}
 @media(max-width:600px){.lay{flex-direction:column}.box{width:100%}.box img{height:170px}}
 </style></head>
-<body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs</p></header>
-<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html">Cheques Clients</a><a href="cheques-fournisseurs.html" class="active">Cheques Fournisseurs</a></nav>
+<body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs - v1005 AUTO-SYNC - SANS CDN</p></header>
+<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html">Cheques Clients</a><a href="cheques-fournisseurs.html" class="active">Cheques Fournisseurs - v1005 AUTO-SYNC - SANS CDN</a></nav>
 <div class="c">
 <div class="card" id="connBox"><h3>Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
 <div class="card" id="connOk" style="display:none;padding:9px 14px"><span class="small">Connecte</span> <button onclick="showConn()" style="width:auto;float:right;padding:5px 10px;background:#eef2f5;color:#333;font-size:12px">Modifier</button><div style="clear:both"></div></div>
@@ -66,6 +65,21 @@ flex-direction:column;padding:12px}
 <div class="card"><input id="rech" placeholder="Rechercher..." oninput="show()"><div class="dates"><div><label>Du</label><input id="dateDe" type="date" onchange="show()"></div><div><label>Au</label><input id="dateAu" type="date" onchange="show()"></div></div><button class="btn2 gr" onclick="resetDates()">Effacer les dates</button><p class="small">Recherche par Date echeance</p></div>
 <div class="card"><h3>Liste</h3><div id="liste">Chargement...</div></div></div>
 <div id="photoModal" onclick="closePhoto()"><img id="photoBig" src=""><button onclick="closePhoto()">Fermer</button></div>
+
+<script>
+function _sbConn(){return {u:localStorage.getItem('sb_url')||'', k:localStorage.getItem('sb_key')||''};}
+function _sbHeaders(){var c=_sbConn(); return {'apikey':c.k,'Authorization':'Bearer '+c.k,'Content-Type':'application/json','Prefer':'return=representation'};}
+function _cleanForDb(d){var out={}; var allowed=['fournisseur','fournisseur_id','numero_cheque','banque','montant','date_echeance','date_depot','statut','photo']; for(var k in d){if(allowed.indexOf(k)>=0) out[k]=d[k];} return out;}
+async function _rest(method, table, query, body){
+  var c=_sbConn(); var url=c.u+'/rest/v1/'+table+(query||'');
+  try{ var r=await fetch(url,{method:method,headers:_sbHeaders(),body:body?JSON.stringify(body):undefined}); var txt=await r.text(); var data=null; try{data=JSON.parse(txt);}catch(e){data=null;} if(!r.ok) return {data:null, error:{message:(data&&data.message)||txt||('HTTP '+r.status)}}; return {data:data, error:null}; }catch(e){ return {data:null, error:{message:e.message}}; }
+}
+function _makeQuery(table, cols){ return { _cols:cols, _limit:null, _order:null, limit:function(n){this._limit=n; return this._run();}, order:function(col,opt){this._order=col; return this._run();}, _run:async function(){ var q='?select='+encodeURIComponent(this._cols); if(this._order) q+='&order='+encodeURIComponent(this._order)+'.asc'; if(this._limit) q+='&limit='+this._limit; return await _rest('GET', table, q); }, then:function(res,rej){ return this._run().then(res,rej); } }; }
+function getSupabase(){ return { from:function(table){ return { select:function(cols){ return _makeQuery(table, cols||'*'); }, insert:function(rows){ return (async function(){ var clean=rows.map(function(r){return _cleanForDb(r);}); var res=await _rest('POST', table, '', clean); if(res.error && String(res.error.message).indexOf('photo')>=0){ clean=clean.map(function(r){var o={}; for(var k in r) if(k!=='photo') o[k]=r[k]; return o;}); res=await _rest('POST', table, '', clean);} return res; })(); }, update:function(payload){ return { eq:function(col,val){ return (async function(){ var clean=_cleanForDb(payload); var res=await _rest('PATCH', table, '?'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val), clean); if(res.error && String(res.error.message).indexOf('photo')>=0){ var o2={}; for(var k in clean) if(k!=='photo') o2[k]=clean[k]; res=await _rest('PATCH', table, '?'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val), o2);} return res; })(); } }; }, delete:function(){ return { eq:function(col,val){ return _rest('DELETE', table, '?'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val)); } }; } }; } }; }
+function saveSupabaseConn(u,k){ localStorage.setItem('sb_url',u); localStorage.setItem('sb_key',k); }
+function activerRealtime(sb, table, cb){ setInterval(function(){ if(navigator.onLine && sb){ tryAutoSync(); } },15000); }
+function dedupCheques(arr){ var seen={}; var out=[]; arr.forEach(function(x){ var key=((x.fournisseur||x.nom||'')+'').toLowerCase().trim()+'|'+(x.numero_cheque||'').trim()+'|'+String(x.montant)+'|'+(x.date_echeance||''); var isDb=x.id && String(x.id).indexOf('TEMP_')!==0; if(!seen[key]){ seen[key]=1; out.push(x);} else { for(var i=0;i<out.length;i++){ var o=out[i]; var ko=((o.fournisseur||o.nom||'')+'').toLowerCase().trim()+'|'+(o.numero_cheque||'').trim()+'|'+String(o.montant)+'|'+(o.date_echeance||''); if(ko===key && isDb){ out[i]=x; break; } } } }); return out; }
+</script>
 <script>
 var sb=null, cheques=[], fournisseurs=[], photoData="", editId=null, oldPhoto="", filtre="En attente", tri=false;
 var busy={};
@@ -129,7 +143,7 @@ async function load(){if(!sb){loadCache(); refreshSyncBar(); return;} try{var r=
  return;} var pend=getPending(); var fromDb=r.data||[]; if(pend.length){pend.forEach(function(op){if(op.type==='insert'){var exists=fromDb.find(function(x){return String(x.id)===String(op.tempId)});
  if(!exists) fromDb.push(op.data);} else if(op.type==='delete'){fromDb=fromDb.filter(function(x){return String(x.id)!==String(op.id);
 });} else if(op.type==='update'||op.type==='statut'){var idx=fromDb.findIndex(function(x){return String(x.id)===String(op.id)});
- if(idx>=0){for(var k in op.data) fromDb[idx][k]=op.data[k];}}});} cheques=fromDb; hideOfflineBar(); saveCache(); refreshSyncBar();
+ if(idx>=0){for(var k in op.data) fromDb[idx][k]=op.data[k];}}});} cheques=dedupCheques(fromDb); hideOfflineBar(); saveCache(); refreshSyncBar();
  show();}catch(e){if(!loadCache()){document.getElementById('liste').textContent="Pas de connexion - aucune liste enregistree";
 } refreshSyncBar();}}
 function diff(d){if(!d) return 9999; var t=new Date(); t.setHours(0,0,0,0); var e=new Date(d); e.setHours(0,0,0,0); return Math.ceil((e-t)/86400000);
@@ -193,7 +207,7 @@ async function saveCheque(){
     var tmp='TEMP_'+Date.now(); var nc={id:tmp}; for(var k3 in payload) nc[k3]=payload[k3]; nc.statut='En attente'; cheques.push(nc);
  pend.push({type:'insert', tempId:tmp, id:tmp, data: nc});
   }
-  setPending(pend); saveCache(); refreshSyncBar(); show(); alert("Enregistre hors-ligne - Il sera envoye quand vous aurez internet");
+  setPending(pend); saveCache(); refreshSyncBar(); show(); setTimeout(tryAutoSync,800); alert("Enregistre hors-ligne - Il sera envoye quand vous aurez internet");
  closeForm();
 }
 function editCh(id){var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return; editId=c.id; oldPhoto=c.photo||"";
@@ -246,10 +260,14 @@ async function delCh(id){
  p2.push({type:'delete', id:id}); setPending(p2); saveCache(); refreshSyncBar(); show(); alert("Supprime hors-ligne");} finally{delete busy[id];
 }
 }
-async function syncPending(){
-  var pend=getPending(); if(!pend.length){alert("Rien a envoyer"); return;}
-  if(!navigator.onLine){alert("Pas de connexion"); return;}
-  if(!sb){alert("Reconnectez-vous"); return;}
+var _syncing=false;
+async function tryAutoSync(){ if(_syncing) return; if(!navigator.onLine || !sb) return; if(!getPending().length) return; return syncPending(true); }
+async function syncPending(silent){
+  if(_syncing) return;
+  var pend=getPending(); if(!pend.length){ if(!silent) alert("Rien a envoyer"); return;}
+  if(!navigator.onLine){ if(!silent) alert("Pas de connexion"); return;}
+  if(!sb){ if(!silent) alert("Reconnectez-vous"); return;}
+  _syncing=true;
   document.getElementById('syncMsg').textContent="Envoi en cours...";
   var rest=[]; var ok=0;
   for(var i=0;i<pend.length;i++){var op=pend[i]; try{var r=null; if(op.type==='insert'){var d={}; for(var k in op.data){if(k!=='id') d[k]=op.data[k];
@@ -259,9 +277,11 @@ async function syncPending(){
  ok++;}catch(e){rest.push(op);}}
   setPending(rest); refreshSyncBar(); document.getElementById('syncMsg').textContent= ok+" envoye(s), "+rest.length+" restant(s)";
 
-  if(!rest.length){alert("Tout est envoye");} else {alert(ok+" envoye(s), "+rest.length+" a reessayer");}
+  _syncing=false;
+  if(!rest.length){ if(!silent) alert("Tout est envoye"); } else { if(!silent) alert(ok+" envoye(s), "+rest.length+" a reessayer"); }
   load();
 }
-window.onload=function(){if(init()){hideConn(); startRT(); loadF(); load();} refreshSyncBar();};
-window.addEventListener('online', function(){ refreshSyncBar(); });
+window.onload=function(){if(init()){hideConn(); startRT(); loadF(); load(); setTimeout(tryAutoSync,1500);} refreshSyncBar(); setInterval(tryAutoSync,15000);};
+window.addEventListener('online', function(){ refreshSyncBar(); setTimeout(tryAutoSync,800); });
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ refreshSyncBar(); if(navigator.onLine && sb){ load(); setTimeout(tryAutoSync,800); } } });
 </script></body></html>

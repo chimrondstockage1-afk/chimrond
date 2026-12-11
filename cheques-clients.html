@@ -38,8 +38,8 @@ flex-direction:column;padding:12px}
 #photoModal button{width:auto;margin-top:12px;background:#c0392b}
 @media(max-width:600px){.lay{flex-direction:column}.box{width:100%}.box img{height:170px}}
 </style></head>
-<body><header><h1>CHIMROND</h1><p>Cheques Clients - v1004 DESIGN FOURNISSEUR - SANS date_depot - SANS CDN</p></header>
-<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="clients.html">Clients</a><a href="produits.html">Produits</a><a href="cheques-clients.html">Cheques Clients</a><a href="cheques-clients.html" class="active">Cheques Clients</a></nav>
+<body><header><h1>CHIMROND</h1><p>Cheques Clients - v1005 DESIGN FOURNISSEUR + AUTO-SYNC - SANS date_depot - SANS CDN</p></header>
+<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html" class="active">Cheques Clients</a><a href="cheques-fournisseurs.html">Cheques Fournisseurs</a></nav>
 <div class="c">
 <div class="card" id="connBox"><h3>Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
 <div class="card" id="connOk" style="display:none;padding:9px 14px"><span class="small">Connecte</span> <button onclick="showConn()" style="width:auto;float:right;padding:5px 10px;background:#eef2f5;color:#333;font-size:12px">Modifier</button><div style="clear:both"></div></div>
@@ -134,7 +134,7 @@ function getSupabase(){
   }};
 }
 function saveSupabaseConn(u,k){ localStorage.setItem('sb_url',u); localStorage.setItem('sb_key',k); }
-function activerRealtime(sb, table, cb){ /* polling simple: reload toutes les 20s si online */ setInterval(function(){ if(navigator.onLine && document.getElementById('liste')){ /* load() est appele par ailleurs */ } },20000); }
+function activerRealtime(sb, table, cb){ setInterval(function(){ if(navigator.onLine && sb){ tryAutoSync(); } },15000); }
 function dedupCheques(arr){
   var seen={}; var out=[];
   arr.forEach(function(x){
@@ -273,7 +273,7 @@ async function saveCheque(){
     var tmp='TEMP_'+Date.now(); var nc={id:tmp}; for(var k3 in payload) nc[k3]=payload[k3]; nc.statut='En attente'; cheques.push(nc);
  pend.push({type:'insert', tempId:tmp, id:tmp, data: nc});
   }
-  setPending(pend); saveCache(); refreshSyncBar(); show(); alert("Enregistre hors-ligne - Il sera envoye quand vous aurez internet");
+  setPending(pend); saveCache(); refreshSyncBar(); show(); setTimeout(tryAutoSync,800); alert("Enregistre hors-ligne - Il sera envoye quand vous aurez internet");
  closeForm();
 }
 function editCh(id){var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return; editId=c.id; oldPhoto=c.photo||"";
@@ -326,10 +326,19 @@ async function delCh(id){
  p2.push({type:'delete', id:id}); setPending(p2); saveCache(); refreshSyncBar(); show(); alert("Supprime hors-ligne");} finally{delete busy[id];
 }
 }
-async function syncPending(){
-  var pend=getPending(); if(!pend.length){alert("Rien a envoyer"); return;}
-  if(!navigator.onLine){alert("Pas de connexion"); return;}
-  if(!sb){alert("Reconnectez-vous"); return;}
+var _syncing=false;
+async function tryAutoSync(){
+  if(_syncing) return;
+  if(!navigator.onLine || !sb) return;
+  if(!getPending().length) return;
+  return syncPending(true);
+}
+async function syncPending(silent){
+  if(_syncing) return;
+  var pend=getPending(); if(!pend.length){ if(!silent) alert("Rien a envoyer"); return;}
+  if(!navigator.onLine){ if(!silent) alert("Pas de connexion"); return;}
+  if(!sb){ if(!silent) alert("Reconnectez-vous"); return;}
+  _syncing=true;
   document.getElementById('syncMsg').textContent="Envoi en cours...";
   var rest=[]; var ok=0;
   for(var i=0;i<pend.length;i++){var op=pend[i]; try{var r=null; if(op.type==='insert'){var d={}; for(var k in op.data){if(k!=='id') d[k]=op.data[k];
@@ -339,9 +348,11 @@ async function syncPending(){
  ok++;}catch(e){rest.push(op);}}
   setPending(rest); refreshSyncBar(); document.getElementById('syncMsg').textContent= ok+" envoye(s), "+rest.length+" restant(s)";
 
-  if(!rest.length){alert("Tout est envoye");} else {alert(ok+" envoye(s), "+rest.length+" a reessayer");}
+  _syncing=false;
+  if(!rest.length){ if(!silent) alert("Tout est envoye"); } else { if(!silent) alert(ok+" envoye(s), "+rest.length+" a reessayer"); }
   load();
 }
-window.onload=function(){if(init()){hideConn(); startRT(); loadF(); load();} refreshSyncBar();};
-window.addEventListener('online', function(){ refreshSyncBar(); });
+window.onload=function(){if(init()){hideConn(); startRT(); loadF(); load(); setTimeout(tryAutoSync,1500);} refreshSyncBar(); setInterval(tryAutoSync,15000);};
+window.addEventListener('online', function(){ refreshSyncBar(); setTimeout(tryAutoSync,800); });
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ refreshSyncBar(); if(navigator.onLine && sb){ load(); setTimeout(tryAutoSync,800); } } });
 </script></body></html>

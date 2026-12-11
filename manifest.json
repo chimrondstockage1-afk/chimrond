@@ -1,0 +1,16 @@
+{
+  "name": "CHIMROND - Chèques Fournisseurs",
+  "short_name": "CHIMROND",
+  "description": "Gestion des chèques fournisseurs - CHIMROND",
+  "start_url": "cheques-fournisseurs.html",
+  "display": "standalone",
+  "background_color": "#0b2a4a",
+  "theme_color": "#0b2a4a",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135679.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

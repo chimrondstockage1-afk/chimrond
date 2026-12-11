@@ -76,19 +76,18 @@ function hideConn(){document.getElementById('connBox').style.display='none';docu
 async function saveConn(){try{
   var u=document.getElementById('url').value.trim(), k=document.getElementById('key').value.trim();
   if(!u||!k){document.getElementById('msgConn').textContent="Dir URL w Key"; alert("Dir URL w Key"); return;}
-  if(!window.supabase){document.getElementById('msgConn').textContent="ERREUR: Librairie Supabase non chargee - Verifiez internet / CDN"; alert("Librairie Supabase non chargee - Verifiez internet"); return;}
-  if(typeof saveSupabaseConn!=='function'){document.getElementById('msgConn').textContent="ERREUR: supabase-config.js manquant"; alert("supabase-config.js manquant"); return;}
-  saveSupabaseConn(u,k); sb=getSupabase();
-  if(!sb){document.getElementById('msgConn').textContent="ERREUR: getSupabase a retourne null"; alert("getSupabase null"); return;}
-  document.getElementById('msgConn').textContent="Test de connexion...";
-  var r=await sb.from('cheques_clients').select('id').limit(1);
-  if(r.error){document.getElementById('msgConn').textContent="ERREUR: "+r.error.message; alert("ERREUR: "+r.error.message); return;}
+  document.getElementById('msgConn').textContent="Test de connexion (fetch)...";
+  var test=await fetch(u.replace(/\/$/,'')+'/rest/v1/cheques_clients?select=id&limit=1',{headers:{'apikey':k,'Authorization':'Bearer '+k}});
+  var txt=await test.text();
+  if(!test.ok){document.getElementById('msgConn').textContent="ERREUR HTTP "+test.status+" : "+txt.slice(0,200); alert("ERREUR HTTP "+test.status+" : "+txt.slice(0,200)); return;}
+  saveSupabaseConn(u.replace(/\/$/,''),k); sb=getSupabase();
+  if(!sb){document.getElementById('msgConn').textContent="ERREUR: getSupabase null (shim)"; alert("ERREUR getSupabase"); return;}
   document.getElementById('msgConn').textContent="Connecte";
   hideConn(); startRT(); load(); loadF();
 }catch(e){ document.getElementById('msgConn').textContent="ERREUR: "+(e.message||e); alert("ERREUR: "+(e.message||e)); }
 }
-function init(){try{var u=localStorage.getItem('sb_url'), k=localStorage.getItem('sb_key'); if(u&&k){document.getElementById('url').value=u;
-document.getElementById('key').value=k; sb=getSupabase(); return true;} return false;}catch(e){ document.getElementById('msgConn').textContent='ERREUR init: '+(e.message||e); return false; }}
+function init(){var u=localStorage.getItem('sb_url'), k=localStorage.getItem('sb_key'); if(u&&k){document.getElementById('url').value=u;
+document.getElementById('key').value=k; sb=getSupabase(); return true;} return false;}
 function startRT(){
   try{
     activerRealtime(
@@ -170,7 +169,46 @@ function show(){var q=document.getElementById('rech').value.toLowerCase(), L=doc
  return '<div class="item'+(s==='Annule'?' annule':'')+'"><div class="head"><b>'+nom(c)+'</b>'+badge(c.date_echeance)+'</div><div class="lay"><div class="info"><b>'+Number(c.montant||0).toFixed(2)+' DH</b> '+statutBadge(s)+pend+'<br><span class="small">N: '+(c.numero_cheque||'-')+' | '+(c.banque||'-')+'<br>Echeance: '+(c.date_echeance||'-')+' | '+txtJ(c.date_echeance)+'<br>Depot: '+(c.date_depot||'-')+'</span><div class="act"><button class="statut" onclick="chgStatut(\''+c.id+'\')">Changer statut</button><button class="modif" onclick="editCh(\''+c.id+'\')">Modifier</button><button class="imp" onclick="printCh('''+c.id+''')">Imprimer</button><button class="del" onclick="delCh(\''+c.id+'\')">Supprimer</button></div></div>'+(c.photo?'<div class="box"><img src="'+c.photo+'" onclick="openPhoto(\''+c.id+'\')"><div class="small">Agrandir</div></div>':'')+'</div></div>';
 }).join("");}
 function printCh(id){var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
-  var w=window.open('','_blank'); w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque Client</title><style>body{font-family:Arial;padding:30px}h2{color:#0b2a4a}table{border-collapse:collapse;width:100%}td{border:1px solid #ccc;padding:10px}</style></head><body><h2>CHIMROND - Cheque Client</h2><table><tr><td><b>Client</b></td><td>'+nom(c)+'</td></tr><tr><td><b>Montant</b></td><td>'+Number(c.montant||0).toFixed(2)+' DH</td></tr><tr><td><b>Numero</b></td><td>'+(c.numero_cheque||'-')+'</td></tr><tr><td><b>Banque</b></td><td>'+(c.banque||'-')+'</td></tr><tr><td><b>Echeance</b></td><td>'+(c.date_echeance||'-')+'</td></tr><tr><td><b>Depot</b></td><td>'+(c.date_depot||'-')+'</td></tr><tr><td><b>Statut</b></td><td>'+statutOf(c)+'</td></tr></table>'+(c.photo?'<br><img src="'+c.photo+'" style="max-width:100%">':'')+'<script>window.onload=function(){window.print()}<\/script></body></html>'); w.document.close();}
+  var w=window.open('','_blank'); w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque Client</title><style>body{font-family:Arial;padding:30px}h2{color:#0b2a4a}table{border-collapse:collapse;width:100%}td{border:1px solid #ccc;padding:10px}</style></head><body><h2>CHIMROND - Cheque Client</h2><table><tr><td><b>Client</b></td><td>'+nom(c)+'</td></tr><tr><td><b>Montant</b></td><td>'+Number(c.montant||0).toFixed(2)+' DH</td></tr><tr><td><b>Numero</b></td><td>'+(c.numero_cheque||'-')+'</td></tr><tr><td><b>Banque</b></td><td>'+(c.banque||'-')+'</td></tr><tr><td><b>Echeance</b></td><td>'+(c.date_echeance||'-')+'</td></tr><tr><td><b>Depot</b></td><td>'+(c.date_depot||'-')+'</td></tr><tr><td><b>Statut</b></td><td>'+statutOf(c)+'</td></tr></table>'+(c.photo?'<br><img src="'+c.photo+'" style="max-width:100%">':'')+'
+<script>
+// CHIMROND - Shim si CDN Supabase ne charge pas : utilise fetch REST direct
+(function(){
+  if(window.supabase) return;
+  function makeClient(url,key){
+    function builder(table, method, payload){
+      var q={table:table, method:method||'select', payload:payload||null, filters:[], order:null, limit:null, cols:'*', single:false};
+      var b={
+        select:function(cols){ q.cols=cols||'*'; q.method='select'; return b; },
+        insert:function(rows){ q.method='insert'; q.payload=rows; return b; },
+        update:function(obj){ q.method='update'; q.payload=obj; return b; },
+        delete:function(){ q.method='delete'; return b; },
+        eq:function(col,val){ q.filters.push([col,val]); return b; },
+        order:function(col,opt){ q.order=[col, opt&&opt.ascending===false?'desc':'asc']; return b; },
+        limit:function(n){ q.limit=n; return b; },
+        single:function(){ q.single=true; return b; },
+        then:function(res,rej){ return exec().then(res,rej); },
+        catch:function(rej){ return exec().catch(rej); }
+      };
+      function exec(){
+        var u=url+'/rest/v1/'+q.table+'?select='+encodeURIComponent(q.cols);
+        q.filters.forEach(function(f){ u+='&'+encodeURIComponent(f[0])+'=eq.'+encodeURIComponent(f[1]); });
+        if(q.order) u+='&order='+encodeURIComponent(q.order[0]+'.'+q.order[1]);
+        if(q.limit) u+='&limit='+q.limit;
+        var opts={headers:{'apikey':key,'Authorization':'Bearer '+key,'Content-Type':'application/json','Prefer':'return=representation'}};
+        if(q.method==='select'){ opts.method='GET'; }
+        else if(q.method==='insert'){ opts.method='POST'; opts.body=JSON.stringify(q.payload); }
+        else if(q.method==='update'){ opts.method='PATCH'; opts.body=JSON.stringify(q.payload); }
+        else if(q.method==='delete'){ opts.method='DELETE'; }
+        return fetch(u,opts).then(function(r){ return r.text().then(function(t){ var data=null; try{ data=t?JSON.parse(t):null; }catch(e){} if(!r.ok) return {data:null, error:{message:'HTTP '+r.status+' '+(data&&data.message?data.message:t)}}; if(q.single) data=Array.isArray(data)?(data[0]||null):data; return {data:data, error:null}; }); }).catch(function(e){ return {data:null, error:{message:e.message||String(e)}}; });
+      }
+      return b;
+    }
+    return { from:function(t){ return builder(t); }, channel:function(){ return {on:function(){return {subscribe:function(){}};}}; } };
+  }
+  window.supabase={createClient:makeClient};
+})();
+</script>
+<script>window.onload=function(){window.print()}<\/script></body></html>'); w.document.close();}
 function openForm(){resetForm(); document.getElementById('formCard').style.display='block'; window.scrollTo({top:0,behavior:'smooth'});
 }
 function closeForm(){document.getElementById('formCard').style.display='none'; resetForm();}

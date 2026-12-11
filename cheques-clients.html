@@ -41,7 +41,7 @@ flex-direction:column;padding:12px}
 #photoModal button{width:auto;margin-top:12px;background:#c0392b}
 @media(max-width:600px){.lay{flex-direction:column}.box{width:100%}.box img{height:170px}}
 </style></head>
-<body><header><h1>CHIMROND</h1><p>Cheques Clients - v1006.2 Boutons 1 ligne + Impaye motif + Re-deposer - SANS date_depot - SANS CDN</p></header>
+<body><header><h1>CHIMROND</h1><p>Cheques Clients - v1006.3 FIX Changer statut - SANS date_depot - SANS CDN</p></header>
 <nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html" class="active">Cheques Clients</a><a href="cheques-fournisseurs.html">Cheques Fournisseurs</a></nav>
 <div class="c">
 <div class="card" id="connBox"><h3>Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
@@ -307,6 +307,7 @@ return;} oldPhoto=""; photoData=""; document.getElementById('photoPreview').styl
  document.getElementById('btnDelPhoto').style.display='none'; var c=cheques.find(function(x){return String(x.id)===String(editId)});
  if(c) c.photo=null; show(); alert("Photo supprimee");}
 async function delFromForm(){if(editId) delCh(editId);}
+function _todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 async function redepotCheque(id){
   var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
   if(statutOf(c)!=='Impaye'){alert('Ce cheque n est pas Impaye.');return;}

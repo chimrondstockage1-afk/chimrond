@@ -81,9 +81,9 @@ function startRT(){try{activerRealtime(sb,'cheques_fournisseurs',function(){load
 function nom(c){if(c.fournisseur) return c.fournisseur; if(c.fournisseur_id){var f=fournisseurs.find(function(x){return String(x.id)===String(c.fournisseur_id)}); if(f) return f.nom;} return "Sans nom";}
 function statutOf(c){var s=c.statut||'En attente'; if(s==='Encaissé') s='Payé'; return s;}
 function statutBadge(s){if(s==='Payé') return '<span class="st st-paye">✅ Payé</span>'; if(s==='Annulé') return '<span class="st st-ann">🚫 Annulé</span>'; return '<span class="st st-att">⏳ En attente</span>';}
-// ETAPE 2 - CACHE OFFLINE
-function saveCache(){try{localStorage.setItem('chimrond_chq_f_cache',JSON.stringify(cheques));localStorage.setItem('chimrond_chq_f_date',new Date().toLocaleString('fr-FR'));}catch(e){}}
-function loadCache(){try{var s=localStorage.getItem('chimrond_chq_f_cache'); if(!s) return false; cheques=JSON.parse(s); var d=localStorage.getItem('chimrond_chq_f_date')||''; document.getElementById('offlineBar').style.display='block'; document.getElementById('offlineTxt').textContent='Liste enregistrée le : '+d; show(); return true;}catch(e){return false;}}
+// ETAPE 2 FIX - CACHE SANS PHOTO POUR NE PAS DEPASSER LA MEMOIRE DU TELEPHONE
+function saveCache(){try{var sansPhoto=cheques.map(function(c){var n={}; for(var k in c){if(k!=='photo') n[k]=c[k];} return n;}); localStorage.setItem('chimrond_chq_f_cache',JSON.stringify(sansPhoto)); localStorage.setItem('chimrond_chq_f_date',new Date().toLocaleString('fr-FR'));}catch(e){}}
+function loadCache(){try{var s=localStorage.getItem('chimrond_chq_f_cache'); if(!s) return false; cheques=JSON.parse(s); var d=localStorage.getItem('chimrond_chq_f_date')||''; document.getElementById('offlineBar').style.display='block'; document.getElementById('offlineTxt').textContent='Liste enregistrée le : '+d+' - Photos non disponibles hors-ligne'; show(); return true;}catch(e){return false;}}
 function hideOfflineBar(){document.getElementById('offlineBar').style.display='none';}
 async function loadF(){if(!sb) return; try{var r=await sb.from('fournisseurs').select('id,nom').order('nom'); if(r.error) return; fournisseurs=r.data||[]; try{localStorage.setItem('chimrond_four_cache',JSON.stringify(fournisseurs));}catch(e){} document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");}catch(e){try{var s=localStorage.getItem('chimrond_four_cache'); if(s){fournisseurs=JSON.parse(s); document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");}}catch(e2){}}}
 document.getElementById('fourSelect').addEventListener('change',function(){var f=fournisseurs.find(function(x){return String(x.id)===String(this.value)},this); if(f) document.getElementById('fourNom').value=f.nom||"";});
@@ -129,10 +129,4 @@ async function chgStatut(id){
   var n=cur==='En attente'?'Payé':cur==='Payé'?'Annulé':'En attente';
   if(!confirm("Changer le statut de ce chèque ?\n\nFournisseur : "+nom(c)+"\nMontant : "+Number(c.montant||0).toFixed(2)+" DH\nÉchéance : "+(c.date_echeance||'-')+"\n\nDe : "+cur+"  →  Vers : "+n)) return;
   busy[id]=true; show();
-  var r=await sb.from('cheques_fournisseurs').update({statut:n}).eq('id',id);
-  delete busy[id];
-  if(r.error){alert("Erreur: "+r.error.message);return;}
-  alert("Statut changé ✅ : "+n); load();
-}
-async function delCh(id){
-  if(busy[id]) return; var c=cheques.find(function(x
+  var r=await sb.from('cheques_fournisseurs').update({statut:n}).eq('id',id)

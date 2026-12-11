@@ -1,32 +1,168 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHIMROND TEST</title>
-<style>body{background:#0f2033;color:#fff;font-family:sans-serif;padding:20px}input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font-size:16px}button{width:100%;padding:16px;background:#f59e0b;color:#000;border:0;border-radius:10px;font-size:18px;font-weight:700}#msg{background:#000;padding:15px;border-radius:10px;margin-top:15px;white-space:pre-wrap;word-break:break-all;min-height:80px}</style>
-</head><body>
-<h2>CHIMROND - TEST CONNEXION v999</h2>
-<p>Si ce texte s'affiche, c'est le NOUVEAU fichier.</p>
-<label>URL Supabase</label>
-<input id="url" value="https://sybjnoddoxxlufingmkc.supabase.co">
-<label>Clé sb_publishable_...</label>
-<input id="key" type="password" placeholder="Colle ta clé ici">
-<button onclick="tester()">Enregistrer / Tester</button>
+<title>CHIMROND - Cheques Clients</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f2033;color:#fff;font-family:sans-serif}
+header{background:#0a2a4a;padding:22px 12px;text-align:center}header h1{margin:0;font-size:34px;letter-spacing:1px}
+header p{margin:6px 0 0;opacity:.8}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px;background:#081a2e}
+nav a{color:#fff;text-decoration:none;background:#123a5e;padding:10px 16px;border-radius:10px}
+nav a.on{background:#f59e0b;color:#000}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+.card{background:#111827;border-radius:14px;padding:16px;margin-bottom:14px}
+input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:0;background:#e5e7eb;font-size:16px}
+button{padding:13px 16px;border:0;border-radius:10px;font-weight:700;cursor:pointer;font-size:16px}
+.btn{background:#123a5e;color:#fff}.btn-orange{background:#f59e0b;color:#000}.btn-green{background:#16a34a;color:#fff}.btn-red{background:#dc2626;color:#fff}.btn-gray{background:#374151;color:#fff}
+#msg{background:#000;padding:12px;border-radius:10px;min-height:42px;white-space:pre-wrap;word-break:break-all;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.box{background:#1f2937;border-radius:12px;padding:14px;text-align:center}.box b{font-size:22px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.filters button{flex:1}
+.item{background:#1f2937;border-radius:12px;padding:13px;margin-top:10px}.item b{font-size:17px}.small{opacity:.75;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row button{flex:1}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}.en-attente{background:#f59e0b;color:#000}.encaisse{background:#16a34a}.annule{background:#dc2626}.hors-ligne{background:#6b7280}
+@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}header h1{font-size:28px}}
+</style></head><body>
+<header><h1>CHIMROND</h1><p>Cheques Clients - v1000 SANS CDN</p></header>
+<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="#" class="on">Cheques Clients</a><a href="cheques-fournisseurs.html">Cheques Fournisseurs</a></nav>
+<div class="wrap">
+
+<div class="card"><h2 style="margin:0">Connexion</h2>
+<input id="url" placeholder="URL Supabase" value="https://sybjnoddoxxlufingmkc.supabase.co">
+<input id="key" type="password" placeholder="Clé sb_publishable_...">
+<div class="row"><button class="btn" onclick="saveConn()">Enregistrer</button><button class="btn-gray" onclick="testerConn()">Tester</button></div>
 <div id="msg">En attente...</div>
+<div class="small" id="syncInfo"></div>
+</div>
+
+<div class="card">
+<div class="grid">
+<div class="box">En attente<br><b id="tAtt">0 DH</b></div>
+<div class="box">Payé / Encaissé<br><b id="tPay">0 DH</b></div>
+<div class="box">Annulé<br><b id="tAnn">0 DH</b></div>
+<div class="box">Total (sans Annulé)<br><b id="tTot">0 DH</b></div>
+</div>
+<div class="filters"><button class="btn" id="fAtt" onclick="setFiltre('attente')">En attente</button><button class="btn-gray" id="fPay" onclick="setFiltre('encaisse')">Déjà encaissé</button><button class="btn-gray" id="fAnn" onclick="setFiltre('annule')">Annulé</button></div>
+</div>
+
+<div class="card"><h2 style="margin:0 0 8px">Nouveau chèque</h2>
+<input id="client" placeholder="Nom du client *">
+<input id="numero" placeholder="N° chèque">
+<input id="montant" type="number" inputmode="decimal" placeholder="Montant DH *">
+<label class="small">Date reçue</label><input id="dateRecu" type="date">
+<label class="small">Date à déposer à la banque</label><input id="dateDepot" type="date">
+<select id="banque"><option value="">Banque - (optionnel)</option><option>Banque Populaire</option><option>Attijariwafa</option><option>BMCE</option><option>CIH</option><option>Autre</option></select>
+<input id="tel" placeholder="WhatsApp client (optionnel)">
+<input id="note" placeholder="Note (optionnel)">
+<button class="btn-orange" id="btnSave" style="width:100%" onclick="saveCheque()">+ Ajouter le chèque</button>
+<div class="small" id="saveMsg"></div>
+</div>
+
+<div class="card"><h2 style="margin:0">Liste des chèques <span id="count" class="small"></span></h2><div id="liste"></div></div>
+</div>
+
 <script>
-function tester(){
-  var m=document.getElementById('msg');
-  try{
-    m.textContent='BOUTON KHEDDAM - je teste...';
-    var url=document.getElementById('url').value.trim();
-    var key=document.getElementById('key').value.trim();
-    if(!url||!key){ m.textContent='BOUTON KHEDDAM - mais URL ou CLE vide'; return; }
-    // Enregistrer en local d'abord
-    try{ localStorage.setItem('chimrond_url',url); localStorage.setItem('chimrond_key',key); }catch(e){}
-    m.textContent='BOUTON KHEDDAM - Sauvegarde locale OK\nJe teste Supabase...';
-    fetch(url+'/rest/v1/cheques_clients?select=id&limit=1',{headers:{'apikey':key,'Authorization':'Bearer '+key}}).then(function(r){
-      return r.text().then(function(t){ m.textContent='BOUTON KHEDDAM\nHTTP = '+r.status+'\n'+t.slice(0,400); });
-    }).catch(function(e){ m.textContent='BOUTON KHEDDAM\nERREUR RESEAU = '+e.message; });
-  }catch(e){ m.textContent='ERREUR JS = '+e.message; }
+var CHEQUES_KEY='chimrond_cheques_clients_v1000';
+var PENDING_KEY='chimrond_pending_cheques_clients_v1000';
+var cheques=[]; var filtre='attente'; var saveEnCours=false; var syncEnCours=false;
+function $(id){return document.getElementById(id)}
+function showMsg(t){$('msg').textContent=t}
+function getConn(){return {url:($('url').value||'').trim(), key:($('key').value||'').trim()}}
+function headers(){var c=getConn();return {'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json','Prefer':'return=representation'}}
+function loadLocal(){try{cheques=JSON.parse(localStorage.getItem(CHEQUES_KEY)||'[]')}catch(e){cheques=[]}}
+function saveLocal(){localStorage.setItem(CHEQUES_KEY,JSON.stringify(cheques))}
+function getPending(){try{return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]')}catch(e){return []}}
+function setPending(p){localStorage.setItem(PENDING_KEY,JSON.stringify(p))}
+function dedup(arr){var seen={};var out=[];arr.forEach(function(x){var k=x.local_id||x.id||(x.numero+'|'+x.montant+'|'+x.client);if(!seen[k]){seen[k]=1;out.push(x)}});return out}
+function fmt(n){return (Number(n)||0).toLocaleString('fr-MA')+' DH'}
+
+function init(){
+  var u=localStorage.getItem('chimrond_url'); var k=localStorage.getItem('chimrond_key');
+  if(u) $('url').value=u; if(k) $('key').value=k;
+  if($('dateRecu')) $('dateRecu').value=new Date().toISOString().slice(0,10);
+  loadLocal(); render();
+  if(u&&k){ testerConn(true); } else { showMsg('Colle URL + Clé puis Enregistrer'); }
 }
-window.addEventListener('error',function(e){ var m=document.getElementById('msg'); if(m) m.textContent='ERREUR JS AU CHARGEMENT = '+e.message; });
-</script>
-</body></html>
+function saveConn(){
+  var c=getConn();
+  if(!c.url||!c.key){showMsg('URL ou Clé vide');return}
+  localStorage.setItem('chimrond_url',c.url); localStorage.setItem('chimrond_key',c.key);
+  showMsg('Sauvegardé en local. Test en cours...');
+  testerConn(true);
+}
+function testerConn(silent){
+  var c=getConn();
+  if(!c.url||!c.key){if(!silent) showMsg('URL ou Clé vide');return Promise.resolve(false)}
+  return fetch(c.url+'/rest/v1/cheques_clients?select=*&order=created_at.desc&limit=100',{headers:headers()})
+  .then(function(r){return r.text().then(function(t){
+    if(r.status===200){ try{var data=JSON.parse(t); if(Array.isArray(data)){ cheques=dedup(data.map(normalizeFromDb).concat(cheques)); saveLocal(); render(); }}catch(e){} showMsg('Connecté - HTTP 200'); syncPending(); return true }
+    showMsg('ERREUR HTTP '+r.status+' : '+t.slice(0,300)); return false;
+  })}).catch(function(e){ showMsg('ERREUR RESEAU : '+e.message+' - Mode hors-ligne, tes chèques restent enregistrés en local'); render(); return false });
+}
+function normalizeFromDb(x){
+  return {id:x.id, local_id:x.local_id||x.id, client:x.client||x.client_nom||'', numero:x.numero||'', montant:Number(x.montant||0), date_recu:x.date_recu||'', date_depot:x.date_depot||x.date_encaissement||'', banque:x.banque||'', tel:x.tel||x.telephone||'', note:x.note||'', statut:x.statut||'attente', created_at:x.created_at||''};
+}
+function toDb(x){
+  return {local_id:x.local_id, client:x.client, numero:x.numero, montant:x.montant, date_recu:x.date_recu||null, date_depot:x.date_depot||null, banque:x.banque, tel:x.tel, note:x.note, statut:x.statut};
+}
+function saveCheque(){
+  if(saveEnCours) return; saveEnCours=true; $('btnSave').textContent='Enregistrement...'; $('btnSave').disabled=true;
+  try{
+    var client=$('client').value.trim(); var montant=parseFloat($('montant').value);
+    if(!client||!montant){$('saveMsg').textContent='Nom client + Montant obligatoires';return}
+    var now=new Date().toISOString();
+    var ch={local_id:'local_'+Date.now()+'_'+Math.floor(Math.random()*10000), client:client, numero:$('numero').value.trim(), montant:montant, date_recu:$('dateRecu').value, date_depot:$('dateDepot').value, banque:$('banque').value, tel:$('tel').value.trim(), note:$('note').value.trim(), statut:'attente', created_at:now};
+    // Anti-double : si même client+montant+numero dans les 5 dernières secondes, on bloque
+    var doublon=cheques.some(function(c){return c.client===ch.client&&String(c.montant)===String(ch.montant)&&c.numero===ch.numero&&Math.abs(new Date(c.created_at)-new Date(ch.created_at))<5000});
+    if(doublon){$('saveMsg').textContent='Déjà ajouté à l\'instant - pas de doublon';return}
+    cheques.unshift(ch); cheques=dedup(cheques); saveLocal(); render();
+    $('client').value=''; $('numero').value=''; $('montant').value=''; $('note').value=''; $('tel').value='';
+    $('saveMsg').textContent='Chèque ajouté en local. Synchronisation...';
+    var c=getConn();
+    if(c.url&&c.key&&navigator.onLine){
+      fetch(c.url+'/rest/v1/cheques_clients',{method:'POST',headers:headers(),body:JSON.stringify(toDb(ch))})
+      .then(function(r){return r.text().then(function(t){ if(r.status===201||r.status===200){$('saveMsg').textContent='Chèque synchronisé avec Supabase'; testerConn(true);} else { var p=getPending(); p.push(ch); setPending(p); $('saveMsg').textContent='Sauvegardé en local, sera synchronisé après (HTTP '+r.status+')'; updateSyncInfo(); } })})
+      .catch(function(){var p=getPending();p.push(ch);setPending(p);$('saveMsg').textContent='Hors-ligne : sauvegardé en local, synchro auto au retour internet';updateSyncInfo();});
+    } else { var p=getPending(); p.push(ch); setPending(p); updateSyncInfo(); $('saveMsg').textContent='Hors-ligne : sauvegardé en local, synchro auto au retour internet'; }
+  } finally { setTimeout(function(){saveEnCours=false;$('btnSave').textContent='+ Ajouter le chèque';$('btnSave').disabled=false},800); }
+}
+function syncPending(){
+  if(syncEnCours) return; var p=getPending(); if(!p.length){updateSyncInfo();return}
+  var c=getConn(); if(!c.url||!c.key||!navigator.onLine){updateSyncInfo();return}
+  syncEnCours=true; updateSyncInfo();
+  var ch=p[0];
+  fetch(c.url+'/rest/v1/cheques_clients',{method:'POST',headers:headers(),body:JSON.stringify(toDb(ch))})
+  .then(function(r){return r.text().then(function(t){ if(r.status===201||r.status===200||r.status===409){ p.shift(); setPending(p); } syncEnCours=false; if(p.length) syncPending(); else {testerConn(true); updateSyncInfo();} })})
+  .catch(function(){syncEnCours=false; updateSyncInfo();});
+}
+function updateSyncInfo(){var p=getPending(); $('syncInfo').textContent = p.length ? ('En attente de synchro : '+p.length+' chèque(s) - synchro auto quand internet revient') : 'Synchronisé';}
+function setFiltre(f){filtre=f; $('fAtt').className=f==='attente'?'btn':'btn-gray'; $('fPay').className=f==='encaisse'?'btn':'btn-gray'; $('fAnn').className=f==='annule'?'btn':'btn-gray'; render();}
+function changerStatut(local_id,statut){
+  var ch=cheques.find(function(c){return c.local_id===local_id}); if(!ch) return; ch.statut=statut; saveLocal(); render();
+  var c=getConn(); if(c.url&&c.key&&navigator.onLine){
+    fetch(c.url+'/rest/v1/cheques_clients?local_id=eq.'+encodeURIComponent(local_id),{method:'PATCH',headers:headers(),body:JSON.stringify({statut:statut})}).catch(function(){});
+  }
+}
+function supprimer(local_id){
+  if(!confirm('Supprimer ce chèque ?')) return;
+  cheques=cheques.filter(function(c){return c.local_id!==local_id}); saveLocal(); render();
+  var c=getConn(); if(c.url&&c.key&&navigator.onLine){ fetch(c.url+'/rest/v1/cheques_clients?local_id=eq.'+encodeURIComponent(local_id),{method:'DELETE',headers:headers()}).catch(function(){}); }
+}
+function render(){
+  var list=cheques.filter(function(c){ if(filtre==='attente') return c.statut==='attente'; if(filtre==='encaisse') return c.statut==='encaisse'||c.statut==='paye'; return c.statut==='annule'; });
+  var att=0,pay=0,ann=0; cheques.forEach(function(c){ if(c.statut==='annule') ann+=Number(c.montant)||0; else if(c.statut==='encaisse'||c.statut==='paye') pay+=Number(c.montant)||0; else att+=Number(c.montant)||0; });
+  $('tAtt').textContent=fmt(att); $('tPay').textContent=fmt(pay); $('tAnn').textContent=fmt(ann); $('tTot').textContent=fmt(att+pay);
+  $('count').textContent='('+list.length+')';
+  if(!list.length){$('liste').innerHTML='<p class="small">Aucun chèque dans ce filtre.</p>'; updateSyncInfo(); return}
+  $('liste').innerHTML=list.map(function(c){
+    var badge=c.statut==='attente'?'<span class="badge en-attente">En attente</span>':c.statut==='annule'?'<span class="badge annule">Annulé</span>':'<span class="badge encaisse">Encaissé</span>';
+    var btns=c.statut==='attente'?'<div class="row"><button class="btn-green" onclick="changerStatut(\''+c.local_id+'\',\'encaisse\')">Encaissé</button><button class="btn-red" onclick="changerStatut(\''+c.local_id+'\',\'annule\')">Annuler</button></div>':c.statut==='annule'?'<div class="row"><button class="btn-gray" onclick="changerStatut(\''+c.local_id+'\',\'attente\')">Remettre en attente</button></div>':'<div class="row"><button class="btn-gray" onclick="changerStatut(\''+c.local_id+'\',\'attente\')">Remettre en attente</button></div>';
+    return '<div class="item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+escapeHtml(c.client)+'</b><span>'+fmt(c.montant)+'</span></div><div class="small">N° '+(escapeHtml(c.numero)||'-')+' - '+(escapeHtml(c.banque)||'')+'</div><div class="small">Reçu : '+(c.date_recu||'-')+' | À déposer : '+(c.date_depot||'-')+'</div><div class="small">'+(escapeHtml(c.tel)||'')+' '+(escapeHtml(c.note)||'')+'</div><div style="margin:8px 0">'+badge+'</div>'+btns+'<div class="row"><button class="btn-gray" onclick="supprimer(\''+c.local_id+'\')">Supprimer</button></div></div>';
+  }).join(''); updateSyncInfo();
+}
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+window.addEventListener('online',function(){showMsg('Internet revenu - synchro...'); syncPending();});
+window.addEventListener('load',init);
+document.addEventListener('visibilitychange',function(){if(!document.hidden) syncPending();});
+setInterval(function(){syncPending()},15000);
+window.addEventListener('error',function(e){showMsg('ERREUR JS : '+e.message)});
+init();
+</script></body></html>

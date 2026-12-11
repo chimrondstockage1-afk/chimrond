@@ -2,9 +2,10 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Chèques Clients</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<style>body{font-family:Arial;margin:0;background:#f4f6f8}header{background:#0b2a4a;color:#fff;padding:15px;text-align:center}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;opacity:.8}nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:#fff}nav a{background:#0b2a4a;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:14px}nav a.active{background:#f39c12}.container{padding:15px;max-width:900px;margin:auto}.card{background:#fff;border-radius:10px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}button{width:100%;padding:12px;background:#0b2a4a;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer}button:active{opacity:.85}.item{border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px}.item b{font-size:17px}.small{color:#666;font-size:14px}.del{background:#c0392b;margin-top:8px}.modif{background:#f39c12;margin-top:8px}.statut{background:#0f7a3d;margin-top:8px}img.photo{width:100%;border-radius:8px;margin-top:8px}.btn-small{width:auto;padding:6px 12px;font-size:13px;background:#eef2f5;color:#0b2a4a}</style></head>
+<style>body{font-family:Arial;margin:0;background:#f4f6f8}header{background:#0b2a4a;color:#fff;padding:15px;text-align:center}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;opacity:.8}nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:#fff}nav a{background:#0b2a4a;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:14px}nav a.active{background:#f39c12}.container{padding:15px;max-width:900px;margin:auto}.card{background:#fff;border-radius:10px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}button{width:100%;padding:12px;background:#0b2a4a;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer}button:active{opacity:.85}.item{border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px}.item b{font-size:17px}.small{color:#666;font-size:14px}.del{background:#c0392b;margin-top:8px}.modif{background:#f39c12;margin-top:8px}.statut{background:#0f7a3d;margin-top:8px}img.photo{width:100%;border-radius:8px;margin-top:8px}.btn-small{width:auto;padding:6px 12px;font-size:13px;background:#eef2f5;color:#0b2a4a}.badge-offline{background:#c0392b;color:#fff;padding:4px 10px;border-radius:20px;font-size:13px}.badge-online{background:#0f7a3d;color:#fff;padding:4px 10px;border-radius:20px;font-size:13px}.badge-attente{background:#f39c12;color:#fff;padding:4px 10px;border-radius:20px;font-size:13px}</style></head>
 <body><header><h1>CHIMROND</h1><p>Chèques Clients</p></header><nav><a href="index.html">🏠 Accueil</a><a href="clients.html">👥 Clients</a><a href="fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html">📦 Produits</a><a href="cheques-clients.html" class="active">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html">🧾 Chèques Fournisseurs</a></nav>
 <div class="container">
+<div class="card" style="display:flex;justify-content:space-between;align-items:center"><span><span id="etatConn">⏳...</span> <span id="badgeAttente"></span></span><button class="btn-small" onclick="syncMaintenant()" style="width:auto">🔄 Synchroniser</button></div>
 <div class="card" id="connBox"><h3>🔌 Connexion</h3><input id="url" type="password" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon / Publishable Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
 <div class="card" id="connOk" style="display:none;padding:10px 15px"><span class="small">✅ Connecté à Supabase</span> <button class="btn-small" onclick="montrerConnexion()" style="float:right">Modifier connexion</button><div style="clear:both"></div></div>
 <div class="card"><h3>➕ Ajouter Chèque Client</h3>
@@ -20,30 +21,131 @@
 <div class="card"><input id="recherche" placeholder="🔍 Rechercher par client, numéro, banque..." oninput="afficher()"></div>
 <div class="card"><h3>📋 Liste des Chèques</h3><div id="liste">Chargement...</div></div></div>
 <script>
-let supabaseClient=getSupabase(); let cheques=[]; let clients=[]; let photoData="";
+let supabaseClient=null;
+try{ supabaseClient=getSupabase(); }catch(e){ supabaseClient=null; }
+let cheques=[]; let clients=[]; let photoData="";
+// --- OFFLINE : LocalStorage ---
+function lireLocal(cle,defaut){ try{ return JSON.parse(localStorage.getItem(cle)||JSON.stringify(defaut)); }catch(e){ return defaut; } }
+function ecrireLocal(cle,val){ localStorage.setItem(cle, JSON.stringify(val)); }
+function getChequesLocal(){ return lireLocal('cheques_clients_local',[]); }
+function setChequesLocal(v){ ecrireLocal('cheques_clients_local',v); }
+function getFileAttente(){ return lireLocal('cheques_clients_attente',[]); }
+function setFileAttente(v){ ecrireLocal('cheques_clients_attente',v); }
+function majEtat(){
+  const enLigne = navigator.onLine;
+  const attente = getFileAttente().length;
+  document.getElementById('etatConn').innerHTML = enLigne ? '<span class="badge-online">🟢 En ligne</span>' : '<span class="badge-offline">🔴 Hors ligne - Enregistré localement</span>';
+  document.getElementById('badgeAttente').innerHTML = attente>0 ? '<span class="badge-attente">⏳ '+attente+' en attente de synchro</span>' : '';
+}
+window.addEventListener('online',()=>{ majEtat(); syncMaintenant(); });
+window.addEventListener('offline',()=>{ majEtat(); });
 function montrerConnexion(){ document.getElementById('connBox').style.display='block'; document.getElementById('connOk').style.display='none'; }
 function cacherConnexion(){ document.getElementById('connBox').style.display='none'; document.getElementById('connOk').style.display='block'; }
-function saveConn(){ const url=document.getElementById('url').value.trim(); const key=document.getElementById('key').value.trim(); if(!url||!key){alert("Dir URL w Key");return;} saveSupabaseConn(url,key); supabaseClient=getSupabase(); document.getElementById('msgConn').innerText='Enregistré'; cacherConnexion(); demarrerRealtime(); charger(); chargerClients(); }
-function initConn(){ const url=localStorage.getItem('sb_url'); const key=localStorage.getItem('sb_key'); if(url&&key){ document.getElementById('url').value=url; document.getElementById('key').value=key; supabaseClient=getSupabase(); return true; } return false; }
-function demarrerRealtime(){ activerRealtime(supabaseClient,'cheques_clients',function(){ charger(); }); }
-// FIX NOM - إلا كان اسم الشيك خاوي، كنجيبوه من جدول clients بـ client_id
+function saveConn(){ const url=document.getElementById('url').value.trim(); const key=document.getElementById('key').value.trim(); if(!url||!key){alert("Dir URL w Key");return;} try{ saveSupabaseConn(url,key); supabaseClient=getSupabase(); }catch(e){} document.getElementById('msgConn').innerText='Enregistré'; cacherConnexion(); demarrerRealtime(); charger(); chargerClients(); }
+function initConn(){ const url=localStorage.getItem('sb_url'); const key=localStorage.getItem('sb_key'); if(url&&key){ document.getElementById('url').value=url; document.getElementById('key').value=key; try{ supabaseClient=getSupabase(); }catch(e){} return true; } return false; }
+function demarrerRealtime(){ if(!supabaseClient) return; try{ activerRealtime(supabaseClient,'cheques_clients',function(){ charger(); }); }catch(e){} }
 function getNomCheque(c){
   if(c.client && c.client.trim()) return c.client;
-  if(c.client_id){
-    const cl = clients.find(x=>String(x.id)===String(c.client_id));
-    if(cl) return cl.nom || cl.name || "";
-  }
+  if(c.client_id){ const cl = clients.find(x=>String(x.id)===String(c.client_id)); if(cl) return cl.nom || cl.name || ""; }
   return "Sans nom";
 }
-async function chargerClients(){ if(!supabaseClient) return; const {data}=await supabaseClient.from('clients').select('id,nom,name').order('nom'); clients=data||[]; const sel=document.getElementById('clientSelect'); sel.innerHTML='<option value="">-- Choisir client --</option>'+clients.map(c=>`<option value="${c.id}">${c.nom||c.name||''}</option>`).join(""); }
+async function chargerClients(){
+  // 1) Local d'abord pour que la liste marche offline
+  clients = lireLocal('clients_local',[]);
+  remplirSelectClients();
+  // 2) Si en ligne, on met à jour depuis Supabase
+  if(!supabaseClient || !navigator.onLine) return;
+  try{ const {data}=await supabaseClient.from('clients').select('id,nom,name').order('nom'); if(data){ clients=data; ecrireLocal('clients_local',clients); remplirSelectClients(); } }catch(e){}
+}
+function remplirSelectClients(){ const sel=document.getElementById('clientSelect'); if(!sel) return; sel.innerHTML='<option value="">-- Choisir client --</option>'+clients.map(c=>`<option value="${c.id}">${c.nom||c.name||''}</option>`).join(""); }
 document.getElementById('clientSelect').addEventListener('change',function(){ const c=clients.find(x=>String(x.id)===String(this.value)); if(c) document.getElementById('clientNom').value=c.nom||c.name||""; });
 document.getElementById('photoInput').addEventListener('change',function(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=function(){ photoData=r.result; const p=document.getElementById('photoPreview'); p.src=photoData; p.style.display='block'; }; r.readAsDataURL(f); });
-async function charger(){ if(!supabaseClient) return; const {data,error}=await supabaseClient.from('cheques_clients').select('*').order('date_echeance',{ascending:true}); if(error){ document.getElementById('liste').innerHTML="Erreur: "+error.message; return; } cheques=data||[]; afficher(); }
+async function charger(){
+  // Toujours afficher le local d'abord = marche offline
+  cheques = getChequesLocal();
+  afficher(); majEtat();
+  if(!supabaseClient || !navigator.onLine) return;
+  try{
+    const {data,error}=await supabaseClient.from('cheques_clients').select('*').order('date_echeance',{ascending:true});
+    if(!error && data){
+      // Fusion : on garde les locaux en attente + les serveurs
+      const attente = getFileAttente();
+      const idsAttente = new Set(attente.map(a=>String(a._localId)));
+      const locauxNonSync = cheques.filter(c=>c._localId && idsAttente.has(String(c._localId)));
+      cheques = data.concat(locauxNonSync);
+      // Sauvegarder seulement les serveurs en local pour la prochaine fois offline
+      setChequesLocal(data);
+      afficher();
+    }
+  }catch(e){}
+}
 function joursRestants(d){ if(!d) return ""; const today=new Date(); today.setHours(0,0,0,0); const ech=new Date(d); ech.setHours(0,0,0,0); const diff=Math.ceil((ech-today)/(1000*60*60*24)); if(diff<0) return "Dépassé de "+Math.abs(diff)+" jour(s)"; if(diff===0) return "Aujourd'hui"; return "Reste "+diff+" jours"; }
-function afficher(){ const q=document.getElementById('recherche').value.toLowerCase(); const liste=document.getElementById('liste'); const fil=cheques.filter(c=>((getNomCheque(c)+" "+(c.numero_cheque||"")+" "+(c.banque||"")).toLowerCase().includes(q))); if(!fil.length){liste.innerHTML="Aucun chèque trouvé.";return;} liste.innerHTML=fil.map(c=>`<div class="item"><b>${getNomCheque(c)}</b> - ${Number(c.montant||0).toFixed(2)} DH<br><span class="small">N°: ${c.numero_cheque||'-'} | Banque: ${c.banque||'-'}<br>Date: ${c.date_echeance||'-'} | ${joursRestants(c.date_echeance)}<br>Statut: ${c.statut||'En attente'}</span>${c.photo?`<img class="photo" src="${c.photo}">`:""}<br><button class="statut" onclick="changerStatut('${c.id}','${c.statut||''}')">Changer statut</button><button class="modif" onclick="modifier('${c.id}')">Modifier</button><button class="del" onclick="supprimer('${c.id}')">Supprimer</button></div>`).join(""); }
-async function ajouter(){ const nom=document.getElementById('clientNom').value.trim(); const montant=parseFloat(document.getElementById('montant').value)||0; if(!supabaseClient){alert("D’abord Enregistrer");return;} if(!nom||!montant){alert("Nom et montant obligatoires");return;} const selId=document.getElementById('clientSelect').value||null; const {error}=await supabaseClient.from('cheques_clients').insert([{client:nom, client_id:selId, numero_cheque:document.getElementById('numero').value.trim(), banque:document.getElementById('banque').value.trim(), montant:montant, date_echeance:document.getElementById('dateEch').value||null, statut:'En attente', photo:photoData||null}]); if(error){alert(error.message);return;} document.getElementById('clientNom').value=""; document.getElementById('montant').value=""; document.getElementById('numero').value=""; document.getElementById('dateEch').value=""; photoData=""; document.getElementById('photoPreview').style.display='none'; charger(); }
-async function changerStatut(id,statutActuel){ const nouveau = statutActuel==='Encaissé' ? 'En attente' : 'Encaissé'; await supabaseClient.from('cheques_clients').update({statut:nouveau}).eq('id',id); charger(); }
-async function modifier(id){ const c=cheques.find(x=>String(x.id)===String(id)); if(!c) return; let n=prompt("Client:",getNomCheque(c)); if(n===null) return; let m=prompt("Montant:",c.montant||0); if(m===null) return; let d=prompt("Date échéance (AAAA-MM-JJ):",c.date_echeance||""); if(d===null) return; await supabaseClient.from('cheques_clients').update({client:n.trim(), montant:parseFloat(m)||0, date_echeance:d||null}).eq('id',id); charger(); }
-async function supprimer(id){ if(!confirm("Supprimer ce chèque ?")) return; await supabaseClient.from('cheques_clients').delete().eq('id',id); charger(); }
-window.onload=async ()=>{ if(initConn()){ cacherConnexion(); demarrerRealtime(); await chargerClients(); await charger(); } }
+function afficher(){ const q=(document.getElementById('recherche').value||'').toLowerCase(); const liste=document.getElementById('liste'); const fil=cheques.filter(c=>((getNomCheque(c)+" "+(c.numero_cheque||"")+" "+(c.banque||"")).toLowerCase().includes(q))); if(!fil.length){liste.innerHTML="Aucun chèque trouvé.";return;} liste.innerHTML=fil.map(c=>`<div class="item"><b>${getNomCheque(c)}</b> - ${Number(c.montant||0).toFixed(2)} DH ${c._enAttente?'<span class="badge-attente">⏳ En attente</span>':''}<br><span class="small">N°: ${c.numero_cheque||'-'} | Banque: ${c.banque||'-'}<br>Date: ${c.date_echeance||'-'} | ${joursRestants(c.date_echeance)}<br>Statut: ${c.statut||'En attente'}</span>${c.photo?`<img class="photo" src="${c.photo}">`:""}<br><button class="statut" onclick="changerStatut('${c.id||c._localId}','${c.statut||''}')">Changer statut</button><button class="modif" onclick="modifier('${c.id||c._localId}')">Modifier</button><button class="del" onclick="supprimer('${c.id||c._localId}')">Supprimer</button></div>`).join(""); }
+async function ajouter(){
+  const nom=document.getElementById('clientNom').value.trim(); const montant=parseFloat(document.getElementById('montant').value)||0;
+  if(!nom||!montant){alert("Nom et montant obligatoires");return;}
+  const selId=document.getElementById('clientSelect').value||null;
+  const nouveau = { _localId:'local_'+Date.now(), client:nom, client_id:selId, numero_cheque:document.getElementById('numero').value.trim(), banque:document.getElementById('banque').value.trim(), montant:montant, date_echeance:document.getElementById('dateEch').value||null, statut:'En attente', photo:photoData||null, _enAttente:true };
+  // 1) Toujours enregistrer en local d'abord = marche offline
+  cheques.unshift(nouveau);
+  const locaux = getChequesLocal(); locaux.unshift(nouveau); setChequesLocal(locaux);
+  // 2) Mettre dans la file d'attente pour synchro
+  const attente = getFileAttente(); attente.push(nouveau); setFileAttente(attente);
+  afficher(); majEtat();
+  document.getElementById('clientNom').value=""; document.getElementById('montant').value=""; document.getElementById('numero').value=""; document.getElementById('dateEch').value=""; photoData=""; document.getElementById('photoPreview').style.display='none';
+  document.getElementById('msgAdd').innerText = navigator.onLine ? 'Ajouté, synchronisation...' : '✅ Ajouté en local (offline), غادي يطلع لـ Supabase ملي ترجع الإنترنت';
+  // 3) Si en ligne, synchroniser tout de suite
+  await syncMaintenant();
+}
+async function syncMaintenant(){
+  majEtat();
+  if(!supabaseClient || !navigator.onLine) return;
+  const attente = getFileAttente();
+  if(!attente.length) { await charger(); return; }
+  const restants=[];
+  for(const item of attente){
+    const aEnvoyer = { client:item.client, client_id:item.client_id, numero_cheque:item.numero_cheque, banque:item.banque, montant:item.montant, date_echeance:item.date_echeance, statut:item.statut, photo:item.photo };
+    try{
+      const {error} = await supabaseClient.from('cheques_clients').insert([aEnvoyer]);
+      if(error) restants.push(item);
+    }catch(e){ restants.push(item); }
+  }
+  setFileAttente(restants);
+  majEtat();
+  if(restants.length===0) document.getElementById('msgAdd').innerText='✅ Synchronisé avec Supabase';
+  await charger();
+}
+async function changerStatut(id,statutActuel){
+  const nouveau = statutActuel==='Encaissé' ? 'En attente' : 'Encaissé';
+  // Local d'abord
+  cheques = cheques.map(c=> (String(c.id||c._localId)===String(id) ? {...c, statut:nouveau} : c));
+  setChequesLocal(cheques.filter(c=>!c._localId || c.id));
+  // Si c'est un local en attente, on met à jour aussi la file
+  let attente = getFileAttente().map(c=> String(c._localId)===String(id) ? {...c, statut:nouveau} : c); setFileAttente(attente);
+  afficher();
+  if(!supabaseClient || !navigator.onLine || String(id).startsWith('local_')) return;
+  try{ await supabaseClient.from('cheques_clients').update({statut:nouveau}).eq('id',id); }catch(e){}
+  charger();
+}
+async function modifier(id){
+  const c=cheques.find(x=>String(x.id||x._localId)===String(id)); if(!c) return;
+  let n=prompt("Client:",getNomCheque(c)); if(n===null) return; let m=prompt("Montant:",c.montant||0); if(m===null) return; let d=prompt("Date échéance (AAAA-MM-JJ):",c.date_echeance||""); if(d===null) return;
+  cheques = cheques.map(x=> String(x.id||x._localId)===String(id) ? {...x, client:n.trim(), montant:parseFloat(m)||0, date_echeance:d||null} : x);
+  setChequesLocal(cheques); afficher();
+  let attente = getFileAttente().map(x=> String(x._localId)===String(id) ? {...x, client:n.trim(), montant:parseFloat(m)||0, date_echeance:d||null} : x); setFileAttente(attente);
+  if(!supabaseClient || !navigator.onLine || String(id).startsWith('local_')) return;
+  try{ await supabaseClient.from('cheques_clients').update({client:n.trim(), montant:parseFloat(m)||0, date_echeance:d||null}).eq('id',id); }catch(e){}
+  charger();
+}
+async function supprimer(id){
+  if(!confirm("Supprimer ce chèque ?")) return;
+  cheques = cheques.filter(x=> String(x.id||x._localId)!==String(id));
+  setChequesLocal(cheques);
+  setFileAttente(getFileAttente().filter(x=> String(x._localId)!==String(id)));
+  afficher(); majEtat();
+  if(!supabaseClient || !navigator.onLine || String(id).startsWith('local_')) return;
+  try{ await supabaseClient.from('cheques_clients').delete().eq('id',id); }catch(e){}
+  charger();
+}
+window.onload=async ()=>{ majEtat(); if(initConn()){ cacherConnexion(); demarrerRealtime(); } await chargerClients(); await charger(); }
 </script></body></html>

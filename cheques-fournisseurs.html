@@ -3,37 +3,33 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <style>body{font-family:Arial;margin:0;background:#f4f6f8}header{background:#0b2a4a;color:#fff;padding:15px;text-align:center}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;opacity:.8}nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:#fff}nav a{background:#0b2a4a;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:14px}nav a.active{background:#f39c12}.container{padding:15px;max-width:900px;margin:auto}.card{background:#fff;border-radius:10px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}button{width:100%;padding:12px;background:#0b2a4a;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer}button:active{opacity:.85}button:disabled{opacity:.6}.item{border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px}.item b{font-size:17px}.small{color:#666;font-size:14px}.del{background:#c0392b;margin-top:8px}.modif{background:#f39c12;margin-top:8px}.statut{background:#0f7a3d;margin-top:8px}.imp{background:#6b21a8;margin-top:8px}
-img.photo{width:150px;height:110px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid #ddd}
-img.photo-large{width:100%;height:auto;max-height:none}
 .cheque-layout{display:flex;gap:12px;align-items:flex-start}
 .cheque-info{flex:1;min-width:0}
-.cheque-photo-box{flex-shrink:0;text-align:center}
-.photo-hint{font-size:11px;color:#888;margin-top:4px}
+.cheque-photo-box{flex-shrink:0;width:160px;background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:6px;box-shadow:0 2px 6px rgba(0,0,0,.08);text-align:center}
+img.photo{width:100%;height:105px;object-fit:cover;border-radius:6px;cursor:pointer;display:block;background:#f4f6f8}
+img.photo-large{height:220px}
+.photo-hint{font-size:11px;color:#888;margin-top:5px}
 .btn-small{width:auto;padding:6px 12px;font-size:13px;background:#eef2f5;color:#0b2a4a}.btn-cancel{width:100%;margin-top:8px;background:#eef2f5;color:#333;display:none}.btn-del-edit{width:100%;margin-top:8px;background:#c0392b;display:none}.btn-del-photo{width:100%;margin-top:8px;background:#e67e22;display:none}
 .form-flex{display:flex;gap:12px;align-items:flex-start}
 .form-photo-box{flex:1;text-align:center}
 .form-btns{flex:1}
-/* --- NOUVEAU: غير إضافات، ما بدلنا والو قديم --- */
 .totaux{display:flex;gap:10px;flex-wrap:wrap}
 .totaux div{flex:1;min-width:120px;background:#eef2f5;border-radius:8px;padding:10px;text-align:center}
 .totaux b{font-size:18px;display:block}
-.filtres{display:flex;gap:8px;margin-top:10px}
-.filtres button{padding:9px;font-size:14px;background:#eef2f5;color:#333}
+.filtres{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.filtres button{padding:9px;font-size:14px;background:#eef2f5;color:#333;flex:1}
 .filtres button.active{background:#0b2a4a;color:#fff}
 .head-cheque{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .badge-jours{flex-shrink:0;padding:6px 10px;border-radius:20px;font-weight:bold;font-size:13px;color:#fff;white-space:nowrap}
 .badge-rouge{background:#c0392b}.badge-orange{background:#e67e22}.badge-vert{background:#0f7a3d}.badge-gris{background:#888}
-@media(max-width:600px){ .cheque-layout{flex-direction:column} img.photo{width:100%;height:180px} .form-flex{flex-direction:column} }
+@media(max-width:600px){ .cheque-layout{flex-direction:column} .cheque-photo-box{width:100%} img.photo{height:170px} img.photo-large{height:240px} .form-flex{flex-direction:column} }
 @media print{ body *{visibility:hidden} .print-area, .print-area *{visibility:visible} .print-area{position:absolute;left:0;top:0;width:100%} }
 </style></head>
 <body><header><h1>CHIMROND</h1><p>Chèques Fournisseurs</p></header><nav><a href="index.html">🏠 Accueil</a><a href="clients.html">👥 Clients</a><a href="fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html">📦 Produits</a><a href="cheques-clients.html">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html" class="active">🧾 Chèques Fournisseurs</a></nav>
 <div class="container">
 <div class="card" id="connBox"><h3>🔌 Connexion</h3><input id="url" type="password" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon / Publishable Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
 <div class="card" id="connOk" style="display:none;padding:10px 15px"><span class="small">✅ Connecté à Supabase</span> <button class="btn-small" onclick="montrerConnexion()" style="float:right">Modifier connexion</button><div style="clear:both"></div></div>
-
-<!-- زر فتح الفورم - الفورم ما كيبانش إلا ملي تورك هنا -->
 <button onclick="ouvrirFormAjout()" style="margin-bottom:15px">➕ Nouveau Chèque</button>
-
 <div class="card" id="formCard" style="display:none"><h3 id="formTitle">➕ Ajouter Chèque Fournisseur</h3>
 <label>Fournisseur</label><select id="fourSelect"></select>
 <input id="fourNom" placeholder="Ou écrire nom fournisseur *">
@@ -52,16 +48,15 @@ img.photo-large{width:100%;height:auto;max-height:none}
 <button onclick="fermerForm()" style="background:#eef2f5;color:#333;margin-top:8px">Fermer</button></div>
 </div>
 <p id="msgAdd" class="small"></p></div>
-
-<!-- المجاميع + الفلتر -->
 <div class="card"><div class="totaux"><div><span class="small">En attente</span><b id="totalAttente">0 DH</b></div><div><span class="small">Encaissé</span><b id="totalEncaisse">0 DH</b></div><div><span class="small">Total</span><b id="totalGeneral">0 DH</b></div></div>
-<div class="filtres"><button id="filtreTout" class="active" onclick="setFiltre('tout')">Tout</button><button id="filtreAttente" onclick="setFiltre('En attente')">En attente</button><button id="filtreEncaisse" onclick="setFiltre('Encaissé')">Encaissé</button></div>
+<!-- الفلتر الجديد: الافتراضي = غير اللي باقيين -->
+<div class="filtres"><button id="filtreAttente" class="active" onclick="setFiltre('En attente')">⏳ À payer - En attente</button><button id="filtreEncaisse" onclick="setFiltre('Encaissé')">✅ Déjà payé</button><button id="filtreTout" onclick="setFiltre('tout')">📋 Voir tout l'historique</button></div>
+<div class="filtres"><button id="btnTri" onclick="toggleTri()">🔥 Les plus urgents d'abord : OFF</button></div>
 </div>
-
 <div class="card"><input id="recherche" placeholder="🔍 Rechercher par fournisseur, numéro, banque..." oninput="afficher()"></div>
 <div class="card"><h3>📋 Liste des Chèques</h3><div id="liste">Chargement...</div></div></div>
 <script>
-let supabaseClient=getSupabase(); let cheques=[]; let fournisseurs=[]; let photoData=""; let editId=null; let oldPhoto=""; let filtreActuel='tout';
+let supabaseClient=getSupabase(); let cheques=[]; let fournisseurs=[]; let photoData=""; let editId=null; let oldPhoto=""; let filtreActuel='En attente'; let triUrgent=false;
 function montrerConnexion(){ document.getElementById('connBox').style.display='block'; document.getElementById('connOk').style.display='none'; }
 function cacherConnexion(){ document.getElementById('connBox').style.display='none'; document.getElementById('connOk').style.display='block'; }
 function saveConn(){ const url=document.getElementById('url').value.trim(); const key=document.getElementById('key').value.trim(); if(!url||!key){alert("Dir URL w Key");return;} saveSupabaseConn(url,key); supabaseClient=getSupabase(); document.getElementById('msgConn').innerText='Enregistré'; cacherConnexion(); demarrerRealtime(); charger(); chargerFournisseurs(); }
@@ -89,9 +84,9 @@ function compresserPhoto(file, callback){
 document.getElementById('photoInput').addEventListener('change',function(e){ const f=e.target.files[0]; if(!f) return; document.getElementById('photoInfo').textContent="Compression..."; compresserPhoto(f, function(data, ko){ photoData=data; const p=document.getElementById('photoPreview'); p.src=photoData; p.style.display='block'; document.getElementById('photoInfo').textContent="Photo prête: ~"+ko+" Ko - elle remplacera l'ancienne"; }); });
 async function charger(){ if(!supabaseClient) return; const {data,error}=await supabaseClient.from('cheques_fournisseurs').select('*').order('date_echeance',{ascending:true}); if(error){ document.getElementById('liste').innerHTML="Erreur: "+error.message; return; } cheques=data||[]; afficher(); }
 function joursRestants(d){ if(!d) return ""; const today=new Date(); today.setHours(0,0,0,0); const ech=new Date(d); ech.setHours(0,0,0,0); const diff=Math.ceil((ech-today)/(1000*60*60*24)); if(diff<0) return "Dépassé de "+Math.abs(diff)+" jour(s)"; if(diff===0) return "Aujourd'hui"; return "Reste "+diff+" jours"; }
-function getJoursDiff(d){ if(!d) return null; const today=new Date(); today.setHours(0,0,0,0); const ech=new Date(d); ech.setHours(0,0,0,0); return Math.ceil((ech-today)/(1000*60*60*24)); }
+function getJoursDiff(d){ if(!d) return 9999; const today=new Date(); today.setHours(0,0,0,0); const ech=new Date(d); ech.setHours(0,0,0,0); return Math.ceil((ech-today)/(1000*60*60*24)); }
 function badgeJours(d){
-  const diff=getJoursDiff(d); if(diff===null) return `<span class="badge-jours badge-gris">Sans date</span>`;
+  const diff=getJoursDiff(d); if(d===null||d===""||diff===9999) return `<span class="badge-jours badge-gris">Sans date</span>`;
   if(diff<0) return `<span class="badge-jours badge-rouge">⚠️ Dépassé ${Math.abs(diff)} j</span>`;
   if(diff===0) return `<span class="badge-jours badge-orange">📅 Aujourd'hui</span>`;
   if(diff<=7) return `<span class="badge-jours badge-orange">⏳ Reste ${diff} jours</span>`;
@@ -99,6 +94,8 @@ function badgeJours(d){
 }
 function togglePhoto(el){ el.classList.toggle('photo-large'); }
 function setFiltre(f){ filtreActuel=f; document.getElementById('filtreTout').classList.toggle('active', f==='tout'); document.getElementById('filtreAttente').classList.toggle('active', f==='En attente'); document.getElementById('filtreEncaisse').classList.toggle('active', f==='Encaissé'); afficher(); }
+function toggleTri(){ triUrgent=!triUrgent; const b=document.getElementById('btnTri'); b.textContent = triUrgent ? "🔥 Les plus urgents d'abord : ON" : "🔥 Les plus urgents d'abord : OFF"; b.classList.toggle('active', triUrgent); // إلا فعلنا المستعجلين، نرجعو تلقائيا للي باقيين
+  if(triUrgent) setFiltre('En attente'); else afficher(); }
 function majTotaux(){
   let att=0, enc=0;
   cheques.forEach(c=>{ const m=Number(c.montant||0); if((c.statut||'En attente')==='Encaissé') enc+=m; else att+=m; });
@@ -106,7 +103,7 @@ function majTotaux(){
   document.getElementById('totalEncaisse').textContent=enc.toFixed(2)+' DH';
   document.getElementById('totalGeneral').textContent=(att+enc).toFixed(2)+' DH';
 }
-function afficher(){ const q=document.getElementById('recherche').value.toLowerCase(); const liste=document.getElementById('liste'); majTotaux(); let fil=cheques.filter(c=>((getNomCheque(c)+" "+(c.numero_cheque||"")+" "+(c.banque||"")).toLowerCase().includes(q))); if(filtreActuel!=='tout') fil=fil.filter(c=>(c.statut||'En attente')===filtreActuel); if(!fil.length){liste.innerHTML="Aucun chèque trouvé.";return;} liste.innerHTML=fil.map(c=>`<div class="item print-area"><div class="head-cheque"><b>${getNomCheque(c)}</b>${badgeJours(c.date_echeance)}</div><div class="cheque-layout"><div class="cheque-info"><span style="font-size:17px;font-weight:bold">${Number(c.montant||0).toFixed(2)} DH</span><br><span class="small">N°: ${c.numero_cheque||'-'} | Banque: ${c.banque||'-'}<br>Date échéance: ${c.date_echeance||'-'} | ${joursRestants(c.date_echeance)}<br>Date dépôt: ${c.date_depot||'-'}<br>Statut: ${c.statut||'En attente'}</span><br><button class="statut" onclick="changerStatut('${c.id}','${c.statut||''}')">Changer statut</button><button class="modif" onclick="modifier('${c.id}')">✏️ Modifier</button><button class="imp" onclick="window.print()">🖨️ Imprimer</button><button class="del" onclick="supprimer('${c.id}')">Supprimer</button></div>${c.photo?`<div class="cheque-photo-box"><img class="photo" src="${c.photo}" onclick="togglePhoto(this)" title="Cliquer pour agrandir"><div class="photo-hint">👆 Agrandir</div></div>`:""}</div></div>`).join(""); }
+function afficher(){ const q=document.getElementById('recherche').value.toLowerCase(); const liste=document.getElementById('liste'); majTotaux(); let fil=cheques.filter(c=>((getNomCheque(c)+" "+(c.numero_cheque||"")+" "+(c.banque||"")).toLowerCase().includes(q))); if(filtreActuel!=='tout') fil=fil.filter(c=>(c.statut||'En attente')===filtreActuel); if(triUrgent){ fil=[...fil].sort((a,b)=>getJoursDiff(a.date_echeance)-getJoursDiff(b.date_echeance)); } if(!fil.length){liste.innerHTML="Aucun chèque trouvé.";return;} liste.innerHTML=fil.map(c=>`<div class="item print-area"><div class="head-cheque"><b>${getNomCheque(c)}</b>${badgeJours(c.date_echeance)}</div><div class="cheque-layout"><div class="cheque-info"><span style="font-size:17px;font-weight:bold">${Number(c.montant||0).toFixed(2)} DH</span><br><span class="small">N°: ${c.numero_cheque||'-'} | Banque: ${c.banque||'-'}<br>Date échéance: ${c.date_echeance||'-'} | ${joursRestants(c.date_echeance)}<br>Date dépôt: ${c.date_depot||'-'}<br>Statut: ${c.statut||'En attente'}</span><br><button class="statut" onclick="changerStatut('${c.id}','${c.statut||''}')">Changer statut</button><button class="modif" onclick="modifier('${c.id}')">✏️ Modifier</button><button class="imp" onclick="window.print()">🖨️ Imprimer</button><button class="del" onclick="supprimer('${c.id}')">Supprimer</button></div>${c.photo?`<div class="cheque-photo-box"><img class="photo" src="${c.photo}" onclick="togglePhoto(this)" title="Cliquer pour agrandir"><div class="photo-hint">👆 Agrandir</div></div>`:""}</div></div>`).join(""); }
 function ouvrirFormAjout(){ resetForm(); document.getElementById('formCard').style.display='block'; window.scrollTo({top:0, behavior:'smooth'}); }
 function fermerForm(){ document.getElementById('formCard').style.display='none'; resetForm(); }
 function resetForm(){

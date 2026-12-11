@@ -16,7 +16,7 @@ button{width:100%;padding:11px;background:#0b2a4a;color:#fff;border:none;border-
 .lay{display:flex;gap:10px}.info{flex:1}
 .box{width:155px;flex-shrink:0;border:1px solid #e0e0e0;border-radius:10px;padding:6px;text-align:center;background:#fff}
 .box img{width:100%;height:105px;object-fit:cover;border-radius:6px;display:block;cursor:zoom-in}
-.act{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.act button{padding:8px 5px;font-size:13px;margin:0}
+.act{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.act button{padding:7px 3px;font-size:12px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tot{display:flex;gap:8px;flex-wrap:wrap}.tot div{flex:1;min-width:110px;background:#eef2f5;border-radius:8px;padding:9px;
 text-align:center}.tot b{display:block}
 .fil{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}.fil button{background:#eef2f5;color:#333;padding:9px;font-size:13px;
@@ -36,7 +36,7 @@ flex-direction:column;padding:12px}
 #photoModal.open{display:flex}
 #photoModal img{max-width:100%;max-height:88vh;object-fit:contain;border-radius:8px;background:#fff}
 #photoModal button{width:auto;margin-top:12px;background:#c0392b}
-@media(max-width:600px){.lay{flex-direction:column}.box{width:100%}.box img{height:170px}}
+@media(max-width:600px){.lay{flex-direction:row;align-items:flex-start}.box{width:105px;flex-shrink:0}.box img{height:72px}.act{grid-template-columns:repeat(4,1fr);gap:4px}.act button{font-size:11px;padding:6px 2px}}
 </style></head>
 <body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs - v1006.5 FIX V5 Fournisseurs - WhatsApp auto + Imprimer cheque seul - SANS CDN</p></header>
 <nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html">Cheques Clients</a><a href="cheques-fournisseurs.html" class="active">Cheques Fournisseurs - v1006.5 FIX V5 Fournisseurs - WhatsApp auto + Imprimer cheque seul - SANS CDN</a></nav>
@@ -123,8 +123,8 @@ function showJournal(){
   var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_f_suppr_journal')||'[]'); }catch(e){ j=[]; }
   if(!j.length){ card.innerHTML='<p class="small">Aucune suppression enregistree.</p>'; }
   else{
-    card.innerHTML='<div style="text-align:center"><b>--- HISTORIQUE : CHEQUES SUPPRIMES ---</b><br><span class="small">Ceux-ci sont deja supprimes, ils ne sont plus dans la liste ci-dessous</span></div><b>Cheques supprimes ('+j.length+')</b><button class="btn2 del2" style="margin-top:6px" onclick="clearJournal()">Effacer l\'historique des cheques</button>'
-      + j.map(function(x,idx){ return '<div style="border:1px solid #eee;border-radius:8px;padding:8px;margin-top:6px"><b>'+(x.fournisseur||'-')+'</b> - '+Number(x.montant||0).toFixed(2)+' DH<br><span class="small">N: '+(x.numero||'-')+' | Echeance: '+(x.echeance||'-')+' | Supprime le: '+(x.date||'-')+'<br>Raison: '+(x.raison||'-')+'</span><button class="btn2" style="background:#0f7a3d;margin-top:6px" onclick="restoreCheque('+idx+')">Restaurer ce cheque</button></div>'; }).join('');
+    card.innerHTML='<div style="text-align:center"><b>--- HISTORIQUE : CHEQUES SUPPRIMES ---</b><br><span class="small">Ceux-ci sont deja supprimes, ils ne sont plus dans la liste ci-dessous</span></div><b>Cheques supprimes ('+j.length+')</b><button class="btn2 del2" style="margin-top:6px" onclick="clearJournal()" style="width:auto;padding:7px 12px;font-size:12px">Effacer l\'historique des cheques</button>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' + j.map(function(x,idx){ return '<div style="border:1px solid #eee;border-radius:8px;padding:8px;margin-top:6px"><b>'+(x.fournisseur||'-')+'</b> - '+Number(x.montant||0).toFixed(2)+' DH<br><span class="small">N: '+(x.numero||'-')+' | Echeance: '+(x.echeance||'-')+' | Supprime le: '+(x.date||'-')+'<br>Raison: '+(x.raison||'-')+'</span><button class="btn2" style="background:#0f7a3d;margin-top:6px;width:auto;padding:7px 12px;font-size:12px" onclick="restoreCheque('+idx+')">Restaurer ce cheque</button></div>'; }).join('') + '</div>';
   }
   card.style.display='block'; card.scrollIntoView({behavior:'smooth',block:'nearest'});
 }

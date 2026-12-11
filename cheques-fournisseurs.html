@@ -1,12 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Chèques Fournisseurs</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b2a4a">
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
-}
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <style>
@@ -42,7 +35,6 @@ button{width:100%;padding:11px;background:#0b2a4a;color:#fff;border:none;border-
 <div class="c">
 <div class="card" id="connBox"><h3>🔌 Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
 <div class="card" id="connOk" style="display:none;padding:9px 14px"><span class="small">✅ Connecté</span> <button onclick="showConn()" style="width:auto;float:right;padding:5px 10px;background:#eef2f5;color:#333;font-size:12px">Modifier</button><div style="clear:both"></div></div>
-<div class="card" id="offlineBar" style="display:none;background:#fff3cd;border:1px solid #ffcc00;text-align:center"><b>📴 Mode hors-ligne</b><br><span class="small" id="offlineTxt">Liste enregistrée dans le téléphone</span></div>
 <div class="card" id="formCard" style="display:none"><h3 id="formTitle">➕ Ajouter Chèque</h3>
 <select id="fourSelect"></select><input id="fourNom" placeholder="Nom fournisseur *">
 <input id="numero" placeholder="Numéro chèque"><input id="banque" value="Banque Populaire">
@@ -81,14 +73,10 @@ function startRT(){try{activerRealtime(sb,'cheques_fournisseurs',function(){load
 function nom(c){if(c.fournisseur) return c.fournisseur; if(c.fournisseur_id){var f=fournisseurs.find(function(x){return String(x.id)===String(c.fournisseur_id)}); if(f) return f.nom;} return "Sans nom";}
 function statutOf(c){var s=c.statut||'En attente'; if(s==='Encaissé') s='Payé'; return s;}
 function statutBadge(s){if(s==='Payé') return '<span class="st st-paye">✅ Payé</span>'; if(s==='Annulé') return '<span class="st st-ann">🚫 Annulé</span>'; return '<span class="st st-att">⏳ En attente</span>';}
-// ETAPE 2 FIX - CACHE SANS PHOTO POUR NE PAS DEPASSER LA MEMOIRE DU TELEPHONE
-function saveCache(){try{var sansPhoto=cheques.map(function(c){var n={}; for(var k in c){if(k!=='photo') n[k]=c[k];} return n;}); localStorage.setItem('chimrond_chq_f_cache',JSON.stringify(sansPhoto)); localStorage.setItem('chimrond_chq_f_date',new Date().toLocaleString('fr-FR'));}catch(e){}}
-function loadCache(){try{var s=localStorage.getItem('chimrond_chq_f_cache'); if(!s) return false; cheques=JSON.parse(s); var d=localStorage.getItem('chimrond_chq_f_date')||''; document.getElementById('offlineBar').style.display='block'; document.getElementById('offlineTxt').textContent='Liste enregistrée le : '+d+' - Photos non disponibles hors-ligne'; show(); return true;}catch(e){return false;}}
-function hideOfflineBar(){document.getElementById('offlineBar').style.display='none';}
-async function loadF(){if(!sb) return; try{var r=await sb.from('fournisseurs').select('id,nom').order('nom'); if(r.error) return; fournisseurs=r.data||[]; try{localStorage.setItem('chimrond_four_cache',JSON.stringify(fournisseurs));}catch(e){} document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");}catch(e){try{var s=localStorage.getItem('chimrond_four_cache'); if(s){fournisseurs=JSON.parse(s); document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");}}catch(e2){}}}
+async function loadF(){if(!sb) return; var r=await sb.from('fournisseurs').select('id,nom').order('nom'); fournisseurs=r.data||[]; document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");}
 document.getElementById('fourSelect').addEventListener('change',function(){var f=fournisseurs.find(function(x){return String(x.id)===String(this.value)},this); if(f) document.getElementById('fourNom').value=f.nom||"";});
 document.getElementById('photoInput').addEventListener('change',function(e){var f=e.target.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(ev){var im=new Image(); im.onload=function(){var mx=1200,w=im.width,h=im.height; if(w>mx){h=Math.round(h*mx/w);w=mx;} if(h>mx){w=Math.round(w*mx/h);h=mx;} var cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(im,0,0,w,h); photoData=cv.toDataURL('image/jpeg',0.7); var p=document.getElementById('photoPreview'); p.src=photoData; p.style.display='block'; document.getElementById('photoInfo').textContent="Photo prête";}; im.src=ev.target.result;}; rd.readAsDataURL(f);});
-async function load(){if(!sb){loadCache(); return;} try{var r=await sb.from('cheques_fournisseurs').select('*').order('date_echeance',{ascending:true}); if(r.error){if(!loadCache()){document.getElementById('liste').textContent="Erreur: "+r.error.message;} return;} cheques=r.data||[]; hideOfflineBar(); saveCache(); show();}catch(e){if(!loadCache()){document.getElementById('liste').textContent="Pas de connexion - aucune liste enregistrée";}}}
+async function load(){if(!sb) return; var r=await sb.from('cheques_fournisseurs').select('*').order('date_echeance',{ascending:true}); if(r.error){document.getElementById('liste').textContent="Erreur: "+r.error.message;return;} cheques=r.data||[]; show();}
 function diff(d){if(!d) return 9999; var t=new Date(); t.setHours(0,0,0,0); var e=new Date(d); e.setHours(0,0,0,0); return Math.ceil((e-t)/86400000);}
 function badge(d){var x=diff(d); if(x===9999) return '<span class="badge g">Sans date</span>'; if(x<0) return '<span class="badge r">⚠️ Dépassé '+Math.abs(x)+' j</span>'; if(x===0) return '<span class="badge o">📅 Aujourd\'hui</span>'; if(x<=7) return '<span class="badge o">⏳ Reste '+x+' j</span>'; return '<span class="badge v">✅ Reste '+x+' j</span>';}
 function txtJ(d){var x=diff(d); if(x===9999) return ""; if(x<0) return "Dépassé "+Math.abs(x)+" j"; if(x===0) return "Aujourd'hui"; return "Reste "+x+" jours";}
@@ -129,4 +117,20 @@ async function chgStatut(id){
   var n=cur==='En attente'?'Payé':cur==='Payé'?'Annulé':'En attente';
   if(!confirm("Changer le statut de ce chèque ?\n\nFournisseur : "+nom(c)+"\nMontant : "+Number(c.montant||0).toFixed(2)+" DH\nÉchéance : "+(c.date_echeance||'-')+"\n\nDe : "+cur+"  →  Vers : "+n)) return;
   busy[id]=true; show();
-  var r=await sb.from('cheques_fournisseurs').update({statut:n}).eq('id',id)
+  var r=await sb.from('cheques_fournisseurs').update({statut:n}).eq('id',id);
+  delete busy[id];
+  if(r.error){alert("Erreur: "+r.error.message);return;}
+  alert("Statut changé ✅ : "+n); load();
+}
+async function delCh(id){
+  if(busy[id]) return; var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
+  if(!confirm("⚠️ Supprimer CE chèque seulement ?\n\nFournisseur : "+nom(c)+"\nMontant : "+Number(c.montant||0).toFixed(2)+" DH\nN° : "+(c.numero_cheque||'-')+"\nÉchéance : "+(c.date_echeance||'-')+"\n\nLes autres chèques ne seront PAS supprimés.")) return;
+  busy[id]=true; show();
+  var r=await sb.from('cheques_fournisseurs').delete().eq('id',id);
+  delete busy[id];
+  if(r.error){alert("Erreur: "+r.error.message);return;}
+  if(String(id)===String(editId)) closeForm();
+  alert("Supprimé ✅ : "+nom(c)+" - "+Number(c.montant||0).toFixed(2)+" DH"); load();
+}
+window.onload=function(){if(init()){hideConn(); startRT(); loadF(); load();}};
+</script></body></html>

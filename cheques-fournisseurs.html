@@ -22,6 +22,8 @@ button{width:100%;padding:11px;background:#0b2a4a;color:#fff;border:none;border-
 .st-att{background:#e67e22}.st-paye{background:#0f7a3d}.st-ann{background:#c0392b;text-decoration:line-through}
 .item.annule{opacity:.65;border-color:#e5a3a3}
 .btn2{margin-top:8px}.btn2.del2{background:#c0392b}.btn2.ph{background:#e67e22}.btn2.gr{background:#eef2f5;color:#333}
+.dates{display:flex;gap:8px}.dates div{flex:1}.dates label{font-size:12px;color:#666}
+.btnNew{background:#0f7a3d;font-size:16px;padding:13px}
 #photoModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9999;align-items:center;justify-content:center;flex-direction:column;padding:12px}
 #photoModal.open{display:flex}
 #photoModal img{max-width:100%;max-height:88vh;object-fit:contain;border-radius:8px;background:#fff}
@@ -33,7 +35,6 @@ button{width:100%;padding:11px;background:#0b2a4a;color:#fff;border:none;border-
 <div class="c">
 <div class="card" id="connBox"><h3>🔌 Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
 <div class="card" id="connOk" style="display:none;padding:9px 14px"><span class="small">✅ Connecté</span> <button onclick="showConn()" style="width:auto;float:right;padding:5px 10px;background:#eef2f5;color:#333;font-size:12px">Modifier</button><div style="clear:both"></div></div>
-<button onclick="openForm()">➕ Nouveau Chèque</button>
 <div class="card" id="formCard" style="display:none"><h3 id="formTitle">➕ Ajouter Chèque</h3>
 <select id="fourSelect"></select><input id="fourNom" placeholder="Nom fournisseur *">
 <input id="numero" placeholder="Numéro chèque"><input id="banque" value="Banque Populaire">
@@ -50,8 +51,8 @@ button{width:100%;padding:11px;background:#0b2a4a;color:#fff;border:none;border-
 <div class="card"><div class="tot"><div><span class="small">En attente</span><b id="tAtt">0 DH</b></div><div><span class="small">Payé</span><b id="tEnc">0 DH</b></div><div><span class="small">Annulé</span><b id="tAnn">0 DH</b></div><div><span class="small">Total (sans Annulé)</span><b id="tTot">0 DH</b></div></div>
 <div class="fil"><button id="fAtt" class="on" onclick="setF('En attente')">⏳ À payer</button><button id="fEnc" onclick="setF('Payé')">✅ Déjà payé</button><button id="fAnn" onclick="setF('Annulé')">🚫 Annulé</button><button id="fTout" onclick="setF('tout')">📋 Tout</button></div>
 <div class="fil"><button id="btnTri" onclick="toggleTri()">🔥 Urgents : OFF</button></div></div>
-<div class="card"><input id="rech" placeholder="🔍 Rechercher..." oninput="show()"></div>
-<div class="card"><h3>📋 Liste</h3><div id="liste">Chargement...</div></div></div>
+<div class="card"><input id="rech" placeholder="🔍 Rechercher..." oninput="show()"><div class="dates"><div><label>Du</label><input id="dateDe" type="date" onchange="show()"></div><div><label>Au</label><input id="dateAu" type="date" onchange="show()"></div></div><button class="btn2 gr" onclick="resetDates()">Effacer les dates</button><p class="small">Recherche par Date échéance</p></div>
+<div class="card"><h3>📋 Liste</h3><div id="liste">Chargement...</div><button class="btnNew" onclick="openForm()">➕ Nouveau Chèque</button></div></div>
 <div id="photoModal" onclick="closePhoto()"><img id="photoBig" src=""><button onclick="closePhoto()">✕ Fermer</button></div>
 <script>
 var sb=null, cheques=[], fournisseurs=[], photoData="", editId=null, oldPhoto="", filtre="En attente", tri=false;
@@ -80,13 +81,17 @@ function badge(d){var x=diff(d); if(x===9999) return '<span class="badge g">Sans
 function txtJ(d){var x=diff(d); if(x===9999) return ""; if(x<0) return "Dépassé "+Math.abs(x)+" j"; if(x===0) return "Aujourd'hui"; return "Reste "+x+" jours";}
 function setF(f){filtre=f; document.getElementById('fAtt').classList.toggle('on',f==='En attente'); document.getElementById('fEnc').classList.toggle('on',f==='Payé'); document.getElementById('fAnn').classList.toggle('on',f==='Annulé'); document.getElementById('fTout').classList.toggle('on',f==='tout'); show();}
 function toggleTri(){tri=!tri; document.getElementById('btnTri').textContent=tri?"🔥 Urgents : ON":"🔥 Urgents : OFF"; if(tri) setF('En attente'); else show();}
+function resetDates(){document.getElementById('dateDe').value=""; document.getElementById('dateAu').value=""; show();}
 function openPhoto(id){var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c||!c.photo) return; document.getElementById('photoBig').src=c.photo; document.getElementById('photoModal').classList.add('open');}
 function closePhoto(){document.getElementById('photoModal').classList.remove('open'); document.getElementById('photoBig').src="";}
 function show(){
   var q=document.getElementById('rech').value.toLowerCase(), L=document.getElementById('liste'), a=0, e2=0, an=0;
+  var dDe=document.getElementById('dateDe').value, dAu=document.getElementById('dateAu').value;
   cheques.forEach(function(c){var m=Number(c.montant||0); var s=statutOf(c); if(s==='Payé') e2+=m; else if(s==='Annulé') an+=m; else a+=m;});
   document.getElementById('tAtt').textContent=a.toFixed(2)+' DH'; document.getElementById('tEnc').textContent=e2.toFixed(2)+' DH'; document.getElementById('tAnn').textContent=an.toFixed(2)+' DH'; document.getElementById('tTot').textContent=(a+e2).toFixed(2)+' DH';
   var fil=cheques.filter(function(c){return (nom(c)+" "+(c.numero_cheque||"")+" "+(c.banque||"")).toLowerCase().includes(q);});
+  if(dDe) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance>=dDe;});
+  if(dAu) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance<=dAu;});
   if(filtre!=='tout') fil=fil.filter(function(c){return statutOf(c)===filtre;});
   if(tri) fil=fil.slice().sort(function(x,y){return diff(x.date_echeance)-diff(y.date_echeance);});
   if(!fil.length){L.innerHTML="Aucun chèque.";return;}

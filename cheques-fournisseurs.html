@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Cheques Fournisseurs - v1006 IMPAYE + AUTO-SYNC - SANS CDN</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Cheques Fournisseurs - v1006.5 FIX V5 Fournisseurs - WhatsApp auto + Imprimer cheque seul - SANS CDN</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b2a4a">
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
@@ -12,7 +12,7 @@ text-decoration:none;padding:9px 12px;border-radius:8px;font-size:14px}nav a.act
 input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
 button{width:100%;padding:11px;background:#0b2a4a;color:#fff;border:none;border-radius:8px;font-size:15px}button:active{opacity:.85}
 .item{border:1px solid #eee;border-radius:10px;padding:11px;margin-bottom:10px}.small{color:#666;font-size:13px}
-.del{background:#c0392b}.modif{background:#f39c12}.statut{background:#0f7a3d}.imp{background:#6b21a8}
+.del{background:#c0392b}.modif{background:#f39c12}.statut{background:#0f7a3d}.imp{background:#6b21a8}.wa{background:#25d366}
 .lay{display:flex;gap:10px}.info{flex:1}
 .box{width:155px;flex-shrink:0;border:1px solid #e0e0e0;border-radius:10px;padding:6px;text-align:center;background:#fff}
 .box img{width:100%;height:105px;object-fit:cover;border-radius:6px;display:block;cursor:zoom-in}
@@ -38,8 +38,8 @@ flex-direction:column;padding:12px}
 #photoModal button{width:auto;margin-top:12px;background:#c0392b}
 @media(max-width:600px){.lay{flex-direction:column}.box{width:100%}.box img{height:170px}}
 </style></head>
-<body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs - v1006 IMPAYE + AUTO-SYNC - SANS CDN</p></header>
-<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html">Cheques Clients</a><a href="cheques-fournisseurs.html" class="active">Cheques Fournisseurs - v1006 IMPAYE + AUTO-SYNC - SANS CDN</a></nav>
+<body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs - v1006.5 FIX V5 Fournisseurs - WhatsApp auto + Imprimer cheque seul - SANS CDN</p></header>
+<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html">Cheques Clients</a><a href="cheques-fournisseurs.html" class="active">Cheques Fournisseurs - v1006.5 FIX V5 Fournisseurs - WhatsApp auto + Imprimer cheque seul - SANS CDN</a></nav>
 <div class="c">
 <div class="card" id="connBox"><h3>Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
 <div class="card" id="connOk" style="display:none;padding:9px 14px"><span class="small">Connecte</span> <button onclick="showConn()" style="width:auto;float:right;padding:5px 10px;background:#eef2f5;color:#333;font-size:12px">Modifier</button><div style="clear:both"></div></div>
@@ -104,6 +104,18 @@ function startRT(){
 }
 function nom(c){if(c.fournisseur) return c.fournisseur; if(c.fournisseur_id){var f=fournisseurs.find(function(x){return String(x.id)===String(c.fournisseur_id)});
  if(f) return f.nom;} return "Sans nom";}
+function telOf(c){
+  var t=c.telephone||c.whatsapp||c.tel||c.phone||c.numero||c.gsm||c.tel_whatsapp||'';
+  if(t) return String(t);
+  if(c.fournisseur_id){var f=fournisseurs.find(function(x){return String(x.id)===String(c.fournisseur_id)});
+    if(f) return String(f.telephone||f.whatsapp||f.tel||f.phone||f.numero||f.gsm||f.tel_whatsapp||'');}
+  if(c.fournisseur){var f2=fournisseurs.find(function(x){return (x.nom||'').toLowerCase().trim()===(c.fournisseur||'').toLowerCase().trim()});
+    if(f2) return String(f2.telephone||f2.whatsapp||f2.tel||f2.phone||f2.numero||f2.gsm||f2.tel_whatsapp||'');}
+  return '';
+}
+function telNorm(t){t=String(t||'').replace(/[^0-9+]/g,''); if(!t) return ''; if(t.charAt(0)==='+') t=t.slice(1); if(t.charAt(0)==='0') t='212'+t.slice(1); return t;}
+function _escHtml(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function _todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function statutOf(c){
   var s=c.statut||'En attente';
   if(s==='Encaisse'||s==='Encaissé'||s==='Payé'||s==='Paye') s='Paye';
@@ -128,7 +140,7 @@ function refreshSyncBar(){var p=getPending(); document.getElementById('syncBar')
 function isTemp(id){return String(id||'').indexOf('TEMP_')===0;}
 function isPendingId(id){var p=getPending(); for(var i=0;i<p.length;i++){if(String(p[i].id)===String(id)||String(p[i].tempId)===String(id)) return true;
 } return false;}
-async function loadF(){if(!sb) return; try{var r=await sb.from('fournisseurs').select('id,nom').order('nom'); if(r.error) return;
+async function loadF(){if(!sb) return; try{var r=await sb.from('fournisseurs').select('*').order('nom'); if(r.error){ r=await sb.from('fournisseurs').select('id,nom').order('nom'); } if(r.error) return;
  fournisseurs=r.data||[]; try{localStorage.setItem('chimrond_four_cache',JSON.stringify(fournisseurs));}catch(e){} document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");
 }catch(e){try{var s=localStorage.getItem('chimrond_four_cache'); if(s){fournisseurs=JSON.parse(s); document.getElementById('fourSelect').innerHTML='<option value="">-- Choisir fournisseur --</option>'+fournisseurs.map(function(f){return '<option value="'+f.id+'">'+(f.nom||'')+'</option>'}).join("");
 }}catch(e2){}}}
@@ -173,7 +185,7 @@ function show(){var q=document.getElementById('rech').value.toLowerCase(), L=doc
 }); if(dDe) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance>=dDe;}); if(dAu) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance<=dAu;
 }); if(filtre!=='tout') fil=fil.filter(function(c){return statutOf(c)===filtre;}); if(tri) fil=fil.slice().sort(function(x,y){return diff(x.date_echeance)-diff(y.date_echeance);
 }); if(!fil.length){L.innerHTML="Aucun cheque.";return;} L.innerHTML=fil.map(function(c){var s=statutOf(c); var pend=isPendingId(c.id)?' <span class="st" style="background:#e67e22">Non envoye</span>':'';
- return '<div class="item'+(s==='Annule'?' annule':s==='Impaye'?' impaye':'')+'"><div class="head"><b>'+nom(c)+'</b><div class="head-right">'+badge(c.date_echeance)+statutBadge(s)+pend+'</div></div><div class="lay"><div class="info"><b>'+Number(c.montant||0).toFixed(2)+' DH</b><br><span class="small">N: '+(c.numero_cheque||'-')+' | '+(c.banque||'-')+'<br>Echeance: '+(c.date_echeance||'-')+' | '+txtJ(c.date_echeance)+'<br>Depot: '+(c.date_depot||'-')+'</span><div class="act"><button class="statut" onclick="chgStatut(\''+c.id+'\')">Changer statut</button><button class="modif" onclick="editCh(\''+c.id+'\')">Modifier</button><button class="imp" onclick="window.print()">Imprimer</button><button class="del" onclick="delCh(\''+c.id+'\')">Supprimer</button></div></div>'+(c.photo?'<div class="box"><img src="'+c.photo+'" onclick="openPhoto(\''+c.id+'\')"><div class="small">Agrandir</div></div>':'')+'</div></div>';
+ return '<div class="item'+(s==='Annule'?' annule':s==='Impaye'?' impaye':'')+'"><div class="head"><b>'+nom(c)+'</b><div class="head-right">'+badge(c.date_echeance)+statutBadge(s)+pend+'</div></div><div class="lay"><div class="info"><b>'+Number(c.montant||0).toFixed(2)+' DH</b><br><span class="small">N: '+(c.numero_cheque||'-')+' | '+(c.banque||'-')+'<br>Echeance: '+(c.date_echeance||'-')+' | '+txtJ(c.date_echeance)+'<br>Depot: '+(c.date_depot||'-')+'<br>WhatsApp: '+(telOf(c)||'-')+'</span><div class="act"><button class="statut" onclick="chgStatut(\''+c.id+'\')">Changer statut</button><button class="modif" onclick="editCh(\''+c.id+'\')">Modifier</button><button class="imp" onclick="printCh(\''+c.id+'\')">Imprimer</button><button class="wa" onclick="whatsappCh(\''+c.id+'\')">WhatsApp</button><button class="del" onclick="delCh(\''+c.id+'\')">Supprimer</button></div></div>'+(c.photo?'<div class="box"><img src="'+c.photo+'" onclick="openPhoto(\''+c.id+'\')"><div class="small">Agrandir</div></div>':'')+'</div></div>';
 }).join("");}
 function openForm(){resetForm(); document.getElementById('formCard').style.display='block'; window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -230,6 +242,36 @@ return;} oldPhoto=""; photoData=""; document.getElementById('photoPreview').styl
  document.getElementById('btnDelPhoto').style.display='none'; var c=cheques.find(function(x){return String(x.id)===String(editId)});
  if(c) c.photo=null; show(); alert("Photo supprimee");}
 async function delFromForm(){if(editId) delCh(editId);}
+function printCh(id){
+  var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
+  var htmlDoc='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque Fournisseur - '+_escHtml(nom(c))+'</title><style>@page{size:A4;margin:12mm}body{font-family:Arial;padding:0;margin:0}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;width:100%;max-width:100%;box-sizing:border-box}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}.box img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}@media print{button{display:none!important}.box{border:2px solid #000}}</style></head><body>'
+    +'<div class="box"><h2>CHIMROND</h2><p class="small">Cheque Fournisseur</p>'
+    +'<div class="row"><span>Fournisseur</span><b>'+_escHtml(nom(c))+'</b></div>'
+    +'<div class="row"><span>WhatsApp</span><b>'+_escHtml(telOf(c)||'-')+'</b></div>'
+    +'<div class="row"><span>Numero</span><b>'+_escHtml(c.numero_cheque||'-')+'</b></div>'
+    +'<div class="row"><span>Banque</span><b>'+_escHtml(c.banque||'-')+'</b></div>'
+    +'<div class="row"><span>Echeance</span><b>'+_escHtml(c.date_echeance||'-')+'</b></div>'
+    +'<div class="row"><span>Depot</span><b>'+_escHtml(c.date_depot||c.date_echeance||'-')+'</b></div>'
+    +'<div class="row"><span>Statut</span><b>'+_escHtml(statutOf(c))+'</b></div>'
+    +'<div class="tot">'+Number(c.montant||0).toFixed(2)+' DH</div>'
+    +'<p class="small">Imprime le '+_todayStr()+'</p>'
+    +(c.photo?'<img src="'+c.photo+'">':'')
+    +'<br><button onclick="window.print()" style="width:100%;padding:12px;background:#0b2a4a;color:#fff;border:none;border-radius:8px;margin-top:12px">Imprimer</button></div>'
+    +'</body></html>';
+  var w=null; try{w=window.open('','_blank');}catch(e){w=null;}
+  if(w){ w.document.write(htmlDoc); w.document.close(); w.focus(); setTimeout(function(){try{w.print();}catch(e){}},400); return; }
+  var fr=document.getElementById('printFrame'); if(!fr){fr=document.createElement('iframe'); fr.id='printFrame'; fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;'; document.body.appendChild(fr);}
+  var d=fr.contentDocument||fr.contentWindow.document; d.open(); d.write(htmlDoc); d.close(); setTimeout(function(){try{fr.contentWindow.focus(); fr.contentWindow.print();}catch(e){alert('Impression bloquee - autorise les pop-up');}},400);
+}
+function whatsappCh(id){
+  var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
+  var s2=statutOf(c);
+  var msg='Bonjour '+nom(c)+',\nRappel : votre cheque N: '+(c.numero_cheque||'-')+' de '+Number(c.montant||0).toFixed(2)+' DH, echeance '+(c.date_echeance||'-')+' ('+s2+').\nMerci.\nCHIMROND';
+  var tel=telNorm(telOf(c));
+  if(!tel){ var inp=prompt('Numero WhatsApp du fournisseur (ex: 0612345678) :',''); if(inp===null) return; tel=telNorm(inp); }
+  if(!tel){alert('Numero invalide - aucun numero enregistre pour ce fournisseur');return;}
+  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
+}
 async function chgStatut(id){
   if(busy[id]) return; var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
   var cur=statutOf(c);

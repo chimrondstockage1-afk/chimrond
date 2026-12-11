@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Cheques Fournisseurs - v1005 AUTO-SYNC - SANS CDN</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Cheques Fournisseurs - v1006 IMPAYE + AUTO-SYNC - SANS CDN</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b2a4a">
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
@@ -24,7 +24,7 @@ flex:1;min-width:90px}.fil button.on{background:#0b2a4a;color:#fff}
 .head{display:flex;justify-content:space-between;gap:8px;align-items:center}.badge{padding:5px 9px;border-radius:20px;color:#fff;
 font-size:12px;font-weight:bold;white-space:nowrap}
 .r{background:#c0392b}.o{background:#e67e22}.v{background:#0f7a3d}.g{background:#888}
-.st{padding:4px 9px;border-radius:20px;color:#fff;font-size:12px;font-weight:bold;white-space:nowrap}
+.head-right{display:flex;flex-direction:column;gap:6px;align-items:flex-end}.item.impaye{border-color:#fca5a5;background:#fff5f5}.st-imp{background:#b91c1c}.st{padding:4px 9px;border-radius:20px;color:#fff;font-size:12px;font-weight:bold;white-space:nowrap}
 .st-att{background:#e67e22}.st-paye{background:#0f7a3d}.st-ann{background:#c0392b;text-decoration:line-through}
 .item.annule{opacity:.65;border-color:#e5a3a3}
 .btn2{margin-top:8px}.btn2.del2{background:#c0392b}.btn2.ph{background:#e67e22}.btn2.gr{background:#eef2f5;color:#333}
@@ -38,8 +38,8 @@ flex-direction:column;padding:12px}
 #photoModal button{width:auto;margin-top:12px;background:#c0392b}
 @media(max-width:600px){.lay{flex-direction:column}.box{width:100%}.box img{height:170px}}
 </style></head>
-<body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs - v1005 AUTO-SYNC - SANS CDN</p></header>
-<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html">Cheques Clients</a><a href="cheques-fournisseurs.html" class="active">Cheques Fournisseurs - v1005 AUTO-SYNC - SANS CDN</a></nav>
+<body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs - v1006 IMPAYE + AUTO-SYNC - SANS CDN</p></header>
+<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html">Cheques Clients</a><a href="cheques-fournisseurs.html" class="active">Cheques Fournisseurs - v1006 IMPAYE + AUTO-SYNC - SANS CDN</a></nav>
 <div class="c">
 <div class="card" id="connBox"><h3>Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
 <div class="card" id="connOk" style="display:none;padding:9px 14px"><span class="small">Connecte</span> <button onclick="showConn()" style="width:auto;float:right;padding:5px 10px;background:#eef2f5;color:#333;font-size:12px">Modifier</button><div style="clear:both"></div></div>
@@ -58,8 +58,8 @@ flex-direction:column;padding:12px}
 <button id="btnDelPhoto" class="btn2 ph" style="display:none" onclick="delPhoto()">Supprimer la photo seulement</button>
 <button id="btnDel" class="btn2 del2" style="display:none" onclick="delFromForm()">Supprimer ce cheque</button>
 <button class="btn2 gr" onclick="closeForm()">Fermer</button><p id="msgAdd" class="small"></p></div>
-<div class="card"><div class="tot"><div><span class="small">En attente</span><b id="tAtt">0 DH</b></div><div><span class="small">Paye</span><b id="tEnc">0 DH</b></div><div><span class="small">Annule</span><b id="tAnn">0 DH</b></div><div><span class="small">Total (sans Annule)</span><b id="tTot">0 DH</b></div></div>
-<div class="fil"><button id="fAtt" class="on" onclick="setF('En attente')">A payer</button><button id="fEnc" onclick="setF('Paye')">Deja paye</button><button id="fAnn" onclick="setF('Annule')">Annule</button><button id="fTout" onclick="setF('tout')">Tout</button></div>
+<div class="card"><div class="tot"><div><span class="small">En attente</span><b id="tAtt">0 DH</b></div><div><span class="small">Paye</span><b id="tEnc">0 DH</b></div><div><span class="small">Annule</span><b id="tAnn">0 DH</b></div><div><span class="small">Impaye</span><b id="tImp">0 DH</b></div><div><span class="small">Total (sans Annule)</span><b id="tTot">0 DH</b></div></div>
+<div class="fil"><button id="fAtt" class="on" onclick="setF('En attente')">A payer</button><button id="fEnc" onclick="setF('Paye')">Deja paye</button><button id="fAnn" onclick="setF('Annule')">Annule</button><button id="fImp" onclick="setF('Impaye')">Impaye</button><button id="fTout" onclick="setF('tout')">Tout</button></div>
 <div class="fil"><button id="btnTri" onclick="toggleTri()">Urgents : OFF</button></div></div>
 <div class="card" style="padding:12px"><button class="btnNew" onclick="openForm()">Nouveau Cheque</button></div>
 <div class="card"><input id="rech" placeholder="Rechercher..." oninput="show()"><div class="dates"><div><label>Du</label><input id="dateDe" type="date" onchange="show()"></div><div><label>Au</label><input id="dateAu" type="date" onchange="show()"></div></div><button class="btn2 gr" onclick="resetDates()">Effacer les dates</button><p class="small">Recherche par Date echeance</p></div>
@@ -108,9 +108,10 @@ function statutOf(c){
   var s=c.statut||'En attente';
   if(s==='Encaisse'||s==='Encaissé'||s==='Payé'||s==='Paye') s='Paye';
   if(s==='Annulé'||s==='Annule') s='Annule';
+  if(s==='Impayé'||s==='Impaye'||s==='Impaye - sans provision'||s==='Sans provision') s='Impaye';
   return s;
 }
-function statutBadge(s){if(s==='Paye') return '<span class="st st-paye">Paye</span>'; if(s==='Annule') return '<span class="st st-ann">Annule</span>';
+function statutBadge(s){if(s==='Impaye') return '<span class="st st-imp">Impaye - sans provision</span>'; if(s==='Paye') return '<span class="st st-paye">Paye</span>'; if(s==='Annule') return '<span class="st st-ann">Annule</span>';
  return '<span class="st st-att">En attente</span>';}
 function saveCache(){try{var sansPhoto=cheques.map(function(c){var n={}; for(var k in c){if(k!=='photo') n[k]=c[k];} return n;
 }); localStorage.setItem('chimrond_chq_f_cache',JSON.stringify(sansPhoto)); localStorage.setItem('chimrond_chq_f_date',new Date().toLocaleString('fr-FR'));
@@ -154,7 +155,7 @@ function badge(d){var x=diff(d); if(x===9999) return '<span class="badge g">Sans
 function txtJ(d){var x=diff(d); if(x===9999) return ""; if(x<0) return "Depasse "+Math.abs(x)+" j"; if(x===0) return "Aujourd hui";
  return "Reste "+x+" jours";}
 function setF(f){filtre=f; document.getElementById('fAtt').classList.toggle('on',f==='En attente'); document.getElementById('fEnc').classList.toggle('on',f==='Paye');
- document.getElementById('fAnn').classList.toggle('on',f==='Annule'); document.getElementById('fTout').classList.toggle('on',f==='tout');
+ document.getElementById('fAnn').classList.toggle('on',f==='Annule'); document.getElementById('fImp').classList.toggle('on',f==='Impaye'); document.getElementById('fTout').classList.toggle('on',f==='tout');
  show();}
 function toggleTri(){tri=!tri; document.getElementById('btnTri').textContent=tri?"Urgents : ON":"Urgents : OFF"; if(tri) setF('En attente');
  else show();}
@@ -163,15 +164,16 @@ function openPhoto(id){var c=cheques.find(function(x){return String(x.id)===Stri
  document.getElementById('photoModal').classList.add('open');}
 function closePhoto(){document.getElementById('photoModal').classList.remove('open'); document.getElementById('photoBig').src="";
 }
-function show(){var q=document.getElementById('rech').value.toLowerCase(), L=document.getElementById('liste'), a=0, e2=0, an=0;
+function show(){var q=document.getElementById('rech').value.toLowerCase(), L=document.getElementById('liste'), a=0, e2=0, an=0, imp=0;
  var dDe=document.getElementById('dateDe').value, dAu=document.getElementById('dateAu').value; cheques.forEach(function(c){var m=Number(c.montant||0);
- var s=statutOf(c); if(s==='Paye') e2+=m; else if(s==='Annule') an+=m; else a+=m;}); document.getElementById('tAtt').textContent=a.toFixed(2)+' DH';
+ var s=statutOf(c); if(s==='Paye') e2+=m; else if(s==='Annule') an+=m; else if(s==='Impaye') imp+=m; else a+=m;}); document.getElementById('tAtt').textContent=a.toFixed(2)+' DH';
  document.getElementById('tEnc').textContent=e2.toFixed(2)+' DH'; document.getElementById('tAnn').textContent=an.toFixed(2)+' DH';
- document.getElementById('tTot').textContent=(a+e2).toFixed(2)+' DH'; var fil=cheques.filter(function(c){return (nom(c)+" "+(c.numero_cheque||"")+" "+(c.banque||"")).toLowerCase().includes(q);
+ document.getElementById('tImp').textContent=imp.toFixed(2)+' DH';
+ document.getElementById('tTot').textContent=(a+e2+imp).toFixed(2)+' DH'; var fil=cheques.filter(function(c){return (nom(c)+" "+(c.numero_cheque||"")+" "+(c.banque||"")).toLowerCase().includes(q);
 }); if(dDe) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance>=dDe;}); if(dAu) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance<=dAu;
 }); if(filtre!=='tout') fil=fil.filter(function(c){return statutOf(c)===filtre;}); if(tri) fil=fil.slice().sort(function(x,y){return diff(x.date_echeance)-diff(y.date_echeance);
 }); if(!fil.length){L.innerHTML="Aucun cheque.";return;} L.innerHTML=fil.map(function(c){var s=statutOf(c); var pend=isPendingId(c.id)?' <span class="st" style="background:#e67e22">Non envoye</span>':'';
- return '<div class="item'+(s==='Annule'?' annule':'')+'"><div class="head"><b>'+nom(c)+'</b>'+badge(c.date_echeance)+'</div><div class="lay"><div class="info"><b>'+Number(c.montant||0).toFixed(2)+' DH</b> '+statutBadge(s)+pend+'<br><span class="small">N: '+(c.numero_cheque||'-')+' | '+(c.banque||'-')+'<br>Echeance: '+(c.date_echeance||'-')+' | '+txtJ(c.date_echeance)+'<br>Depot: '+(c.date_depot||'-')+'</span><div class="act"><button class="statut" onclick="chgStatut(\''+c.id+'\')">Changer statut</button><button class="modif" onclick="editCh(\''+c.id+'\')">Modifier</button><button class="imp" onclick="window.print()">Imprimer</button><button class="del" onclick="delCh(\''+c.id+'\')">Supprimer</button></div></div>'+(c.photo?'<div class="box"><img src="'+c.photo+'" onclick="openPhoto(\''+c.id+'\')"><div class="small">Agrandir</div></div>':'')+'</div></div>';
+ return '<div class="item'+(s==='Annule'?' annule':s==='Impaye'?' impaye':'')+'"><div class="head"><b>'+nom(c)+'</b><div class="head-right">'+badge(c.date_echeance)+statutBadge(s)+pend+'</div></div><div class="lay"><div class="info"><b>'+Number(c.montant||0).toFixed(2)+' DH</b><br><span class="small">N: '+(c.numero_cheque||'-')+' | '+(c.banque||'-')+'<br>Echeance: '+(c.date_echeance||'-')+' | '+txtJ(c.date_echeance)+'<br>Depot: '+(c.date_depot||'-')+'</span><div class="act"><button class="statut" onclick="chgStatut(\''+c.id+'\')">Changer statut</button><button class="modif" onclick="editCh(\''+c.id+'\')">Modifier</button><button class="imp" onclick="window.print()">Imprimer</button><button class="del" onclick="delCh(\''+c.id+'\')">Supprimer</button></div></div>'+(c.photo?'<div class="box"><img src="'+c.photo+'" onclick="openPhoto(\''+c.id+'\')"><div class="small">Agrandir</div></div>':'')+'</div></div>';
 }).join("");}
 function openForm(){resetForm(); document.getElementById('formCard').style.display='block'; window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -231,7 +233,7 @@ async function delFromForm(){if(editId) delCh(editId);}
 async function chgStatut(id){
   if(busy[id]) return; var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
   var cur=statutOf(c);
-  var n=cur==='En attente'?'Paye':cur==='Paye'?'Annule':'En attente';
+  var n=cur==='En attente'?'Paye':cur==='Paye'?'Impaye':cur==='Impaye'?'Annule':'En attente';
   if(!confirm("Changer le statut ?\n\nFournisseur : "+nom(c)+"\nMontant : "+Number(c.montant||0).toFixed(2)+" DH\n\nDe : "+cur+"  vers : "+n)) return;
 
   if(!navigator.onLine||isTemp(id)){

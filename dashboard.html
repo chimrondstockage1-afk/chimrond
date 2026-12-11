@@ -1,102 +1,120 @@
-<!DOCTYPE html>
-<html lang="fr"><head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHIMROND - Dashboard</title>
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f3f4f6}header{background:#0f3a5f;color:#fff;padding:16px}header h1{margin:0;font-size:21px}header p{margin:4px 0 0;opacity:.85;font-size:13px}.wrap{max-width:980px;margin:0 auto;padding:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.card{background:#fff;border-radius:12px;padding:16px}.card small{color:#666}.card b{font-size:24px;display:block;margin-top:4px}.green b{color:#0f7a3d}.red b{color:#b91c1c}.orange b{color:#b45309}.box{background:#fff;border-radius:12px;padding:15px;margin-bottom:14px}.box h2{margin:0 0 10px;font-size:17px}.item{display:flex;gap:10px;padding:10px 0;border-top:1px solid #eee;align-items:center}.item:first-child{border:0}.thumb{width:60px;height:60px;object-fit:cover;border-radius:8px;background:#eee}.info{flex:1}.muted{color:#666;font-size:12px;line-height:1.5}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}.a{background:#fef3c7;color:#92400e}.e{background:#dcfce7;color:#166534}.urgent{background:#fee2e2;color:#991b1b}.btn{padding:11px;border:0;border-radius:8px;background:#0f3a5f;color:#fff;font-weight:700;width:100%;cursor:pointer;margin-top:8px}.btn2{padding:9px 10px;border:0;border-radius:8px;background:#eef2f7;font-weight:700;cursor:pointer}.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}.nav button{padding:12px;border:0;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}.bigdays{font-size:15px;font-weight:800;margin-top:4px}.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.filt button{padding:9px 12px;border:1px solid #ddd;border-radius:20px;background:#fff;font-weight:700;cursor:pointer}.filt button.on{background:#0f3a5f;color:#fff;border-color:#0f3a5f}@media(max-width:600px){.grid{grid-template-columns:1fr}.nav{grid-template-columns:1fr 1fr}}</style></head>
-<body><header><h1>CHIMROND - Dashboard</h1><p>Vue d'ensemble - Clients & Fournisseurs - V6</p></header>
+<body><header><h1>CHIMROND - Dashboard</h1><p>Vue d'ensemble - Clients & Fournisseurs - V7 Supabase</p></header>
 <div class="wrap">
-<div class="nav"><button onclick="go('index.html')">🏠 Accueil</button><button onclick="go('clients.html')">👥 Clients</button><button onclick="go('fournisseurs.html')">🏭 Fournisseurs</button><button onclick="go('produits.html')">📦 Produits</button><button onclick="go('cheques-clients.html')">💰 Chèques Clients</button><button onclick="go('cheques-fournisseurs.html')">🧾 Chèques Fournisseurs</button></div>
+<div class="nav"><button onclick="go('index.html')">Accueil</button><button onclick="go('clients.html')">Clients</button><button onclick="go('fournisseurs.html')">Fournisseurs</button><button onclick="go('produits.html')">Produits</button><button onclick="go('cheques-clients.html')">Cheques Clients</button><button onclick="go('cheques-fournisseurs.html')">Cheques Fournisseurs</button></div>
+<div class="card" id="connBox" style="margin-bottom:14px"><h3 style="margin:0">Connexion Supabase</h3><p class="muted" id="msgConn">Connexion en cours...</p></div>
 <div class="grid">
-<div class="card green" onclick="go('cheques-clients.html')" style="cursor:pointer"><small>💰 Entrant - Chèques Clients Encaissés 👆</small><b id="inEnc">0 DH</b><span class="muted" id="inEncNb"></span></div>
-<div class="card red" onclick="go('cheques-fournisseurs.html')" style="cursor:pointer"><small>💸 Sortant - Chèques Fournisseurs Encaissés 👆</small><b id="outEnc">0 DH</b><span class="muted" id="outEncNb"></span></div>
-<div class="card orange" onclick="go('cheques-clients.html')" style="cursor:pointer"><small>⏳ En attente - Clients 👆</small><b id="inAtt">0 DH</b><span class="muted" id="inAttNb"></span></div>
-<div class="card orange" onclick="go('cheques-fournisseurs.html')" style="cursor:pointer"><small>⏳ En attente - Fournisseurs 👆</small><b id="outAtt">0 DH</b><span class="muted" id="outAttNb"></span></div>
+<div class="card green" onclick="go('cheques-clients.html')" style="cursor:pointer"><small>Entrant - Cheques Clients Encaisses</small><b id="inEnc">0 DH</b><span class="muted" id="inEncNb"></span></div>
+<div class="card red" onclick="go('cheques-fournisseurs.html')" style="cursor:pointer"><small>Sortant - Cheques Fournisseurs Encaisses</small><b id="outEnc">0 DH</b><span class="muted" id="outEncNb"></span></div>
+<div class="card orange" onclick="go('cheques-clients.html')" style="cursor:pointer"><small>En attente - Clients</small><b id="inAtt">0 DH</b><span class="muted" id="inAttNb"></span></div>
+<div class="card orange" onclick="go('cheques-fournisseurs.html')" style="cursor:pointer"><small>En attente - Fournisseurs</small><b id="outAtt">0 DH</b><span class="muted" id="outAttNb"></span></div>
 </div>
 <div class="grid">
-<div class="card"><small>📊 Solde réel (Encaissé Clients - Encaissé Fournisseurs)</small><b id="solde">0 DH</b><span class="muted">C'est l'argent déjà encaissé</span></div>
-<div class="card" style="background:#eff6ff"><small>🔮 Solde prévisionnel (Si tous les en attente sont encaissés)</small><b id="soldePrev">0 DH</b><span class="muted" id="soldePrevDetail"></span></div>
-<div class="card" style="background:#fefce8"><small>📅 Aujourd'hui - À déposer aujourd'hui</small><b id="todayCount">0 chèque(s)</b><span class="muted" id="todayMontant"></span></div>
-<div class="card"><small>📅 À déposer dans les 15 jours</small><b id="soon">0 chèque(s)</b><span class="muted" id="soonMontant"></span></div>
+<div class="card"><small>Solde reel (Encaisse Clients - Encaisse Fournisseurs)</small><b id="solde">0 DH</b><span class="muted">Argent deja encaisse</span></div>
+<div class="card" style="background:#eff6ff"><small>Solde previsionnel</small><b id="soldePrev">0 DH</b><span class="muted" id="soldePrevDetail"></span></div>
+<div class="card" style="background:#fefce8"><small>Aujourd'hui - A deposer aujourd'hui</small><b id="todayCount">0 cheque(s)</b><span class="muted" id="todayMontant"></span></div>
+<div class="card"><small>A deposer dans les 15 jours</small><b id="soon">0 cheque(s)</b><span class="muted" id="soonMontant"></span></div>
 </div>
-<div class="box"><h2>⚠️ Chèques à déposer bientôt - Date dépôt dans 15 jours ou dépassée</h2><div id="alerts"></div></div>
-<div class="box"><h2>📋 Tous les chèques En attente - Triés par date dépôt (le plus urgent en haut)</h2><p class="muted" style="margin:0 0 10px">Hna kat-chouf l kol chèque: ch7al baqi lih men nhar, b dabt.</p><div class="filt"><button id="fTous" class="on" onclick="setFiltre('tous')">Tous</button><button id="fClients" onclick="setFiltre('Client')">💰 Clients seulement</button><button id="fFourn" onclick="setFiltre('Fournisseur')">🧾 Fournisseurs seulement</button><button id="fUrgent" onclick="setFiltre('urgent')">🔴 Urgent / Dépassé seulement</button></div><div id="enAttenteTous"></div></div>
-<div class="box"><h2>🕒 Derniers chèques Clients</h2><div id="lastClients"></div><button class="btn" onclick="go('cheques-clients.html')">Voir tous les chèques Clients</button></div>
-<div class="box"><h2>🕒 Derniers chèques Fournisseurs</h2><div id="lastFourn"></div><button class="btn" onclick="go('cheques-fournisseurs.html')">Voir tous les chèques Fournisseurs</button></div>
-<div class="box"><h2>👥 Clients & Fournisseurs</h2><div class="muted" id="counts"></div></div>
-<button class="btn2" style="width:100%" onclick="location.reload()">🔄 Actualiser Dashboard</button>
+<div class="box"><h2>Cheques a deposer bientot - Date depot dans 15 jours ou depassee</h2><div id="alerts"></div></div>
+<div class="box"><h2>Tous les cheques En attente - Tries par date depot</h2><div class="filt"><button id="fTous" class="on" onclick="setFiltre('tous')">Tous</button><button id="fClients" onclick="setFiltre('Client')">Clients seulement</button><button id="fFourn" onclick="setFiltre('Fournisseur')">Fournisseurs seulement</button><button id="fUrgent" onclick="setFiltre('urgent')">Urgent / Depasse seulement</button></div><div id="enAttenteTous"></div></div>
+<div class="box"><h2>Derniers cheques Clients</h2><div id="lastClients"></div><button class="btn" onclick="go('cheques-clients.html')">Voir tous les cheques Clients</button></div>
+<div class="box"><h2>Derniers cheques Fournisseurs</h2><div id="lastFourn"></div><button class="btn" onclick="go('cheques-fournisseurs.html')">Voir tous les cheques Fournisseurs</button></div>
+<div class="box"><h2>Clients & Fournisseurs</h2><div class="muted" id="counts"></div></div>
+<button class="btn2" style="width:100%" onclick="location.reload()">Actualiser Dashboard</button>
 </div>
 <script>
-function diffJours(d2){if(!d2)return null;var t=new Date();t.setHours(0,0,0,0);var d=new Date(d2);d.setHours(0,0,0,0);return Math.round((d-t)/86400000);}
-function joursRestants(d2){var diff=diffJours(d2);if(diff===null)return "";if(diff<0)return "⛔ Dépassé de "+Math.abs(diff)+" jour(s)";if(diff===0)return "🔴 Aujourd'hui !";if(diff===1)return "🟠 Demain - Reste 1 jour";if(diff<=3)return "🟠 Reste "+diff+" jours";if(diff<=7)return "🟡 Reste "+diff+" jours";return "🟢 Reste "+diff+" jours";}
-function badgeJours(d2){var s=joursRestants(d2);if(!s)return "";var bg=s.indexOf("Dépassé")!==-1?"#fee2e2;color:#991b1b":s.indexOf("Aujourd")!==-1?"#fee2e2;color:#991b1b":s.indexOf("Demain")!==-1||s.indexOf("Reste 1")!==-1||s.indexOf("Reste 2")!==-1||s.indexOf("Reste 3")!==-1?"#fef3c7;color:#92400e":"#dcfce7;color:#166534";return '<span style="display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;background:'+bg.split(";")[0]+';color:'+bg.split(";")[1]+'">'+s+'</span>';}
-function get(k){try{return JSON.parse(localStorage.getItem(k)||"[]");}catch(e){return[];}}
 function go(f){window.location.href=f;}
 function fmt(n){return n.toFixed(2)+" DH";}
-function sum(list,statut){return list.filter(function(c){return c.statut===statut;}).reduce(function(s,c){return s+(parseFloat(c.montant)||0);},0);}
-function count(list,statut){return list.filter(function(c){return c.statut===statut;}).length;}
-var chClients=get("chimrond_clients_v4");
-var chFourn=get("chimrond_fournisseurs_v4");
-var clients=get("chimrond_clients_list");
-var fournisseurs=get("chimrond_fournisseurs_list");
-var inEnc=sum(chClients,"encaisse"),inAtt=sum(chClients,"en attente");
-var outEnc=sum(chFourn,"encaisse"),outAtt=sum(chFourn,"en attente");
-document.getElementById("inEnc").textContent=fmt(inEnc);
-document.getElementById("inEncNb").textContent=count(chClients,"encaisse")+" chèque(s)";
-document.getElementById("outEnc").textContent=fmt(outEnc);
-document.getElementById("outEncNb").textContent=count(chFourn,"encaisse")+" chèque(s)";
-document.getElementById("inAtt").textContent=fmt(inAtt);
-document.getElementById("inAttNb").textContent=count(chClients,"en attente")+" chèque(s)";
-document.getElementById("outAtt").textContent=fmt(outAtt);
-document.getElementById("outAttNb").textContent=count(chFourn,"en attente")+" chèque(s)";
-document.getElementById("solde").textContent=fmt(inEnc-outEnc);
-document.getElementById("soldePrev").textContent=fmt((inEnc+inAtt)-(outEnc+outAtt));
-document.getElementById("soldePrevDetail").textContent="Entrant total "+fmt(inEnc+inAtt)+" - Sortant total "+fmt(outEnc+outAtt);
-function todayLocal(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-var todayStr=todayLocal();
-var todayList=[].concat(chClients.map(function(c){return{c:c,t:"Client"};}),chFourn.map(function(c){return{c:c,t:"Fournisseur"};})).filter(function(o){return o.c.statut==="en attente"&&o.c.d2===todayStr;});
-document.getElementById("todayCount").textContent=todayList.length+" chèque(s)";
-document.getElementById("todayMontant").textContent="Total : "+fmt(todayList.reduce(function(s,o){return s+(parseFloat(o.c.montant)||0);},0));
-document.getElementById("counts").innerHTML="Clients : <b>"+clients.length+"</b> &nbsp; | &nbsp; Fournisseurs : <b>"+fournisseurs.length+"</b> &nbsp; | &nbsp; Total chèques : <b>"+(chClients.length+chFourn.length)+"</b>";
-function cleanTelD(t){t=(t||"").replace(/[^0-9+]/g,"");if(t.startsWith("0"))t="212"+t.slice(1);if(t.startsWith("+"))t=t.slice(1);return t;}
-function findTel(nom,type){var list=type==="Client"?clients:fournisseurs;for(var i=0;i<list.length;i++){if(list[i].nom===nom)return list[i].tel;}return "";}
-function marquerEncaisse(id,type,nom,montant,numero){if(!confirm("Marquer comme ENCAISSÉ ?\n\n"+type+" - "+nom+" - "+fmt(parseFloat(montant)||0)+" - N "+numero+"\n\nConfirmer ?"))return;var key=type==="Client"?"chimrond_clients_v4":"chimrond_fournisseurs_v4";var list=get(key);for(var i=0;i<list.length;i++){if(list[i].id===id)list[i].statut="encaisse";}try{localStorage.setItem(key,JSON.stringify(list));}catch(e){}alert("Marqué encaissé ✅");location.reload();}
-function whatsAppCheque(nom,type,montant,d2){var tel=findTel(nom,type);if(!tel){alert("Pas de numéro pour "+nom);return;}var msg="Bonjour "+nom+", rappel : chèque de "+fmt(parseFloat(montant)||0)+" à déposer le "+(d2||"-")+". Merci - CHIMROND";window.open("https://wa.me/"+cleanTelD(tel)+"?text="+encodeURIComponent(msg),"_blank");}
-function actionBtns(c,type){var wrap=document.createElement("div");wrap.style.cssText="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap";if(c.statut==="en attente"){var b1=document.createElement("button");b1.className="btn2";b1.style.background="#dcfce7";b1.textContent="✅ Marquer encaissé";(function(x){b1.onclick=function(){marquerEncaisse(x.id,type,x.nom,x.montant,x.numero);};})(c);wrap.appendChild(b1);var b2=document.createElement("button");b2.className="btn2";b2.style.background="#25D366";b2.style.color="#fff";b2.textContent="💬 WhatsApp";(function(x){b2.onclick=function(){whatsAppCheque(x.nom,type,x.montant,x.d2);};})(c);wrap.appendChild(b2);}if(c.photo){var b3=document.createElement("button");b3.className="btn2";b3.textContent="🖼️ Voir photo";(function(p){b3.onclick=function(){var w=window.open("");if(w)w.document.write('<img src="'+p+'" style="width:100%">');};})(c.photo);wrap.appendChild(b3);}return wrap;}
-function renderList(elId,list,typeLabel){var box=document.getElementById(elId);if(list.length===0){box.innerHTML='<div class="muted">Aucun chèque pour le moment.</div>';return;}box.innerHTML="";list.slice(0,5).forEach(function(c){var d=document.createElement("div");d.className="item";var img=document.createElement("img");img.className="thumb";img.src=c.photo||"";img.onerror=function(){img.style.display="none";};if(!c.photo)img.style.display="none";var info=document.createElement("div");info.className="info";var b=document.createElement("b");b.textContent=c.nom+" - "+fmt(parseFloat(c.montant)||0);var m=document.createElement("div");m.className="muted";m.innerHTML=typeLabel+" - N "+c.numero+"<br>Date réception: "+(c.d1||"-")+" | Date dépôt: "+(c.d2||"-");var badge=document.createElement("span");badge.className="badge "+(c.statut==="en attente"?"a":"e");badge.textContent=c.statut;info.appendChild(b);info.appendChild(m);info.appendChild(badge);var jr=document.createElement("span");jr.innerHTML=" "+badgeJours(c.d2);info.appendChild(jr);info.appendChild(actionBtns(c,typeLabel));d.appendChild(img);d.appendChild(info);box.appendChild(d);});}
-renderList("lastClients",chClients,"Client");
-renderList("lastFourn",chFourn,"Fournisseur");
-var today=new Date();today.setHours(0,0,0,0);
-var in15=new Date(today);in15.setDate(in15.getDate()+15);
-var alerts=[];
-chClients.map(function(c){return{c:c,t:"Client"};}).concat(chFourn.map(function(c){return{c:c,t:"Fournisseur"};})).forEach(function(o){if(o.c.statut!=="en attente"||!o.c.d2)return;var d=new Date(o.c.d2);d.setHours(0,0,0,0);if(d<=in15)alerts.push({c:o.c,t:o.t,d:d,late:d<today});});
-alerts.sort(function(a,b){return a.d-b.d;});
-document.getElementById("soon").textContent=alerts.length+" chèque(s)";
-document.getElementById("soonMontant").textContent="Total : "+fmt(alerts.reduce(function(s,a){return s+(parseFloat(a.c.montant)||0);},0));
-var ab=document.getElementById("alerts");
-if(alerts.length===0){ab.innerHTML='<div class="muted">Aucun chèque urgent ✅</div>';}else{ab.innerHTML="";alerts.forEach(function(a){var d=document.createElement("div");d.className="item";var info=document.createElement("div");info.className="info";var b=document.createElement("b");b.textContent=a.t+" - "+a.c.nom+" - "+fmt(parseFloat(a.c.montant)||0);var m=document.createElement("div");m.className="muted";m.innerHTML="N "+a.c.numero+" | Date dépôt: "+a.c.d2+" | Banque: "+(a.c.banque||"-");var badge=document.createElement("span");badge.className="badge "+(a.late?"urgent":"a");badge.textContent=a.late?"⚠️ DÉPASSÉ - À déposer":"⏳ À déposer bientôt";info.appendChild(b);info.appendChild(m);info.appendChild(badge);var jr=document.createElement("span");jr.innerHTML=" "+badgeJours(a.c.d2);info.appendChild(jr);info.appendChild(actionBtns(a.c,a.t));d.appendChild(info);ab.appendChild(d);});}
-// NOUVEAU: Tous en attente tries par date
-var filtreActuel="tous";
-function setFiltre(f){filtreActuel=f;document.getElementById("fTous").className=f==="tous"?"on":"";document.getElementById("fClients").className=f==="Client"?"on":"";document.getElementById("fFourn").className=f==="Fournisseur"?"on":"";document.getElementById("fUrgent").className=f==="urgent"?"on":"";renderEnAttente();}
-function renderEnAttente(){var box=document.getElementById("enAttenteTous");var all=chClients.map(function(c){return{c:c,t:"Client"};}).concat(chFourn.map(function(c){return{c:c,t:"Fournisseur"};})).filter(function(o){return o.c.statut==="en attente";});if(filtreActuel==="Client"||filtreActuel==="Fournisseur"){all=all.filter(function(o){return o.t===filtreActuel;});}if(filtreActuel==="urgent"){all=all.filter(function(o){var df=diffJours(o.c.d2);return df!==null&&df<=3;});}all.sort(function(a,b){var da=a.c.d2||"9999";var db=b.c.d2||"9999";return da<db?-1:da>db?1:0;});if(all.length===0){box.innerHTML='<div class="muted">Aucun chèque en attente dans ce filtre ✅</div>';return;}box.innerHTML="";all.forEach(function(o){var c=o.c;var d=document.createElement("div");d.className="item";var info=document.createElement("div");info.className="info";var b=document.createElement("b");b.textContent=(o.t==="Client"?"💰 ":"🧾 ")+c.nom+" - "+fmt(parseFloat(c.montant)||0);var m=document.createElement("div");m.className="muted";m.innerHTML=o.t+" - N "+c.numero+"<br>Date réception: "+(c.d1||"-")+" | Date dépôt: "+(c.d2||"-")+" | Banque: "+(c.banque||"-");var big=document.createElement("div");big.className="bigdays";big.textContent=joursRestants(c.d2);info.appendChild(b);info.appendChild(m);info.appendChild(big);info.appendChild(actionBtns(c,o.t));d.appendChild(info);box.appendChild(d);});}
-renderEnAttente();
-</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHr
+function diffJours(d2){if(!d2)return null;var t=new Date();t.setHours(0,0,0,0);var d=new Date(d2);d.setHours(0,0,0,0);return Math.round((d-t)/86400000);}
+function joursRestants(d2){var diff=diffJours(d2);if(diff===null)return "";if(diff<0)return "Depasse de "+Math.abs(diff)+" jour(s)";if(diff===0)return "Aujourd'hui !";if(diff===1)return "Demain - Reste 1 jour";return "Reste "+diff+" jours";}
+function badgeJours(d2){var s=joursRestants(d2);if(!s)return "";return '<span style="display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#dcfce7;color:#166534">'+s+'</span>';}
+function normStatut(s){s=String(s||'En attente').toLowerCase();if(s==='paye'||s==='payé'||s==='encaisse'||s==='encaissé'||s==='encaissee')return 'encaisse';if(s==='annule'||s==='annulé')return 'annule';return 'en attente';}
+function nomOf(c){return c.client||c.fournisseur||c.nom||'Sans nom';}
+function numOf(c){return c.numero_cheque||c.numero||'-';}
+function d2Of(c){return c.date_depot||c.date_echeance||'';}
+function d1Of(c){return c.date_echeance||c.date_depot||'';}
+function sum(list,st){return list.filter(function(c){return normStatut(c.statut)===st;}).reduce(function(s,c){return s+(parseFloat(c.montant)||0);},0);}
+function countSt(list,st){return list.filter(function(c){return normStatut(c.statut)===st;}).length;}
+var chClients=[], chFourn=[], clients=[], fournisseurs=[];
+var filtreActuel='tous';
+function setFiltre(f){filtreActuel=f;document.getElementById('fTous').className=f==='tous'?'on':'';document.getElementById('fClients').className=f==='Client'?'on':'';document.getElementById('fFourn').className=f==='Fournisseur'?'on':'';document.getElementById('fUrgent').className=f==='urgent'?'on':'';renderEnAttente();}
+function renderList(elId,list,typeLabel){
+  var box=document.getElementById(elId);
+  if(!list.length){box.innerHTML='<div class="muted">Aucun cheque pour le moment.</div>';return;}
+  box.innerHTML='';
+  list.slice(0,5).forEach(function(c){
+    var d=document.createElement('div');d.className='item';
+    var info=document.createElement('div');info.className='info';
+    var b=document.createElement('b');b.textContent=nomOf(c)+' - '+fmt(parseFloat(c.montant)||0);
+    var m=document.createElement('div');m.className='muted';m.innerHTML=typeLabel+' - N '+numOf(c)+'<br>Date echeance: '+(c.date_echeance||'-')+' | Date depot: '+(c.date_depot||'-');
+    var badge=document.createElement('span');badge.className='badge '+(normStatut(c.statut)==='en attente'?'a':'e');badge.textContent=normStatut(c.statut);
+    info.appendChild(b);info.appendChild(m);info.appendChild(badge);
+    var jr=document.createElement('span');jr.innerHTML=' '+badgeJours(d2Of(c));info.appendChild(jr);
+    d.appendChild(info);box.appendChild(d);
+  });
+}
+function renderEnAttente(){
+  var box=document.getElementById('enAttenteTous');
+  var all=chClients.map(function(c){return{c:c,t:'Client'};}).concat(chFourn.map(function(c){return{c:c,t:'Fournisseur'};})).filter(function(o){return normStatut(o.c.statut)==='en attente';});
+  if(filtreActuel==='Client'||filtreActuel==='Fournisseur'){all=all.filter(function(o){return o.t===filtreActuel;});}
+  if(filtreActuel==='urgent'){all=all.filter(function(o){var df=diffJours(d2Of(o.c));return df!==null&&df<=3;});}
+  all.sort(function(a,b){var da=d2Of(a.c)||'9999';var db=d2Of(b.c)||'9999';return da<db?-1:da>db?1:0;});
+  if(!all.length){box.innerHTML='<div class="muted">Aucun cheque en attente ✅</div>';return;}
+  box.innerHTML='';
+  all.forEach(function(o){var c=o.c;var d=document.createElement('div');d.className='item';var info=document.createElement('div');info.className='info';var b=document.createElement('b');b.textContent=(o.t==='Client'?'Client ':'Fourn ')+nomOf(c)+' - '+fmt(parseFloat(c.montant)||0);var m=document.createElement('div');m.className='muted';m.innerHTML=o.t+' - N '+numOf(c)+'<br>Echeance: '+(c.date_echeance||'-')+' | Depot: '+(c.date_depot||'-');var big=document.createElement('div');big.className='bigdays';big.textContent=joursRestants(d2Of(c));info.appendChild(b);info.appendChild(m);info.appendChild(big);d.appendChild(info);box.appendChild(d);});
+}
+function refreshUI(){
+  var inEnc=sum(chClients,'encaisse'), inAtt=sum(chClients,'en attente');
+  var outEnc=sum(chFourn,'encaisse'), outAtt=sum(chFourn,'en attente');
+  document.getElementById('inEnc').textContent=fmt(inEnc);
+  document.getElementById('inEncNb').textContent=countSt(chClients,'encaisse')+' cheque(s)';
+  document.getElementById('outEnc').textContent=fmt(outEnc);
+  document.getElementById('outEncNb').textContent=countSt(chFourn,'encaisse')+' cheque(s)';
+  document.getElementById('inAtt').textContent=fmt(inAtt);
+  document.getElementById('inAttNb').textContent=countSt(chClients,'en attente')+' cheque(s)';
+  document.getElementById('outAtt').textContent=fmt(outAtt);
+  document.getElementById('outAttNb').textContent=countSt(chFourn,'en attente')+' cheque(s)';
+  document.getElementById('solde').textContent=fmt(inEnc-outEnc);
+  document.getElementById('soldePrev').textContent=fmt((inEnc+inAtt)-(outEnc+outAtt));
+  document.getElementById('soldePrevDetail').textContent='Entrant total '+fmt(inEnc+inAtt)+' - Sortant total '+fmt(outEnc+outAtt);
+  var today=new Date();today.setHours(0,0,0,0);
+  var todayStr=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  var todayList=[].concat(chClients.map(function(c){return{c:c,t:'Client'};}),chFourn.map(function(c){return{c:c,t:'Fournisseur'};})).filter(function(o){return normStatut(o.c.statut)==='en attente'&&d2Of(o.c)===todayStr;});
+  document.getElementById('todayCount').textContent=todayList.length+' cheque(s)';
+  document.getElementById('todayMontant').textContent='Total : '+fmt(todayList.reduce(function(s,o){return s+(parseFloat(o.c.montant)||0);},0));
+  document.getElementById('counts').innerHTML='Clients : <b>'+clients.length+'</b> | Fournisseurs : <b>'+fournisseurs.length+'</b> | Total cheques : <b>'+(chClients.length+chFourn.length)+'</b>';
+  renderList('lastClients',chClients,'Client');
+  renderList('lastFourn',chFourn,'Fournisseur');
+  var in15=new Date(today);in15.setDate(in15.getDate()+15);
+  var alerts=[];
+  chClients.map(function(c){return{c:c,t:'Client'};}).concat(chFourn.map(function(c){return{c:c,t:'Fournisseur'};})).forEach(function(o){if(normStatut(o.c.statut)!=='en attente'||!d2Of(o.c))return;var d=new Date(d2Of(o.c));d.setHours(0,0,0,0);if(d<=in15)alerts.push({c:o.c,t:o.t,d:d,late:d<today});});
+  alerts.sort(function(a,b){return a.d-b.d;});
+  document.getElementById('soon').textContent=alerts.length+' cheque(s)';
+  document.getElementById('soonMontant').textContent='Total : '+fmt(alerts.reduce(function(s,a){return s+(parseFloat(a.c.montant)||0);},0));
+  var ab=document.getElementById('alerts');
+  if(!alerts.length){ab.innerHTML='<div class="muted">Aucun cheque urgent ✅</div>';}else{ab.innerHTML='';alerts.forEach(function(a){var d=document.createElement('div');d.className='item';var info=document.createElement('div');info.className='info';var b=document.createElement('b');b.textContent=a.t+' - '+nomOf(a.c)+' - '+fmt(parseFloat(a.c.montant)||0);var m=document.createElement('div');m.className='muted';m.innerHTML='N '+numOf(a.c)+' | Depot: '+d2Of(a.c)+' | Banque: '+(a.c.banque||'-');info.appendChild(b);info.appendChild(m);d.appendChild(info);ab.appendChild(d);});}
+  renderEnAttente();
+}
+async function loadAll(){
+  var url=localStorage.getItem('sb_url'), key=localStorage.getItem('sb_key');
+  if(!url||!key){document.getElementById('msgConn').textContent='Pas connecte - ouvrez Cheques Fournisseurs et connectez-vous une fois.';return;}
+  var sb=getSupabase();
+  document.getElementById('msgConn').textContent='Connecte - chargement...';
+  try{
+    var r1=await sb.from('cheques_clients').select('*');
+    var r2=await sb.from('cheques_fournisseurs').select('*');
+    if(r1.data) chClients=r1.data;
+    if(r2.data) chFourn=r2.data;
+    var r3=await sb.from('clients').select('id,nom');
+    if(r3.data) clients=r3.data;
+    var r4=await sb.from('fournisseurs').select('id,nom');
+    if(r4.data) fournisseurs=r4.data;
+    document.getElementById('msgConn').textContent='Connecte - '+chClients.length+' cheques clients, '+chFourn.length+' cheques fournisseurs';
+    refreshUI();
+  }catch(e){document.getElementById('msgConn').textContent='Erreur: '+e.message;}
+}
+window.onload=function(){loadAll();};
+</script></body></html>

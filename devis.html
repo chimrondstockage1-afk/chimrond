@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Devis Clients</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
+header{background:#111;color:#fff;text-align:center;padding:14px 10px}header b{font-size:26px;letter-spacing:2px}header div{font-size:12px;opacity:.8;margin-top:3px}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px}nav a{text-decoration:none;background:#fff;color:#222;padding:9px 12px;border-radius:8px;font-size:14px;border:1px solid #ddd}nav a.active{background:#f39c12;color:#fff;border-color:#f39c12}
+.wrap{max-width:1100px;margin:auto;padding:0 12px 30px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.card{background:#fff;border-radius:10px;padding:12px;text-align:center}.card b{font-size:18px;display:block}.card span{font-size:12px;color:#666}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.filters button{border:1px solid #ddd;background:#fff;padding:8px 12px;border-radius:20px;cursor:pointer}.filters button.on{background:#111;color:#fff}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-top:4px}
+.btn{border:none;padding:11px;border-radius:8px;font-size:14px;cursor:pointer;color:#fff;width:100%}.green{background:#0f7a3d}.dark{background:#111}.red{background:#c0392b}.orange{background:#e67e22}.grey{background:#777}
+.row{background:#fff;border-radius:10px;padding:12px;margin-top:8px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.row b{font-size:15px}
+.badge{font-size:11px;padding:4px 8px;border-radius:20px;color:#fff}.paye{background:#0f7a3d}.att{background:#e67e22}.annule{background:#999}
+ .act{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px;width:100%}.act button{padding:7px 3px;font-size:12px;border:none;border-radius:7px;color:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;overflow:auto}.modal>div{background:#fff;max-width:720px;margin:20px auto;border-radius:12px;padding:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #eee;padding:6px;text-align:left}th{background:#fafafa}
+.ligne{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 30px;gap:5px;margin-top:6px}
+.tot{text-align:right;font-size:14px;line-height:1.8;margin-top:10px}.tot b{font-size:17px}
+@media(max-width:700px){.cards{grid-template-columns:1fr 1fr}.act{grid-template-columns:repeat(4,1fr)}.act button{font-size:11px}.ligne{grid-template-columns:1fr 1fr}.ligne input{font-size:13px}}
+</style></head>
+<body>
+<header><b>CHIMROND</b><div>Devis Clients - v1 - Ventes</div></header>
+<nav><a href="index.html">Accueil</a><a href="ventes.html">← Ventes</a><a href="factures-clients.html">Factures Clients</a><a href="devis.html" class="active">Devis Clients</a></nav>
+<div class="wrap">
+<div class="cards">
+<div class="card"><b id="tTotal">0.00 DH</b><span>Total Devis</span></div>
+<div class="card"><b id="tPaye">0.00 DH</b><span>Acceptes</span></div>
+<div class="card"><b id="tAtt">0.00 DH</b><span>En attente</span></div>
+<div class="card"><b id="tNb">0</b><span>Nombre Devis</span></div>
+</div>
+<button class="btn green" onclick="openNew()">+ + Nouveau Devis</button>
+<div class="filters"><button class="on" onclick="setF('Tout',this)">Tout</button><button onclick="setF('En attente',this)">En attente</button><button onclick="setF('Accepte',this)">Accepte</button><button onclick="setF('Refuse',this)">Refuse</button><input id="search" placeholder="Recherche client / N facture..." oninput="render()" style="flex:1;min-width:180px"></div>
+<div id="liste"></div>
+<p style="font-size:12px;color:#666;text-align:center;margin-top:14px">V1 : Devis sauvegardes en local. Bouton Convertir en Facture = cree la facture automatiquement.</p>
+</div>
+
+<div class="modal" id="modal"><div>
+<h3 style="margin:0" id="modalTitle">+ Nouveau Devis</h3>
+<label>Client * <input id="fClient" placeholder="Ex: Sellam Elhajjami"></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>N Devis <input id="fNum" placeholder="DEV-2026-001"></label><label>Date <input id="fDate" type="date"></label></div>
+<label>Statut <select id="fStatut"><option>En attente</option><option>Accepte</option><option>Refuse</option></select></label>
+<h4 style="margin:14px 0 4px">Articles / Produits</h4>
+<div id="lignes"></div>
+<button class="btn grey" style="margin-top:8px" onclick="addLigne()">+ Ajouter ligne</button>
+<div class="tot">Total HT : <b id="vHT">0.00 DH</b><br>TVA (20%) : <b id="vTVA">0.00 DH</b><br>Total TTC : <b id="vTTC">0.00 DH</b></div>
+<label>Note <textarea id="fNote" rows="2" placeholder="Ex: Livraison Sabaa Ayoun..."></textarea></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn green" onclick="saveFacture()">Enregistrer</button><button class="btn red" onclick="closeModal()">Fermer</button></div>
+</div></div>
+
+<script>
+var KEY='chimrond_devis_clients_v1';
+var factures=[]; try{factures=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){factures=[]}
+var filtre='Tout'; var editIdx=-1;
+function fmt(n){return Number(n||0).toFixed(2)+' DH'}
+function setF(f,btn){filtre=f; document.querySelectorAll('.filters button').forEach(function(b){b.classList.remove('on')}); if(btn)btn.classList.add('on'); render()}
+function calc(){
+  var ht=0; document.querySelectorAll('.ligne').forEach(function(r){
+    var q=parseFloat(r.querySelector('.q').value||0), p=parseFloat(r.querySelector('.p').value||0);
+    var t=q*p; r.querySelector('.t').value=t.toFixed(2); ht+=t;
+  });
+  var tva=ht*0.20; document.getElementById('vHT').textContent=fmt(ht); document.getElementById('vTVA').textContent=fmt(tva); document.getElementById('vTTC').textContent=fmt(ht+tva);
+  return {ht:ht,tva:tva,ttc:ht+tva};
+}
+function addLigne(d){
+  d=d||{}; var div=document.createElement('div'); div.className='ligne';
+  div.innerHTML='<input class="nom" placeholder="Produit" value="'+(d.nom||'')+'"><input class="q" type="number" min="0" step="0.01" placeholder="Qte" value="'+(d.qte||1)+'" oninput="calc()"><input class="p" type="number" min="0" step="0.01" placeholder="Prix HT" value="'+(d.prix||0)+'" oninput="calc()"><input class="t" readonly placeholder="Total"><button style="border:none;background:#c0392b;color:#fff;border-radius:6px;cursor:pointer" onclick="this.parentElement.remove();calc()">x</button>';
+  document.getElementById('lignes').appendChild(div); calc();
+}
+function openNew(){
+  editIdx=-1; document.getElementById('modalTitle').textContent='+ Nouveau Devis';
+  document.getElementById('fClient').value=''; document.getElementById('fNum').value='DEV-2026-'+String(factures.length+1).padStart(3,'0');
+  document.getElementById('fDate').value=new Date().toISOString().slice(0,10); document.getElementById('fStatut').value='En attente'; document.getElementById('fNote').value='';
+  document.getElementById('lignes').innerHTML=''; addLigne({}); calc(); document.getElementById('modal').style.display='block';
+}
+function closeModal(){document.getElementById('modal').style.display='none'}
+function saveFacture(){
+  var client=document.getElementById('fClient').value.trim(); if(!client){alert('Client obligatoire');return}
+  var lignes=[]; document.querySelectorAll('.ligne').forEach(function(r){
+    var nom=r.querySelector('.nom').value.trim(); if(!nom)return;
+    lignes.push({nom:nom,qte:parseFloat(r.querySelector('.q').value||0),prix:parseFloat(r.querySelector('.p').value||0)});
+  });
+  if(!lignes.length){alert('Ajoute au moins un article');return}
+  var tot=calc();
+  var f={client:client,num:document.getElementById('fNum').value||'',date:document.getElementById('fDate').value,statut:document.getElementById('fStatut').value,note:document.getElementById('fNote').value,lignes:lignes,ht:tot.ht,tva:tot.tva,ttc:tot.ttc};
+  if(editIdx>=0) factures[editIdx]=f; else factures.unshift(f);
+  localStorage.setItem(KEY,JSON.stringify(factures)); closeModal(); render(); alert('Devis enregistre : '+fmt(tot.ttc));
+}
+function render(){
+  var q=(document.getElementById('search').value||'').toLowerCase();
+  var list=factures.filter(function(f){ return (filtre==='Tout'||f.statut===filtre) && (f.client.toLowerCase().includes(q)||(f.num||'').toLowerCase().includes(q)) });
+  var tot=0,paye=0,att=0; factures.forEach(function(f){tot+=Number(f.ttc||0); if(f.statut==='Accepte')paye+=Number(f.ttc||0); if(f.statut==='En attente')att+=Number(f.ttc||0)});
+  document.getElementById('tTotal').textContent=fmt(tot); document.getElementById('tPaye').textContent=fmt(paye); document.getElementById('tAtt').textContent=fmt(att); document.getElementById('tNb').textContent=factures.length;
+  var el=document.getElementById('liste');
+  if(!list.length){el.innerHTML='<p style="text-align:center;color:#777">Aucun devis</p>';return}
+  el.innerHTML=list.map(function(f){
+    var idx=factures.indexOf(f); var cls=f.statut==='Accepte'?'paye':(f.statut==='Refuse'?'annule':'att');
+    var det=f.lignes.map(function(l){return l.nom+' x '+l.qte+' = '+fmt(l.qte*l.prix)}).join('<br>');
+    return '<div class="row"><div><b>'+f.client+'</b> - '+f.num+'<br><span style="font-size:12px;color:#666">Date: '+(f.date||'-')+' | '+det+'</span></div><div style="text-align:right"><b>'+fmt(f.ttc)+'</b><br><span class="badge '+cls+'">'+f.statut+'</span><br><span style="font-size:11px;color:#666">HT '+fmt(f.ht)+' + TVA '+fmt(f.tva)+'</span></div><div class="act"><button style="background:#e67e22" onclick="editF('+idx+')">Modifier</button><button style="background:#3498db" onclick="window.print()">Imprimer</button><button style="background:#0f7a3d" onclick="changer('+idx+')">Changer statut</button><button style="background:#c0392b" onclick="delF('+idx+')">Supprimer</button><button style="background:#8e44ad" onclick="toFacture('+idx+')">Convertir en Facture</button></div></div>';
+  }).join('');
+}
+function editF(i){ var f=factures[i]; editIdx=i; document.getElementById('modalTitle').textContent='Modifier Devis'; document.getElementById('fClient').value=f.client; document.getElementById('fNum').value=f.num; document.getElementById('fDate').value=f.date; document.getElementById('fStatut').value=f.statut; document.getElementById('fNote').value=f.note||''; document.getElementById('lignes').innerHTML=''; f.lignes.forEach(addLigne); calc(); document.getElementById('modal').style.display='block'; }
+function changer(i){ var s=prompt('Nouveau statut ? (En attente / Accepte / Refuse)',factures[i].statut); if(!s)return; factures[i].statut=s; localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
+function toFacture(i){ var f=factures[i]; var fac=[]; try{fac=JSON.parse(localStorage.getItem('chimrond_factures_clients_v1')||'[]')}catch(e){fac=[]} var nf={client:f.client,num:'FAC-2026-'+String(fac.length+1).padStart(3,'0'),date:new Date().toISOString().slice(0,10),statut:'En attente',note:'Depuis devis '+(f.num||'')+' - '+(f.note||''),lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc}; fac.unshift(nf); localStorage.setItem('chimrond_factures_clients_v1',JSON.stringify(fac)); factures[i].statut='Accepte'; localStorage.setItem(KEY,JSON.stringify(factures)); render(); alert('Converti en Facture : '+nf.num); }
+function delF(i){ if(!confirm('Supprimer ce devis ?'))return; factures.splice(i,1); localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
+render();
+</script></body></html>

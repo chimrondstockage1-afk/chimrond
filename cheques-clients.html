@@ -180,7 +180,7 @@ function showConn(){document.getElementById('connBox').style.display='block';doc
 }
 function hideConn(){document.getElementById('connBox').style.display='none';document.getElementById('connOk').style.display='block';
 }
-async function saveConn(){var u=document.getElementById('url').value.trim(), k=document.getElementById('key').value.trim();
+async async function saveConn(){var u=document.getElementById('url').value.trim(), k=document.getElementById('key').value.trim();
  if(!u||!k){alert("Dir URL w Key");return;} saveSupabaseConn(u,k); sb=getSupabase(); var r=await sb.from('cheques_clients').select('id').limit(1);
  if(r.error){document.getElementById('msgConn').textContent="ERREUR: "+r.error.message;return;} document.getElementById('msgConn').textContent="Connecte";
  hideConn(); startRT(); load(); loadF();}

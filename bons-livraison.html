@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 <button class="btn orange" style="margin-top:8px" onclick="fromFacture()">+ Generer depuis une Facture</button>
 <div class="filters"><button class="on" onclick="setF('Tout',this)">Tout</button><button onclick="setF('En attente',this)">En attente</button><button onclick="setF('Livre',this)">Livre</button><button onclick="setF('Annule',this)">Annule</button><input id="search" placeholder="Recherche client / N facture..." oninput="render()" style="flex:1;min-width:180px"></div>
 <div id="liste"></div>
-<p style="font-size:12px;color:#666;text-align:center;margin-top:14px">V1 : Bons sauvegardes en local + Offline + Auto-Sync. Bouton Generer depuis une Facture = recopie la facture.</p>
+<p style="font-size:12px;color:#666;text-align:center;margin-top:14px">V1 : Bons sauvegardes en local + Offline + Auto-Sync. Generer depuis une Facture = demande confirmation + ne recree jamais un 2eme bon. Auto-sync toutes les 20s. Supprimer = Local + Supabase.</p>
 </div>
 
 <div class="modal" id="modal"><div>
@@ -54,7 +54,7 @@ var KEY='chimrond_bons_livraison_v1';
 var SUPABASE_TABLE='bons_livraison';
 var PENDING_KEY='chimrond_bons_pending';
 var factures=[]; try{factures=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){factures=[]}
-var filtre='Tout'; var editIdx=-1;
+var filtre='Tout'; var editIdx=-1; var saving=false;
 
 // --- FIX ANTI-DOUBLON : Numerotation ---
 // Ancien probleme : 'BL-2026-' + (length+1) => si tu supprimes un bon, le numero se repete.
@@ -122,6 +122,12 @@ function fromFacture(){
   var choix=fac.map(function(f,i){ return (i+1)+'. '+f.client+' - '+f.num+' - '+Number(f.ttc||0).toFixed(2)+' DH'; }).join('\n');
   var n=prompt('Choisis le numero de la facture :\n'+choix); if(!n) return;
   var f=fac[parseInt(n)-1]; if(!f){ alert('Numero invalide'); return; }
+  // Deja genere ? On ne recree JAMAIS un 2eme bon pour la meme facture
+  var deja=factures.find(function(b){ return String(b.note||'').indexOf(String(f.num||''))>=0; });
+  if(deja){ alert('Ce BL est deja genere : '+(deja.num||'')+'\nPour '+f.client); return; }
+  // CONFIRMATION OBLIGATOIRE : une simple touche ne cree plus rien
+  var ok=confirm('Generer un Bon de livraison depuis cette facture ?\n\n'+f.client+' - '+(f.num||'')+'\nMontant : '+fmt(f.ttc)+'\n\nOK = Generer, Annuler = Annuler (touche par erreur)');
+  if(!ok) return;
   openNew(); document.getElementById('fClient').value=f.client; document.getElementById('fNote').value='Depuis facture '+(f.num||''); document.getElementById('lignes').innerHTML=''; f.lignes.forEach(addLigne); calc();
 }
 function openNew(){
@@ -132,6 +138,7 @@ function openNew(){
 }
 function closeModal(){document.getElementById('modal').style.display='none'}
 function saveFacture(){
+  if(saving) return; saving=true; try{
   var client=document.getElementById('fClient').value.trim(); if(!client){alert('Client obligatoire');return}
   var lignes=[]; document.querySelectorAll('.ligne').forEach(function(r){
     var nom=r.querySelector('.nom').value.trim(); if(!nom)return;
@@ -148,7 +155,7 @@ function saveFacture(){
   }
   var f={client:client,num:numSaisi,date:document.getElementById('fDate').value,statut:document.getElementById('fStatut').value,note:document.getElementById('fNote').value,lignes:lignes,ht:tot.ht,tva:tot.tva,ttc:tot.ttc};
   if(editIdx>=0) factures[editIdx]=f; else factures.unshift(f);
-  localStorage.setItem(KEY,JSON.stringify(factures)); queuePending({client:f.client,num:f.num,date:f.date,statut:f.statut,note:f.note,lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc}); syncPending(); closeModal();
+  localStorage.setItem(KEY,JSON.stringify(factures)); queuePending({client:f.client,num:f.num,date:f.date,statut:f.statut,note:f.note,lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc}); syncPending(); closeModal(); }finally{ saving=false; }
 }
 
 // --- OFFLINE + AUTO-SYNC (meme logique que Cheques) ---
@@ -162,7 +169,14 @@ async function sbInsert(table, row){
   if(!r.ok) throw new Error('Supabase '+r.status);
   return await r.json();
 }
-async function trySyncOne(p){ return await sbInsert(SUPABASE_TABLE, p.data); }
+async function sbDelete(table, num){
+  var c=sbConf(); if(!c.url||!c.key) throw new Error('no-conn');
+  var r=await fetch(c.url+'/rest/v1/'+table+'?num=eq.'+encodeURIComponent(num), {method:'DELETE', headers:{'apikey':c.key,'Authorization':'Bearer '+c.key}});
+  if(!r.ok) throw new Error('Supabase delete '+r.status);
+  return true;
+}
+async function trySyncOne(p){ if(p.type==='delete') return await sbDelete(SUPABASE_TABLE, p.num); return await sbInsert(SUPABASE_TABLE, p.data); }
+function queuePendingDelete(num){ var pp=getPending(); pp.push({type:'delete', num:num, at:new Date().toISOString()}); setPending(pp); refreshSyncBar(); }
 async function syncPending(){
   var p=getPending(); if(!p.length){ refreshSyncBar(); return; }
   if(!navigator.onLine){ document.getElementById('syncMsg').textContent='Pas de connexion'; return; }
@@ -175,6 +189,7 @@ async function syncPending(){
 }
 function queuePending(data){ var p=getPending(); p.push({data:data, at:new Date().toISOString()}); setPending(p); refreshSyncBar(); }
 window.addEventListener('online', function(){ syncPending(); });
+setInterval(function(){ if(navigator.onLine) syncPending(); }, 20000); // Auto-sync toutes les 20s - NE PAS ENLEVER
 document.addEventListener('DOMContentLoaded', function(){ refreshSyncBar(); });
 
 function render(){ refreshSyncBar();
@@ -192,6 +207,13 @@ function render(){ refreshSyncBar();
 }
 function editF(i){ var f=factures[i]; editIdx=i; document.getElementById('modalTitle').textContent='Modifier Bon'; document.getElementById('fClient').value=f.client; document.getElementById('fNum').value=f.num; document.getElementById('fDate').value=f.date; document.getElementById('fStatut').value=f.statut; document.getElementById('fNote').value=f.note||''; document.getElementById('lignes').innerHTML=''; f.lignes.forEach(addLigne); calc(); document.getElementById('modal').style.display='block'; }
 function changer(i){ var s=prompt('Nouveau statut ? (En attente / Livre / Annule)',factures[i].statut); if(!s)return; factures[i].statut=s; localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
-function delF(i){ if(!confirm('Supprimer ce bon ?'))return; factures.splice(i,1); localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
+function delF(i){
+  var f=factures[i]; if(!f) return;
+  var ok=confirm('Supprimer ce bon ?\n\n'+f.client+' - '+(f.num||'')+'\nMontant : '+fmt(f.ttc)+'\n\nOK = Supprimer (Local + Supabase)\nAnnuler = Garder');
+  if(!ok) return;
+  var numToDel=f.num;
+  factures.splice(i,1); localStorage.setItem(KEY,JSON.stringify(factures)); render();
+  queuePendingDelete(numToDel); syncPending();
+}
 render();
 </script></body></html>

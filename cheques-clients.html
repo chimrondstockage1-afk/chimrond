@@ -48,7 +48,7 @@ if(s.isAdmin)return;var pr=(s.perms&&s.perms.cheques_clients)||{};if(!pr.voir){a
 </script>
 <style>html{visibility:hidden}html.ok{visibility:visible}</style>
 </head>
-<body><header><h1>CHIMROND</h1><p>Cheques Clients - v1006.7 TEST Connexion - WhatsApp auto + Imprimer - SANS date_depot - SANS CDN</p></header>
+<body><header><h1>CHIMROND</h1><p>Cheques Clients - v1006.8 FIX Boutons - WhatsApp auto + Imprimer - SANS date_depot - SANS CDN</p></header>
 <nav><a href="index.html">Accueil</a><a href="clients.html" id="navClients">Clients</a><a href="fournisseurs.html" id="navFournisseurs">Fournisseurs</a><a href="produits.html" id="navProduits">Produits</a><a href="cheques-clients.html" class="active" id="navChequesClients">Cheques Clients</a><a href="cheques-fournisseurs.html" id="navChequesFournisseurs">Cheques Fournisseurs</a><a href="factures-clients.html" id="navFactures">Factures Clients</a><a href="utilisateurs.html" id="linkUsers">Utilisateurs</a><a href="#" onclick="logout();return false">Deconnexion</a></nav>
 <div class="c">
 <div class="card" id="connBox"><h3>Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
@@ -186,7 +186,7 @@ function showConn(){document.getElementById('connBox').style.display='block';doc
 }
 function hideConn(){document.getElementById('connBox').style.display='none';document.getElementById('connOk').style.display='block';
 }
-async async function saveConn(){var u=document.getElementById('url').value.trim(), k=document.getElementById('key').value.trim();
+async function saveConn(){var u=document.getElementById('url').value.trim(), k=document.getElementById('key').value.trim();
  if(!u||!k){alert("Dir URL w Key");return;} saveSupabaseConn(u,k); sb=getSupabase(); var r=await sb.from('cheques_clients').select('id').limit(1);
  if(r.error){document.getElementById('msgConn').textContent="ERREUR: "+r.error.message;return;} document.getElementById('msgConn').textContent="Connecte";
  hideConn(); startRT(); load(); loadF();}
@@ -344,8 +344,7 @@ async function delFromForm(){if(editId) delCh(editId);}
 function _escHtml(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function printCh(id){
   var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
-  var htmlDoc='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque - '+_escHtml(nom(c))+'</title><style>@page{size:A4;margin:12mm}body{font-family:Arial;padding:0;margin:0}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;width:100%;max-width:100%;box-sizing:border-box}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}.box img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}@media print{button{display:none!important}.box{border:2px solid #000}}</style>
-</head><body>'
+  var htmlDoc='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque - '+_escHtml(nom(c))+'</title><style>@page{size:A4;margin:12mm}body{font-family:Arial;padding:0;margin:0}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;width:100%;max-width:100%;box-sizing:border-box}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}.box img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}@media print{button{display:none!important}.box{border:2px solid #000}}</style></head><body>'
     +'<div class="box"><h2>CHIMROND</h2><p class="small">Cheque Client</p>'
     +'<div class="row"><span>Client</span><b>'+_escHtml(nom(c))+'</b></div>'
     +'<div class="row"><span>WhatsApp</span><b>'+_escHtml(telOf(c)||'-')+'</b></div>'

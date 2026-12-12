@@ -164,6 +164,7 @@ async function syncPending(){
 }
 function queuePending(data){ var p=getPending(); p.push({data:data, at:new Date().toISOString()}); setPending(p); refreshSyncBar(); }
 window.addEventListener('online', function(){ syncPending(); });
+setInterval(function(){ if(navigator.onLine) syncPending(); }, 20000); // Auto-sync toutes les 20s
 document.addEventListener('DOMContentLoaded', function(){ refreshSyncBar(); });
 
 function render(){ refreshSyncBar();
@@ -176,7 +177,7 @@ function render(){ refreshSyncBar();
   el.innerHTML=list.map(function(f){
     var idx=factures.indexOf(f); var cls=f.statut==='Accepte'?'paye':(f.statut==='Refuse'?'annule':'att');
     var det=f.lignes.map(function(l){return l.nom+' x '+l.qte+' = '+fmt(l.qte*l.prix)}).join('<br>');
-    return '<div class="row"><div><b>'+f.client+'</b> - '+f.num+'<br><span style="font-size:12px;color:#666">Date: '+(f.date||'-')+' | '+det+'</span></div><div style="text-align:right"><b>'+fmt(f.ttc)+'</b><br><span class="badge '+cls+'">'+f.statut+'</span><br><span style="font-size:11px;color:#666">HT '+fmt(f.ht)+' + TVA '+fmt(f.tva)+'</span></div><div class="act"><button style="background:#e67e22" onclick="editF('+idx+')">Modifier</button><button style="background:#3498db" onclick="window.print()">Imprimer</button><button style="background:#0f7a3d" onclick="changer('+idx+')">Changer statut</button><button style="background:#c0392b" onclick="delF('+idx+')">Supprimer</button>'+(f.converti?'<span style="background:#8e44ad;color:#fff;padding:7px 3px;font-size:12px;border-radius:7px;display:block;text-align:center">Deja converti<br>'+(f.facture_num||'')+'</span>':'<button style="background:#8e44ad" onclick="toFacture('+idx+')">Convertir en Facture</button>')+'</div></div>';
+    return '<div class="row"><div><b>'+f.client+'</b> - '+f.num+'<br><span style="font-size:12px;color:#666">Date: '+(f.date||'-')+' | '+det+'</span></div><div style="text-align:right"><b>'+fmt(f.ttc)+'</b><br><span class="badge '+cls+'">'+f.statut+'</span><br><span style="font-size:11px;color:#666">HT '+fmt(f.ht)+' + TVA '+fmt(f.tva)+'</span></div><div class="act"><button style="background:#e67e22" onclick="editF('+idx+')">Modifier</button><button style="background:#3498db" onclick="window.print()">Imprimer</button><button style="background:#0f7a3d" onclick="changer('+idx+')">Changer statut</button><button style="background:#c0392b" onclick="delF('+idx+')">Supprimer</button>'+(f.converti?'<span style="background:#8e44ad;color:#fff;padding:7px 3px;font-size:11px;border-radius:7px;display:block;text-align:center">Deja converti - '+(f.facture_num||'')+'</span>':'<button style="background:#8e44ad" onclick="toFacture('+idx+')">Convertir en Facture</button>')+'</div></div>';
   }).join('');
 }
 function editF(i){ var f=factures[i]; editIdx=i; document.getElementById('modalTitle').textContent='Modifier Devis'; document.getElementById('fClient').value=f.client; document.getElementById('fNum').value=f.num; document.getElementById('fDate').value=f.date; document.getElementById('fStatut').value=f.statut; document.getElementById('fNote').value=f.note||''; document.getElementById('lignes').innerHTML=''; f.lignes.forEach(addLigne); calc(); document.getElementById('modal').style.display='block'; }
@@ -220,9 +221,9 @@ function migrerDejaConvertis(){
     factures.forEach(function(d){
       if(d.converti) return;
       var trouve=null;
-      fac.forEach(function(f){
-        if(String(f.note||'').indexOf(String(d.num||''))>=0) trouve=f;
-      });
+      for(var k=fac.length-1;k>=0;k--){
+        if(String(fac[k].note||'').indexOf(String(d.num||''))>=0){ trouve=fac[k]; break; }
+      }
       if(trouve){ d.converti=true; d.facture_num=trouve.num; d.statut='Accepte'; changed=true; }
     });
     if(changed) localStorage.setItem(KEY,JSON.stringify(factures));

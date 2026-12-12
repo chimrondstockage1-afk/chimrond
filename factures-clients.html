@@ -53,6 +53,8 @@ var KEY='chimrond_factures_clients_v1';
 var SUPABASE_TABLE='factures_clients';
 var PENDING_KEY='chimrond_factures_pending';
 var factures=[]; try{factures=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){factures=[]}
+// FIX STATUT : 'paye' minuscule ne comptait pas dans Paye. On normalise tout.
+(function(){ var ch=false; factures.forEach(function(f){ var s=String(f.statut||'').trim().toLowerCase(); var nn=s==='paye'?'Paye':(s==='en attente'?'En attente':(s==='annule'?'Annule':f.statut)); if(nn!==f.statut){ f.statut=nn; ch=true; } }); if(ch){ try{localStorage.setItem(KEY,JSON.stringify(factures));}catch(e){} } })();
 var filtre='Tout'; var editIdx=-1; var saving=false;
 
 // --- FIX ANTI-DOUBLON : Numerotation ---
@@ -184,12 +186,12 @@ document.addEventListener('DOMContentLoaded', function(){ refreshSyncBar(); });
 function render(){ refreshSyncBar();
   var q=(document.getElementById('search').value||'').toLowerCase();
   var list=factures.filter(function(f){ return (filtre==='Tout'||f.statut===filtre) && (f.client.toLowerCase().includes(q)||(f.num||'').toLowerCase().includes(q)) });
-  var tot=0,paye=0,att=0; factures.forEach(function(f){tot+=Number(f.ttc||0); if(f.statut==='Paye')paye+=Number(f.ttc||0); if(f.statut==='En attente')att+=Number(f.ttc||0)});
+  var tot=0,paye=0,att=0; factures.forEach(function(f){tot+=Number(f.ttc||0); var ss=String(f.statut||'').toLowerCase(); if(ss==='paye')paye+=Number(f.ttc||0); if(ss==='en attente')att+=Number(f.ttc||0)});
   document.getElementById('tTotal').textContent=fmt(tot); document.getElementById('tPaye').textContent=fmt(paye); document.getElementById('tAtt').textContent=fmt(att); document.getElementById('tNb').textContent=factures.length;
   var el=document.getElementById('liste');
   if(!list.length){el.innerHTML='<p style="text-align:center;color:#777">Aucune facture</p>';return}
   el.innerHTML=list.map(function(f){
-    var idx=factures.indexOf(f); var cls=f.statut==='Paye'?'paye':(f.statut==='Annule'?'annule':'att');
+    var idx=factures.indexOf(f); var cls=String(f.statut||'').toLowerCase()==='paye'?'paye':(String(f.statut||'').toLowerCase()==='annule'?'annule':'att');
     var det=f.lignes.map(function(l){return l.nom+' x '+l.qte+' = '+fmt(l.qte*l.prix)}).join('<br>');
     return '<div class="row"><div><b>'+f.client+'</b> - '+f.num+'<br><span style="font-size:12px;color:#666">Date: '+(f.date||'-')+' | '+det+'</span></div><div style="text-align:right"><b>'+fmt(f.ttc)+'</b><br><span class="badge '+cls+'">'+f.statut+'</span><br><span style="font-size:11px;color:#666">HT '+fmt(f.ht)+' + TVA '+fmt(f.tva)+'</span></div><div class="act"><button style="background:#e67e22" onclick="editF('+idx+')">Modifier</button><button style="background:#3498db" onclick="printF('+idx+')">Imprimer</button><button style="background:#0f7a3d" onclick="changer('+idx+')">Changer statut</button><button style="background:#c0392b" onclick="delF('+idx+')">Supprimer</button></div></div>';
   }).join('');

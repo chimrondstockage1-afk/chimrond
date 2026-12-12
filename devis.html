@@ -1,26 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHIMROND - Devis Clients</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
@@ -53,7 +32,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 <button class="btn green" onclick="openNew()">+ + Nouveau Devis</button>
 <div class="filters"><button class="on" onclick="setF('Tout',this)">Tout</button><button onclick="setF('En attente',this)">En attente</button><button onclick="setF('Accepte',this)">Accepte</button><button onclick="setF('Refuse',this)">Refuse</button><input id="search" placeholder="Recherche client / N facture..." oninput="render()" style="flex:1;min-width:180px"></div>
 <div id="liste"></div>
-<p style="font-size:12px;color:#666;text-align:center;margin-top:14px">V1 : Devis sauvegardes en local. Bouton Convertir en Facture = cree la facture automatiquement.</p>
+<p style="font-size:12px;color:#666;text-align:center;margin-top:14px">V1 : Devis sauvegardes en local. Bouton Convertir en Facture = demande confirmation avant de creer la facture. Un devis deja converti ne cree plus une 2eme facture.</p>
 </div>
 
 <div class="modal" id="modal"><div>
@@ -74,7 +53,7 @@ var KEY='chimrond_devis_clients_v1';
 var SUPABASE_TABLE='devis_clients';
 var PENDING_KEY='chimrond_devis_pending';
 var factures=[]; try{factures=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){factures=[]}
-var filtre='Tout'; var editIdx=-1;
+var filtre='Tout'; var editIdx=-1; var converting=false;
 
 // --- FIX ANTI-DOUBLON ---
 function nextNum(prefix, list, pendingKey){
@@ -197,25 +176,40 @@ function render(){ refreshSyncBar();
   el.innerHTML=list.map(function(f){
     var idx=factures.indexOf(f); var cls=f.statut==='Accepte'?'paye':(f.statut==='Refuse'?'annule':'att');
     var det=f.lignes.map(function(l){return l.nom+' x '+l.qte+' = '+fmt(l.qte*l.prix)}).join('<br>');
-    return '<div class="row"><div><b>'+f.client+'</b> - '+f.num+'<br><span style="font-size:12px;color:#666">Date: '+(f.date||'-')+' | '+det+'</span></div><div style="text-align:right"><b>'+fmt(f.ttc)+'</b><br><span class="badge '+cls+'">'+f.statut+'</span><br><span style="font-size:11px;color:#666">HT '+fmt(f.ht)+' + TVA '+fmt(f.tva)+'</span></div><div class="act"><button style="background:#e67e22" onclick="editF('+idx+')">Modifier</button><button style="background:#3498db" onclick="window.print()">Imprimer</button><button style="background:#0f7a3d" onclick="changer('+idx+')">Changer statut</button><button style="background:#c0392b" onclick="delF('+idx+')">Supprimer</button><button style="background:#8e44ad" onclick="toFacture('+idx+')">Convertir en Facture</button></div></div>';
+    return '<div class="row"><div><b>'+f.client+'</b> - '+f.num+'<br><span style="font-size:12px;color:#666">Date: '+(f.date||'-')+' | '+det+'</span></div><div style="text-align:right"><b>'+fmt(f.ttc)+'</b><br><span class="badge '+cls+'">'+f.statut+'</span><br><span style="font-size:11px;color:#666">HT '+fmt(f.ht)+' + TVA '+fmt(f.tva)+'</span></div><div class="act"><button style="background:#e67e22" onclick="editF('+idx+')">Modifier</button><button style="background:#3498db" onclick="window.print()">Imprimer</button><button style="background:#0f7a3d" onclick="changer('+idx+')">Changer statut</button><button style="background:#c0392b" onclick="delF('+idx+')">Supprimer</button>'+(f.converti?'<span style="background:#8e44ad;color:#fff;padding:7px 3px;font-size:12px;border-radius:7px;display:block;text-align:center">Deja converti<br>'+(f.facture_num||'')+'</span>':'<button style="background:#8e44ad" onclick="toFacture('+idx+')">Convertir en Facture</button>')+'</div></div>';
   }).join('');
 }
 function editF(i){ var f=factures[i]; editIdx=i; document.getElementById('modalTitle').textContent='Modifier Devis'; document.getElementById('fClient').value=f.client; document.getElementById('fNum').value=f.num; document.getElementById('fDate').value=f.date; document.getElementById('fStatut').value=f.statut; document.getElementById('fNote').value=f.note||''; document.getElementById('lignes').innerHTML=''; f.lignes.forEach(addLigne); calc(); document.getElementById('modal').style.display='block'; }
 function changer(i){ var s=prompt('Nouveau statut ? (En attente / Accepte / Refuse)',factures[i].statut); if(!s)return; factures[i].statut=s; localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
 function toFacture(i){
+  if(converting) return;
   var f=factures[i];
-  var fac=[]; try{fac=JSON.parse(localStorage.getItem('chimrond_factures_clients_v1')||'[]')}catch(e){fac=[]}
-  // FIX : avant c'etait fac.length+1 => doublon FAC-2026-006. Maintenant on cherche le MAX.
-  var nf={client:f.client,num:nextNum('FAC-2026-', fac, 'chimrond_factures_pending'),date:new Date().toISOString().slice(0,10),statut:'En attente',note:'Depuis devis '+(f.num||'')+' - '+(f.note||''),lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc};
-  fac.unshift(nf); localStorage.setItem('chimrond_factures_clients_v1',JSON.stringify(fac));
-  // On met aussi en pending pour Supabase, sinon la facture convertie reste en local seulement
+  if(!f) return;
+  // Deja converti ? On ne recree JAMAIS une 2eme facture
+  if(f.converti){
+    alert('Ce devis est deja converti en Facture : '+(f.facture_num||''));
+    return;
+  }
+  // CONFIRMATION OBLIGATOIRE : une simple touche ne cree plus rien
+  var ok=confirm('Convertir ce devis en Facture ?\n\n'+f.client+' - '+(f.num||'')+'\nMontant : '+fmt(f.ttc)+'\n\nAppuie sur OK pour creer la facture, ou Annuler si tu as touche par erreur.');
+  if(!ok) return;
+  converting=true;
   try{
-    var pend=JSON.parse(localStorage.getItem('chimrond_factures_pending')||'[]');
-    pend.push({data:{client:nf.client,num:nf.num,date:nf.date,statut:nf.statut,note:nf.note,lignes:nf.lignes,ht:nf.ht,tva:nf.tva,ttc:nf.ttc}, at:new Date().toISOString()});
-    localStorage.setItem('chimrond_factures_pending', JSON.stringify(pend));
-  }catch(e){}
-  factures[i].statut='Accepte'; localStorage.setItem(KEY,JSON.stringify(factures)); render(); alert('Converti en Facture : '+nf.num);
+    var fac=[]; try{fac=JSON.parse(localStorage.getItem('chimrond_factures_clients_v1')||'[]')}catch(e){fac=[]}
+    var nf={client:f.client,num:nextNum('FAC-2026-', fac, 'chimrond_factures_pending'),date:new Date().toISOString().slice(0,10),statut:'En attente',note:'Depuis devis '+(f.num||'')+' - '+(f.note||''),lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc};
+    fac.unshift(nf); localStorage.setItem('chimrond_factures_clients_v1',JSON.stringify(fac));
+    try{
+      var pend=JSON.parse(localStorage.getItem('chimrond_factures_pending')||'[]');
+      pend.push({data:{client:nf.client,num:nf.num,date:nf.date,statut:nf.statut,note:nf.note,lignes:nf.lignes,ht:nf.ht,tva:nf.tva,ttc:nf.ttc}, at:new Date().toISOString()});
+      localStorage.setItem('chimrond_factures_pending', JSON.stringify(pend));
+    }catch(e){}
+    // On marque le devis comme converti, pour ne plus jamais le reconvertir
+    factures[i].statut='Accepte';
+    factures[i].converti=true;
+    factures[i].facture_num=nf.num;
+    localStorage.setItem(KEY,JSON.stringify(factures)); render(); alert('Converti en Facture : '+nf.num);
+  }finally{ converting=false; }
 }
 function delF(i){ if(!confirm('Supprimer ce devis ?'))return; factures.splice(i,1); localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
 render();
-</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+</script></body></html>

@@ -10,11 +10,11 @@ nav a{background:#0b2a4a;color:white;text-decoration:none;padding:10px 14px;bord
 nav a.active{background:#f39c12}
 .wrap{max-width:900px;margin:0 auto;padding:14px}.top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.top div{background:#fff;border-radius:12px;padding:12px}.top b{font-size:20px;display:block}.box{background:#fff;border-radius:12px;padding:15px;margin-bottom:14px}label{display:block;font-size:13px;color:#444;margin:9px 0 4px}input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:15px}textarea{height:60px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{width:100%;padding:13px;border:0;border-radius:10px;background:#0f7a3d;color:#fff;font-weight:800;font-size:16px;margin-top:13px;cursor:pointer}.btn2{padding:10px 12px;border:0;border-radius:8px;background:#eef2f7;font-weight:700;cursor:pointer}.wa{background:#25D366;color:#fff}.del{background:#fee2e2;color:#991b1b}.edit{background:#dbeafe;color:#1e40af}.item{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px}.item b{font-size:17px}.muted{color:#666;font-size:13px;line-height:1.6;margin-top:4px}.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.search{margin-bottom:14px}@media(max-width:600px){.top{grid-template-columns:1fr}.row{grid-template-columns:1fr}}</style></head>
 <body><header><h1>CHIMROND</h1><p>Gestion des Clients</p></header>
-<nav><a href="index.html">🏠 Accueil</a><a href="clients.html" class="active">👥 Clients</a><a href="fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html">📦 Produits</a><a href="cheques-clients.html">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html">🧾 Chèques Fournisseurs</a></nav>
+<nav><a href="index.html">🏠 Accueil</a><a href="clients.html" class="active" id="navClients">👥 Clients</a><a href="fournisseurs.html" id="navFournisseurs">🏭 Fournisseurs</a><a href="produits.html" id="navProduits">📦 Produits</a><a href="cheques-clients.html" id="navChequesClients">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html" id="navChequesFournisseurs">🧾 Chèques Fournisseurs</a><a href="factures-clients.html" id="navFactures">🧾 Factures Clients</a><a href="utilisateurs.html" id="linkUsers">👥 Utilisateurs</a><a href="#" onclick="logout();return false">🚪 Deconnexion</a></nav>
 <div class="wrap">
 <div class="box"><h3 style="margin:0">🔌 Connexion</h3><label>Supabase URL</label><input id="url" type="password" placeholder="Supabase URL"><label>Anon / Publishable Key</label><input id="key" type="password" placeholder="Anon / Publishable Key"><button class="btn" onclick="saveConn()" style="background:#0b2a4a">Enregistrer</button><p class="muted" id="msgConn"></p></div>
 <div class="top"><div><small>Nombre total</small><b id="tNb">0</b></div><div><small>Recherche</small><b style="font-size:14px;color:#666" id="tFiltre">Tous affiches</b></div></div>
-<div class="box"><h2 style="margin:0" id="formTitle">Ajouter Client</h2>
+<div class="box" id="formBox"><h2 style="margin:0" id="formTitle">Ajouter Client</h2>
 <label>Nom *</label><input id="nom" placeholder="Ex: Rachid">
 <div class="row"><div><label>Telephone *</label><input id="tel" placeholder="Ex: 0661122334" inputmode="tel"></div><div><label>WhatsApp</label><input id="whatsapp" placeholder="Ex: 0661122334" inputmode="tel"></div></div>
 <label>Adresse</label><textarea id="adresse" placeholder="Adresse complete"></textarea>
@@ -24,6 +24,16 @@ nav a.active{background:#f39c12}
 <div class="box search"><label>Rechercher</label><input id="q" placeholder="Rechercher par nom, telephone, whatsapp..."></div>
 <div id="liste"></div></div>
 <script>
+function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
+function can(mod,act){var s=sess();if(!s)return false;if(s.isAdmin)return true;var pr=(s.perms&&s.perms[mod])||{};return !!pr[act];}
+function logout(){sessionStorage.removeItem('chimrond_session');location.href='login.html';}
+(function(){var s=sess();if(!s){location.href='login.html';return;}
+if(!can('clients','voir')){alert('Tu n as pas la permission de voir les Clients');location.href='index.html';return;}
+if(!s.isAdmin){var lu=document.getElementById('linkUsers');if(lu)lu.style.display='none';}
+var map={navFournisseurs:'fournisseurs',navChequesClients:'cheques_clients',navChequesFournisseurs:'cheques_fournisseurs',navFactures:'factures'};
+Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el&&!can(map[id],'voir'))el.style.display='none';});
+if(!can('clients','editer')){var fb=document.getElementById('formBox');if(fb)fb.style.display='none';}
+})();
 var supabaseClient = getSupabase();
 var liste = [];
 var editId = null;
@@ -55,7 +65,7 @@ async function charger(){
   liste = res.data || [];
   afficher();
 }
-document.getElementById("bAdd").onclick=async function(){
+document.getElementById("bAdd").onclick=async function(){ if(!can('clients','editer')){alert('Tu n as pas la permission Ajouter / Modifier');return;}
   var nom=document.getElementById("nom").value.trim();
   var tel=document.getElementById("tel").value.trim();
   var wa=document.getElementById("whatsapp").value.trim() || tel;
@@ -85,8 +95,8 @@ function afficher(){
     var wa=document.createElement("button"); wa.className="btn2 wa"; wa.textContent="💬 WhatsApp";
     var ed=document.createElement("button"); ed.className="btn2 edit"; ed.textContent="✏️ Modifier";
     var de=document.createElement("button"); de.className="btn2 del"; de.textContent="✕ Supprimer";
-    (function(x){ wa.onclick=function(){ window.open("https://wa.me/"+cleanTel(getWa(x)),"_blank"); }; ed.onclick=function(){ editId=x.id; document.getElementById("nom").value=getNom(x); document.getElementById("tel").value=getTel(x); document.getElementById("whatsapp").value=getWa(x); document.getElementById("adresse").value=x.adresse||""; document.getElementById("formTitle").textContent="Modifier "+getNom(x); document.getElementById("bAdd").textContent="💾 Enregistrer"; document.getElementById("bCancel").style.display="block"; window.scrollTo({top:0,behavior:"smooth"}); }; de.onclick=async function(){ if(!confirm("Supprimer "+getNom(x)+" ?")) return; await supabaseClient.from('clients').delete().eq('id', x.id); charger(); }; })(c);
-    acts.appendChild(wa); acts.appendChild(ed); acts.appendChild(de);
+    (function(x){ wa.onclick=function(){ window.open("https://wa.me/"+cleanTel(getWa(x)),"_blank"); }; ed.onclick=function(){ if(!can('clients','editer')){alert('Tu n as pas la permission Ajouter / Modifier');return;} editId=x.id; document.getElementById("nom").value=getNom(x); document.getElementById("tel").value=getTel(x); document.getElementById("whatsapp").value=getWa(x); document.getElementById("adresse").value=x.adresse||""; document.getElementById("formTitle").textContent="Modifier "+getNom(x); document.getElementById("bAdd").textContent="💾 Enregistrer"; document.getElementById("bCancel").style.display="block"; window.scrollTo({top:0,behavior:"smooth"}); }; de.onclick=async function(){ if(!can('clients','supprimer')){alert('Tu n as pas la permission Supprimer');return;} if(!confirm("Supprimer "+getNom(x)+" ?")) return; await supabaseClient.from('clients').delete().eq('id', x.id); charger(); }; })(c);
+    acts.appendChild(wa); if(can('clients','editer')) acts.appendChild(ed); if(can('clients','supprimer')) acts.appendChild(de);
     div.appendChild(b); div.appendChild(m); div.appendChild(acts); box.appendChild(div);
   }
 }

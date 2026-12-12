@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="fr"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Cheques Fournisseurs - v1006.5 FIX V5 Fournisseurs - WhatsApp auto + Imprimer cheque seul - SANS CDN</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Cheques Fournisseurs</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b2a4a">
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
-<!-- SANS CDN - fetch REST direct -->
+<!-- SANS CDN - fetch REST direct, comme v1003 -->
 <style>
 body{font-family:Arial;margin:0;background:#f4f6f8}header{background:#0b2a4a;color:#fff;padding:14px;text-align:center}
 nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:#fff}nav a{background:#0b2a4a;color:#fff;
@@ -11,12 +11,12 @@ text-decoration:none;padding:9px 12px;border-radius:8px;font-size:14px}nav a.act
 .c{padding:14px;max-width:900px;margin:auto}.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:14px}
 input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
 button{width:100%;padding:11px;background:#0b2a4a;color:#fff;border:none;border-radius:8px;font-size:15px}button:active{opacity:.85}
-.item{border:1px solid #eee;border-radius:10px;padding:11px;margin-bottom:10px}.small{color:#666;font-size:13px}
-.del{background:#c0392b}.modif{background:#f39c12}.statut{background:#0f7a3d}.imp{background:#6b21a8}.wa{background:#25d366}.note-impaye{background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:6px 8px;font-size:12px;color:#9f1239;margin-top:6px}.btn-redepot{background:#6b21a8 !important;width:100%;padding:8px;margin-top:6px;font-size:13px}.btnStatutUnder{width:auto;padding:6px 10px;font-size:12px;margin-top:2px}
+.item{border:1px solid #eee;border-radius:10px;padding:10px;margin-bottom:10px}.small{color:#666;font-size:13px}
+.del{background:#c0392b}.modif{background:#f39c12}.statut{background:#0f7a3d}.imp{background:#6b21a8}
 .lay{display:flex;gap:10px}.info{flex:1}
-.box{width:155px;flex-shrink:0;border:1px solid #e0e0e0;border-radius:10px;padding:6px;text-align:center;background:#fff}
-.box img{width:100%;height:105px;object-fit:cover;border-radius:6px;display:block;cursor:zoom-in}
-.act{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.act button{padding:7px 3px;font-size:12px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box{width:115px;flex-shrink:0;border:1px solid #e0e0e0;border-radius:10px;padding:4px;text-align:center;background:#fff}
+.box img{width:100%;height:80px;object-fit:cover;border-radius:6px;display:block;cursor:zoom-in}
+.act{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.wa{background:#25d366}.act button{padding:7px 3px;font-size:12px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tot{display:flex;gap:8px;flex-wrap:wrap}.tot div{flex:1;min-width:110px;background:#eef2f5;border-radius:8px;padding:9px;
 text-align:center}.tot b{display:block}
 .fil{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}.fil button{background:#eef2f5;color:#333;padding:9px;font-size:13px;
@@ -31,15 +31,24 @@ font-size:12px;font-weight:bold;white-space:nowrap}
 .dates{display:flex;gap:8px}.dates div{flex:1}.dates label{font-size:12px;color:#666}
 .btnNew{background:#0f7a3d;font-size:16px;padding:13px}
 .btnSync{background:#e67e22;font-size:16px;padding:13px}
+.note-impaye{background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:6px 8px;font-size:12px;color:#9f1239;margin-top:6px}
+.btn-redepot{background:#6b21a8 !important;width:100%;padding:8px;margin-top:6px;font-size:13px}
+.btnStatutUnder{width:auto;padding:6px 10px;font-size:12px;margin-top:2px}
 #photoModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9999;align-items:center;justify-content:center;
 flex-direction:column;padding:12px}
 #photoModal.open{display:flex}
 #photoModal img{max-width:100%;max-height:88vh;object-fit:contain;border-radius:8px;background:#fff}
 #photoModal button{width:auto;margin-top:12px;background:#c0392b}
-@media(max-width:600px){.lay{flex-direction:row;align-items:flex-start}.box{width:105px;flex-shrink:0}.box img{height:72px}.act{grid-template-columns:repeat(4,1fr);gap:4px}.act button{font-size:11px;padding:6px 2px}}
-</style></head>
-<body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs - v1006.5 FIX V5 Fournisseurs - WhatsApp auto + Imprimer cheque seul - SANS CDN</p></header>
-<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="produits.html">Produits</a><a href="cheques-clients.html">Cheques Clients</a><a href="cheques-fournisseurs.html" class="active">Cheques Fournisseurs - v1006.5 FIX V5 Fournisseurs - WhatsApp auto + Imprimer cheque seul - SANS CDN</a></nav>
+@media(max-width:600px){.lay{flex-direction:row;align-items:flex-start}.box{width:105px;flex-shrink:0}.box img{height:72px}}
+</style><script>
+// GARDE AVANT AFFICHAGE - bloque la page si pas de permission
+(function(){try{var s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');if(!s){location.replace('login.html');return;}
+if(s.isAdmin)return;var pr=(s.perms&&s.perms.cheques_fournisseurs)||{};if(!pr.voir){alert('Tu n as pas la permission de voir les Cheques Fournisseurs');location.replace('index.html');}}catch(e){location.replace('login.html');}})();
+</script>
+<style>html{visibility:hidden}html.ok{visibility:visible}</style>
+</head>
+<body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs - v1006.5 FIX V5 - WhatsApp auto + Imprimer - SANS date_depot - SANS CDN</p></header>
+<nav><a href="index.html">Accueil</a><a href="clients.html" id="navClients">Clients</a><a href="fournisseurs.html" id="navFournisseurs">Fournisseurs</a><a href="produits.html" id="navProduits">Produits</a><a href="cheques-clients.html" id="navChequesClients">Cheques Clients</a><a href="cheques-fournisseurs.html" class="active" id="navChequesFournisseurs">Cheques Fournisseurs</a><a href="factures-clients.html" id="navFactures">Factures Clients</a><a href="utilisateurs.html" id="linkUsers">Utilisateurs</a><a href="#" onclick="logout();return false">Deconnexion</a></nav>
 <div class="c">
 <div class="card" id="connBox"><h3>Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
 <div class="card" id="connOk" style="display:none;padding:9px 14px"><span class="small">Connecte</span> <button onclick="showConn()" style="width:auto;float:right;padding:5px 10px;background:#eef2f5;color:#333;font-size:12px">Modifier</button><div style="clear:both"></div></div>
@@ -59,26 +68,110 @@ flex-direction:column;padding:12px}
 <button id="btnDel" class="btn2 del2" style="display:none" onclick="delFromForm()">Supprimer ce cheque</button>
 <button class="btn2 gr" onclick="closeForm()">Fermer</button><p id="msgAdd" class="small"></p></div>
 <div class="card"><div class="tot"><div><span class="small">En attente</span><b id="tAtt">0 DH</b></div><div><span class="small">Paye</span><b id="tEnc">0 DH</b></div><div><span class="small">Annule</span><b id="tAnn">0 DH</b></div><div><span class="small">Impaye</span><b id="tImp">0 DH</b></div><div><span class="small">Total (sans Annule)</span><b id="tTot">0 DH</b></div></div>
-<div class="fil"><button id="fAtt" class="on" onclick="setF('En attente')">A payer</button><button id="fEnc" onclick="setF('Paye')">Deja paye</button><button id="fAnn" onclick="setF('Annule')">Annule</button><button id="fImp" onclick="setF('Impaye')">Impaye</button><button id="fTout" onclick="setF('tout')">Tout</button></div>
+<div class="fil"><button id="fAtt" class="on" onclick="setF('En attente')">En attente</button><button id="fEnc" onclick="setF('Paye')">Deja encaisse</button><button id="fAnn" onclick="setF('Annule')">Annule</button><button id="fImp" onclick="setF('Impaye')">Impaye</button><button id="fTout" onclick="setF('tout')">Tout</button></div>
 <div class="fil"><button id="btnTri" onclick="toggleTri()">Urgents : OFF</button></div></div>
-<div class="card" style="padding:12px"><button class="btnNew" onclick="openForm()">Nouveau Cheque</button></div>
+<div class="card" style="padding:12px"><button class="btnNew" id="btnNewCheque" onclick="openForm()">Nouveau Cheque</button></div>
 <div class="card"><input id="rech" placeholder="Rechercher..." oninput="show()"><div class="dates"><div><label>Du</label><input id="dateDe" type="date" onchange="show()"></div><div><label>Au</label><input id="dateAu" type="date" onchange="show()"></div></div><button class="btn2 gr" onclick="resetDates()">Effacer les dates</button><p class="small">Recherche par Date echeance</p></div>
 <div class="card"><h3>Liste</h3><button class="btn2 gr" onclick="showJournal()">Cheques supprimes (historique)</button><div id="journalCard" style="display:none;margin:10px 0 16px 0;padding:10px;background:#fff8e1;border:2px solid #f39c12;border-radius:10px"></div><div style="border-top:2px solid #0b2a4a;margin:6px 0 10px 0"></div><p class="small" style="text-align:center">--- Cheques encore actifs ci-dessous ---</p><div id="liste">Chargement...</div></div></div>
 <div id="photoModal" onclick="closePhoto()"><img id="photoBig" src=""><button onclick="closePhoto()">Fermer</button></div>
 
 <script>
+/* --- v1004: SANS CDN --- */
+function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
+function can(mod,act){var s=sess();if(!s)return false;if(s.isAdmin)return true;var pr=(s.perms&&s.perms[mod])||{};return !!pr[act];}
+function logout(){sessionStorage.removeItem('chimrond_session');location.href='login.html';}
+(function(){var s=sess();if(!s){location.href='login.html';return;}
+if(!can('cheques_fournisseurs','voir')){alert('Tu n as pas la permission de voir les Cheques Fournisseurs');location.href='index.html';return;}
+if(!s.isAdmin){var lu=document.getElementById('linkUsers');if(lu)lu.style.display='none';}
+var map={navClients:'clients',navFournisseurs:'fournisseurs',navChequesClients:'cheques_clients',navFactures:'factures'};
+Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el&&!can(map[id],'voir'))el.style.display='none';});
+if(!can('cheques_fournisseurs','editer')){var bn=document.getElementById('btnNewCheque');if(bn)bn.style.display='none';}document.documentElement.classList.add('ok');
+})();
 function _sbConn(){return {u:localStorage.getItem('sb_url')||'', k:localStorage.getItem('sb_key')||''};}
 function _sbHeaders(){var c=_sbConn(); return {'apikey':c.k,'Authorization':'Bearer '+c.k,'Content-Type':'application/json','Prefer':'return=representation'};}
-function _cleanForDb(d){var out={}; var allowed=['fournisseur','fournisseur_id','numero_cheque','banque','montant','date_echeance','date_depot','statut','photo','note_impaye','date_statut']; for(var k in d){if(allowed.indexOf(k)>=0) out[k]=d[k];} return out;}
+function _cleanForDb(d){var out={}; var allowed=['fournisseur','fournisseur_id','numero_cheque','banque','montant','date_echeance','statut','photo','note_impaye','date_statut']; for(var k in d){if(allowed.indexOf(k)>=0 && k!=='date_depot') out[k]=d[k];} return out;}
 async function _rest(method, table, query, body){
   var c=_sbConn(); var url=c.u+'/rest/v1/'+table+(query||'');
-  try{ var r=await fetch(url,{method:method,headers:_sbHeaders(),body:body?JSON.stringify(body):undefined}); var txt=await r.text(); var data=null; try{data=JSON.parse(txt);}catch(e){data=null;} if(!r.ok) return {data:null, error:{message:(data&&data.message)||txt||('HTTP '+r.status)}}; return {data:data, error:null}; }catch(e){ return {data:null, error:{message:e.message}}; }
+  try{
+    var r=await fetch(url,{method:method,headers:_sbHeaders(),body:body?JSON.stringify(body):undefined});
+    var txt=await r.text(); var data=null; try{data=JSON.parse(txt);}catch(e){data=null;}
+    if(!r.ok) return {data:null, error:{message:(data&&data.message)||txt||('HTTP '+r.status)}};
+    return {data:data, error:null};
+  }catch(e){ return {data:null, error:{message:e.message}}; }
 }
-function _makeQuery(table, cols){ return { _cols:cols, _limit:null, _order:null, limit:function(n){this._limit=n; return this._run();}, order:function(col,opt){this._order=col; return this._run();}, _run:async function(){ var q='?select='+encodeURIComponent(this._cols); if(this._order) q+='&order='+encodeURIComponent(this._order)+'.asc'; if(this._limit) q+='&limit='+this._limit; return await _rest('GET', table, q); }, then:function(res,rej){ return this._run().then(res,rej); } }; }
-function getSupabase(){ return { from:function(table){ return { select:function(cols){ return _makeQuery(table, cols||'*'); }, insert:function(rows){ return (async function(){ var clean=rows.map(function(r){return _cleanForDb(r);}); var res=await _rest('POST', table, '', clean); if(res.error && String(res.error.message).indexOf('photo')>=0){ clean=clean.map(function(r){var o={}; for(var k in r) if(k!=='photo') o[k]=r[k]; return o;}); res=await _rest('POST', table, '', clean);} if(res.error && (String(res.error.message).indexOf('note_impaye')>=0||String(res.error.message).indexOf('date_statut')>=0||String(res.error.message).indexOf('column')>=0)){ clean=clean.map(function(r){var o={}; for(var k in r) if(k!=='note_impaye'&&k!=='date_statut') o[k]=r[k]; return o;}); res=await _rest('POST', table, '', clean);} return res; })(); }, update:function(payload){ return { eq:function(col,val){ return (async function(){ var clean=_cleanForDb(payload); var res=await _rest('PATCH', table, '?'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val), clean); if(res.error && String(res.error.message).indexOf('photo')>=0){ var o2={}; for(var k in clean) if(k!=='photo') o2[k]=clean[k]; res=await _rest('PATCH', table, '?'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val), o2);} if(res.error && (String(res.error.message).indexOf('note_impaye')>=0||String(res.error.message).indexOf('date_statut')>=0||String(res.error.message).indexOf('column')>=0)){ var o3={}; for(var k in clean) if(k!=='note_impaye'&&k!=='date_statut') o3[k]=clean[k]; res=await _rest('PATCH', table, '?'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val), o3);} return res; })(); } }; }, delete:function(){ return { eq:function(col,val){ return _rest('DELETE', table, '?'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val)); } }; } }; } }; }
+function _makeQuery(table, cols){
+  return {
+    _cols:cols, _limit:null, _order:null,
+    limit:function(n){this._limit=n; return this._run();},
+    order:function(col,opt){this._order=col; return this._run();},
+    _run:async function(){
+      var q='?select='+encodeURIComponent(this._cols);
+      if(this._order) q+='&order='+encodeURIComponent(this._order)+(this._order==='nom'?'.asc':'');
+      if(this._limit) q+='&limit='+this._limit;
+      // for cheques: order by date_echeance asc if requested
+      var res=await _rest('GET', table, q);
+      return res;
+    },
+    // allow await directly on select() without limit/order
+    then:function(res,rej){ return this._run().then(res,rej); }
+  };
+}
+function getSupabase(){
+  return { from:function(table){
+    return {
+      select:function(cols){ return _makeQuery(table, cols||'*'); },
+      insert:function(rows){
+        return (async function(){
+          var clean=rows.map(function(r){return _cleanForDb(r);});
+          var res=await _rest('POST', table, '', clean);
+          if(res.error && String(res.error.message).indexOf('photo')>=0){
+            clean=clean.map(function(r){var o={}; for(var k in r) if(k!=='photo') o[k]=r[k]; return o;});
+            res=await _rest('POST', table, '', clean);
+          }
+          if(res.error && (String(res.error.message).indexOf('note_impaye')>=0||String(res.error.message).indexOf('date_statut')>=0||String(res.error.message).indexOf('column')>=0)){
+            clean=clean.map(function(r){var o={}; for(var k in r) if(k!=='note_impaye'&&k!=='date_statut') o[k]=r[k]; return o;});
+            res=await _rest('POST', table, '', clean);
+          }
+          return res;
+        })();
+      },
+      update:function(payload){
+        return { eq:function(col,val){
+          return (async function(){
+            var clean=_cleanForDb(payload);
+            var res=await _rest('PATCH', table, '?'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val), clean);
+            if(res.error && String(res.error.message).indexOf('photo')>=0){
+              var o2={}; for(var k in clean) if(k!=='photo') o2[k]=clean[k];
+              res=await _rest('PATCH', table, '?'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val), o2);
+            }
+            if(res.error && (String(res.error.message).indexOf('note_impaye')>=0||String(res.error.message).indexOf('date_statut')>=0||String(res.error.message).indexOf('column')>=0)){
+              var o3={}; for(var k in clean) if(k!=='note_impaye'&&k!=='date_statut') o3[k]=clean[k];
+              res=await _rest('PATCH', table, '?'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val), o3);
+            }
+            return res;
+          })();
+        }};
+      },
+      delete:function(){
+        return { eq:function(col,val){
+          return _rest('DELETE', table, '?'+encodeURIComponent(col)+'=eq.'+encodeURIComponent(val));
+        }};
+      }
+    };
+  }};
+}
 function saveSupabaseConn(u,k){ localStorage.setItem('sb_url',u); localStorage.setItem('sb_key',k); }
 function activerRealtime(sb, table, cb){ setInterval(function(){ if(navigator.onLine && sb){ tryAutoSync(); } },15000); }
-function dedupCheques(arr){ var seen={}; var out=[]; arr.forEach(function(x){ var key=((x.fournisseur||x.nom||'')+'').toLowerCase().trim()+'|'+(x.numero_cheque||'').trim()+'|'+String(x.montant)+'|'+(x.date_echeance||''); var isDb=x.id && String(x.id).indexOf('TEMP_')!==0; if(!seen[key]){ seen[key]=1; out.push(x);} else { for(var i=0;i<out.length;i++){ var o=out[i]; var ko=((o.fournisseur||o.nom||'')+'').toLowerCase().trim()+'|'+(o.numero_cheque||'').trim()+'|'+String(o.montant)+'|'+(o.date_echeance||''); if(ko===key && isDb){ out[i]=x; break; } } } }); return out; }
+function dedupCheques(arr){
+  var seen={}; var out=[];
+  arr.forEach(function(x){
+    var key=((x.fournisseur||x.nom||'')+'').toLowerCase().trim()+'|'+(x.numero_cheque||'').trim()+'|'+String(x.montant)+'|'+(x.date_echeance||'');
+    var isDb = x.id && String(x.id).indexOf('TEMP_')!==0;
+    if(!seen[key]){ seen[key]=1; out.push(x); }
+    else { for(var i=0;i<out.length;i++){ var o=out[i]; var ko=((o.fournisseur||o.nom||'')+'').toLowerCase().trim()+'|'+(o.numero_cheque||'').trim()+'|'+String(o.montant)+'|'+(o.date_echeance||''); if(ko===key && isDb){ out[i]=x; break; } } }
+  });
+  return out;
+}
 </script>
 <script>
 var sb=null, cheques=[], fournisseurs=[], photoData="", editId=null, oldPhoto="", filtre="En attente", tri=false;
@@ -116,42 +209,6 @@ function telOf(c){
   return '';
 }
 function telNorm(t){t=String(t||'').replace(/[^0-9+]/g,''); if(!t) return ''; if(t.charAt(0)==='+') t=t.slice(1); if(t.charAt(0)==='0') t='212'+t.slice(1); return t;}
-function _escHtml(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function showJournal(){
-  var card=document.getElementById('journalCard');
-  if(card.style.display==='block'){ card.style.display='none'; return; }
-  var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_f_suppr_journal')||'[]'); }catch(e){ j=[]; }
-  if(!j.length){ card.innerHTML='<p class="small">Aucune suppression enregistree.</p>'; }
-  else{
-    card.innerHTML='<div style="text-align:center"><b>--- HISTORIQUE : CHEQUES SUPPRIMES ---</b><br><span class="small">Ceux-ci sont deja supprimes, ils ne sont plus dans la liste ci-dessous</span></div><b>Cheques supprimes ('+j.length+')</b><button class="btn2 del2" style="margin-top:6px" onclick="clearJournal()" style="width:auto;padding:7px 12px;font-size:12px">Effacer l\'historique des cheques</button>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' + j.map(function(x,idx){ return '<div style="border:1px solid #eee;border-radius:8px;padding:8px;margin-top:6px"><b>'+(x.fournisseur||'-')+'</b> - '+Number(x.montant||0).toFixed(2)+' DH<br><span class="small">N: '+(x.numero||'-')+' | Echeance: '+(x.echeance||'-')+' | Supprime le: '+(x.date||'-')+'<br>Raison: '+(x.raison||'-')+'</span><button class="btn2" style="background:#0f7a3d;margin-top:6px;width:auto;padding:7px 12px;font-size:12px" onclick="restoreCheque('+idx+')">Restaurer ce cheque</button></div>'; }).join('') + '</div>';
-  }
-  card.style.display='block'; card.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-async function restoreCheque(idx){
-  var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_f_suppr_journal')||'[]'); }catch(e){ j=[]; }
-  var x=j[idx]; if(!x) return;
-  if(!confirm("Restaurer ce cheque ?\n\nFournisseur : "+(x.fournisseur||'-')+"\nMontant : "+Number(x.montant||0).toFixed(2)+" DH\nN: "+(x.numero||'-'))) return;
-  var payload={fournisseur:x.fournisseur, fournisseur_id:x.fournisseur_id||null, numero_cheque:x.numero||'', banque:x.banque||'Banque Populaire', montant:Number(x.montant||0), date_echeance:x.echeance||null, date_depot:x.depot||null, statut:'En attente'};
-  try{
-    if(!sb || !navigator.onLine){ alert('Pas de connexion - reconnecte-toi et reessaie'); return; }
-    var r=await sb.from('cheques_fournisseurs').insert([payload]);
-    if(r.error) throw new Error(r.error.message);
-    j.splice(idx,1); localStorage.setItem('chimrond_chq_f_suppr_journal', JSON.stringify(j));
-    alert('Cheque restaure : '+(x.fournisseur||''));
-    document.getElementById('journalCard').style.display='none';
-    load();
-  }catch(e){ alert('Erreur restauration : '+e.message); }
-}
-function clearJournal(){ if(!confirm('Effacer tout l\'historique des cheques supprimes ?')) return; localStorage.removeItem('chimrond_chq_f_suppr_journal'); showJournal(); showJournal(); }
-function _logSuppression(c, raison){
-  try{
-    var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_f_suppr_journal')||'[]'); }catch(e){ j=[]; }
-    j.unshift({date:_todayStr(), fournisseur:nom(c), fournisseur_id:c.fournisseur_id||null, numero:c.numero_cheque||'', montant:Number(c.montant||0), echeance:c.date_echeance||'', banque:c.banque||'Banque Populaire', depot:c.date_depot||'', statut:c.statut||'En attente', raison:raison||''});
-    localStorage.setItem('chimrond_chq_f_suppr_journal', JSON.stringify(j.slice(0,200)));
-  }catch(e){}
-}
-function _todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function statutOf(c){
   var s=c.statut||'En attente';
   if(s==='Encaisse'||s==='Encaissé'||s==='Payé'||s==='Paye') s='Paye';
@@ -221,9 +278,9 @@ function show(){var q=document.getElementById('rech').value.toLowerCase(), L=doc
 }); if(dDe) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance>=dDe;}); if(dAu) fil=fil.filter(function(c){return c.date_echeance && c.date_echeance<=dAu;
 }); if(filtre!=='tout') fil=fil.filter(function(c){return statutOf(c)===filtre;}); if(tri) fil=fil.slice().sort(function(x,y){return diff(x.date_echeance)-diff(y.date_echeance);
 }); if(!fil.length){L.innerHTML="Aucun cheque.";return;} L.innerHTML=fil.map(function(c){var s=statutOf(c); var pend=isPendingId(c.id)?' <span class="st" style="background:#e67e22">Non envoye</span>':'';
- var ligneNote=(s==="Impaye"&&c.note_impaye)?"<div class=\"note-impaye\">Motif Impaye: "+String(c.note_impaye).replace(/</g,"&lt;")+"</div>":"";var btnRedeport=s==="Impaye"?"<button class=\"btn-redepot\" onclick=\"redepotCheque('"+c.id+"')\">Re-deposer</button>":"";return '<div class="item'+(s==='Annule'?' annule':s==='Impaye'?' impaye':'')+'"><div class="head"><b>'+nom(c)+'</b><div class="head-right">'+badge(c.date_echeance)+'<button class="statut btnStatutUnder" onclick="chgStatut(\''+c.id+'\')">Changer statut</button>'+statutBadge(s)+pend+'</div></div><div class="lay"><div class="info"><b>'+Number(c.montant||0).toFixed(2)+' DH</b><br><span class="small">N: '+(c.numero_cheque||'-')+' | '+(c.banque||'-')+'<br>Echeance: '+(c.date_echeance||'-')+' | '+txtJ(c.date_echeance)+'<br>Depot: '+(c.date_depot||c.date_echeance||'-')+'<br>WhatsApp: '+(telOf(c)||'-')+'</span>'+ligneNote+'<div class="act"><button class="modif" onclick="editCh(\''+c.id+'\')">Modifier</button><button class="imp" onclick="printCh(\''+c.id+'\')">Imprimer</button><button class="wa" onclick="whatsappCh(\''+c.id+'\')">WhatsApp</button><button class="del" onclick="delCh(\''+c.id+'\')">Supprimer</button></div>'+btnRedeport+'</div></div>'+(c.photo?'<div class="box"><img src="'+c.photo+'" onclick="openPhoto(\''+c.id+'\')"><div class="small">Agrandir</div></div>':'')+'</div></div>';
+ var ligneNote=(s==="Impaye"&&c.note_impaye)?"<div class=\"note-impaye\">Motif Impaye: "+String(c.note_impaye).replace(/</g,"&lt;")+"</div>":"";var btnRedeport=(s==="Impaye"&&can('cheques_fournisseurs','editer'))?"<button class=\"btn-redepot\" onclick=\"redepotCheque('"+c.id+"')\">Re-deposer</button>":"";var btnStatut=can('cheques_fournisseurs','editer')?'<button class="statut btnStatutUnder" onclick="chgStatut(\''+c.id+'\')">Changer statut</button>':'';var btnModif=can('cheques_fournisseurs','editer')?'<button class="modif" onclick="editCh(\''+c.id+'\')">Modifier</button>':'';var btnSupp=can('cheques_fournisseurs','supprimer')?'<button class="del" onclick="delCh(\''+c.id+'\')">Supprimer</button>':'';return '<div class="item'+(s==='Annule'?' annule':s==='Impaye'?' impaye':'')+'"><div class="head"><b>'+nom(c)+'</b><div class="head-right">'+badge(c.date_echeance)+btnStatut+statutBadge(s)+pend+'</div></div><div class="lay"><div class="info"><b>'+Number(c.montant||0).toFixed(2)+' DH</b><br><span class="small">N: '+(c.numero_cheque||'-')+' | '+(c.banque||'-')+'<br>Echeance: '+(c.date_echeance||'-')+' | '+txtJ(c.date_echeance)+'<br>Depot: '+(c.date_depot||c.date_echeance||'-')+'<br>WhatsApp: '+(telOf(c)||'-')+'</span>'+ligneNote+'<div class="act">'+btnModif+'<button class="imp" onclick="printCh(\''+c.id+'\')">Imprimer</button><button class="wa" onclick="whatsappCh(\''+c.id+'\')">WhatsApp</button>'+btnSupp+'</div>'+btnRedeport+'</div></div>'+(c.photo?'<div class="box"><img src="'+c.photo+'" onclick="openPhoto(\''+c.id+'\')"><div class="small">Agrandir</div></div>':'')+'</div></div>';
 }).join("");}
-function openForm(){resetForm(); document.getElementById('formCard').style.display='block'; window.scrollTo({top:0,behavior:'smooth'});
+function openForm(){ if(!can('cheques_fournisseurs','editer')){alert('Tu n as pas la permission Ajouter / Modifier');return;}resetForm(); document.getElementById('formCard').style.display='block'; window.scrollTo({top:0,behavior:'smooth'});
 }
 function closeForm(){document.getElementById('formCard').style.display='none'; resetForm();}
 function resetForm(){editId=null; oldPhoto=""; photoData=""; document.getElementById('formTitle').textContent="Ajouter Cheque";
@@ -232,7 +289,7 @@ function resetForm(){editId=null; oldPhoto=""; photoData=""; document.getElement
  document.getElementById('numero').value=""; document.getElementById('banque').value="Banque Populaire"; document.getElementById('dateEch').value="";
  document.getElementById('dateDepot').value=""; document.getElementById('photoInput').value=""; document.getElementById('photoPreview').style.display='none';
  document.getElementById('photoInfo').textContent=""; document.getElementById('fourSelect').value="";}
-async function saveCheque(){
+async function saveCheque(){ if(!can('cheques_fournisseurs','editer')){alert('Tu n as pas la permission Ajouter / Modifier');return;}
   var nm=document.getElementById('fourNom').value.trim(), mo=parseFloat(document.getElementById('montant').value)||0;
   if(!nm||!mo){alert("Nom et montant obligatoires");return;}
   var payload={fournisseur:nm, fournisseur_id:document.getElementById('fourSelect').value||null, numero_cheque:document.getElementById('numero').value.trim(), banque:document.getElementById('banque').value.trim(), montant:mo, date_echeance:document.getElementById('dateEch').value||null, date_depot:document.getElementById('dateDepot').value||null, photo:photoData||oldPhoto||null};
@@ -260,12 +317,12 @@ async function saveCheque(){
   setPending(pend); saveCache(); refreshSyncBar(); show(); setTimeout(tryAutoSync,800); alert("Enregistre hors-ligne - Il sera envoye quand vous aurez internet");
  closeForm();
 }
-function editCh(id){var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return; editId=c.id; oldPhoto=c.photo||"";
+function editCh(id){ if(!can('cheques_fournisseurs','editer')){alert('Tu n as pas la permission Ajouter / Modifier');return;}var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return; editId=c.id; oldPhoto=c.photo||"";
  photoData=""; document.getElementById('formCard').style.display='block'; document.getElementById('formTitle').textContent="Modifier - "+nom(c);
  document.getElementById('btnSave').textContent="Enregistrer modification"; document.getElementById('btnDelPhoto').style.display=c.photo?'block':'none';
- document.getElementById('btnDel').style.display='block'; document.getElementById('fourNom').value=nom(c); document.getElementById('fourSelect').value=c.fournisseur_id||"";
+ document.getElementById('btnDel').style.display=can('cheques_fournisseurs','supprimer')?'block':'none'; document.getElementById('fourNom').value=nom(c); document.getElementById('fourSelect').value=c.fournisseur_id||"";
  document.getElementById('numero').value=c.numero_cheque||""; document.getElementById('banque').value=c.banque||"Banque Populaire";
- document.getElementById('montant').value=c.montant||""; document.getElementById('dateEch').value=c.date_echeance||""; document.getElementById('dateDepot').value=c.date_depot||"";
+ document.getElementById('montant').value=c.montant||""; document.getElementById('dateEch').value=c.date_echeance||""; document.getElementById('dateDepot').value=c.date_depot||c.date_echeance||"";
  if(c.photo){var p=document.getElementById('photoPreview'); p.src=c.photo; p.style.display='block'; document.getElementById('photoInfo').textContent="Photo actuelle";
 } else {document.getElementById('photoPreview').style.display='none'; document.getElementById('photoInfo').textContent="Aucune photo";
 } window.scrollTo({top:0,behavior:'smooth'});}
@@ -278,9 +335,16 @@ return;} oldPhoto=""; photoData=""; document.getElementById('photoPreview').styl
  document.getElementById('btnDelPhoto').style.display='none'; var c=cheques.find(function(x){return String(x.id)===String(editId)});
  if(c) c.photo=null; show(); alert("Photo supprimee");}
 async function delFromForm(){if(editId) delCh(editId);}
+function _escHtml(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function printCh(id){
   var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
-  var htmlDoc='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque Fournisseur - '+_escHtml(nom(c))+'</title><style>@page{size:A4;margin:12mm}body{font-family:Arial;padding:0;margin:0}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;width:100%;max-width:100%;box-sizing:border-box}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}.box img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}@media print{button{display:none!important}.box{border:2px solid #000}}</style></head><body>'
+  var htmlDoc='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque - '+_escHtml(nom(c))+'</title><style>@page{size:A4;margin:12mm}body{font-family:Arial;padding:0;margin:0}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;width:100%;max-width:100%;box-sizing:border-box}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}.box img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}@media print{button{display:none!important}.box{border:2px solid #000}}</style><script>
+// GARDE AVANT AFFICHAGE - bloque la page si pas de permission
+(function(){try{var s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');if(!s){location.replace('login.html');return;}
+if(s.isAdmin)return;var pr=(s.perms&&s.perms.cheques_fournisseurs)||{};if(!pr.voir){alert('Tu n as pas la permission de voir les Cheques Fournisseurs');location.replace('index.html');}}catch(e){location.replace('login.html');}})();
+</script>
+<style>html{visibility:hidden}html.ok{visibility:visible}</style>
+</head><body>'
     +'<div class="box"><h2>CHIMROND</h2><p class="small">Cheque Fournisseur</p>'
     +'<div class="row"><span>Fournisseur</span><b>'+_escHtml(nom(c))+'</b></div>'
     +'<div class="row"><span>WhatsApp</span><b>'+_escHtml(telOf(c)||'-')+'</b></div>'
@@ -302,34 +366,51 @@ function printCh(id){
 }
 function whatsappCh(id){
   var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
-  var s2=statutOf(c);
-  var msg = s2==='Impaye'
+  var s=statutOf(c);
+  var msg = s==='Impaye'
     ? 'Bonjour '+nom(c)+',\nVotre cheque N: '+(c.numero_cheque||'-')+' de '+Number(c.montant||0).toFixed(2)+' DH est revenu Impaye ('+(c.note_impaye||'sans provision')+').\nMerci de nous contacter pour le re-depot.\nCHIMROND'
-    : 'Bonjour '+nom(c)+',\nRappel : votre cheque N: '+(c.numero_cheque||'-')+' de '+Number(c.montant||0).toFixed(2)+' DH, echeance '+(c.date_echeance||'-')+' ('+s2+').\nMerci.\nCHIMROND';
+    : 'Bonjour '+nom(c)+',\nRappel : votre cheque N: '+(c.numero_cheque||'-')+' de '+Number(c.montant||0).toFixed(2)+' DH, echeance '+(c.date_echeance||'-')+' ('+s+').\nMerci.\nCHIMROND';
   var tel=telNorm(telOf(c));
   if(!tel){ var inp=prompt('Numero WhatsApp du fournisseur (ex: 0612345678) :',''); if(inp===null) return; tel=telNorm(inp); }
   if(!tel){alert('Numero invalide - aucun numero enregistre pour ce fournisseur');return;}
   window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
 }
-async function chgStatut(id){
-  if(busy[id]) return; var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
-  var cur=statutOf(c);
-  var n=cur==='En attente'?'Paye':cur==='Paye'?'Impaye':cur==='Impaye'?'Annule':'En attente';
-  var noteSup=null;
-  if(n==='Impaye'){ noteSup=prompt('Motif Impaye (optionnel) : sans provision / signature / autre', c.note_impaye||'sans provision'); if(noteSup===null) noteSup=c.note_impaye||null; }
-  var newDateStatut=_todayStr();
-  if(!confirm("Changer le statut ?\n\nFournisseur : "+nom(c)+"\nMontant : "+Number(c.montant||0).toFixed(2)+" DH\n\nDe : "+cur+"  vers : "+n)) return;
-  if(!navigator.onLine||isTemp(id)){
-    c.statut=n; c.date_statut=newDateStatut; if(noteSup!==null) c.note_impaye=noteSup; var p=getPending(); if(isTemp(id)){p.forEach(function(op){if(String(op.tempId)===String(id)){op.data.statut=n;op.data.date_statut=newDateStatut; if(noteSup!==null) op.data.note_impaye=noteSup;}});} else {var _d1={statut:n,date_statut:newDateStatut}; if(noteSup!==null) _d1.note_impaye=noteSup; p.push({type:'statut', id:id, data:_d1});} setPending(p); saveCache(); refreshSyncBar(); show(); alert("Statut change hors-ligne : "+n);
-    return;
+function showJournal(){
+  var card=document.getElementById('journalCard');
+  if(card.style.display==='block'){ card.style.display='none'; return; }
+  var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_f_suppr_journal')||'[]'); }catch(e){ j=[]; }
+  if(!j.length){ card.innerHTML='<p class="small">Aucune suppression enregistree.</p>'; }
+  else{
+    card.innerHTML='<div style="text-align:center"><b>--- HISTORIQUE : CHEQUES SUPPRIMES ---</b><br><span class="small">Ceux-ci sont deja supprimes, ils ne sont plus dans la liste ci-dessous</span></div><b>Cheques supprimes ('+j.length+')</b><button class="btn2 del2" style="margin-top:6px;width:auto;padding:7px 12px;font-size:12px" onclick="clearJournal()">Effacer l\'historique des cheques</button>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' + j.map(function(x,idx){ return '<div style="border:1px solid #eee;border-radius:8px;padding:8px;margin-top:6px"><b>'+(x.fournisseur||'-')+'</b> - '+Number(x.montant||0).toFixed(2)+' DH<br><span class="small">N: '+(x.numero||'-')+' | Echeance: '+(x.echeance||'-')+' | Supprime le: '+(x.date||'-')+'<br>Raison: '+(x.raison||'-')+'</span><button class="btn2" style="background:#0f7a3d;margin-top:6px;width:auto;padding:7px 12px;font-size:12px" onclick="restoreCheque('+idx+')">Restaurer ce cheque</button></div>'; }).join('') + '</div>';
   }
-  busy[id]=true;
-  try{var _up={statut:n,date_statut:newDateStatut}; if(noteSup!==null) _up.note_impaye=noteSup; var r=await sb.from('cheques_fournisseurs').update(_up).eq('id',id); if(r.error) throw new Error(r.error.message);
-    c.statut=n; c.date_statut=newDateStatut; if(noteSup!==null) c.note_impaye=noteSup; saveCache(); show(); alert("Statut change : "+n); load();}catch(e){ c.statut=n; c.date_statut=newDateStatut; if(noteSup!==null) c.note_impaye=noteSup; var p2=getPending(); var _d2={statut:n,date_statut:newDateStatut}; if(noteSup!==null) _d2.note_impaye=noteSup; p2.push({type:'statut', id:id, data:_d2});
-    setPending(p2); saveCache(); refreshSyncBar(); show(); alert("Statut change hors-ligne : "+n);} finally{delete busy[id];
-  }
+  card.style.display='block'; card.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-async function redepotCheque(id){
+async function restoreCheque(idx){
+  var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_f_suppr_journal')||'[]'); }catch(e){ j=[]; }
+  var x=j[idx]; if(!x) return;
+  if(!confirm("Restaurer ce cheque ?\n\nFournisseur : "+(x.fournisseur||'-')+"\nMontant : "+Number(x.montant||0).toFixed(2)+" DH\nN: "+(x.numero||'-'))) return;
+  var payload={fournisseur:x.fournisseur, fournisseur_id:x.fournisseur_id||null, numero_cheque:x.numero||'', banque:x.banque||'Banque Populaire', montant:Number(x.montant||0), date_echeance:x.echeance||null, date_depot:x.depot||null, statut:'En attente'};
+  try{
+    if(!sb || !navigator.onLine){ alert('Pas de connexion - reconnecte-toi et reessaie'); return; }
+    var r=await sb.from('cheques_fournisseurs').insert([payload]);
+    if(r.error) throw new Error(r.error.message);
+    j.splice(idx,1); localStorage.setItem('chimrond_chq_f_suppr_journal', JSON.stringify(j));
+    alert('Cheque restaure : '+(x.fournisseur||''));
+    document.getElementById('journalCard').style.display='none';
+    load();
+  }catch(e){ alert('Erreur restauration : '+e.message); }
+}
+function clearJournal(){ if(!confirm('Effacer tout l\'historique des cheques supprimes ?')) return; localStorage.removeItem('chimrond_chq_f_suppr_journal'); showJournal(); showJournal(); }
+function _logSuppression(c, raison){
+  try{
+    var j=[]; try{ j=JSON.parse(localStorage.getItem('chimrond_chq_f_suppr_journal')||'[]'); }catch(e){ j=[]; }
+    j.unshift({date:_todayStr(), fournisseur:nom(c), fournisseur_id:c.fournisseur_id||null, numero:c.numero_cheque||'', montant:Number(c.montant||0), echeance:c.date_echeance||'', banque:c.banque||'Banque Populaire', depot:c.date_depot||'', statut:c.statut||'En attente', raison:raison||''});
+    localStorage.setItem('chimrond_chq_f_suppr_journal', JSON.stringify(j.slice(0,200)));
+  }catch(e){}
+}
+function _todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+async function redepotCheque(id){ if(!can('cheques_fournisseurs','editer')){alert('Tu n as pas la permission Ajouter / Modifier');return;}
   var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
   if(statutOf(c)!=='Impaye'){alert('Ce cheque n est pas Impaye.');return;}
   var orig=c.date_echeance||'';
@@ -360,7 +441,25 @@ async function redepotCheque(id){
   if(!navigator.onLine||isTemp(id)){var pp=getPending(); if(isTemp(id)){pp.forEach(function(op){if(String(op.tempId)===String(id)){op.data.statut='En attente';op.data.date_statut=dstat;op.data.date_echeance=c.date_echeance;}});} else {pp.push({type:'statut',id:id,data:{statut:'En attente',date_statut:dstat,date_echeance:c.date_echeance}});} setPending(pp); saveCache(); refreshSyncBar(); show(); alert('Re-depose hors-ligne'); return;}
   try{var r=await sb.from('cheques_fournisseurs').update(data).eq('id',id); if(r.error) throw new Error(r.error.message); alert('Re-depose : En attente'); load();}catch(e){var p2=getPending(); p2.push({type:'statut',id:id,data:{statut:'En attente',date_statut:dstat,date_echeance:c.date_echeance}}); setPending(p2); saveCache(); refreshSyncBar(); show(); alert('Re-depose hors-ligne');}
 }
-async function delCh(id){
+async function chgStatut(id){ if(!can('cheques_fournisseurs','editer')){alert('Tu n as pas la permission Ajouter / Modifier');return;}
+  if(busy[id]) return; var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
+  var cur=statutOf(c);
+  var n=cur==='En attente'?'Paye':cur==='Paye'?'Impaye':cur==='Impaye'?'Annule':'En attente';
+  var noteSup=null;
+  if(n==='Impaye'){ noteSup=prompt('Motif Impaye (optionnel) : sans provision / signature / autre', c.note_impaye||'sans provision'); if(noteSup===null) noteSup=c.note_impaye||null; }
+  var newDateStatut=_todayStr();
+  if(!confirm("Changer le statut ?\n\nFournisseur : "+nom(c)+"\nMontant : "+Number(c.montant||0).toFixed(2)+" DH\n\nDe : "+cur+"  vers : "+n)) return;
+  if(!navigator.onLine||isTemp(id)){
+    c.statut=n; c.date_statut=newDateStatut; if(noteSup!==null) c.note_impaye=noteSup; var p=getPending(); if(isTemp(id)){p.forEach(function(op){if(String(op.tempId)===String(id)){op.data.statut=n;op.data.date_statut=newDateStatut; if(noteSup!==null) op.data.note_impaye=noteSup;}});} else {var _d1={statut:n,date_statut:newDateStatut}; if(noteSup!==null) _d1.note_impaye=noteSup; p.push({type:'statut', id:id, data:_d1});} setPending(p); saveCache(); refreshSyncBar(); show(); alert("Statut change hors-ligne : "+n);
+    return;
+  }
+  busy[id]=true;
+  try{var _up={statut:n,date_statut:newDateStatut}; if(noteSup!==null) _up.note_impaye=noteSup; var r=await sb.from('cheques_fournisseurs').update(_up).eq('id',id); if(r.error) throw new Error(r.error.message);
+    c.statut=n; c.date_statut=newDateStatut; if(noteSup!==null) c.note_impaye=noteSup; saveCache(); show(); alert("Statut change : "+n); load();}catch(e){ c.statut=n; c.date_statut=newDateStatut; if(noteSup!==null) c.note_impaye=noteSup; var p2=getPending(); var _d2={statut:n,date_statut:newDateStatut}; if(noteSup!==null) _d2.note_impaye=noteSup; p2.push({type:'statut', id:id, data:_d2});
+    setPending(p2); saveCache(); refreshSyncBar(); show(); alert("Statut change hors-ligne : "+n);} finally{delete busy[id];
+  }
+}
+async function delCh(id){ if(!can('cheques_fournisseurs','supprimer')){alert('Tu n as pas la permission Supprimer');return;}
   if(busy[id]) return; var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
     var raison=prompt('Raison de suppression du cheque ?\n\nFournisseur : '+nom(c)+'\nMontant : '+Number(c.montant||0).toFixed(2)+' DH\nN: '+(c.numero_cheque||'-')+'\n\nEcris la raison (ex : cheque annule / erreur saisie / double) :','');
   if(raison===null) return;
@@ -368,6 +467,7 @@ async function delCh(id){
   if(!raison){ if(!confirm('Supprimer sans ecrire la raison ?')) return; raison='Sans raison'; }
   if(!confirm("Supprimer CE cheque seulement ?\n\nFournisseur : "+nom(c)+"\nMontant : "+Number(c.montant||0).toFixed(2)+" DH\nRaison : "+raison)) return;
   _logSuppression(c, raison);
+
 
   if(!navigator.onLine||isTemp(id)){
     cheques=cheques.filter(function(x){return String(x.id)!==String(id)}); var p=getPending(); if(isTemp(id)){p=p.filter(function(op){return String(op.tempId)!==String(id);
@@ -381,7 +481,12 @@ async function delCh(id){
 }
 }
 var _syncing=false;
-async function tryAutoSync(){ if(_syncing) return; if(!navigator.onLine || !sb) return; if(!getPending().length) return; return syncPending(true); }
+async function tryAutoSync(){
+  if(_syncing) return;
+  if(!navigator.onLine || !sb) return;
+  if(!getPending().length) return;
+  return syncPending(true);
+}
 async function syncPending(silent){
   if(_syncing) return;
   var pend=getPending(); if(!pend.length){ if(!silent) alert("Rien a envoyer"); return;}

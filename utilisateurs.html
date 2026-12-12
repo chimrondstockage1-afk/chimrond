@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 </div></div>
 <script>
 var KEY='chimrond_users_v1';
-var MODS=[{k:'clients',l:'Clients'},{k:'factures',l:'Factures Clients'},{k:'cheques_clients',l:'Cheques Clients'},{k:'fournisseurs',l:'Fournisseurs'},{k:'cheques_fournisseurs',l:'Cheques Fournisseurs'}];
+var MODS=[{k:'clients',l:'Clients'},{k:'factures',l:'Factures Clients'},{k:'produits',l:'Produits'},{k:'cheques_clients',l:'Cheques Clients'},{k:'fournisseurs',l:'Fournisseurs'},{k:'cheques_fournisseurs',l:'Cheques Fournisseurs'}];
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 var s=sess(); if(!s){location.href='login.html';} if(s&&!s.isAdmin){alert('Seul Admin peut voir cette page');location.href='index.html';}
 function getUsers(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}

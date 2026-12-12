@@ -338,12 +338,7 @@ async function delFromForm(){if(editId) delCh(editId);}
 function _escHtml(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function printCh(id){
   var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
-  var htmlDoc='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque - '+_escHtml(nom(c))+'</title><style>@page{size:A4;margin:12mm}body{font-family:Arial;padding:0;margin:0}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;width:100%;max-width:100%;box-sizing:border-box}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}.box img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}@media print{button{display:none!important}.box{border:2px solid #000}}</style><script>
-// GARDE AVANT AFFICHAGE - bloque la page si pas de permission
-(function(){try{var s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');if(!s){location.replace('login.html');return;}
-if(s.isAdmin)return;var pr=(s.perms&&s.perms.cheques_clients)||{};if(!pr.voir){alert('Tu n as pas la permission de voir les Cheques Clients');location.replace('index.html');}}catch(e){location.replace('login.html');}})();
-</script>
-<style>html{visibility:hidden}html.ok{visibility:visible}</style>
+  var htmlDoc='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque - '+_escHtml(nom(c))+'</title><style>@page{size:A4;margin:12mm}body{font-family:Arial;padding:0;margin:0}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;width:100%;max-width:100%;box-sizing:border-box}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}.box img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}@media print{button{display:none!important}.box{border:2px solid #000}}</style>
 </head><body>'
     +'<div class="box"><h2>CHIMROND</h2><p class="small">Cheque Client</p>'
     +'<div class="row"><span>Client</span><b>'+_escHtml(nom(c))+'</b></div>'

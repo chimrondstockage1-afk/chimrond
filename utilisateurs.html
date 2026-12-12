@@ -13,7 +13,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 @media(max-width:700px){.perm{grid-template-columns:1fr}}
 </style></head>
 <body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Utilisateurs & Permissions - Admin seulement</div></header>
-<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="factures-clients.html">Factures Clients</a><a href="utilisateurs.html" class="active">Utilisateurs</a></nav>
+<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="factures-clients.html">Factures Clients</a><a href="utilisateurs.html" class="active">Utilisateurs</a><a href="#" onclick="logout();return false">Deconnexion</a></nav>
 <div class="wrap"><button class="btn green" onclick="openNew()">+ Nouvel Utilisateur</button><div id="liste"></div>
 <p style="font-size:12px;color:#666;text-align:center">Admin peut tout faire. Pour les autres, coche ce qu'il peut faire, module par module.</p></div>
 <div class="modal" id="modal"><div><h3 style="margin:0" id="mTitle">Nouvel Utilisateur</h3>
@@ -52,5 +52,6 @@ function saveUser(){
  var users=getUsers();var u={name:n,pass:p,isAdmin:document.getElementById('fAdmin').checked,perms:perms};
  if(editIdx>=0)users[editIdx]=u;else users.push(u);setUsers(users);closeModal();render();alert('Utilisateur enregistre');}
 function delU(i){if(!confirm('Supprimer cet utilisateur ?'))return;var users=getUsers();users.splice(i,1);setUsers(users);render();}
+function logout(){sessionStorage.removeItem('chimrond_session');location.href='login.html';}
 render();
 </script></body></html>

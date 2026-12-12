@@ -40,7 +40,13 @@ flex-direction:column;padding:12px}
 #photoModal img{max-width:100%;max-height:88vh;object-fit:contain;border-radius:8px;background:#fff}
 #photoModal button{width:auto;margin-top:12px;background:#c0392b}
 @media(max-width:600px){.lay{flex-direction:row;align-items:flex-start}.box{width:105px;flex-shrink:0}.box img{height:72px}}
-</style></head>
+</style><script>
+// GARDE AVANT AFFICHAGE - bloque la page si pas de permission
+(function(){try{var s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');if(!s){location.replace('login.html');return;}
+if(s.isAdmin)return;var pr=(s.perms&&s.perms.cheques_clients)||{};if(!pr.voir){alert('Tu n as pas la permission de voir les Cheques Clients');location.replace('index.html');}}catch(e){location.replace('login.html');}})();
+</script>
+<style>html{visibility:hidden}html.ok{visibility:visible}</style>
+</head>
 <body><header><h1>CHIMROND</h1><p>Cheques Clients - v1006.5 FIX V5 - WhatsApp auto + Imprimer - SANS date_depot - SANS CDN</p></header>
 <nav><a href="index.html">Accueil</a><a href="clients.html" id="navClients">Clients</a><a href="fournisseurs.html" id="navFournisseurs">Fournisseurs</a><a href="produits.html" id="navProduits">Produits</a><a href="cheques-clients.html" class="active" id="navChequesClients">Cheques Clients</a><a href="cheques-fournisseurs.html" id="navChequesFournisseurs">Cheques Fournisseurs</a><a href="factures-clients.html" id="navFactures">Factures Clients</a><a href="utilisateurs.html" id="linkUsers">Utilisateurs</a><a href="#" onclick="logout();return false">Deconnexion</a></nav>
 <div class="c">
@@ -79,7 +85,7 @@ if(!can('cheques_clients','voir')){alert('Tu n as pas la permission de voir les 
 if(!s.isAdmin){var lu=document.getElementById('linkUsers');if(lu)lu.style.display='none';}
 var map={navClients:'clients',navFournisseurs:'fournisseurs',navChequesFournisseurs:'cheques_fournisseurs',navFactures:'factures'};
 Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el&&!can(map[id],'voir'))el.style.display='none';});
-if(!can('cheques_clients','editer')){var bn=document.getElementById('btnNewCheque');if(bn)bn.style.display='none';}
+if(!can('cheques_clients','editer')){var bn=document.getElementById('btnNewCheque');if(bn)bn.style.display='none';}document.documentElement.classList.add('ok');
 })();
 function _sbConn(){return {u:localStorage.getItem('sb_url')||'', k:localStorage.getItem('sb_key')||''};}
 function _sbHeaders(){var c=_sbConn(); return {'apikey':c.k,'Authorization':'Bearer '+c.k,'Content-Type':'application/json','Prefer':'return=representation'};}
@@ -332,7 +338,13 @@ async function delFromForm(){if(editId) delCh(editId);}
 function _escHtml(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function printCh(id){
   var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
-  var htmlDoc='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque - '+_escHtml(nom(c))+'</title><style>@page{size:A4;margin:12mm}body{font-family:Arial;padding:0;margin:0}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;width:100%;max-width:100%;box-sizing:border-box}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}.box img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}@media print{button{display:none!important}.box{border:2px solid #000}}</style></head><body>'
+  var htmlDoc='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque - '+_escHtml(nom(c))+'</title><style>@page{size:A4;margin:12mm}body{font-family:Arial;padding:0;margin:0}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;width:100%;max-width:100%;box-sizing:border-box}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}.box img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}@media print{button{display:none!important}.box{border:2px solid #000}}</style><script>
+// GARDE AVANT AFFICHAGE - bloque la page si pas de permission
+(function(){try{var s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');if(!s){location.replace('login.html');return;}
+if(s.isAdmin)return;var pr=(s.perms&&s.perms.cheques_clients)||{};if(!pr.voir){alert('Tu n as pas la permission de voir les Cheques Clients');location.replace('index.html');}}catch(e){location.replace('login.html');}})();
+</script>
+<style>html{visibility:hidden}html.ok{visibility:visible}</style>
+</head><body>'
     +'<div class="box"><h2>CHIMROND</h2><p class="small">Cheque Client</p>'
     +'<div class="row"><span>Client</span><b>'+_escHtml(nom(c))+'</b></div>'
     +'<div class="row"><span>WhatsApp</span><b>'+_escHtml(telOf(c)||'-')+'</b></div>'

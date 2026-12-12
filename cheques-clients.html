@@ -48,10 +48,15 @@ if(s.isAdmin)return;var pr=(s.perms&&s.perms.cheques_clients)||{};if(!pr.voir){a
 </script>
 <style>html{visibility:hidden}html.ok{visibility:visible}</style>
 </head>
-<body><header><h1>CHIMROND</h1><p>Cheques Clients - v1006.6 FIX Connexion + Imprimer - WhatsApp auto + Imprimer - SANS date_depot - SANS CDN</p></header>
+<body><header><h1>CHIMROND</h1><p>Cheques Clients - v1006.7 TEST Connexion - WhatsApp auto + Imprimer - SANS date_depot - SANS CDN</p></header>
 <nav><a href="index.html">Accueil</a><a href="clients.html" id="navClients">Clients</a><a href="fournisseurs.html" id="navFournisseurs">Fournisseurs</a><a href="produits.html" id="navProduits">Produits</a><a href="cheques-clients.html" class="active" id="navChequesClients">Cheques Clients</a><a href="cheques-fournisseurs.html" id="navChequesFournisseurs">Cheques Fournisseurs</a><a href="factures-clients.html" id="navFactures">Factures Clients</a><a href="utilisateurs.html" id="linkUsers">Utilisateurs</a><a href="#" onclick="logout();return false">Deconnexion</a></nav>
 <div class="c">
 <div class="card" id="connBox"><h3>Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
+<div class="card" id="testBox" style="background:#fff8e1;border:2px solid #f39c12"><h3>TEST Connexion - Diagnostic</h3>
+<p class="small">Ilaklikiti 3la TEST, ghadi yban lik lmochkil hna lteht.</p>
+<button onclick="testBouton()" style="background:#0f7a3d">1 - TEST Bouton (wach khdam?)</button>
+<button onclick="testConn()" style="background:#e67e22;margin-top:8px">2 - TEST Connexion Supabase</button>
+<p id="testMsg" class="small" style="background:#fff;padding:8px;border-radius:8px;white-space:pre-wrap">Mazal ma testiti walou.</p></div>
 <div class="card" id="connOk" style="display:none;padding:9px 14px"><span class="small">Connecte</span> <button onclick="showConn()" style="width:auto;float:right;padding:5px 10px;background:#eef2f5;color:#333;font-size:12px">Modifier</button><div style="clear:both"></div></div>
 <div class="card" id="offlineBar" style="display:none;background:#fff3cd;border:1px solid #ffcc00;text-align:center"><b>Mode hors-ligne</b><br><span class="small" id="offlineTxt">Liste enregistree</span></div>
 <div class="card" id="syncBar" style="display:none;background:#fdebd0;border:1px solid #e67e22;text-align:center"><b><span id="syncCount">0</span> modification(s) non envoyee(s)</b><br><span class="small">Elles sont enregistrees dans le telephone.</span><button class="btnSync" style="margin-top:10px" onclick="syncPending()">Envoyer vers Supabase</button><p id="syncMsg" class="small"></p></div>
@@ -505,4 +510,21 @@ async function syncPending(silent){
 window.onload=function(){if(init()){hideConn(); startRT(); loadF(); load(); setTimeout(tryAutoSync,1500);} refreshSyncBar(); setInterval(tryAutoSync,15000);};
 window.addEventListener('online', function(){ refreshSyncBar(); setTimeout(tryAutoSync,800); });
 document.addEventListener('visibilitychange', function(){ if(!document.hidden){ refreshSyncBar(); if(navigator.onLine && sb){ load(); setTimeout(tryAutoSync,800); } } });
+
+function testBouton(){ var el=document.getElementById('testMsg'); if(el) el.textContent='TEST Bouton KHEDAM - '+new Date().toLocaleString('fr-FR'); alert('Bouton KHEDAM'); }
+async function testConn(){
+  var msg=document.getElementById('testMsg');
+  var u=(document.getElementById('url').value||'').trim();
+  var k=(document.getElementById('key').value||'').trim();
+  function show(x){ if(msg) msg.textContent=x; try{alert(x);}catch(e){} }
+  if(!u||!k){ show('NAQES: URL wla Key khawyin.\nURL=['+u+']\nKey length='+k.length); return; }
+  show('Kan-jarreb...\nURL=['+u+']\nKey length='+k.length+'\nTsenna 5s...');
+  try{
+    var r=await fetch(u+'/rest/v1/cheques_clients?select=id&limit=1',{headers:{'apikey':k,'Authorization':'Bearer '+k}});
+    var txt=await r.text();
+    show('RESULTAT:\nHTTP='+r.status+'\nReponse='+txt.slice(0,400)+'\nIl a HTTP 200, rah Connexion KHEDAMA. Il a HTTP 401/404, rah URL wla Key ghaltin.');
+  }catch(e){
+    show('ERREUR FETCH:\n'+e.message+'\n\nHada ma3nah: URL ghalta, wla ma kaynch internet, wla Supabase waqef. Verifi URL tsali b .com');
+  }
+}
 </script></body></html>

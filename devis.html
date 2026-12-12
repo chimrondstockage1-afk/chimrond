@@ -211,5 +211,23 @@ function toFacture(i){
   }finally{ converting=false; }
 }
 function delF(i){ if(!confirm('Supprimer ce devis ?'))return; factures.splice(i,1); localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
+// --- MIGRATION : les devis convertis AVANT le fix n'ont pas le flag converti ---
+// On les retrouve via la note de la facture : 'Depuis devis DEV-2026-xxx'
+function migrerDejaConvertis(){
+  try{
+    var fac=[]; try{fac=JSON.parse(localStorage.getItem('chimrond_factures_clients_v1')||'[]')}catch(e){fac=[]}
+    var changed=false;
+    factures.forEach(function(d){
+      if(d.converti) return;
+      var trouve=null;
+      fac.forEach(function(f){
+        if(String(f.note||'').indexOf(String(d.num||''))>=0) trouve=f;
+      });
+      if(trouve){ d.converti=true; d.facture_num=trouve.num; d.statut='Accepte'; changed=true; }
+    });
+    if(changed) localStorage.setItem(KEY,JSON.stringify(factures));
+  }catch(e){}
+}
+migrerDejaConvertis();
 render();
 </script></body></html>

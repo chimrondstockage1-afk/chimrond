@@ -27,18 +27,18 @@
 header{background:#111;color:#fff;text-align:center;padding:14px 10px}header b{font-size:26px;letter-spacing:2px}header div{font-size:12px;opacity:.8;margin-top:3px}
 nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px}nav a{text-decoration:none;background:#fff;color:#222;padding:9px 12px;border-radius:8px;font-size:14px;border:1px solid #ddd}nav a.active{background:#f39c12;color:#fff;border-color:#f39c12}
 .wrap{max-width:1100px;margin:auto;padding:0 12px 30px}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.card{background:#fff;border-radius:10px;padding:12px;text-align:center}.card b{font-size:18px;display:block}.card span{font-size:12px;color:#666}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.card{background:#fff;border-radius:10px;padding:8px 6px;text-align:center}.card b{font-size:15px;display:block}.card span{font-size:11px;color:#666}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.filters button{border:1px solid #ddd;background:#fff;padding:8px 12px;border-radius:20px;cursor:pointer}.filters button.on{background:#111;color:#fff}
 input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-top:4px}
 .btn{border:none;padding:11px;border-radius:8px;font-size:14px;cursor:pointer;color:#fff;width:100%}.green{background:#0f7a3d}.dark{background:#111}.red{background:#c0392b}.orange{background:#e67e22}.grey{background:#777}
-#liste{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.row{background:#fff;border-radius:10px;padding:8px;margin-top:0;display:flex;gap:8px;justify-content:space-between;align-items:flex-start}.row b{font-size:14px}
-.badge{font-size:11px;padding:4px 8px;border-radius:20px;color:#fff}.paye{background:#0f7a3d}.att{background:#e67e22}.annule{background:#999}
-.act{display:flex;flex-direction:column;gap:4px;width:105px;flex-shrink:0;margin-top:0}.act button{padding:6px 3px;font-size:11px;border:none;border-radius:7px;color:#fff;cursor:pointer;white-space:nowrap}.act button{padding:7px 3px;font-size:12px;border:none;border-radius:7px;color:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#liste{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.row{background:#fff;border-radius:10px;padding:7px 8px;margin-top:0;display:flex;gap:8px;justify-content:space-between;align-items:center}.row b{font-size:13px}.row .info{flex:1;min-width:0}.row .info span{font-size:11px;color:#666;line-height:1.4;display:block}.row .side{width:92px;flex-shrink:0;text-align:right}.row .side b{font-size:15px}.row .side .badge{margin-top:4px;display:inline-block}
+.badge{font-size:10px;padding:3px 7px;border-radius:20px;color:#fff}.paye{background:#0f7a3d}.att{background:#e67e22}.annule{background:#999}
+.act{display:flex;flex-direction:column;gap:3px;width:92px;flex-shrink:0;margin-top:0}.act button{padding:5px 3px;font-size:11px;border:none;border-radius:6px;color:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;overflow:auto}.modal>div{background:#fff;max-width:720px;margin:20px auto;border-radius:12px;padding:16px}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #eee;padding:6px;text-align:left}th{background:#fafafa}
 .ligne{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 30px;gap:5px;margin-top:6px}
 .tot{text-align:right;font-size:14px;line-height:1.8;margin-top:10px}.tot b{font-size:17px}
-@media(max-width:700px){.cards{grid-template-columns:1fr 1fr}#liste{grid-template-columns:1fr}.row{flex-direction:column}.act{flex-direction:row;width:100%;flex-wrap:wrap}.act button{flex:1;font-size:11px}.ligne{grid-template-columns:1fr 1fr}.ligne input{font-size:13px}}
+@media(max-width:700px){.cards{grid-template-columns:1fr 1fr}#liste{grid-template-columns:1fr}.row{flex-wrap:wrap}.act{flex-direction:row;width:100%;flex-wrap:wrap}.act button{flex:1;font-size:11px}.ligne{grid-template-columns:1fr 1fr}.ligne input{font-size:13px}}
 </style></head>
 <body>
 <header><b>CHIMROND</b><div>Factures Clients - v1 - Ventes</div></header>
@@ -120,7 +120,7 @@ function render(){ refreshSyncBar();
   el.innerHTML=list.map(function(f){
     var idx=factures.indexOf(f); var cls=f.statut==='Paye'?'paye':(f.statut==='Annule'?'annule':'att');
     var det=f.lignes.map(function(l){return l.nom+' x '+l.qte+' = '+fmt(l.qte*l.prix)}).join('<br>');
-    return '<div class="row"><div><b>'+f.client+'</b> - '+f.num+'<br><span style="font-size:12px;color:#666">Date: '+(f.date||'-')+' | '+det+'</span></div><div style="text-align:right"><b>'+fmt(f.ttc)+'</b><br><span class="badge '+cls+'">'+f.statut+'</span><br><span style="font-size:11px;color:#666">HT '+fmt(f.ht)+' + TVA '+fmt(f.tva)+'</span></div><div class="act"><button style="background:#e67e22" onclick="editF('+idx+')">Modifier</button><button style="background:#3498db" onclick="window.print()">Imprimer</button><button style="background:#0f7a3d" onclick="changer('+idx+')">Changer statut</button><button style="background:#c0392b" onclick="delF('+idx+')">Supprimer</button></div></div>';
+    return '<div class="row"><div class="info"><b>'+f.client+'</b> - '+f.num+'<span>Date: '+(f.date||'-')+' | '+det+'</span></div><div class="side"><b>'+fmt(f.ttc)+'</b><br><span class="badge '+cls+'">'+f.statut+'</span></div><div class="act"><button style="background:#e67e22" onclick="editF('+idx+')">Modifier</button><button style="background:#3498db" onclick="window.print()">Imprimer</button><button style="background:#0f7a3d" onclick="changer('+idx+')">Changer statut</button><button style="background:#c0392b" onclick="delF('+idx+')">Supprimer</button></div></div>';
   }).join('');
 }
 function editF(i){ var f=factures[i]; editIdx=i; document.getElementById('modalTitle').textContent='Modifier Facture'; document.getElementById('fClient').value=f.client; document.getElementById('fNum').value=f.num; document.getElementById('fDate').value=f.date; document.getElementById('fStatut').value=f.statut; document.getElementById('fNote').value=f.note||''; document.getElementById('lignes').innerHTML=''; f.lignes.forEach(addLigne); calc(); document.getElementById('modal').style.display='block'; }

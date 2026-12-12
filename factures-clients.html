@@ -94,7 +94,7 @@ function refreshSyncBar(){ var p=getPending(); var b=document.getElementById('sy
 async function sbInsert(table, row){
   var c=sbConf(); if(!c.url||!c.key) throw new Error('no-conn');
   var r=await fetch(c.url+'/rest/v1/'+table, {method:'POST', headers:{'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json','Prefer':'return=representation'}, body:JSON.stringify(row)});
-  if(!r.ok){ var t=''; try{t=await r.text()}catch(e){} throw new Error('Supabase '+r.status+' : '+t.slice(0,200)); }
+  if(!r.ok) throw new Error('Supabase '+r.status);
   return await r.json();
 }
 async function trySyncOne(p){ return await sbInsert(SUPABASE_TABLE, p.data); }
@@ -104,9 +104,9 @@ async function syncPending(){
   var c=sbConf(); if(!c.url){ document.getElementById('syncMsg').textContent='Connecte-toi d abord dans Cheques (Connexion)'; return; }
   document.getElementById('syncMsg').textContent='Envoi...';
   var rest=[];
-  for(var i=0;i<p.length;i++){ try{ await trySyncOne(p[i]); }catch(e){ window._lastSyncErr=e.message; rest.push(p[i]); } }
+  for(var i=0;i<p.length;i++){ try{ await trySyncOne(p[i]); }catch(e){ rest.push(p[i]); } }
   setPending(rest); refreshSyncBar();
-  document.getElementById('syncMsg').textContent=rest.length?('Reste '+rest.length+' - Erreur: '+(window._lastSyncErr||'verifie la table '+SUPABASE_TABLE+' + RLS dans Supabase')):'✔ Tout envoye vers Supabase';
+  document.getElementById('syncMsg').textContent=rest.length?('Reste '+rest.length+' - verifie la table '+SUPABASE_TABLE+' dans Supabase'):'✔ Tout envoye vers Supabase';
 }
 function queuePending(data){ var p=getPending(); p.push({data:data, at:new Date().toISOString()}); setPending(p); refreshSyncBar(); }
 window.addEventListener('online', function(){ syncPending(); });

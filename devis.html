@@ -1,5 +1,26 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHIMROND - Devis Clients</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
@@ -12,7 +33,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radiu
 .btn{border:none;padding:11px;border-radius:8px;font-size:14px;cursor:pointer;color:#fff;width:100%}.green{background:#0f7a3d}.dark{background:#111}.red{background:#c0392b}.orange{background:#e67e22}.grey{background:#777}
 .row{background:#fff;border-radius:10px;padding:12px;margin-top:8px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.row b{font-size:15px}
 .badge{font-size:11px;padding:4px 8px;border-radius:20px;color:#fff}.paye{background:#0f7a3d}.att{background:#e67e22}.annule{background:#999}
- .act{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px;width:100%}.act button{padding:7px 3px;font-size:12px;border:none;border-radius:7px;color:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px;width:100%}.act button{padding:7px 3px;font-size:12px;border:none;border-radius:7px;color:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;overflow:auto}.modal>div{background:#fff;max-width:720px;margin:20px auto;border-radius:12px;padding:16px}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #eee;padding:6px;text-align:left}th{background:#fafafa}
 .ligne{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 30px;gap:5px;margin-top:6px}
@@ -50,8 +71,54 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 
 <script>
 var KEY='chimrond_devis_clients_v1';
+var SUPABASE_TABLE='devis_clients';
+var PENDING_KEY='chimrond_devis_pending';
 var factures=[]; try{factures=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){factures=[]}
 var filtre='Tout'; var editIdx=-1;
+
+// --- FIX ANTI-DOUBLON ---
+function nextNum(prefix, list, pendingKey){
+  var max=0;
+  (list||[]).forEach(function(f){
+    var m=String(f.num||'').match(/(\d+)\s*$/);
+    if(m) max=Math.max(max, parseInt(m[1],10));
+  });
+  try{
+    var pend=JSON.parse(localStorage.getItem(pendingKey||PENDING_KEY)||'[]');
+    pend.forEach(function(p){
+      var n=(p.data&&p.data.num)||p.num||'';
+      var mm=String(n).match(/(\d+)\s*$/);
+      if(mm) max=Math.max(max, parseInt(mm[1],10));
+    });
+  }catch(e){}
+  return prefix + String(max+1).padStart(3,'0');
+}
+function numExiste(num, list, ignoreIdx){
+  num=String(num||'').trim().toLowerCase();
+  if(!num) return false;
+  return (list||[]).some(function(f,i){
+    return i!==ignoreIdx && String(f.num||'').trim().toLowerCase()===num;
+  });
+}
+function fixDoublons(prefix, list){
+  var vus={}; var max=0;
+  (list||[]).forEach(function(f){
+    var m=String(f.num||'').match(/(\d+)\s*$/);
+    if(m) max=Math.max(max, parseInt(m[1],10));
+  });
+  var change=false;
+  (list||[]).forEach(function(f){
+    var cle=String(f.num||'').trim().toLowerCase();
+    if(!cle || vus[cle]){
+      max++; f.num=prefix+String(max).padStart(3,'0'); cle=f.num.toLowerCase(); change=true;
+    }
+    vus[cle]=true;
+  });
+  if(change){ try{localStorage.setItem(KEY, JSON.stringify(list));}catch(e){} }
+  return list;
+}
+factures=fixDoublons('DEV-2026-', factures);
+
 function fmt(n){return Number(n||0).toFixed(2)+' DH'}
 function setF(f,btn){filtre=f; document.querySelectorAll('.filters button').forEach(function(b){b.classList.remove('on')}); if(btn)btn.classList.add('on'); render()}
 function calc(){
@@ -69,7 +136,7 @@ function addLigne(d){
 }
 function openNew(){
   editIdx=-1; document.getElementById('modalTitle').textContent='+ Nouveau Devis';
-  document.getElementById('fClient').value=''; document.getElementById('fNum').value='DEV-2026-'+String(factures.length+1).padStart(3,'0');
+  document.getElementById('fClient').value=''; document.getElementById('fNum').value=nextNum('DEV-2026-', factures);
   document.getElementById('fDate').value=new Date().toISOString().slice(0,10); document.getElementById('fStatut').value='En attente'; document.getElementById('fNote').value='';
   document.getElementById('lignes').innerHTML=''; addLigne({}); calc(); document.getElementById('modal').style.display='block';
 }
@@ -82,11 +149,19 @@ function saveFacture(){
   });
   if(!lignes.length){alert('Ajoute au moins un article');return}
   var tot=calc();
-  var f={client:client,num:document.getElementById('fNum').value||'',date:document.getElementById('fDate').value,statut:document.getElementById('fStatut').value,note:document.getElementById('fNote').value,lignes:lignes,ht:tot.ht,tva:tot.tva,ttc:tot.ttc};
+  var numSaisi=document.getElementById('fNum').value.trim();
+  if(!numSaisi) numSaisi=nextNum('DEV-2026-', factures);
+  if(numExiste(numSaisi, factures, editIdx)){
+    numSaisi=nextNum('DEV-2026-', factures);
+    alert('Ce numero existe deja. Nouveau numero genere : '+numSaisi);
+    document.getElementById('fNum').value=numSaisi;
+  }
+  var f={client:client,num:numSaisi,date:document.getElementById('fDate').value,statut:document.getElementById('fStatut').value,note:document.getElementById('fNote').value,lignes:lignes,ht:tot.ht,tva:tot.tva,ttc:tot.ttc};
   if(editIdx>=0) factures[editIdx]=f; else factures.unshift(f);
-  localStorage.setItem(KEY,JSON.stringify(factures)); queuePending({client:f.client,num:f.num,date:f.date,statut:f.statut,note:f.note,lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc}); syncPending(); closeModal(); var SUPABASE_TABLE='devis_clients'; var PENDING_KEY='chimrond_devis_pending';
+  localStorage.setItem(KEY,JSON.stringify(factures)); queuePending({client:f.client,num:f.num,date:f.date,statut:f.statut,note:f.note,lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc}); syncPending(); closeModal();
+}
 
-// --- OFFLINE + AUTO-SYNC (meme logique que Cheques) ---
+// --- OFFLINE + AUTO-SYNC ---
 function sbConf(){ try{ return {url:localStorage.getItem('sb_url')||'', key:localStorage.getItem('sb_key')||''} }catch(e){ return {url:'',key:''} } }
 function getPending(){ try{ return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]') }catch(e){ return [] } }
 function setPending(p){ try{ localStorage.setItem(PENDING_KEY, JSON.stringify(p)) }catch(e){} }
@@ -112,8 +187,6 @@ function queuePending(data){ var p=getPending(); p.push({data:data, at:new Date(
 window.addEventListener('online', function(){ syncPending(); });
 document.addEventListener('DOMContentLoaded', function(){ refreshSyncBar(); });
 
-render(); alert('Devis enregistre : '+fmt(tot.ttc));
-}
 function render(){ refreshSyncBar();
   var q=(document.getElementById('search').value||'').toLowerCase();
   var list=factures.filter(function(f){ return (filtre==='Tout'||f.statut===filtre) && (f.client.toLowerCase().includes(q)||(f.num||'').toLowerCase().includes(q)) });
@@ -129,7 +202,20 @@ function render(){ refreshSyncBar();
 }
 function editF(i){ var f=factures[i]; editIdx=i; document.getElementById('modalTitle').textContent='Modifier Devis'; document.getElementById('fClient').value=f.client; document.getElementById('fNum').value=f.num; document.getElementById('fDate').value=f.date; document.getElementById('fStatut').value=f.statut; document.getElementById('fNote').value=f.note||''; document.getElementById('lignes').innerHTML=''; f.lignes.forEach(addLigne); calc(); document.getElementById('modal').style.display='block'; }
 function changer(i){ var s=prompt('Nouveau statut ? (En attente / Accepte / Refuse)',factures[i].statut); if(!s)return; factures[i].statut=s; localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
-function toFacture(i){ var f=factures[i]; var fac=[]; try{fac=JSON.parse(localStorage.getItem('chimrond_factures_clients_v1')||'[]')}catch(e){fac=[]} var nf={client:f.client,num:'FAC-2026-'+String(fac.length+1).padStart(3,'0'),date:new Date().toISOString().slice(0,10),statut:'En attente',note:'Depuis devis '+(f.num||'')+' - '+(f.note||''),lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc}; fac.unshift(nf); localStorage.setItem('chimrond_factures_clients_v1',JSON.stringify(fac)); factures[i].statut='Accepte'; localStorage.setItem(KEY,JSON.stringify(factures)); render(); alert('Converti en Facture : '+nf.num); }
+function toFacture(i){
+  var f=factures[i];
+  var fac=[]; try{fac=JSON.parse(localStorage.getItem('chimrond_factures_clients_v1')||'[]')}catch(e){fac=[]}
+  // FIX : avant c'etait fac.length+1 => doublon FAC-2026-006. Maintenant on cherche le MAX.
+  var nf={client:f.client,num:nextNum('FAC-2026-', fac, 'chimrond_factures_pending'),date:new Date().toISOString().slice(0,10),statut:'En attente',note:'Depuis devis '+(f.num||'')+' - '+(f.note||''),lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc};
+  fac.unshift(nf); localStorage.setItem('chimrond_factures_clients_v1',JSON.stringify(fac));
+  // On met aussi en pending pour Supabase, sinon la facture convertie reste en local seulement
+  try{
+    var pend=JSON.parse(localStorage.getItem('chimrond_factures_pending')||'[]');
+    pend.push({data:{client:nf.client,num:nf.num,date:nf.date,statut:nf.statut,note:nf.note,lignes:nf.lignes,ht:nf.ht,tva:nf.tva,ttc:nf.ttc}, at:new Date().toISOString()});
+    localStorage.setItem('chimrond_factures_pending', JSON.stringify(pend));
+  }catch(e){}
+  factures[i].statut='Accepte'; localStorage.setItem(KEY,JSON.stringify(factures)); render(); alert('Converti en Facture : '+nf.num);
+}
 function delF(i){ if(!confirm('Supprimer ce devis ?'))return; factures.splice(i,1); localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
 render();
-</script></body></html>
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

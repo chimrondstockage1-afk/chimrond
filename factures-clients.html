@@ -50,8 +50,59 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 
 <script>
 var KEY='chimrond_factures_clients_v1';
+var SUPABASE_TABLE='factures_clients';
+var PENDING_KEY='chimrond_factures_pending';
 var factures=[]; try{factures=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){factures=[]}
 var filtre='Tout'; var editIdx=-1;
+
+// --- FIX ANTI-DOUBLON : Numerotation ---
+// Ancien probleme : 'FAC-2026-' + (length+1) => si tu supprimes une facture,
+// le numero se repete (ex: 2 x FAC-2026-006).
+// Nouveau : on cherche le PLUS GRAND numero existant, +1. Jamais de doublon.
+function nextNum(prefix, list){
+  var max=0;
+  (list||[]).forEach(function(f){
+    var m=String(f.num||'').match(/(\d+)\s*$/);
+    if(m) max=Math.max(max, parseInt(m[1],10));
+  });
+  // On tient compte aussi du pending (non envoye vers Supabase)
+  try{
+    var pend=JSON.parse(localStorage.getItem(PENDING_KEY)||'[]');
+    pend.forEach(function(p){
+      var n=(p.data&&p.data.num)||p.num||'';
+      var mm=String(n).match(/(\d+)\s*$/);
+      if(mm) max=Math.max(max, parseInt(mm[1],10));
+    });
+  }catch(e){}
+  return prefix + String(max+1).padStart(3,'0');
+}
+function numExiste(num, list, ignoreIdx){
+  num=String(num||'').trim().toLowerCase();
+  if(!num) return false;
+  return (list||[]).some(function(f,i){
+    return i!==ignoreIdx && String(f.num||'').trim().toLowerCase()===num;
+  });
+}
+function fixDoublons(prefix, list){
+  var vus={}; var max=0;
+  (list||[]).forEach(function(f){
+    var m=String(f.num||'').match(/(\d+)\s*$/);
+    if(m) max=Math.max(max, parseInt(m[1],10));
+  });
+  var change=false;
+  (list||[]).forEach(function(f){
+    var cle=String(f.num||'').trim().toLowerCase();
+    if(!cle || vus[cle]){
+      max++; f.num=prefix+String(max).padStart(3,'0'); cle=f.num.toLowerCase(); change=true;
+    }
+    vus[cle]=true;
+  });
+  if(change){ try{localStorage.setItem(KEY, JSON.stringify(list));}catch(e){} }
+  return list;
+}
+// Reparation automatique des anciens doublons (ex: 2 x FAC-2026-006 -> 2eme devient 007)
+factures=fixDoublons('FAC-2026-', factures);
+
 function fmt(n){return Number(n||0).toFixed(2)+' DH'}
 function setF(f,btn){filtre=f; document.querySelectorAll('.filters button').forEach(function(b){b.classList.remove('on')}); if(btn)btn.classList.add('on'); render()}
 function calc(){
@@ -69,7 +120,7 @@ function addLigne(d){
 }
 function openNew(){
   editIdx=-1; document.getElementById('modalTitle').textContent='Nouvelle Facture';
-  document.getElementById('fClient').value=''; document.getElementById('fNum').value='FAC-2026-'+String(factures.length+1).padStart(3,'0');
+  document.getElementById('fClient').value=''; document.getElementById('fNum').value=nextNum('FAC-2026-', factures);
   document.getElementById('fDate').value=new Date().toISOString().slice(0,10); document.getElementById('fStatut').value='En attente'; document.getElementById('fNote').value='';
   document.getElementById('lignes').innerHTML=''; addLigne({}); calc(); document.getElementById('modal').style.display='block';
 }
@@ -82,9 +133,18 @@ function saveFacture(){
   });
   if(!lignes.length){alert('Ajoute au moins un article');return}
   var tot=calc();
-  var f={client:client,num:document.getElementById('fNum').value||'',date:document.getElementById('fDate').value,statut:document.getElementById('fStatut').value,note:document.getElementById('fNote').value,lignes:lignes,ht:tot.ht,tva:tot.tva,ttc:tot.ttc};
+  var numSaisi=document.getElementById('fNum').value.trim();
+  if(!numSaisi) numSaisi=nextNum('FAC-2026-', factures);
+  // FIX : si l'utilisateur tape un numero deja utilise -> on genere un nouveau, on ne bloque pas
+  if(numExiste(numSaisi, factures, editIdx)){
+    numSaisi=nextNum('FAC-2026-', factures);
+    alert('Ce numero existe deja. Nouveau numero genere : '+numSaisi);
+    document.getElementById('fNum').value=numSaisi;
+  }
+  var f={client:client,num:numSaisi,date:document.getElementById('fDate').value,statut:document.getElementById('fStatut').value,note:document.getElementById('fNote').value,lignes:lignes,ht:tot.ht,tva:tot.tva,ttc:tot.ttc};
   if(editIdx>=0) factures[editIdx]=f; else factures.unshift(f);
-  localStorage.setItem(KEY,JSON.stringify(factures)); queuePending({client:f.client,num:f.num,date:f.date,statut:f.statut,note:f.note,lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc}); syncPending(); closeModal(); var SUPABASE_TABLE='factures_clients'; var PENDING_KEY='chimrond_factures_pending';
+  localStorage.setItem(KEY,JSON.stringify(factures)); queuePending({client:f.client,num:f.num,date:f.date,statut:f.statut,note:f.note,lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc}); syncPending(); closeModal();
+}
 
 // --- OFFLINE + AUTO-SYNC (meme logique que Cheques) ---
 function sbConf(){ try{ return {url:localStorage.getItem('sb_url')||'', key:localStorage.getItem('sb_key')||''} }catch(e){ return {url:'',key:''} } }
@@ -112,8 +172,6 @@ function queuePending(data){ var p=getPending(); p.push({data:data, at:new Date(
 window.addEventListener('online', function(){ syncPending(); });
 document.addEventListener('DOMContentLoaded', function(){ refreshSyncBar(); });
 
-render(); alert('Facture enregistree : '+fmt(tot.ttc));
-}
 function render(){ refreshSyncBar();
   var q=(document.getElementById('search').value||'').toLowerCase();
   var list=factures.filter(function(f){ return (filtre==='Tout'||f.statut===filtre) && (f.client.toLowerCase().includes(q)||(f.num||'').toLowerCase().includes(q)) });

@@ -2,7 +2,8 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Cheques Fournisseurs</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b2a4a">
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+<!-- SW OFF -->
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}); if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}</script>
 <!-- SANS CDN - fetch REST direct, comme v1003 -->
 <style>
 body{font-family:Arial;margin:0;background:#f4f6f8}header{background:#0b2a4a;color:#fff;padding:14px;text-align:center}
@@ -47,7 +48,7 @@ if(s.isAdmin)return;var pr=(s.perms&&s.perms.cheques_fournisseurs)||{};if(!pr.vo
 </script>
 <style>html{visibility:hidden}html.ok{visibility:visible}</style>
 </head>
-<body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs - v1006.5 FIX V5 - WhatsApp auto + Imprimer - SANS date_depot - SANS CDN</p></header>
+<body><header><h1>CHIMROND</h1><p>Cheques Fournisseurs - v1006.9 FIX V5 - WhatsApp auto + Imprimer - SANS date_depot - SANS CDN</p></header>
 <nav><a href="index.html">Accueil</a><a href="clients.html" id="navClients">Clients</a><a href="fournisseurs.html" id="navFournisseurs">Fournisseurs</a><a href="produits.html" id="navProduits">Produits</a><a href="cheques-clients.html" id="navChequesClients">Cheques Clients</a><a href="cheques-fournisseurs.html" class="active" id="navChequesFournisseurs">Cheques Fournisseurs</a><a href="factures-clients.html" id="navFactures">Factures Clients</a><a href="utilisateurs.html" id="linkUsers">Utilisateurs</a><a href="#" onclick="logout();return false">Deconnexion</a></nav>
 <div class="c">
 <div class="card" id="connBox"><h3>Connexion</h3><input id="url" type="text" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon Key"><button onclick="saveConn()">Enregistrer</button><p id="msgConn" class="small"></p></div>
@@ -338,13 +339,7 @@ async function delFromForm(){if(editId) delCh(editId);}
 function _escHtml(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function printCh(id){
   var c=cheques.find(function(x){return String(x.id)===String(id)}); if(!c) return;
-  var htmlDoc='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque - '+_escHtml(nom(c))+'</title><style>@page{size:A4;margin:12mm}body{font-family:Arial;padding:0;margin:0}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;width:100%;max-width:100%;box-sizing:border-box}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}.box img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}@media print{button{display:none!important}.box{border:2px solid #000}}</style><script>
-// GARDE AVANT AFFICHAGE - bloque la page si pas de permission
-(function(){try{var s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');if(!s){location.replace('login.html');return;}
-if(s.isAdmin)return;var pr=(s.perms&&s.perms.cheques_fournisseurs)||{};if(!pr.voir){alert('Tu n as pas la permission de voir les Cheques Fournisseurs');location.replace('index.html');}}catch(e){location.replace('login.html');}})();
-</script>
-<style>html{visibility:hidden}html.ok{visibility:visible}</style>
-</head><body>'
+  var htmlDoc='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cheque - '+_escHtml(nom(c))+'</title><style>@page{size:A4;margin:12mm}body{font-family:Arial;padding:0;margin:0}h2{margin:0 0 4px}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px;width:100%;max-width:100%;box-sizing:border-box}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.small{color:#666;font-size:13px}.box img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}@media print{button{display:none!important}.box{border:2px solid #000}}</style></head><body>'
     +'<div class="box"><h2>CHIMROND</h2><p class="small">Cheque Fournisseur</p>'
     +'<div class="row"><span>Fournisseur</span><b>'+_escHtml(nom(c))+'</b></div>'
     +'<div class="row"><span>WhatsApp</span><b>'+_escHtml(telOf(c)||'-')+'</b></div>'

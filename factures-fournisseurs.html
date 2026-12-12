@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Factures Fournisseurs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
+header{background:#111;color:#fff;text-align:center;padding:14px 10px}header b{font-size:26px;letter-spacing:2px}header div{font-size:12px;opacity:.8;margin-top:3px}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px}nav a{text-decoration:none;background:#fff;color:#222;padding:9px 12px;border-radius:8px;font-size:14px;border:1px solid #ddd}nav a.active{background:#f39c12;color:#fff;border-color:#f39c12}
+.wrap{max-width:1100px;margin:auto;padding:0 12px 30px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.card{background:#fff;border-radius:10px;padding:8px 6px;text-align:center}.card b{font-size:15px;display:block}.card span{font-size:11px;color:#666}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.filters button{border:1px solid #ddd;background:#fff;padding:8px 12px;border-radius:20px;cursor:pointer}.filters button.on{background:#111;color:#fff}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-top:4px}
+.btn{border:none;padding:11px;border-radius:8px;font-size:14px;cursor:pointer;color:#fff;width:100%}.green{background:#0f7a3d}.dark{background:#111}.red{background:#c0392b}.orange{background:#e67e22}.grey{background:#777}
+#liste{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.row{background:#fff;border-radius:10px;padding:7px 8px;margin-top:0;display:flex;gap:8px;justify-content:space-between;align-items:center}.row b{font-size:13px}.row .info{flex:1;min-width:0}.row .info span{font-size:11px;color:#666;line-height:1.4;display:block}.row .side{width:92px;flex-shrink:0;text-align:right}.row .side b{font-size:15px}.row .side .badge{margin-top:4px;display:inline-block}
+.badge{font-size:10px;padding:3px 7px;border-radius:20px;color:#fff}.paye{background:#0f7a3d}.att{background:#e67e22}.annule{background:#999}
+.act{display:flex;flex-direction:column;gap:3px;width:92px;flex-shrink:0;margin-top:0}.act button{padding:5px 3px;font-size:11px;border:none;border-radius:6px;color:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;overflow:auto}.modal>div{background:#fff;max-width:720px;margin:20px auto;border-radius:12px;padding:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #eee;padding:6px;text-align:left}th{background:#fafafa}
+.ligne{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 30px;gap:5px;margin-top:6px}
+.tot{text-align:right;font-size:14px;line-height:1.8;margin-top:10px}.tot b{font-size:17px}
+@media(max-width:700px){.cards{grid-template-columns:1fr 1fr}#liste{grid-template-columns:1fr}.row{flex-wrap:wrap}.act{flex-direction:row;width:100%;flex-wrap:wrap}.act button{flex:1;font-size:11px}.ligne{grid-template-columns:1fr 1fr}.ligne input{font-size:13px}}
+</style></head>
+<body>
+<header><b>CHIMROND</b><div>Factures Fournisseurs - v1 - Achats</div></header>
+<nav><a href="index.html">Accueil</a><a href="clients.html" id="navClients">Clients</a><a href="fournisseurs.html" id="navFournisseurs">Fournisseurs</a><a href="cheques-clients.html" id="navChequesClients">Cheques Clients</a><a href="cheques-fournisseurs.html" id="navChequesFournisseurs">Cheques Fournisseurs</a><a href="factures-clients.html" id="navFacturesClients">Factures Clients</a><a href="factures-fournisseurs.html" class="active" id="navFactures">Factures Fournisseurs</a><a href="utilisateurs.html" id="linkUsers">Utilisateurs</a><a href="#" onclick="logout();return false">Deconnexion</a></nav>
+<div class="wrap">
+<div id="syncBar" style="display:none;background:#fff3cd;border:1px solid #f0c36d;border-radius:10px;padding:10px;margin:10px 0;text-align:center;font-size:13px">⏳ <span id="syncCount">0</span> modification(s) non envoyee(s) - <button onclick="syncPending()" style="background:#0f7a3d;color:#fff;border:none;padding:7px 14px;border-radius:7px;cursor:pointer">Envoyer vers Supabase</button> <span id="syncMsg"></span></div>
+<div id="connBox" style="background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0"><b>Connexion Supabase</b><br><span style="font-size:12px;color:#666">Meme connexion que Cheques</span><input id="sbUrl" type="text" placeholder="Supabase URL" style="margin-top:8px"><input id="sbKey" type="password" placeholder="Anon Key" style="margin-top:6px"><button class="btn dark" style="margin-top:8px" onclick="saveConn()">Enregistrer Connexion</button><button class="btn orange" style="margin-top:8px" onclick="testConn()">Tester Connexion</button><div id="diag" style="font-size:12px;background:#f9f9f9;border:1px solid #eee;border-radius:8px;padding:8px;margin-top:8px;white-space:pre-wrap"></div><p id="connMsg" style="font-size:12px"></p></div>
+<div id="connInfo" style="font-size:11px;color:#666;text-align:center"></div>
+<div class="cards">
+<div class="card"><b id="tTotal">0.00 DH</b><span>Total Factures</span></div>
+<div class="card"><b id="tPaye">0.00 DH</b><span>Paye</span></div>
+<div class="card"><b id="tAtt">0.00 DH</b><span>En attente</span></div>
+<div class="card"><b id="tNb">0</b><span>Nombre Factures</span></div>
+</div>
+<button class="btn green" id="btnNew" onclick="openNew()">+ Nouvelle Facture</button>
+<div class="filters"><button class="on" onclick="setF('Tout',this)">Tout</button><button onclick="setF('En attente',this)">En attente</button><button onclick="setF('Paye',this)">Paye</button><button onclick="setF('Annule',this)">Annule</button><input id="search" placeholder="Recherche fournisseur / N facture..." oninput="render()" style="flex:1;min-width:180px"></div>
+<div id="liste"></div>
+<p style="font-size:12px;color:#666;text-align:center;margin-top:14px">V1 : Factures sauvegardees en local. Etape suivante : lier au Stock + generer Bon de livraison.</p>
+</div>
+
+<div class="modal" id="modal"><div>
+<h3 style="margin:0" id="modalTitle">Nouvelle Facture</h3>
+<label>Fournisseur * <input id="fFournisseur" placeholder="Ex: Sellam Elhajjami"></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>N Facture <input id="fNum" placeholder="FAC-2026-001"></label><label>Date <input id="fDate" type="date"></label></div>
+<label>Statut <select id="fStatut"><option>En attente</option><option>Paye</option><option>Annule</option></select></label>
+<h4 style="margin:14px 0 4px">Articles / Produits</h4>
+<div id="lignes"></div>
+<button class="btn grey" style="margin-top:8px" onclick="addLigne()">+ Ajouter ligne</button>
+<div class="tot">Total HT : <b id="vHT">0.00 DH</b><br>TVA (20%) : <b id="vTVA">0.00 DH</b><br>Total TTC : <b id="vTTC">0.00 DH</b></div>
+<label>Note <textarea id="fNote" rows="2" placeholder="Ex: Livraison Sabaa Ayoun..."></textarea></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn green" onclick="saveFacture()">Enregistrer</button><button class="btn red" onclick="closeModal()">Fermer</button></div>
+</div></div>
+
+<script>
+var KEY='chimrond_factures_fournisseurs_v1';
+var factures=[]; try{factures=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){factures=[]}
+var filtre='Tout'; var editIdx=-1;
+function fmt(n){return Number(n||0).toFixed(2)+' DH'}
+function setF(f,btn){filtre=f; document.querySelectorAll('.filters button').forEach(function(b){b.classList.remove('on')}); if(btn)btn.classList.add('on'); render()}
+function calc(){
+  var ht=0; document.querySelectorAll('.ligne').forEach(function(r){
+    var q=parseFloat(r.querySelector('.q').value||0), p=parseFloat(r.querySelector('.p').value||0);
+    var t=q*p; r.querySelector('.t').value=t.toFixed(2); ht+=t;
+  });
+  var tva=ht*0.20; document.getElementById('vHT').textContent=fmt(ht); document.getElementById('vTVA').textContent=fmt(tva); document.getElementById('vTTC').textContent=fmt(ht+tva);
+  return {ht:ht,tva:tva,ttc:ht+tva};
+}
+function addLigne(d){
+  d=d||{}; var div=document.createElement('div'); div.className='ligne';
+  div.innerHTML='<input class="nom" placeholder="Produit" value="'+(d.nom||'')+'"><input class="q" type="number" min="0" step="0.01" placeholder="Qte" value="'+(d.qte||1)+'" oninput="calc()"><input class="p" type="number" min="0" step="0.01" placeholder="Prix HT" value="'+(d.prix||0)+'" oninput="calc()"><input class="t" readonly placeholder="Total"><button style="border:none;background:#c0392b;color:#fff;border-radius:6px;cursor:pointer" onclick="this.parentElement.remove();calc()">x</button>';
+  document.getElementById('lignes').appendChild(div); calc();
+}
+function openNew(){
+  editIdx=-1; document.getElementById('modalTitle').textContent='Nouvelle Facture';
+  document.getElementById('fFournisseur').value=''; document.getElementById('fNum').value='FAC-2026-'+String(factures.length+1).padStart(3,'0');
+  document.getElementById('fDate').value=new Date().toISOString().slice(0,10); document.getElementById('fStatut').value='En attente'; document.getElementById('fNote').value='';
+  document.getElementById('lignes').innerHTML=''; addLigne({}); calc(); document.getElementById('modal').style.display='block';
+}
+function closeModal(){document.getElementById('modal').style.display='none'}
+function saveFacture(){ if(!can('factures_fournisseurs','editer')){alert('Tu n as pas la permission Ajouter / Modifier');return;}
+  var fournisseur=document.getElementById('fFournisseur').value.trim(); if(!fournisseur){alert('Fournisseur obligatoire');return}
+  var lignes=[]; document.querySelectorAll('.ligne').forEach(function(r){
+    var nom=r.querySelector('.nom').value.trim(); if(!nom)return;
+    lignes.push({nom:nom,qte:parseFloat(r.querySelector('.q').value||0),prix:parseFloat(r.querySelector('.p').value||0)});
+  });
+  if(!lignes.length){alert('Ajoute au moins un article');return}
+  var tot=calc();
+  var f={fournisseur:fournisseur,num:document.getElementById('fNum').value||'',date:document.getElementById('fDate').value,statut:document.getElementById('fStatut').value,note:document.getElementById('fNote').value,lignes:lignes,ht:tot.ht,tva:tot.tva,ttc:tot.ttc};
+  if(editIdx>=0) factures[editIdx]=f; else factures.unshift(f);
+  localStorage.setItem(KEY,JSON.stringify(factures)); queuePending({fournisseur:f.fournisseur,num:f.num,date:f.date,statut:f.statut,note:f.note,lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc}); syncPending(); closeModal(); render(); alert('Facture enregistree : '+fmt(tot.ttc));
+}
+function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}} function can(mod,act){var s=sess();if(!s)return false;if(s.isAdmin)return true;var pr=(s.perms&&s.perms[mod])||{};return !!pr[act];} function logout(){sessionStorage.removeItem('chimrond_session');location.href='login.html';} (function(){var s=sess();if(!s){location.href='login.html';return;} if(!can('factures_fournisseurs','voir')){alert('Tu n as pas la permission de voir les Factures');location.href='index.html';return;} if(!s.isAdmin){var lu=document.getElementById('linkUsers');if(lu)lu.style.display='none';}var map={navClients:'clients',navFournisseurs:'fournisseurs',navChequesClients:'cheques_clients',navChequesFournisseurs:'cheques_fournisseurs',navFacturesClients:'factures',navFactures:'factures_fournisseurs'};Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el&&!can(map[id],'voir'))el.style.display='none';});})();
+function render(){ if(!can('factures_fournisseurs','voir'))return; refreshSyncBar();
+  var q=(document.getElementById('search').value||'').toLowerCase();
+  var list=factures.filter(function(f){ return (filtre==='Tout'||f.statut===filtre) && (f.fournisseur.toLowerCase().includes(q)||(f.num||'').toLowerCase().includes(q)) });
+  var tot=0,paye=0,att=0; factures.forEach(function(f){tot+=Number(f.ttc||0); if(f.statut==='Paye')paye+=Number(f.ttc||0); if(f.statut==='En attente')att+=Number(f.ttc||0)});
+  document.getElementById('tTotal').textContent=fmt(tot); document.getElementById('tPaye').textContent=fmt(paye); document.getElementById('tAtt').textContent=fmt(att); document.getElementById('tNb').textContent=factures.length;
+  var el=document.getElementById('liste');
+  if(!list.length){el.innerHTML='<p style="text-align:center;color:#777">Aucune facture</p>';return}
+  el.innerHTML=list.map(function(f){
+    var idx=factures.indexOf(f); var cls=f.statut==='Paye'?'paye':(f.statut==='Annule'?'annule':'att');
+    var det=f.lignes.map(function(l){return l.nom+' x '+l.qte+' = '+fmt(l.qte*l.prix)}).join('<br>');
+    var supBtn=can('factures_fournisseurs','supprimer')?'<button style="background:#c0392b" onclick="delF('+idx+')">Supprimer</button>':'';
+    var editBtn=can('factures_fournisseurs','editer')?'<button style="background:#e67e22" onclick="editF('+idx+')">Modifier</button><button style="background:#0f7a3d" onclick="changer('+idx+')">Changer statut</button>':'';
+    return '<div class="row"><div class="info"><b>'+f.fournisseur+'</b> - '+f.num+'<span>Date: '+(f.date||'-')+' | '+det+'</span></div><div class="side"><b>'+fmt(f.ttc)+'</b><br><span class="badge '+cls+'">'+f.statut+'</span></div><div class="act">'+editBtn+'<button style="background:#3498db" onclick="window.print()">Imprimer</button>'+supBtn+'</div></div>';
+  }).join('');
+}
+function editF(i){ if(!can('factures_fournisseurs','editer')){alert('Tu n as pas la permission Ajouter / Modifier');return;} var f=factures[i]; editIdx=i; document.getElementById('modalTitle').textContent='Modifier Facture'; document.getElementById('fFournisseur').value=f.fournisseur; document.getElementById('fNum').value=f.num; document.getElementById('fDate').value=f.date; document.getElementById('fStatut').value=f.statut; document.getElementById('fNote').value=f.note||''; document.getElementById('lignes').innerHTML=''; f.lignes.forEach(addLigne); calc(); document.getElementById('modal').style.display='block'; }
+function changer(i){ if(!can('factures_fournisseurs','editer')){alert('Tu n as pas la permission Ajouter / Modifier');return;} var s=prompt('Nouveau statut ? (En attente / Paye / Annule)',factures[i].statut); if(!s)return; factures[i].statut=s; localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
+function delF(i){ if(!can('factures_fournisseurs','supprimer')){alert('Tu n as pas la permission Supprimer');return;} if(!confirm('Supprimer cette facture ?'))return; factures.splice(i,1); localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
+
+var SUPABASE_TABLE='factures_fournisseurs';
+var PENDING_KEY='chimrond_factures_pending';
+function getPending(){ try{ return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]'); }catch(e){ return []; } }
+function setPending(p){ try{ localStorage.setItem(PENDING_KEY, JSON.stringify(p)); }catch(e){} }
+function sbConf(){ return {url:localStorage.getItem('sb_url')||'', key:localStorage.getItem('sb_key')||''}; }
+function refreshSyncBar(){
+  var p=getPending();
+  var b=document.getElementById('syncBar');
+  if(b) b.style.display=p.length?'block':'none';
+  var sc=document.getElementById('syncCount'); if(sc) sc.textContent=p.length;
+  var c=sbConf();
+  var ci=document.getElementById('connInfo'); if(ci) ci.textContent=c.url?'Connecte Supabase OK - Auto-Sync actif':'Non connecte Supabase - entre URL + Key ci-dessus';
+  var box=document.getElementById('connBox'); if(box) box.style.display=c.url?'none':'block';
+  var u=document.getElementById('sbUrl'); if(u && c.url) u.value=c.url;
+  var k=document.getElementById('sbKey'); if(k && c.key) k.value=c.key;
+}
+function saveConn(){
+  var u=document.getElementById('sbUrl').value.trim();
+  var k=document.getElementById('sbKey').value.trim();
+  if(!u || !k){ document.getElementById('connMsg').textContent='Dir URL w Key'; return; }
+  localStorage.setItem('sb_url', u);
+  localStorage.setItem('sb_key', k);
+  document.getElementById('connMsg').textContent='Connexion enregistree';
+  document.getElementById('diag').textContent='Enregistre. Clique sur Tester.';
+  refreshSyncBar();
+}
+async function testConn(){
+  var d=document.getElementById('diag');
+  d.textContent='Je teste...';
+  var u=document.getElementById('sbUrl').value.trim();
+  var k=document.getElementById('sbKey').value.trim();
+  if(!u || !k){ d.textContent='VIDE - Entre URL + Key'; return; }
+  localStorage.setItem('sb_url', u);
+  localStorage.setItem('sb_key', k);
+  try{
+    var url=u;
+    if(url.charAt(url.length-1)==='/'){ url=url.slice(0,-1); }
+    var r=await fetch(url + '/rest/v1/factures_fournisseurs?select=id&limit=1', {headers:{'apikey':k,'Authorization':'Bearer '+k}});
+    var t='';
+    try{ t=await r.text(); }catch(e){}
+    d.textContent='Status: '+r.status+'\n'+t.slice(0,300);
+    if(r.status===200){ d.textContent+='\nCONNEXION OK'; }
+    if(r.status===404){ d.textContent+='\nTable N EXISTE PAS - fais le SQL'; }
+    if(r.status===401 || r.status===403){ d.textContent+='\nKey fausse OU Policy RLS - refais SQL Policy allow all'; }
+  }catch(e){
+    d.textContent='Erreur reseau: '+e.message;
+  }
+  refreshSyncBar();
+}
+async function syncPending(){
+  var p=getPending();
+  if(!p.length){ refreshSyncBar(); return; }
+  var c=sbConf();
+  if(!c.url){ document.getElementById('syncMsg').textContent='Non connecte'; return; }
+  document.getElementById('syncMsg').textContent='Envoi...';
+  var rest=[];
+  var lastErr='';
+  for(var i=0;i<p.length;i++){
+    try{
+      var url=c.url;
+      if(url.charAt(url.length-1)==='/'){ url=url.slice(0,-1); }
+      var r=await fetch(url + '/rest/v1/factures_fournisseurs', {method:'POST', headers:{'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json','Prefer':'return=representation'}, body:JSON.stringify(p[i].data)});
+      if(!r.ok){ var tx=''; try{ tx=await r.text(); }catch(e){} lastErr='Supabase '+r.status+' '+tx.slice(0,200); throw new Error(lastErr); }
+    }catch(e){ lastErr=e.message; rest.push(p[i]); }
+  }
+  setPending(rest);
+  refreshSyncBar();
+  document.getElementById('syncMsg').textContent=rest.length?('Reste '+rest.length+' - '+lastErr):'Tout envoye vers Supabase';
+}
+function queuePending(data){ var p=getPending(); p.push({data:data}); setPending(p); refreshSyncBar(); }
+window.addEventListener('online', function(){ syncPending(); });
+setInterval(function(){ if(navigator.onLine && getPending().length){ syncPending(); } }, 30000);
+document.addEventListener('DOMContentLoaded', function(){ setTimeout(function(){ syncPending(); }, 1000); });
+
+if(!can('factures_fournisseurs','editer')){var bn=document.getElementById('btnNew');if(bn)bn.style.display='none';}
+render();
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

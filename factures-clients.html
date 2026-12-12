@@ -56,7 +56,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn green" onclick="saveFacture()">Enregistrer</button><button class="btn red" onclick="closeModal()">Fermer</button></div>
 </div></div>
 
-<script>
+<script>window.onerror=function(m){ var d=document.getElementById("diag"); if(d) d.textContent="ERREUR JS: "+m; };
+
 var KEY='chimrond_factures_clients_v1';
 var factures=[]; try{factures=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){factures=[]}
 var filtre='Tout'; var editIdx=-1;
@@ -123,9 +124,16 @@ document.addEventListener('DOMContentLoaded', function(){ refreshSyncBar(); });
 
 
 async function testConn(){
-  var c=sbConf(); var d=document.getElementById('diag');
+  var d=document.getElementById('diag');
+  d.textContent='Je teste... attends 3 secondes';
+  d.style.background='#fff3cd';
+  var u=(document.getElementById('sbUrl').value||'').trim();
+  var k=(document.getElementById('sbKey').value||'').trim();
+  var c={url:u, key:k};
   d.textContent='Test...\nURL: '+(c.url?c.url.slice(0,30)+'... (longueur '+c.url.length+')':'VIDE')+'\nKey: '+(c.key?('presente, longueur '+c.key.length):'VIDE');
-  if(!c.url||!c.key){ d.textContent+='\n=> Entre URL + Key d abord'; return; }
+  if(!c.url||!c.key){ d.textContent='VIDE - Entre URL + Key d abord'; return; }
+  localStorage.setItem('sb_url',c.url); localStorage.setItem('sb_key',c.key);
+  d.textContent='Test...\nURL: '+c.url.slice(0,30)+'...\nKey longueur: '+c.key.length;
   try{
     var r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/factures_clients?select=id&limit=1', {headers:{'apikey':c.key,'Authorization':'Bearer '+c.key}});
     var t=''; try{t=await r.text()}catch(e){}

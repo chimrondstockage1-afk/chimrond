@@ -22,15 +22,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 <body>
 <header><b>CHIMROND</b><div>Factures Clients - v1 - Ventes</div></header>
 <nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="fournisseurs.html">Fournisseurs</a><a href="cheques-clients.html">Cheques Clients</a><a href="cheques-fournisseurs.html">Cheques Fournisseurs</a><a href="factures-clients.html" class="active">Factures Clients</a></nav>
-<div class="wrap"><div id="syncBar" style="display:none;background:#fff3cd;border:1px solid #f0c36d;border-radius:10px;padding:10px;margin:10px 0;text-align:center;font-size:13px">⏳ <span id="syncCount">0</span> modification(s) non envoyee(s) - <button onclick="syncPending()" style="background:#0f7a3d;color:#fff;border:none;padding:7px 14px;border-radius:7px;cursor:pointer">Envoyer vers Supabase</button> <span id="syncMsg"></span></div><div id="connInfo" style="font-size:11px;color:#666;text-align:center"></div>
-<div id="connBox" style="background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0">
-<b>Connexion Supabase</b><br><span style="font-size:12px;color:#666">Meme connexion que Cheques - une fois ici, elle marche pour Factures + Devis + Bons</span>
-<input id="sbUrl" type="text" placeholder="Supabase URL - Ex: https://xxxx.supabase.co" style="margin-top:8px">
-<input id="sbKey" type="password" placeholder="Anon Key (cle anonyme)" style="margin-top:6px">
-<button class="btn dark" style="margin-top:8px" onclick="saveConnFact()">Enregistrer Connexion</button>
-<button class="btn orange" style="margin-top:8px" onclick="testConn()">Tester Connexion</button>
-<div id="diag" style="font-size:12px;background:#f9f9f9;border:1px solid #eee;border-radius:8px;padding:8px;margin-top:8px;white-space:pre-wrap"></div>
-<p id="connMsg" style="font-size:12px;margin:6px 0 0"></p></div>
+<div class="wrap">
+<div id="syncBar" style="display:none;background:#fff3cd;border:1px solid #f0c36d;border-radius:10px;padding:10px;margin:10px 0;text-align:center;font-size:13px">⏳ <span id="syncCount">0</span> modification(s) non envoyee(s) - <button onclick="syncPending()" style="background:#0f7a3d;color:#fff;border:none;padding:7px 14px;border-radius:7px;cursor:pointer">Envoyer vers Supabase</button> <span id="syncMsg"></span></div>
+<div id="connBox" style="background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0"><b>Connexion Supabase</b><br><span style="font-size:12px;color:#666">Meme connexion que Cheques</span><input id="sbUrl" type="text" placeholder="Supabase URL" style="margin-top:8px"><input id="sbKey" type="password" placeholder="Anon Key" style="margin-top:6px"><button class="btn dark" style="margin-top:8px" onclick="saveConn()">Enregistrer Connexion</button><button class="btn orange" style="margin-top:8px" onclick="testConn()">Tester Connexion</button><div id="diag" style="font-size:12px;background:#f9f9f9;border:1px solid #eee;border-radius:8px;padding:8px;margin-top:8px;white-space:pre-wrap"></div><p id="connMsg" style="font-size:12px"></p></div>
+<div id="connInfo" style="font-size:11px;color:#666;text-align:center"></div>
 <div class="cards">
 <div class="card"><b id="tTotal">0.00 DH</b><span>Total Factures</span></div>
 <div class="card"><b id="tPaye">0.00 DH</b><span>Paye</span></div>
@@ -56,8 +51,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn green" onclick="saveFacture()">Enregistrer</button><button class="btn red" onclick="closeModal()">Fermer</button></div>
 </div></div>
 
-<script>window.onerror=function(m){ var d=document.getElementById("diag"); if(d) d.textContent="ERREUR JS: "+m; };
-
+<script>
 var KEY='chimrond_factures_clients_v1';
 var factures=[]; try{factures=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){factures=[]}
 var filtre='Tout'; var editIdx=-1;
@@ -93,71 +87,7 @@ function saveFacture(){
   var tot=calc();
   var f={client:client,num:document.getElementById('fNum').value||'',date:document.getElementById('fDate').value,statut:document.getElementById('fStatut').value,note:document.getElementById('fNote').value,lignes:lignes,ht:tot.ht,tva:tot.tva,ttc:tot.ttc};
   if(editIdx>=0) factures[editIdx]=f; else factures.unshift(f);
-  localStorage.setItem(KEY,JSON.stringify(factures)); queuePending({client:f.client,num:f.num,date:f.date,statut:f.statut,note:f.note,lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc}); syncPending(); closeModal(); var SUPABASE_TABLE='factures_clients'; var PENDING_KEY='chimrond_factures_pending';
-
-// --- OFFLINE + AUTO-SYNC (meme logique que Cheques) ---
-function sbConf(){ try{ return {url:localStorage.getItem('sb_url')||'', key:localStorage.getItem('sb_key')||''} }catch(e){ return {url:'',key:''} } }
-function getPending(){ try{ return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]') }catch(e){ return [] } }
-function setPending(p){ try{ localStorage.setItem(PENDING_KEY, JSON.stringify(p)) }catch(e){} }
-function refreshSyncBar(){ var p=getPending(); var b=document.getElementById('syncBar'); if(!b) return; b.style.display=p.length?'block':'none'; document.getElementById('syncCount').textContent=p.length; var c=sbConf(); document.getElementById('connInfo').textContent=c.url?'Connecte Supabase ✔ - Auto-Sync actif':'Non connecte Supabase - entre URL + Key ci-dessous'; var _b=document.getElementById('connBox'); if(_b) _b.style.display=c.url?'none':'block'; }
-async function sbInsert(table, row){
-  var c=sbConf(); if(!c.url||!c.key) throw new Error('no-conn');
-  var r=await fetch(c.url+'/rest/v1/'+table, {method:'POST', headers:{'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json','Prefer':'return=representation'}, body:JSON.stringify(row)});
-  if(!r.ok){ var t=''; try{t=await r.text()}catch(e){} throw new Error('Supabase '+r.status+' : '+t.slice(0,200)); }
-  return await r.json();
-}
-async function trySyncOne(p){ return await sbInsert(SUPABASE_TABLE, p.data); }
-async function syncPending(){
-  var p=getPending(); if(!p.length){ refreshSyncBar(); return; }
-  if(!navigator.onLine){ document.getElementById('syncMsg').textContent='Pas de connexion'; return; }
-  var c=sbConf(); if(!c.url){ document.getElementById('syncMsg').textContent='Connecte-toi d abord dans Cheques (Connexion)'; return; }
-  document.getElementById('syncMsg').textContent='Envoi...';
-  var rest=[];
-  for(var i=0;i<p.length;i++){ try{ await trySyncOne(p[i]); }catch(e){ window._lastSyncErr=e.message; rest.push(p[i]); } }
-  setPending(rest); refreshSyncBar();
-  document.getElementById('syncMsg').textContent=rest.length?('Reste '+rest.length+' - Erreur: '+(window._lastSyncErr||'verifie la table '+SUPABASE_TABLE+' + RLS dans Supabase')):'✔ Tout envoye vers Supabase';
-}
-function queuePending(data){ var p=getPending(); p.push({data:data, at:new Date().toISOString()}); setPending(p); refreshSyncBar(); }
-window.addEventListener('online', function(){ syncPending(); });
-document.addEventListener('DOMContentLoaded', function(){ refreshSyncBar(); });
-
-
-
-async function testConn(){
-  var d=document.getElementById('diag');
-  d.textContent='Je teste... attends 3 secondes';
-  d.style.background='#fff3cd';
-  var u=(document.getElementById('sbUrl').value||'').trim();
-  var k=(document.getElementById('sbKey').value||'').trim();
-  var c={url:u, key:k};
-  d.textContent='Test...\nURL: '+(c.url?c.url.slice(0,30)+'... (longueur '+c.url.length+')':'VIDE')+'\nKey: '+(c.key?('presente, longueur '+c.key.length):'VIDE');
-  if(!c.url||!c.key){ d.textContent='VIDE - Entre URL + Key d abord'; return; }
-  localStorage.setItem('sb_url',c.url); localStorage.setItem('sb_key',c.key);
-  d.textContent='Test...\nURL: '+c.url.slice(0,30)+'...\nKey longueur: '+c.key.length;
-  try{
-    var r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/factures_clients?select=id&limit=1', {headers:{'apikey':c.key,'Authorization':'Bearer '+c.key}});
-    var t=''; try{t=await r.text()}catch(e){}
-    d.textContent+='\nStatus: '+r.status+'\nReponse: '+t.slice(0,300);
-    if(r.status===200) d.textContent+='\n=> CONNEXION OK - Table existe, RLS OK';
-    else if(r.status===404) d.textContent+='\n=> Table factures_clients N EXISTE PAS - fais le SQL dans Supabase';
-    else if(r.status===401||r.status===403) d.textContent+='\n=> Key fausse OU Policy RLS bloque - refais le SQL Policy allow all';
-    else d.textContent+='\n=> Probleme: verifie URL';
-  }catch(e){ d.textContent+='\nErreur reseau: '+e.message+'\n=> Verifie URL, ou Internet'; }
-}
-function saveConnFact(){
-  var u=document.getElementById('sbUrl').value.trim(); var k=document.getElementById('sbKey').value.trim();
-  if(!u||!k){ document.getElementById('connMsg').textContent='Dir URL w Key'; return; }
-  localStorage.setItem('sb_url',u); localStorage.setItem('sb_key',k);
-  document.getElementById('connMsg').textContent='✔ Connexion enregistree - j essaie d envoyer...';
-  refreshSyncBar(); syncPending();
-}
-function fillConn(){
-  var c=sbConf(); if(c.url) document.getElementById('sbUrl').value=c.url; if(c.key) document.getElementById('sbKey').value=c.key;
-  var box=document.getElementById('connBox'); if(c.url&&c.key){ box.style.display='none'; }
-}
-
-document.addEventListener('DOMContentLoaded', function(){ fillConn(); });
-render(); alert('Facture enregistree : '+fmt(tot.ttc));
+  localStorage.setItem(KEY,JSON.stringify(factures)); queuePending({client:f.client,num:f.num,date:f.date,statut:f.statut,note:f.note,lignes:f.lignes,ht:f.ht,tva:f.tva,ttc:f.ttc}); syncPending(); closeModal(); render(); alert('Facture enregistree : '+fmt(tot.ttc));
 }
 function render(){ refreshSyncBar();
   var q=(document.getElementById('search').value||'').toLowerCase();
@@ -175,5 +105,78 @@ function render(){ refreshSyncBar();
 function editF(i){ var f=factures[i]; editIdx=i; document.getElementById('modalTitle').textContent='Modifier Facture'; document.getElementById('fClient').value=f.client; document.getElementById('fNum').value=f.num; document.getElementById('fDate').value=f.date; document.getElementById('fStatut').value=f.statut; document.getElementById('fNote').value=f.note||''; document.getElementById('lignes').innerHTML=''; f.lignes.forEach(addLigne); calc(); document.getElementById('modal').style.display='block'; }
 function changer(i){ var s=prompt('Nouveau statut ? (En attente / Paye / Annule)',factures[i].statut); if(!s)return; factures[i].statut=s; localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
 function delF(i){ if(!confirm('Supprimer cette facture ?'))return; factures.splice(i,1); localStorage.setItem(KEY,JSON.stringify(factures)); render(); }
+
+var SUPABASE_TABLE='factures_clients';
+var PENDING_KEY='chimrond_factures_pending';
+function getPending(){ try{ return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]'); }catch(e){ return []; } }
+function setPending(p){ try{ localStorage.setItem(PENDING_KEY, JSON.stringify(p)); }catch(e){} }
+function sbConf(){ return {url:localStorage.getItem('sb_url')||'', key:localStorage.getItem('sb_key')||''}; }
+function refreshSyncBar(){
+  var p=getPending();
+  var b=document.getElementById('syncBar');
+  if(b) b.style.display=p.length?'block':'none';
+  var sc=document.getElementById('syncCount'); if(sc) sc.textContent=p.length;
+  var c=sbConf();
+  var ci=document.getElementById('connInfo'); if(ci) ci.textContent=c.url?'Connecte Supabase OK - Auto-Sync actif':'Non connecte Supabase - entre URL + Key ci-dessus';
+  var box=document.getElementById('connBox'); if(box) box.style.display=c.url?'none':'block';
+  var u=document.getElementById('sbUrl'); if(u && c.url) u.value=c.url;
+  var k=document.getElementById('sbKey'); if(k && c.key) k.value=c.key;
+}
+function saveConn(){
+  var u=document.getElementById('sbUrl').value.trim();
+  var k=document.getElementById('sbKey').value.trim();
+  if(!u || !k){ document.getElementById('connMsg').textContent='Dir URL w Key'; return; }
+  localStorage.setItem('sb_url', u);
+  localStorage.setItem('sb_key', k);
+  document.getElementById('connMsg').textContent='Connexion enregistree';
+  document.getElementById('diag').textContent='Enregistre. Clique sur Tester.';
+  refreshSyncBar();
+}
+async function testConn(){
+  var d=document.getElementById('diag');
+  d.textContent='Je teste...';
+  var u=document.getElementById('sbUrl').value.trim();
+  var k=document.getElementById('sbKey').value.trim();
+  if(!u || !k){ d.textContent='VIDE - Entre URL + Key'; return; }
+  localStorage.setItem('sb_url', u);
+  localStorage.setItem('sb_key', k);
+  try{
+    var url=u;
+    if(url.charAt(url.length-1)==='/'){ url=url.slice(0,-1); }
+    var r=await fetch(url + '/rest/v1/factures_clients?select=id&limit=1', {headers:{'apikey':k,'Authorization':'Bearer '+k}});
+    var t='';
+    try{ t=await r.text(); }catch(e){}
+    d.textContent='Status: '+r.status+'\n'+t.slice(0,300);
+    if(r.status===200){ d.textContent+='\nCONNEXION OK'; }
+    if(r.status===404){ d.textContent+='\nTable N EXISTE PAS - fais le SQL'; }
+    if(r.status===401 || r.status===403){ d.textContent+='\nKey fausse OU Policy RLS - refais SQL Policy allow all'; }
+  }catch(e){
+    d.textContent='Erreur reseau: '+e.message;
+  }
+  refreshSyncBar();
+}
+async function syncPending(){
+  var p=getPending();
+  if(!p.length){ refreshSyncBar(); return; }
+  var c=sbConf();
+  if(!c.url){ document.getElementById('syncMsg').textContent='Non connecte'; return; }
+  document.getElementById('syncMsg').textContent='Envoi...';
+  var rest=[];
+  var lastErr='';
+  for(var i=0;i<p.length;i++){
+    try{
+      var url=c.url;
+      if(url.charAt(url.length-1)==='/'){ url=url.slice(0,-1); }
+      var r=await fetch(url + '/rest/v1/factures_clients', {method:'POST', headers:{'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json','Prefer':'return=representation'}, body:JSON.stringify(p[i].data)});
+      if(!r.ok){ var tx=''; try{ tx=await r.text(); }catch(e){} lastErr='Supabase '+r.status+' '+tx.slice(0,200); throw new Error(lastErr); }
+    }catch(e){ lastErr=e.message; rest.push(p[i]); }
+  }
+  setPending(rest);
+  refreshSyncBar();
+  document.getElementById('syncMsg').textContent=rest.length?('Reste '+rest.length+' - '+lastErr):'Tout envoye vers Supabase';
+}
+function queuePending(data){ var p=getPending(); p.push({data:data}); setPending(p); refreshSyncBar(); }
+window.addEventListener('online', function(){ syncPending(); });
+
 render();
 </script></body></html>

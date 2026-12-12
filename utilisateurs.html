@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Utilisateurs</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
+header{background:#111;color:#fff;text-align:center;padding:14px 10px}header b{font-size:26px;letter-spacing:2px}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px}nav a{text-decoration:none;background:#fff;color:#222;padding:9px 12px;border-radius:8px;font-size:14px;border:1px solid #ddd}nav a.active{background:#f39c12;color:#fff;border-color:#f39c12}
+.wrap{max-width:900px;margin:auto;padding:0 12px 30px}.card{background:#fff;border-radius:10px;padding:12px;margin-top:8px}
+input{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-top:4px}
+.btn{border:none;padding:11px;border-radius:8px;font-size:14px;cursor:pointer;color:#fff;width:100%}.green{background:#0f7a3d}.red{background:#c0392b}.orange{background:#e67e22}.dark{background:#111}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #eee;padding:7px;text-align:left}th{background:#fafafa}
+.perm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.perm label{font-size:12px;background:#f9f9f9;border:1px solid #eee;border-radius:7px;padding:7px;display:flex;gap:6px;align-items:center}.perm input{width:auto;margin:0}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;overflow:auto}.modal>div{background:#fff;max-width:620px;margin:20px auto;border-radius:12px;padding:16px}
+@media(max-width:700px){.perm{grid-template-columns:1fr}}
+</style></head>
+<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Utilisateurs & Permissions - Admin seulement</div></header>
+<nav><a href="index.html">Accueil</a><a href="clients.html">Clients</a><a href="factures-clients.html">Factures Clients</a><a href="utilisateurs.html" class="active">Utilisateurs</a></nav>
+<div class="wrap"><button class="btn green" onclick="openNew()">+ Nouvel Utilisateur</button><div id="liste"></div>
+<p style="font-size:12px;color:#666;text-align:center">Admin peut tout faire. Pour les autres, coche ce qu'il peut faire, module par module.</p></div>
+<div class="modal" id="modal"><div><h3 style="margin:0" id="mTitle">Nouvel Utilisateur</h3>
+<label>Nom d'utilisateur *<input id="fName" placeholder="Ex: Commercial 1"></label>
+<label>Mot de passe *<input id="fPass" placeholder="Mot de passe"></label>
+<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input id="fAdmin" type="checkbox" style="width:auto"> C'est un Admin (voit tout)</label>
+<h4 style="margin:14px 0 4px">Permissions</h4><div id="permBox"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn green" onclick="saveUser()">Enregistrer</button><button class="btn red" onclick="closeModal()">Fermer</button></div>
+</div></div>
+<script>
+var KEY='chimrond_users_v1';
+var MODS=[{k:'clients',l:'Clients'},{k:'factures',l:'Factures Clients'},{k:'cheques_clients',l:'Cheques Clients'},{k:'fournisseurs',l:'Fournisseurs'},{k:'cheques_fournisseurs',l:'Cheques Fournisseurs'}];
+function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
+var s=sess(); if(!s){location.href='login.html';} if(s&&!s.isAdmin){alert('Seul Admin peut voir cette page');location.href='index.html';}
+function getUsers(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
+function setUsers(u){localStorage.setItem(KEY,JSON.stringify(u))}
+var editIdx=-1;
+function permHTML(perms){
+ return MODS.map(function(m){var p=(perms&&perms[m.k])||{};
+ return '<div style="border:1px solid #eee;border-radius:8px;padding:8px"><b style="font-size:13px">'+m.l+'</b><div class="perm">'
+ +'<label><input type="checkbox" data-m="'+m.k+'" data-p="voir" '+(p.voir?'checked':'')+'> Voir</label>'
+ +'<label><input type="checkbox" data-m="'+m.k+'" data-p="editer" '+(p.editer?'checked':'')+'> Ajouter / Modifier</label>'
+ +'<label><input type="checkbox" data-m="'+m.k+'" data-p="supprimer" '+(p.supprimer?'checked':'')+'> Supprimer</label></div></div>';}).join('');}
+function render(){
+ var users=getUsers();var el=document.getElementById('liste');
+ if(!users.length){el.innerHTML='<p style="text-align:center;color:#777">Aucun utilisateur</p>';return;}
+ el.innerHTML=users.map(function(u,i){
+  var txt=u.isAdmin?'Admin - Tout':MODS.map(function(m){var p=u.perms&&u.perms[m.k];if(!p||!p.voir)return '';var a=[];if(p.voir)a.push('Voir');if(p.editer)a.push('Ajouter/Modifier');if(p.supprimer)a.push('Supprimer');return m.l+': '+a.join(', ')}).filter(Boolean).join(' | ')||'Aucune permission';
+  return '<div class="card"><b>'+u.name+'</b><div style="font-size:12px;color:#555;margin-top:4px">'+txt+'</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn orange" style="width:auto;padding:8px 14px" onclick="editU('+i+')">Modifier</button><button class="btn red" style="width:auto;padding:8px 14px" onclick="delU('+i+')">Supprimer</button></div></div>';}).join('');}
+function openNew(){editIdx=-1;document.getElementById('mTitle').textContent='Nouvel Utilisateur';document.getElementById('fName').value='';document.getElementById('fPass').value='';document.getElementById('fAdmin').checked=false;document.getElementById('permBox').innerHTML=permHTML({});document.getElementById('modal').style.display='block';}
+function closeModal(){document.getElementById('modal').style.display='none'}
+function editU(i){var u=getUsers()[i];editIdx=i;document.getElementById('mTitle').textContent='Modifier Utilisateur';document.getElementById('fName').value=u.name;document.getElementById('fPass').value=u.pass;document.getElementById('fAdmin').checked=!!u.isAdmin;document.getElementById('permBox').innerHTML=permHTML(u.perms||{});document.getElementById('modal').style.display='block';}
+function saveUser(){
+ var n=document.getElementById('fName').value.trim();var p=document.getElementById('fPass').value;if(!n||!p){alert('Nom + Mot de passe obligatoires');return;}
+ var perms={};document.querySelectorAll('#permBox input[type=checkbox][data-m]').forEach(function(c){perms[c.dataset.m]=perms[c.dataset.m]||{};perms[c.dataset.m][c.dataset.p]=c.checked?1:0;});
+ var users=getUsers();var u={name:n,pass:p,isAdmin:document.getElementById('fAdmin').checked,perms:perms};
+ if(editIdx>=0)users[editIdx]=u;else users.push(u);setUsers(users);closeModal();render();alert('Utilisateur enregistre');}
+function delU(i){if(!confirm('Supprimer cet utilisateur ?'))return;var users=getUsers();users.splice(i,1);setUsers(users);render();}
+render();
+</script></body></html>

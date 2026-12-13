@@ -25,7 +25,7 @@ th{background:#eef2f7} tfoot td{font-weight:700;background:#f8fafc}
 @media print{header,nav,.noprint{display:none!important} main{padding:0} .card{box-shadow:none;border:1px solid #ddd}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body>
-<header><div><h1>CHIMROND SARL — Paie</h1><p>Livre de Paie • Bulletin • Écriture Comptable • Barèmes • État Annuel DGI</p></div>
+<header><div><h1>CHIMROND SARL V16— Paie</h1><p>Livre de Paie • Bulletin • Écriture Comptable • Barèmes • État Annuel DGI</p></div>
 <div class="noprint"><button class="btnG" onclick="window.print()">🖨 Imprimer</button> <button class="btn2" onclick="exportCSV()">⬇ Export CSV</button> <button class="btn2" onclick="backup()">💾 Sauvegarde</button></div></header>
 
 <div class="noprint" id="syncBar" style="margin:12px 16px 0;padding:10px 14px;border-radius:10px;background:#fff3cd;font-size:13px">🔄 Supabase: <b id="syncStatus">غير مضبوط — دخل SUPABASE_URL و SUPABASE_KEY فالكود</b> | <button class="btn2" onclick="supabaseLoad()">🔄 Actualiser من Supabase</button> <button class="btn2" onclick="supabaseSaveAll()">☁️ Envoyer لـ Supabase</button></div>
@@ -149,8 +149,8 @@ const sMat=$('sMat'),sNom=$('sNom'),sPrenom=$('sPrenom'),sPoste=$('sPoste'),sEmb
    Tables: paie_salaries / paie_livre / paie_archives — كل جدول: id text PK + data jsonb
    التخزين: سطر واحد id="all" فكل جدول (نفس طريقة نسختك المعدلة).
 */
-const SUPABASE_URL = "VOTRE_SUPABASE_URL_ICI";
-const SUPABASE_KEY = "VOTRE_SUPABASE_KEY_ICI";
+const SUPABASE_URL = "https://sybjnoddoxxlufingmkc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
 let supa = null;
 try {
   const configReady = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("VOTRE_") && SUPABASE_KEY.length > 20 && !SUPABASE_KEY.includes("VOTRE_");

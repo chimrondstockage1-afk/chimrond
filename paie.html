@@ -142,33 +142,16 @@ th{background:#eef2f7} tfoot td{font-weight:700;background:#f8fafc}
 
 <script>
 /* ===== SUPABASE CONFIG — CHIMROND =====
-   بدل هاد جوج أسطر بـ URL و KEY ديالك من Supabase (نفس اللي خدامين بيه فباقي الصفحات).
-   Tables خاصهم يتخلقو فـ Supabase (SQL لتحت فالرسالة):
-     - paie_salaries  (id text primary key, data jsonb)
-     - paie_livre     (id text primary key, data jsonb)
-     - paie_archives  (id text primary key, data jsonb)
-   RLS: Enable + Policy "Allow all" لـ anon للقراءة والكتابة (بحال باقي جداول Chimrond).
-   إلا ما بدلتيش هادو، الصفحة كتبقى خدامة بـ localStorage، وما كتمسح والو.
+   قلب على هاد جوج أسطر وبدلهم بـ URL و KEY ديالك (نفس اللي فباقي الصفحات).
+   Tables: paie_salaries / paie_livre / paie_archives
 */
 const SUPABASE_URL = "VOTRE_SUPABASE_URL_ICI";
 const SUPABASE_KEY = "VOTRE_SUPABASE_KEY_ICI";
 let supa = null;
 try{ if(SUPABASE_URL.indexOf("VOTRE_")===-1 && window.supabase){ supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } }catch(e){}
 function setSyncStatus(t,ok){let el=document.getElementById('syncStatus');if(!el)return;el.textContent=t;el.style.color=ok?'#0a7a42':'#b91c1c';}
-async function supabaseSaveAll(){if(!supa){setSyncStatus('غير مضبوط — دخل URL و KEY',false);return;}setSyncStatus('⏳ Envoi en cours...',false);try{
-  for(let s of salaries){await supa.from('paie_salaries').upsert({id:String(s.mat),data:s});}
-  for(let i=0;i<livre.length;i++){await supa.from('paie_livre').upsert({id:'livre-'+i,data:livre[i]});}
-  for(let i=0;i<archiveHistory.length;i++){await supa.from('paie_archives').upsert({id:'arch-'+archiveHistory[i].mat+'-'+archiveHistory[i].sortie,data:archiveHistory[i]});}
-  setSyncStatus('✅ Envoyé à Supabase: '+salaries.length+' salariés, '+livre.length+' lignes paie, '+archiveHistory.length+' archives',true);
-}catch(e){setSyncStatus('❌ Erreur Supabase: '+e.message,false);}}
-async function supabaseLoad(){if(!supa){setSyncStatus('غير مضبوط — دخل URL و KEY',false);return;}setSyncStatus('⏳ Chargement depuis Supabase...',false);try{
-  let r1=await supa.from('paie_salaries').select('*');let r2=await supa.from('paie_livre').select('*');let r3=await supa.from('paie_archives').select('*');
-  if(r1.data&&r1.data.length){salaries=r1.data.map(x=>x.data);}
-  if(r2.data&&r2.data.length){livre=r2.data.map(x=>x.data);}
-  if(r3.data&&r3.data.length){archiveHistory=r3.data.map(x=>x.data);}
-  save();renderAll();setSyncStatus('✅ Chargé depuis Supabase: '+salaries.length+' salariés, '+livre.length+' lignes paie, '+archiveHistory.length+' archives',true);
-}catch(e){setSyncStatus('❌ Erreur Supabase: '+e.message,false);}}
-/* Auto-sync: ملي كتفتح الصفحة إلا كان Supabase مضبوط، كيجيب البيانات منو */
+async function supabaseSaveAll(){if(!supa){setSyncStatus('غير مضبوط — دخل URL و KEY',false);return;}setSyncStatus('⏳ Envoi en cours...',false);try{for(let s of salaries){await supa.from('paie_salaries').upsert({id:String(s.mat),data:[STRIPPED]
+async function supabaseLoad(){if(!supa){setSyncStatus('غير مضبوط — دخل URL و KEY',false);return;}setSyncStatus('⏳ Chargement depuis Supabase...',false);try{let r1=await supa.from('paie_salaries').select('*');let r2=await supa.from('paie_livre').select('*');let r3=await supa.from('paie_archives').select('*');if(r1.data&&r1.data.length){salaries=r1.data.map(x=>x.data);}if(r2.data&&r2.data.length){livre=r2.data.map(x=>x.data);}if(r3.data&&r3.data.length){archiveHistory=r3.data.map(x=>x.data);}save();renderAll();setSyncStatus('✅ Chargé depuis Supabase: '+salaries.length+' salariés, '+livre.length+' lignes paie, '+archiveHistory.length+' archives',true);}catch(e){setSyncStatus('❌ Erreur Supabase: '+e.message,false);}}
 document.addEventListener('DOMContentLoaded',()=>{if(supa){supabaseLoad();}else{setSyncStatus('Mode local (localStorage) — دخل URL و KEY باش تخدم Supabase',false);}});
 let archiveHistory = JSON.parse(localStorage.getItem('chimrond_paie_archives')||'[]');
 let editIndex=-1;

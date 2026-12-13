@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHIMROND SARL V24 — Paie & État Annuel DGI</title>
+<title>CHIMROND SARL V25 — Paie & État Annuel DGI</title>
 <style>
 *{box-sizing:border-box} body{font-family:Arial,sans-serif;margin:0;background:#f3f4f6;color:#111}
 header{background:#0f3b5e;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
@@ -42,11 +42,37 @@ th{background:#eef2f7} tfoot td{font-weight:700;background:#f8fafc}
 .modalGrid .full{grid-column:1/-1}
 .modalBtns{display:flex;gap:8px;margin-top:12px}
 .modalBtns button{flex:1}
+
+/* --- Design : partie superieure uniquement --- */
+header{background:linear-gradient(135deg,#0f3b5e 0%,#145a8a 100%);padding:16px;border-radius:0 0 18px 18px;box-shadow:0 4px 14px #0f3b5e33}
+header h1{font-size:21px;letter-spacing:.2px}
+header p{font-size:12.5px}
+#syncBar{border:1px solid #f0d98c;box-shadow:0 1px 4px #0001}
+.top{gap:10px;padding:14px 16px 10px}
+.top div{border-radius:14px;padding:13px 14px;box-shadow:0 2px 8px #0001;border-top:4px solid #0f3b5e;position:relative}
+.top div:nth-child(1){border-top-color:#0f3b5e}
+.top div:nth-child(2){border-top-color:#0a7a42}
+.top div:nth-child(3){border-top-color:#b45309}
+.top div:nth-child(4){border-top-color:#7c3aed}
+.top div:nth-child(5){border-top-color:#0891b2}
+.top div:nth-child(6){border-top-color:#64748b}
+.top b{font-size:21px;line-height:1.2}
+.top span{font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+nav{background:#fff;margin:2px 16px 0;padding:8px;border-radius:14px;box-shadow:0 1px 4px #0001;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+nav button{border-radius:12px;padding:11px 8px;font-size:13.5px;text-align:center}
+nav button.active{box-shadow:0 3px 8px #0f3b5e44}
+.livreHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.livreHead h2{font-size:20px;margin:0}
+.livreHead p{margin:2px 0 0;color:#666;font-size:12.5px}
+.livreHead .btn{font-size:15px!important;padding:12px 18px!important;border-radius:12px;box-shadow:0 3px 8px #0f3b5e33}
+.formules{margin-top:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px}
+.formules h3{margin:0 0 6px;font-size:14px;color:#0f3b5e}
+.formules ul{margin:0;padding-left:18px;font-size:12.5px;color:#444;line-height:1.7}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body>
 <header><div><h1>CHIMROND SARL — Paie</h1><p>Livre de Paie • Bulletin • Écriture Comptable • Barèmes • État Annuel DGI</p></div>
-<div class="noprint"><button class="btnG" onclick="window.print()">🖨 Imprimer</button> <button class="btn2" onclick="exportCSV()">⬇ Export CSV</button> <button class="btn2" onclick="backup()">💾 Sauvegarde</button></div></header>
-<div class="noprint" id="syncBar" style="margin:12px 16px 0;padding:10px 14px;border-radius:10px;background:#fff3cd;font-size:13px">🔄 Supabase: <b id="syncStatus"> — SUPABASE_URL SUPABASE_KEY </b> | <button class="btn2" onclick="supabaseLoad()">🔄 Actualiser Supabase</button> <button class="btn2" onclick="supabaseSaveAll()">☁️ Envoyer Supabase</button></div>
+<div class="noprint"><button class="btnG" onclick="window.print()">Imprimer</button> <button class="btn2" onclick="exportCSV()">Export CSV</button> <button class="btn2" onclick="backup()">Sauvegarde</button></div></header>
+<div class="noprint" id="syncBar" style="margin:12px 16px 0;padding:10px 14px;border-radius:10px;background:#fff3cd;font-size:13px">Supabase : <b id="syncStatus">Mode local - saisir SUPABASE_URL et SUPABASE_KEY dans le code pour activer la synchronisation</b> | <button class="btn2" onclick="supabaseLoad()">Actualiser Supabase</button> <button class="btn2" onclick="supabaseSaveAll()">Envoyer Supabase</button></div>
 <div class="top">
 <div><span>Total Brut Annuel</span><b id="tBrut">0,00</b></div>
 <div><span>Total Net à Payer</span><b id="tNet">0,00</b></div>
@@ -92,7 +118,7 @@ th{background:#eef2f7} tfoot td{font-weight:700;background:#f8fafc}
 <table><thead><tr><th>Mat.</th><th>Nom</th><th>Prénom</th><th>Poste</th><th>Embauche</th><th>Salaire Net</th><th>CIN</th><th>CNSS</th><th>Ville</th><th>Sit.</th><th>Enf.</th><th>Statut</th><th class="noprint">Action</th></tr></thead><tbody id="tbSal"></tbody></table>
 </section>
 <section id="livre" class="card" style="display:none">
-<h2>Livre de Paie Mensuel</h2><div class="row noprint" style="display:flex"><button class="btn" onclick="openModalPaie()" style="font-size:16px;padding:12px 18px">Ajouter Paie</button></div>
+<div class="livreHead"><div><h2>Livre de Paie Mensuel</h2><p>Paie du mois - cliquer sur Ajouter Paie pour saisir une ligne.</p></div><button class="btn noprint" onclick="openModalPaie()">+ Ajouter Paie</button></div>
 <div class="row noprint">
 <div><label>Période — Date (Jour / Mois / Année)</label><input id="lPeriode" type="date" onchange="calcAutoLivre()"></div>
 <div><label>Salarié</label><select id="lSal" onchange="calcAutoLivre()"></select></div>
@@ -109,9 +135,8 @@ th{background:#eef2f7} tfoot td{font-weight:700;background:#f8fafc}
 <button class="btn" onclick="addLigne()">+ Ajouter Ligne Paie</button>
 <button class="btn2" onclick="calcAuto()">Calcul Auto depuis Salarié</button>
 </div>
-<p class="small">Formules: Ancienneté auto selon date embauche (2-5 ans: 5% / 5-12: 10% / 12-20: 15% / 20-25: 20% / +25: 25%). Ancienneté manuelle Salarié . Brut = Base + Ancienneté + Primes. Brut Imposable = Base + Ancienneté + Représentation. CNSS salarié 4.48% / AMO 2.26% sur Brut Imposable plafonné 6000. Frais Prof 35%. Net Imposable = Brut Imposable - Cotisations - Frais Prof. IGR selon barème 2026.</p>
 <div class="row noprint"><button class="btn2" onclick="filtreLivre='TOUT';renderLivre()">Tout</button><button class="btn2" onclick="filtreLivre='EN_ATTENTE';renderLivre()">⏳ En Attente ( )</button><span class="small" id="lblEnAttente"></span></div><table><thead><tr><th>Période</th><th>Mat.</th><th>Nom</th><th>Jours</th><th>Base</th><th>Ancien.</th><th>Panier</th><th>Représ.</th><th>Transp.</th><th>Saliss.</th><th>Brut</th><th>Brut Impos.</th><th>CNSS Sal.</th><th>AMO Sal.</th><th>Frais Prof</th><th>Net Impos.</th><th>IR</th><th>Net à Payer</th><th>Date Transfert</th><th>Mode</th><th class="noprint">Action</th></tr></thead><tbody id="tbLivre"></tbody><tfoot><tr><td colspan="10">TOTAL</td><td id="fBrut">0</td><td id="fBrutImp">0</td><td id="fCnss">0</td><td id="fAmo">0</td><td id="fFrais">0</td><td id="fNetImp">0</td><td id="fIr">0</td><td id="fNet">0</td><td></td><td></td><td></td></tr></tfoot></table>
-</section>
+<div class="formules noprint"><h3>Formules de calcul</h3><ul><li><b>Ancienneté :</b> saisie manuelle.</li><li><b>Brut =</b> Base + Ancienneté + Primes.</li><li><b>Brut Imposable =</b> Base + Ancienneté + Représentation.</li><li><b>CNSS salarié 4,48% / AMO 2,26%</b> sur Brut Imposable plafonné à 6 000.</li><li><b>Frais Professionnels 35%.</b> Net Imposable = Brut Imposable - Cotisations - Frais Prof.</li><li><b>IGR</b> selon barème 2026.</li></ul></div></section>
 <section id="bulletin" class="card" style="display:none">
 <h2>Bulletin de Paie</h2>
 <div class="row noprint"><div><label>Choisir ligne de paie</label><select id="bLigne"></select></div><button class="btn" onclick="renderBulletin()">Afficher Bulletin</button></div>

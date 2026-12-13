@@ -54,7 +54,7 @@ th{background:#eef2f7} tfoot td{font-weight:700;background:#f8fafc}
 <div><label>Matricule</label><input id="sMat" placeholder="SA-001"></div>
 <div><label>Nom & Prénom</label><input id="sNom" placeholder="Nom Prénom"></div>
 <div><label>Poste</label><select id="sPoste"><option>Responsable-Administratif</option><option>Responsable-Commercial</option><option>Commerciale</option><option>Ouvrier</option><option>Autre</option></select></div>
-<div><label>Date d'embauche</label><input id="sEmb" type="date"></div>
+<div><label>Date d'embauche</label><input id="sEmb" type="date" onchange="calcDureeLive()"></div>
 <div><label>Salaire Net Contractuel</label><input id="sSal" type="number" step="0.01" placeholder="0"></div>
 <div><label>N° CIN</label><input id="sCin" placeholder="F000000"></div>
 <div><label>N° CNSS</label><input id="sCnss" placeholder=""></div>
@@ -62,11 +62,12 @@ th{background:#eef2f7} tfoot td{font-weight:700;background:#f8fafc}
 <div><label>Ville</label><input id="sVille" value="Oujda"></div>
 <div><label>Sit. Fam.</label><select id="sFam"><option>M</option><option>C</option><option>D</option><option>V</option></select></div>
 <div><label>Nb Enfants / Déductions</label><input id="sEnf" type="number" value="0"></div>
-<div><label>Statut</label><select id="sStat"><option value="Actif">Actif</option><option value="Sorti">Sorti</option></select></div>
-<div><label>Date de Sortie (إلا خرج)</label><input id="sSortie" type="date"></div>
-<div><label>Nbre De Mois (Archives)</label><input id="sNbMois" type="number" placeholder="ex: 28"></div>
-<div><label>Nbre Jour Total (Archives)</label><input id="sNbJours" type="number" placeholder="ex: 852"></div>
+<div><label>Statut</label><select id="sStat" onchange="toggleSortie()"><option value="Actif">Actif</option><option value="Sorti">Sorti</option></select></div>
+<div><label>Date de Sortie (إلا خرج)</label><input id="sSortie" type="date" onchange="calcDureeLive()"></div>
 <div><label>Motif de Sortie</label><select id="sMotif"><option value="">—</option><option>Démission</option><option>Licenciement</option><option>Fin de contrat</option><option>Retraite</option><option>Autre</option></select></div>
+<div><label>Nbre De Mois (Archives)</label><input id="sNbMois" type="number" placeholder="كتحسب بوحدها"></div>
+<div><label>Nbre Jour Total (Archives)</label><input id="sNbJours" type="number" placeholder="كتحسب بوحدها"></div>
+<div><label style="color:#0a7a42" id="lblDuree">—</label><input type="hidden"></div>
 <button class="btn" onclick="addSalarie()">+ Ajouter Salarié</button>
 </div>
 <table><thead><tr><th>Mat.</th><th>Nom & Prénom</th><th>Poste</th><th>Embauche</th><th>Salaire Net</th><th>CIN</th><th>CNSS</th><th>Ville</th><th>Sit.</th><th>Enf.</th><th>Statut</th><th class="noprint">Action</th></tr></thead><tbody id="tbSal"></tbody></table>
@@ -130,8 +131,8 @@ th{background:#eef2f7} tfoot td{font-weight:700;background:#f8fafc}
 
 <!-- ARCHIVES -->
 <section id="archives" class="card" style="display:none">
-<h2>Archives — Salariés qui ont quitté</h2>
-<p class="muted">هادو ما كيتمسحوش، من 2022 حتى دابا. كيبقاو هنا للأرشيف: إلا احتاجيتيهم فـ DGI ولا CNSS ولا بغيتي تشوف شحال خدمو، كتلقاهم. ما كيتحسبوش فـ Salariés Actifs، وما كيبانوش فـ Livre الجديد، ولكن Paie القديمة ديالهم كتبقى محفوظة و État DGI ديال العام اللي خدمو فيه كيبقى خدام.</p>
+<h2>Archives — Salariés qui ont quitté (من 2022 حتى دابا)</h2>
+<p class="muted">هادو ما كيتمسحوش. كيبقاو هنا للأرشيف: إلا احتاجيتيهم فـ DGI ولا CNSS ولا بغيتي تشوف شحال خدمو، كتلقاهم. ما كيتحسبوش فـ Salariés Actifs، وما كيبانوش فـ Livre الجديد، ولكن Paie القديمة ديالهم كتبقى محفوظة و État DGI ديال العام اللي خدمو فيه كيبقى خدام.</p>
 <table><thead><tr><th>Mat.</th><th>Nom & Prénom</th><th>Poste</th><th>Embauche</th><th>Date de Sortie</th><th>Motif</th><th>Nbre De Mois</th><th>Nbre Jour</th><th>Salaire Net</th><th class="noprint">Action</th></tr></thead><tbody id="tbArchives"></tbody></table>
 <p class="small">القاعدة: إلا خرج أجير، ما تمسحوش — بدل Statut ديالو لـ Sorti، وزيد Date de Sortie + Motif. غادي يتحول بوحدو لهنا.</p>
 </section>
@@ -145,18 +146,12 @@ function save(){localStorage.setItem('chimrond_paie_sal',JSON.stringify(salaries
 function showTab(id,btn){document.querySelectorAll('main section').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(id==='ecriture')renderEcriture();if(id==='dgi')renderDGI();if(id==='bulletin')refreshBulletinSelect();}
 function ancRate(emb){if(!emb)return 0;let y=(new Date()-new Date(emb))/31557600000;if(y<2)return 0;if(y<5)return .05;if(y<12)return .10;if(y<20)return .15;if(y<25)return .20;return .25;}
 function igr(net){let t=[[3333.33,0,0],[5000,.10,250],[6666.67,.20,666.67],[8333.33,.30,1166.67],[15000,.34,1433.33],[1e9,.37,2033.33]];for(let r of t){if(net<=r[0])return Math.max(0,net*r[1]-r[2]);}return 0;}
-function addSalarie(){let s={mat:sMat.value.trim(),nom:sNom.value.trim(),poste:sPoste.value,emb:sEmb.value,sal:+sSal.value||0,cin:sCin.value,cnss:sCnss.value,adr:sAdr.value,ville:sVille.value,fam:sFam.value,enf:+sEnf.value||0,stat:sStat.value,sortie:sSortie.value,motif:sMotif.value,nbMois:sNbMois.value,nbJours:sNbJours.value};if(!s.mat||!s.nom)return alert('Matricule + Nom obligatoires');salaries.push(s);save();renderAll();sMat.value='';sNom.value='';}
+function calcDuree(emb,sortie){if(!emb||!sortie)return {mois:'',jours:''};let ms=new Date(sortie)-new Date(emb);if(isNaN(ms)||ms<0)return {mois:'',jours:''};return {mois:Math.floor(ms/2592000000),jours:Math.floor(ms/86400000)};}
+function calcDureeLive(){let d=calcDuree(sEmb.value,sSortie.value);if(d.mois!==''){sNbMois.value=d.mois;sNbJours.value=d.jours;lblDuree.textContent='✅ Durée: '+d.mois+' mois / '+d.jours+' jours';}else{lblDuree.textContent='—';}}
+function toggleSortie(){/* champs sortie toujours visibles pour ne pas cacher le calcul */}
+function addSalarie(){let d=calcDuree(sEmb.value,sSortie.value);let nbMois=sNbMois.value!==''?+sNbMois.value:d.mois;let nbJours=sNbJours.value!==''?+sNbJours.value:d.jours;let s={mat:sMat.value.trim(),nom:sNom.value.trim(),poste:sPoste.value,emb:sEmb.value,sal:+sSal.value||0,cin:sCin.value,cnss:sCnss.value,adr:sAdr.value,ville:sVille.value,fam:sFam.value,enf:+sEnf.value||0,stat:sStat.value,sortie:sSortie.value,motif:sMotif.value,nbMois:nbMois,nbJours:nbJours};if(!s.mat||!s.nom)return alert('Matricule + Nom obligatoires');salaries.push(s);save();renderAll();/* FIX 2: vider TOUS les champs après ajout */sMat.value='';sNom.value='';sEmb.value='';sSal.value='';sCin.value='';sCnss.value='';sAdr.value='';sVille.value='Oujda';sEnf.value='0';sStat.value='Actif';sSortie.value='';sMotif.value='';sNbMois.value='';sNbJours.value='';lblDuree.textContent='—';sPoste.selectedIndex=0;sFam.selectedIndex=0;}
 function delSal(i){if(confirm('Supprimer ce salarié ?')){salaries.splice(i,1);save();renderAll();}}
-function renderArchives(){
-  let arr=salaries.map((s,i)=>({s,i})).filter(x=>x.s.stat==='Sorti');
-  tbArchives.innerHTML=arr.map(({s,i})=>{
-    let mois='—', jours='—';
-    if(s.emb && s.sortie){let ms=new Date(s.sortie)-new Date(s.emb);mois=Math.round(ms/2592000000);jours=Math.round(ms/86400000);}
-    // Si déjà saisi manuellement (depuis Excel), on garde la valeur saisie
-    if(s.nbMois) mois=s.nbMois; if(s.nbJours) jours=s.nbJours;
-    return `<tr><td>${s.mat}</td><td>${s.nom}</td><td>${s.poste}</td><td>${s.emb||''}</td><td>${s.sortie||''}</td><td>${s.motif||''}</td><td>${mois}</td><td>${jours}</td><td>${fmt(s.sal)}</td><td class="noprint"><button class="btn2" onclick="reactiver(${i})">Réactiver</button> <button class="btnR" onclick="delSal(${i})">Supprimer Définitivement</button></td></tr>`;
-  }).join('')||'<tr><td colspan="10">Aucun salarié sorti. الأرشيف خاوي دابا.</td></tr>';
-}
+function renderArchives(){let arr=salaries.map((s,i)=>({s,i})).filter(x=>x.s.stat==='Sorti');tbArchives.innerHTML=arr.map(({s,i})=>{let d=calcDuree(s.emb,s.sortie);let mois=s.nbMois!==''&&s.nbMois!=null?s.nbMois:d.mois;let jours=s.nbJours!==''&&s.nbJours!=null?s.nbJours:d.jours;return `<tr><td>${s.mat}</td><td>${s.nom}</td><td>${s.poste}</td><td>${s.emb||''}</td><td>${s.sortie||''}</td><td>${s.motif||''}</td><td>${mois===''?'—':mois}</td><td>${jours===''?'—':jours}</td><td>${fmt(s.sal)}</td><td class="noprint"><button class="btn2" onclick="reactiver(${i})">Réactiver</button> <button class="btnR" onclick="delSal(${i})">Supprimer</button></td></tr>`;}).join('')||'<tr><td colspan="10">Aucun salarié sorti. الأرشيف خاوي دابا.</td></tr>';}
 function reactiver(i){if(confirm('Réactiver ce salarié ? غادي يرجع Actif')){salaries[i].stat='Actif';save();renderAll();}}
 function renderSal(){tbSal.innerHTML=salaries.map((s,i)=>`<tr><td>${s.mat}</td><td>${s.nom}</td><td>${s.poste}</td><td>${s.emb}</td><td>${fmt(s.sal)}</td><td>${s.cin}</td><td>${s.cnss}</td><td>${s.ville}</td><td>${s.fam}</td><td>${s.enf}</td><td>${s.stat}</td><td class="noprint"><button class="btnR" onclick="delSal(${i})">Supprimer</button></td></tr>`).join('');lSal.innerHTML=salaries.map(s=>`<option value="${s.mat}">${s.mat} - ${s.nom}</option>`).join('');tSal.textContent=salaries.filter(s=>s.stat==='Actif').length;}
 function calcAuto(){let s=salaries.find(x=>x.mat===lSal.value);if(!s)return;let base=+lBase.value||s.sal;let anc=base*ancRate(s.emb);lBase.value=base;/* keep primes as entered */ }

@@ -148,8 +148,8 @@ const sMat=$('sMat'),sNom=$('sNom'),sPrenom=$('sPrenom'),sPoste=$('sPoste'),sEmb
 if(sEmb)sEmb.addEventListener('input',calcDureeLive);
 if(sSortie)sSortie.addEventListener('input',calcDureeLive);
 /* ===== SUPABASE CONFIG — قلب على VOTRE_ وبدلو ===== */
-const SUPABASE_URL = "VOTRE_SUPABASE_URL_ICI";
-const SUPABASE_KEY = "VOTRE_SUPABASE_KEY_ICI";
+const SUPABASE_URL = "https://sybjnoddoxxlufingmkc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
 let supa=null;try{if(SUPABASE_URL.indexOf("VOTRE_")===-1&&window.supabase){supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);}}catch(e){}
 function setSyncStatus(t,ok){let el=$('syncStatus');if(!el)return;el.textContent=t;el.style.color=ok?'#0a7a42':'#b91c1c';}
 async function supabaseSaveAll(){if(!supa){setSyncStatus('غير مضبوط — دخل URL و KEY',false);return;}setSyncStatus('⏳ Envoi...',false);try{for(let s of salaries){await supa.from('paie_salaries').upsert({id:String(s.mat),data:[STRIPPED]

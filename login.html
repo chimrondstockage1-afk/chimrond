@@ -6,24 +6,63 @@ header{background:#111;color:#fff;text-align:center;padding:14px 10px}header b{f
 .wrap{max-width:400px;margin:30px auto;padding:0 12px}.box{background:#fff;border-radius:12px;padding:16px}
 input{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-top:6px}
 .btn{border:none;padding:11px;border-radius:8px;font-size:14px;cursor:pointer;color:#fff;width:100%;margin-top:10px}.green{background:#0f7a3d}
-#msg{font-size:13px;color:#c0392b;text-align:center;margin-top:8px;min-height:18px}</style></head>
+.btn-grey{background:#eef2f5;color:#333}.btn-orange{background:#e67e22}
+#msg{font-size:13px;color:#c0392b;text-align:center;margin-top:8px;min-height:18px}
+#msgOk{font-size:13px;color:#0f7a3d;text-align:center;margin-top:8px;min-height:18px}
+.link{width:100%;background:none;border:none;color:#0b2a4a;text-decoration:underline;font-size:13px;cursor:pointer;margin-top:12px;padding:6px}
+.small{font-size:12px;color:#666;line-height:1.5}</style></head>
 <body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Gestion - Connexion</div></header>
 <div class="wrap"><div class="box"><h3 style="margin:0;text-align:center">Connexion</h3>
 <label>Nom d'utilisateur<input id="uName" placeholder="Ex: Admin"></label>
 <label>Mot de passe<input id="uPass" type="password" placeholder="Mot de passe"></label>
-<button class="btn green" onclick="doLogin()">Entrer</button><div id="msg"></div>
+<button class="btn green" onclick="doLogin()">Entrer</button><div id="msg"></div><div id="msgOk"></div>
+<button class="link" onclick="showForgot()">Mot de passe oublie ?</button>
 <p style="font-size:11px;color:#888;text-align:center">1ere fois : Admin / admin123<br>Change le mot de passe apres 1ere connexion.</p>
+</div>
+<div class="box" id="forgotBox" style="display:none;margin-top:12px"><h3 style="margin:0;text-align:center">Mot de passe oublie</h3>
+<p class="small">1. Ecris le nom de l'utilisateur qui a oublie son mot de passe.<br>2. Si c'est un commercial : ecris le mot de passe de l'Admin.<br>3. Si c'est l'Admin : ecris le Code de secours : <b>CHIMROND-2026</b></p>
+<label>Nom d'utilisateur<input id="fName" placeholder="Ex: Admin"></label>
+<label>Nouveau mot de passe<input id="fNew" type="password" placeholder="Nouveau mot de passe"></label>
+<label>Mot de passe Admin ou Code de secours<input id="fCode" type="password" placeholder="Mot de passe Admin ou Code de secours"></label>
+<button class="btn btn-orange" onclick="doReset()">Reinitialiser le mot de passe</button>
+<button class="btn btn-grey" onclick="hideForgot()">Fermer</button>
+<div id="msgForgot" style="font-size:13px;color:#c0392b;text-align:center;margin-top:8px;min-height:18px"></div>
 </div></div>
 <script>
 var KEY='chimrond_users_v1';
+var CODE_SECOURS='CHIMROND-2026';
 function getUsers(){try{var u=JSON.parse(localStorage.getItem(KEY)||'null');if(u&&u.length)return u}catch(e){}
 var d=[{name:'Admin',pass:'admin123',isAdmin:true,perms:{clients:{voir:1,editer:1,supprimer:1},factures:{voir:1,editer:1,supprimer:1},cheques_clients:{voir:1,editer:1,supprimer:1},fournisseurs:{voir:1,editer:1,supprimer:1},cheques_fournisseurs:{voir:1,editer:1,supprimer:1}}}];
 localStorage.setItem(KEY,JSON.stringify(d));return d;}
+function saveUsers(u){localStorage.setItem(KEY,JSON.stringify(u));}
 function doLogin(){
 var n=document.getElementById('uName').value.trim();var p=document.getElementById('uPass').value;
+document.getElementById('msg').textContent='';document.getElementById('msgOk').textContent='';
 var u=getUsers().find(function(x){return x.name.toLowerCase()===n.toLowerCase()&&x.pass===p});
 if(!u){document.getElementById('msg').textContent='Nom ou mot de passe incorrect';return;}
 sessionStorage.setItem('chimrond_session',JSON.stringify({name:u.name,isAdmin:!!u.isAdmin,perms:u.perms||{}}));
 location.href='index.html';}
+function showForgot(){document.getElementById('forgotBox').style.display='block';document.getElementById('fName').value=document.getElementById('uName').value;window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+function hideForgot(){document.getElementById('forgotBox').style.display='none';document.getElementById('msgForgot').textContent='';}
+function doReset(){
+var name=document.getElementById('fName').value.trim();
+var np=document.getElementById('fNew').value;
+var code=document.getElementById('fCode').value;
+var msgEl=document.getElementById('msgForgot');msgEl.textContent='';
+if(!name||!np||!code){msgEl.textContent='Remplis les 3 champs.';return;}
+if(np.length<4){msgEl.textContent='Le nouveau mot de passe doit avoir au moins 4 caracteres.';return;}
+var users=getUsers();
+var idx=-1;for(var i=0;i<users.length;i++){if(users[i].name.toLowerCase()===name.toLowerCase()){idx=i;break;}}
+if(idx<0){msgEl.textContent='Utilisateur introuvable.';return;}
+var target=users[idx];
+var ok=false;
+if(target.isAdmin){ if(code===CODE_SECOURS) ok=true; }
+else { var admin=users.find(function(x){return x.isAdmin;}); if(admin && code===admin.pass) ok=true; }
+if(!ok){msgEl.textContent='Code incorrect. Demande a l Admin ou utilise le Code de secours pour l Admin.';return;}
+users[idx].pass=np;saveUsers(users);
+msgEl.style.color='#0f7a3d';msgEl.textContent='Mot de passe change. Tu peux te connecter maintenant.';
+document.getElementById('uName').value=target.name;document.getElementById('uPass').value='';document.getElementById('uPass').focus();
+}
 document.getElementById('uPass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+document.getElementById('fNew').addEventListener('keydown',function(e){if(e.key==='Enter')doReset();});
 </script></body></html>

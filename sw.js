@@ -1,8 +1,12 @@
-// CHIMROND SW v2 - force nettoyage ancien cache
-var CACHE = 'chimrond-v2';
+// CHIMROND SW v3 - force nettoyage ancien cache
+// v3 : ajout paie.html + rh.html + entreprise.html (Offline Paie)
+var CACHE = 'chimrond-v3';
 var FILES = [
   './',
   'index.html',
+  'paie.html',
+  'rh.html',
+  'entreprise.html',
   'cheques-fournisseurs.html',
   'cheques-clients.html',
   'fournisseurs.html',

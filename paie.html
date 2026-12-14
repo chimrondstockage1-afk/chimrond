@@ -383,6 +383,6 @@ function backup(){let data=JSON.stringify({salaries,livre});let a=document.creat
 /* FIX: 2022-01-01 — Période = Date transfert Mode En Attente */
 if(!lPeriode.value) lPeriode.value=new Date().toISOString().slice(0,10);
 dgiAnnee.value=new Date().getFullYear();renderAll();toggleDateTransfert();
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
-</body>
-</script></body></html>
+
+</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+</body></body></html>

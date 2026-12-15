@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<!-- ESSAI SEULEMENT : production-STRUCTURE.html - NE PAS ECRASER production.html -->
+<!-- Structure Production style Sage : OF -> Matieres -> Produits finis -> Stock -->
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CHIMROND - Production (Essai)</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial;background:#f2f2f2}
+header{background:#111;color:#fff;padding:14px;text-align:center} header b{font-size:22px;letter-spacing:2px} header div{font-size:13px;opacity:.8;margin-top:2px}
+.wrap{max-width:1000px;margin:auto;padding:14px}
+.mode{background:#fff3cd;border:1px solid #f0c36d;border-radius:12px;padding:12px;font-size:14px}
+.top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px} .top div{background:#fff;border-radius:12px;padding:12px} .top small{color:#666} .top b{font-size:20px;display:block;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px} .card{background:#fff;border-radius:12px;padding:14px} .card b{font-size:17px} .card p{color:#666;font-size:13px;margin:6px 0 10px} .card button{width:100%;padding:11px;background:#111;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer} .card button.orange{background:#f39c12} .card button.green{background:#0f7a3d}
+.flow{background:#fff;border-radius:12px;padding:14px;margin-top:14px} .flow h3{margin:0 0 8px} .flow .steps{font-size:14px;line-height:1.9} .flow .steps b{color:#0b2a4a}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px} .nav a{background:#0b2a4a;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:14px}
+@media(max-width:600px){.top{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><header><b>CHIMROND</b><div>5. Production — Style Sage Production</div></header>
+<div class="wrap">
+<div class="mode">🛠️ <b>ESSAI SEULEMENT</b> — Ne touche pas à ton <b>production.html</b> d'origine. Données démo dans le téléphone.</div>
+<div class="top"><div><small>Ordres en cours</small><b id="tOF">0</b></div><div><small>Produits finis (stock)</small><b id="tPF">—</b></div><div><small>Matières consommées</small><b id="tMP">—</b></div></div>
+<div class="flow"><h3>🔄 Circuit Production — comme Sage</h3><div class="steps"><b>1.</b> Créer un <b>Ordre de Fabrication (OF)</b> : quel produit fini, quelle quantité, quel dépôt<br><b>2.</b> Le système <b>consomme les Matières</b> (HPMC / Sulfonique / Texapon...) du dépôt choisi<br><b>3.</b> Le système <b>entre le Produit fini</b> (ex: Sani) dans le stock du même dépôt<br><b>4.</b> Le <b>Stock</b> se met à jour tout seul : Matières ⬇ / Produit fini ⬆</div></div>
+<div class="grid">
+<div class="card"><b>📋 1. Ordres de Fabrication</b><p>Créer, suivre, clôturer un OF. Statut : En cours / Terminé.</p><button onclick="go('of')">Ouvrir →</button></div>
+<div class="card"><b>🧪 2. Recettes / Nomenclature</b><p>Pour 1 Sani : combien HPMC + Sulfonique + Texapon ?</p><button class="orange" onclick="go('recette')">Ouvrir →</button></div>
+<div class="card"><b>📦 3. Matières Premières</b><p>Stock matières par dépôt : Ouislan / Sabaa Ayoun.</p><button onclick="go('matieres')">Ouvrir →</button></div>
+<div class="card"><b>✅ 4. Produits Finis</b><p>Entrée production + stock produits finis par dépôt.</p><button class="green" onclick="go('finis')">Ouvrir →</button></div>
+<div class="card"><b>🏭 5. Dépôts / Magasins</b><p>Ouislan / Sabaa Ayoun / Casablanca — mouvements.</p><button onclick="go('depots')">Ouvrir →</button></div>
+<div class="card"><b>📊 6. Historique Production</b><p>Qu'est-ce qu'on a produit, quand, dans quel dépôt.</p><button onclick="go('histo')">Ouvrir →</button></div>
+</div>
+<div class="nav"><a href="../index.html">🏠 Dashboard</a><a href="../produits/produits-stocks-STRUCTURE.html">📦 Produits - Stock (Essai)</a></div>
+</div>
+<script>
+function go(x){ alert("Page '"+x+"' — en construction dans la structure.\nOn la fera une par une, en commençant par Ordres de Fabrication."); }
+// Chiffres demo - memes que produits-stocks STRUCTURE
+var stocks=[]; try{ stocks=JSON.parse(localStorage.getItem('chimrond_stock_STRUCTURE_v1')||'[]'); }catch(e){ stocks=[]; }
+var tot={}; stocks.forEach(function(s){ tot[s.nom]=(tot[s.nom]||0)+Number(s.quantite||0); });
+document.getElementById('tPF').textContent=(tot['Sani']||0)+' Sani';
+document.getElementById('tMP').textContent=(tot['HPMC']||0)+' HPMC / '+(tot['Sulfonique']||0)+' Sulf. / '+(tot['Texapon']||0)+' Tex.';
+document.getElementById('tOF').textContent='0 — démo';
+</script>
+</body></html>

@@ -1,199 +1,145 @@
 <!DOCTYPE html>
-<html lang="fr"><head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style><meta charset="UTF-8">
+<html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHIMROND - Production</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#eef1f5;color:#111}
-header{background:#0f2a44;color:#fff;padding:12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
-header h1{font-size:19px;margin:0;letter-spacing:1px}header small{display:block;font-weight:400;opacity:.8;font-size:12px;letter-spacing:0}
-.burger{background:#fff;color:#0f2a44;border:0;width:42px;height:42px;border-radius:10px;font-size:22px;cursor:pointer;font-weight:900}
-.h-right{margin-left:auto;display:flex;gap:8px}.h-right button{border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}.deco{background:#c0392b;color:#fff}
-/* SIDEBAR - القائمة الجانبية */
-.overlay{position:fixed;inset:0;background:#0006;display:none;z-index:30}.overlay.open{display:block}
-aside{position:fixed;top:0;left:-300px;width:280px;height:100%;background:#fff;z-index:40;transition:.25s;padding:16px;overflow:auto;box-shadow:0 0 20px #0003}
-aside.open{left:0}aside h2{margin:4px 0 2px}aside p{color:#666;font-size:13px;margin:0 0 12px}
-.menu a{display:block;padding:12px;border-radius:12px;text-decoration:none;color:#111;font-weight:700;margin-bottom:6px;background:#f4f6f8}
-.menu a.active{background:#0f2a44;color:#fff}.menu a span{float:right}.close{float:right;border:0;background:#eee;border-radius:50%;width:32px;height:32px;cursor:pointer}
-.wrap{padding:12px;max-width:1100px;margin:auto}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px #0001}.card small{color:#666;font-weight:700}.card b{font-size:22px;display:block}
-.box{background:#fff;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 10px #0001}
-.box h2{margin:0 0 4px}.box p{color:#555;font-size:14px;line-height:1.5;margin:0 0 10px}
-.btn{background:#0f2a44;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}.btn-g{background:#178a50;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}.btn-l{background:#eee;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.filters input,.filters select{flex:1;min-width:140px;padding:10px;border:1px solid #ddd;border-radius:10px}
-/* Recette card - وصفة وحدة = منتوج واحد بكل خصائصو */
-.recette{border:1px solid #e5e8ec;border-radius:16px;padding:14px;margin-bottom:12px;background:#fff}
-.recette.active{border-color:#0f2a44;box-shadow:0 4px 14px #0f2a4422}
-.r-head{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
-.r-head h3{margin:0}.r-head small{color:#666}.badge{background:#178a50;color:#fff;font-size:11px;padding:4px 8px;border-radius:20px}.badge2{background:#eef1f5;font-size:11px;padding:4px 8px;border-radius:20px}
-.props{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.props div{background:#f7f9fb;border-radius:10px;padding:8px}.props small{color:#666;display:block}.props b{font-size:14px}
-table{width:100%;border-collapse:collapse;min-width:620px}th{background:#f7f7f7;text-align:left;padding:9px;font-size:13px}td{padding:9px;border-top:1px solid #eee;font-size:14px}.wrapT{overflow-x:auto}
-.sm{padding:7px 10px;border-radius:8px;border:0;font-weight:700;cursor:pointer}.edit{background:#eee}.del{background:#c0392b;color:#fff}.add{background:#0f2a44;color:#fff}
-.ok{background:#e8f8ee;border:1px solid #9adbb0;border-radius:12px;padding:10px;margin-top:10px}.nok{background:#fdecea;border:1px solid #f0a8a8;border-radius:12px;padding:10px;margin-top:10px}.warn{color:#b77900;font-weight:800}.good{color:#178a50;font-weight:800}.bad{color:#c0392b;font-weight:800}.cost{background:#fff7e6;border:1px solid #f0d9a0;border-radius:12px;padding:10px;margin-top:10px;font-size:14px}.cost b{font-size:16px}
-.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:60;overflow:auto}.modal.open{display:flex}.m-box{background:#fff;width:100%;max-width:620px;border-radius:18px;padding:16px;margin-top:16px}.m-box h3{margin:0 0 10px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555}.grid2 input,.grid2 select,.grid2 textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:4px}.full{grid-column:1/-1}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#f2f4f7;color:#111}
+header{background:#0f2a44;color:#fff;padding:14px 12px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:22px;letter-spacing:2px}header p{margin:4px 0 0;opacity:.8;font-size:13px}
+.top{display:flex;gap:8px;padding:10px;flex-wrap:wrap}.top button{border:0;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer}
+.btn-back{background:#fff}.btn-home{background:#111;color:#fff}.btn-deco{background:#c0392b;color:#fff;margin-left:auto}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px}.card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px #0001}
+.card small{color:#666;font-weight:700}.card b{font-size:22px;display:block;margin-top:4px}
+.box{background:#fff;margin:10px;border-radius:16px;padding:14px;box-shadow:0 2px 10px #0001}
+.box h2{margin:0 0 6px}.box p{color:#555;margin:0 0 12px;line-height:1.5;font-size:14px}
+.btn-main{background:#0f2a44;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}
+.btn-green{background:#178a50;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.filters input,.filters select{flex:1;min-width:130px;padding:10px;border:1px solid #ddd;border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:680px}th{background:#f7f7f7;text-align:left;padding:10px;font-size:13px}td{padding:10px;border-top:1px solid #eee;font-size:14px}
+.wrap{overflow-x:auto}.btn-sm{padding:7px 10px;border-radius:8px;border:0;font-weight:700;cursor:pointer}.edit{background:#eee}.del{background:#c0392b;color:#fff}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:50;overflow:auto}
+.modal.open{display:flex}.m-box{background:#fff;width:100%;max-width:560px;border-radius:18px;padding:16px;margin-top:20px}
+.m-box h3{margin:0 0 12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555}.grid2 input,.grid2 select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:4px}
 .foot{display:flex;gap:10px;margin-top:14px}.foot button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer}.save{background:#178a50;color:#fff}.cancel{background:#eee}
-@media(max-width:600px){.cards,.props{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+.badge{display:inline-block;background:#178a50;color:#fff;font-size:11px;padding:4px 8px;border-radius:20px}
+.cost{background:#fff7e6;border:1px solid #f0d9a0;border-radius:12px;padding:12px;margin-top:10px}
+.cost b{font-size:18px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}}
 </style></head>
 <body>
-<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Production — Recettes Sage</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Deconnexion</button></div></header>
+<header><h1>CHIMROND - PRODUCTION</h1><p>Ordres • Recette (Sage) • Coût • Stock Matières • Produits Finis</p></header>
+<div class="top"><button class="btn-back" onclick="history.back()">← Retour</button><button class="btn-home" onclick="location.href='../../index.html'">🏠 Dashboard</button><button class="btn-deco" onclick="location.href='../../login.html'">Deconnexion</button></div>
 
-<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
-<aside id="sidebar"><button class="close" onclick="toggleMenu()">X</button><h2>CHIMROND</h2><p>Gestion — Choisis un module</p><div class="menu">
-<a href="../../index.html">🏠 Dashboard <span>→</span></a>
-<a href="../ventes/ventes.html">🛒 1. Ventes <span>→</span></a>
-<a href="../achats/achats.html">🛍️ 2. Achats <span>→</span></a>
-<a href="../produits/produits-stocks.html">📦 3. Produits & Stock <span>→</span></a>
-<a href="../banque/banque.html">🏦 4. Banque & Caisse <span>→</span></a>
-<a href="production.html" class="active">🏭 5. Production <span>→</span></a>
-<a href="../comptabilite/comptabilite.html">🧾 6. Comptabilité <span>→</span></a>
-<a href="../utilisateurs/utilisateurs.html">👤 7. Utilisateurs <span>→</span></a>
-<a href="../rh/rh.html">👥 8. RH <span>→</span></a>
-<a href="../paie/paie.html">💰 9. Paie <span>→</span></a>
-</div><p style="margin-top:14px">Connecté : Admin (Admin)</p></aside>
-
-<div class="wrap">
 <div class="cards">
-<div class="card"><small>NOMBRE RECETTES</small><b id="tRec">0</b></div>
-<div class="card"><small>PRODUITS FINIS</small><b id="tFini">0</b></div>
-<div class="card"><small>LIGNES MATIÈRES</small><b id="tLignes">0</b></div>
-<div class="card"><small>COÛT MOYEN / RECETTE</small><b id="tMoy">0,00 DH</b></div>
+<div class="card"><small>TOTAL PRODUIT</small><b id="tProd">0</b></div>
+<div class="card"><small>PRODUITS FINIS (TYPES)</small><b id="tFini">0</b></div>
+<div class="card"><small>LIGNES PRODUCTION</small><b id="tLignes">0</b></div>
+<div class="card"><small>MATIÈRES PREMIÈRES</small><b id="tMat">0</b></div>
 </div>
 
+<!-- RECETTE - SAGE -->
 <div class="box">
-<h2>Recettes — Sage Production <span class="badge">+ % + Qté Fabriquée + Étude Stock</span> <span class="badge">Plusieurs Recettes</span></h2>
-<p>ماعندناش وصفة وحدة. كل منتوج عندو الوصفة ديالو، وكل وصفة فيها المنتوج بكل خصائصو: الثمن، التكلفة، اليد العاملة، المصاريف، الهامش... و الداخل ديالها المواد الأولية: <b>CUMP + Emballages + Étiquettes</b> كاملين كمواد أولية.</p>
-<div class="filters"><input id="fSearch" placeholder="🔍 Rechercher : Produit / Code / Version..." oninput="render()"><select id="fFini" onchange="render()"><option value="">Tous les Produits Finis</option></select><input type="date" id="fDu"><input type="date" id="fAu"><button class="btn" onclick="render()">Filtrer</button></div>
-<button class="btn-g" onclick="openRecette()">+ Nouvelle Recette</button>
+<h2>Recette (Formule) <span class="badge">SAGE - Nomenclature</span></h2>
+<p>Chaque Produit Fini a sa Recette : quelles Matières Premières et quelle quantité pour 1 unité.<br>Ex : Produit A = 1 CUMP 2kg + 3 CUMP 1kg + Emballage 1 + Étiquette 1.<br><b>Emballages + Étiquettes</b> تدخل كـ Matière Première بحال أي مادة أخرى. المنتوج النهائي يدخل للمخزن بالثمن الكلي للتكلفة.</p>
+<button class="btn-main" onclick="openRecette()">+ Nouvelle Ligne Recette</button>
+<div class="filters" style="margin-top:12px">
+<input id="fRecette" placeholder="🔍 Rechercher Produit Fini / Matière..." oninput="render()">
+<select id="fFini" onchange="render()"><option value="">Tous les Produits Finis</option></select>
+</div>
+<div class="wrap"><table><thead><tr><th>Produit Fini</th><th>Matière Première</th><th>Qte / 1 Unité</th><th>Unité</th><th>CUMP</th><th>Coût Ligne</th><th>Action</th></tr></thead><tbody id="tbodyRecette"></tbody></table></div>
+<div class="cost" id="coutRecette">Coût total Recette pour 1 unité : <b>0,00 DH</b><br><small id="coutDetail">—</small></div>
 </div>
 
-<div id="listRecettes"></div>
-
-<div class="box"><h2>Ordre de Fabrication — من الوصفة</h2><p>ختار الوصفة، دير الكمية، البرنامج يحسب لك المواد + التكلفة الكاملة ديال هاديك الوصفة بالضبط.</p>
-<div class="filters"><select id="ofRecette"></select><input id="ofQte" type="number" value="10" min="1"><button class="btn-g" onclick="calculerOF()">Calculer</button><button class="btn" onclick="validerOF()">✓ Valider Production</button></div>
-<div class="filters"><button class="btn" onclick="etudierStock()">🔍 3 - Étudier Stock avant Production</button><span id="etudeResult" style="font-weight:800"></span></div>
-<div id="etudeBox"></div>
-<div class="wrapT"><table><thead><tr><th>Matière</th><th>%</th><th>Qte / Recette</th><th>Besoin Total</th><th>Stock Dispo</th><th>Manquant</th><th>Statut Stock</th><th>Coût</th></tr></thead><tbody id="tbodyOF"></tbody></table></div>
-<div class="cost" id="coutOF">Coût total : <b>0,00 DH</b></div></div>
+<!-- ORDRE DE FABRICATION -->
+<div class="box">
+<h2>Ordre de Fabrication</h2>
+<p>ختار Produit Fini + الكمية، البرنامج يحسب لك تلقائيا شحال خاصك من كل مادة + التكلفة الكاملة.</p>
+<div class="filters">
+<select id="ofFini"></select>
+<input id="ofQte" type="number" value="10" min="1" placeholder="Quantité à produire">
+<input type="date" id="ofDate">
+<button class="btn-green" onclick="calculerOF()">Calculer Besoin + Coût</button>
+<button class="btn-main" onclick="validerOF()">✓ Valider Production</button>
+</div>
+<div class="wrap"><table><thead><tr><th>Matière</th><th>Qte / 1 Unité</th><th>Besoin Total</th><th>Unité</th><th>CUMP</th><th>Coût</th></tr></thead><tbody id="tbodyOF"></tbody></table></div>
+<div class="cost" id="coutOF">Coût total de production : <b>0,00 DH</b> — Coût / 1 unité : <b>0,00 DH</b></div>
 </div>
 
-<!-- MODAL RECETTE = منتوج واحد بكل خصائصو -->
-<div class="modal" id="modalRec"><div class="m-box"><h3 id="modalTitle">Nouvelle Recette</h3>
+<div class="box"><h2>Historique Production</h2><div class="wrap"><table><thead><tr><th>Date</th><th>Produit Fini</th><th>Qté Produite</th><th>Coût Total</th><th>Statut</th><th>Action</th></tr></thead><tbody id="tbodyHist"></tbody></table></div></div>
+
+<!-- MODAL RECETTE -->
+<div class="modal" id="modalRecette"><div class="m-box">
+<h3>Ligne Recette</h3>
 <div class="grid2">
-<label>Produit Fini *<input id="rProduit" placeholder="Ex: Vaisselle RL RamCln"></label>
-<label>Code Produit<input id="rCode" placeholder="Ex: PF-001"></label>
-<label>Version Recette<input id="rVersion" value="V1" placeholder="V1 / V2..."></label>
-<label>Date Recette<input id="rDate" type="date"></label>
-<label>Unité Produit Fini<input id="rUnitePF" value="pce"></label>
-<label>Statut<select id="rStatut"><option>Active</option><option>Brouillon</option><option>Archivée</option></select></label>
-<label>Format *<select id="rFormat"><option>1 L</option><option>500 ml</option><option>750 ml</option><option>5 L</option><option>Autre</option></select></label>
-<label>Qté Fabriquée par Recette *<input id="rQteFab" type="number" step="0.001" value="100" oninput="calcModal()"></label>
-<label>Unité Fabrication<input id="rUniteFab" value="L"></label>
-<label>Temps Fabrication<input id="rTemps" placeholder="Ex: 45 min"></label>
-<label>Densité<input id="rDensite" placeholder="Ex: 1.02"></label>
-<label>pH<input id="rPH" placeholder="Ex: 7.5"></label>
-<label>Couleur / Aspect<input id="rCouleur" placeholder="Ex: Transparent / Bleu"></label>
-<label>Mode / Ordre<input id="rMode" placeholder="Ex: Mélanger puis ajouter..."></label>
-<label class="full">4 - Autre info التركيبة<textarea id="rAutre" rows="2" placeholder="Ex: Température, ordre d'ajout, précaution..."></textarea></label>
-<label>Coût Matières (auto)<input id="rCoutMat" readonly value="0"></label>
-<label>Main d'Oeuvre / 1 Unité<input id="rMO" type="number" step="0.01" value="0" oninput="calcModal()"></label>
-<label>Frais / Charges / 1 Unité<input id="rFrais" type="number" step="0.01" value="0" oninput="calcModal()"></label>
-<label>Prix de Vente / 1 Unité<input id="rPrix" type="number" step="0.01" value="0" oninput="calcModal()"></label>
-<label class="full">Note / Description<textarea id="rNote" rows="2" placeholder="Ex: Formule été, ..."></textarea></label>
+<label>Produit Fini<select id="rFini"></select></label>
+<label>Matière Première<select id="rMat"></select></label>
+<label>Qte / 1 Unité<input id="rQte" type="number" step="0.001" value="1"></label>
+<label>Unité<input id="rUnite" value="kg"></label>
 </div>
-<div class="cost" id="coutModal">Coût total / 1 unité : <b>0,00 DH</b> — Marge : <b>0,00 DH</b></div>
-<h4 style="margin:14px 0 8px">Matières de cette Recette</h4>
-<div class="grid2"><label>Matière<select id="lMat" onchange="onMatChange()"></select></label><label>1 - % dans la Recette<input id="lPct" type="number" step="0.01" value="10" oninput="pctToQte()"></label><label>Qté pour la Recette<input id="lQte" type="number" step="0.001" value="10"></label><label>Unité<input id="lUnite" value="kg"></label><label>Prix / Unité (DH)<input id="lPrix" type="number" step="0.01" value="0"></label><label><input type="checkbox" id="lManuel"> Matière manuelle / hors stock — سطر حر</label><label class="full" style="font-size:12px;color:#666">3 أسطر حرة خاوية كاينين ديما لتحت باش تزيد مواد ماشي في المخزن يدويا — كتكتب الاسم + % + الثمن.</label><label style="display:flex;align-items:flex-end"><button class="btn" style="width:100%" onclick="addLigneModal()">+ Ajouter Matière</button></label></div>
-<div class="cost" id="pctTotal">Total % : <b>0%</b> — خاصو يوصل 100%</div>
-<div class="wrapT" style="margin-top:10px"><table><thead><tr><th>Matière</th><th>%</th><th>Qté Recette</th><th>Unité</th><th>Prix</th><th>Coût</th><th></th></tr></thead><tbody id="tbodyModal"></tbody></table></div>
-<div class="foot"><button class="save" onclick="saveRecette()">Enregistrer Recette</button><button class="cancel" onclick="closeRecette()">Annuler</button></div>
+<div class="foot"><button class="save" onclick="saveRecette()">Enregistrer</button><button class="cancel" onclick="closeRecette()">Annuler</button></div>
 </div></div>
 
 <script>
-const $=id=>document.getElementById(id);
+// ===== DONNEES TEST - غادي تتبدل بـ Supabase من بعد، بلا ما يتحيد والو =====
+let produitsFinis=["Vaisselle RL RamCln","Produit A","Produit B"];
 let matieres=[
- {nom:"CUMP 2kg",cump:45,unite:"kg",stock:500},{nom:"CUMP 1kg",cump:28,unite:"kg",stock:300},
- {nom:"Emballage",cump:3.5,unite:"pce",stock:1000},{nom:"Étiquette",cump:0.8,unite:"pce",stock:2000},{nom:"Matière X",cump:12,unite:"kg",stock:80},
+ {nom:"CUMP 2kg",cump:45,unite:"kg"},
+ {nom:"CUMP 1kg",cump:28,unite:"kg"},
+ {nom:"Emballage",cump:3.5,unite:"pce"},
+ {nom:"Étiquette",cump:0.8,unite:"pce"},
+ {nom:"Matière X",cump:12,unite:"kg"},
 ];
-function cumpOf(n){let m=matieres.find(x=>x.nom===n);return m?m.cump:0}
-function fmt(n){return Number(n||0).toFixed(2).replace(".",",")+" DH"}
-// عدة وصفات - كل وصفة = منتوج + خصائصو + موادو
 let recettes=[
- {id:1,produit:"Vaisselle RL RamCln",code:"PF-001",version:"V1",date:"2026-12-01",unitePF:"pce",statut:"Active",mo:5,frais:2,prix:120,note:"Formule principale",format:"1 L",qteFab:100,uniteFab:"L",temps:"45 min",densite:"1.02",ph:"7.5",couleur:"Transparent",mode:"Mélanger puis ajouter",autre:"",lignes:[{mat:"CUMP 2kg",qte:40,pct:40,unite:"kg",prix:45},{mat:"CUMP 1kg",qte:50,pct:50,unite:"kg",prix:28},{mat:"Emballage",qte:100,pct:0,unite:"pce",prix:3.5},{mat:"Étiquette",qte:100,pct:0,unite:"pce",prix:0.8},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1}]},
- {id:2,produit:"Vaisselle RL RamCln",code:"PF-001",version:"V2 - Économique",date:"2026-12-10",unitePF:"pce",statut:"Brouillon",mo:4,frais:1.5,prix:110,note:"Version moins chère",format:"5 L",qteFab:100,uniteFab:"L",temps:"",densite:"",ph:"",couleur:"",mode:"",autre:"",lignes:[{mat:"CUMP 1kg",qte:90,pct:90,unite:"kg",prix:28},{mat:"Emballage",qte:20,pct:0,unite:"pce",prix:3.5},{mat:"Étiquette",qte:20,pct:0,unite:"pce",prix:0.8},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1}]},
- {id:3,produit:"Produit A",code:"PF-002",version:"V1",date:"2026-12-05",unitePF:"pce",statut:"Active",mo:3,frais:1,prix:85,note:"",format:"750 ml",qteFab:100,uniteFab:"L",temps:"",densite:"",ph:"",couleur:"",mode:"",autre:"",lignes:[{mat:"CUMP 2kg",qte:60,pct:60,unite:"kg",prix:45},{mat:"Matière X",qte:30,pct:30,unite:"kg",prix:12},{mat:"Emballage",qte:133,pct:0,unite:"pce",prix:3.5},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1}]},
+ {fini:"Vaisselle RL RamCln",mat:"CUMP 2kg",qte:1,unite:"kg"},
+ {fini:"Vaisselle RL RamCln",mat:"CUMP 1kg",qte:2,unite:"kg"},
+ {fini:"Vaisselle RL RamCln",mat:"Emballage",qte:1,unite:"pce"},
+ {fini:"Vaisselle RL RamCln",mat:"Étiquette",qte:1,unite:"pce"},
 ];
-let editId=-1; let lignesModal=[];
-function prixLigne(l){return Number(l.prix||0)||cumpOf(l.mat)} function coutMat(r){return r.lignes.reduce((s,l)=>s+l.qte*prixLigne(l),0)} function coutParUnite(r){return (coutMat(r)+Number(r.mo||0)+Number(r.frais||0))/(Number(r.qteFab||1))} function stockOf(n){let m=matieres.find(x=>x.nom===n);return m?m.stock:0}
-function coutTotal(r){return coutMat(r)+Number(r.mo||0)+Number(r.frais||0)} // total pour toute la recette (batch)
-function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("open")}
+let hist=[]; let editIdx=-1;
+const $=id=>document.getElementById(id);
+function fmt(n){return Number(n||0).toFixed(2).replace(".",",")+" DH"}
+function cumpOf(nom){let m=matieres.find(x=>x.nom===nom);return m?m.cump:0}
+function fillSelects(){
+ let pf=produitsFinis.map(p=>`<option>${p}</option>`).join("");
+ $("rFini").innerHTML=pf; $("ofFini").innerHTML=pf; $("fFini").innerHTML=`<option value="">Tous les Produits Finis</option>`+pf;
+ $("rMat").innerHTML=matieres.map(m=>`<option>${m.nom}</option>`).join("");
+ $("ofDate").value=new Date().toISOString().slice(0,10);
+}
 function render(){
- let q=($("fSearch").value||"").toLowerCase(); let ff=$("fFini").value;
- let produits=[...new Set(recettes.map(r=>r.produit))];
- $("fFini").innerHTML=`<option value="">Tous les Produits Finis</option>`+produits.map(p=>`<option ${p===ff?"selected":""}>${p}</option>`).join("");
- let list=recettes.filter(r=>(!ff||r.produit===ff)&&(r.produit+" "+r.code+" "+r.version).toLowerCase().includes(q));
- $("listRecettes").innerHTML=list.map(r=>{
-  let cm=coutMat(r), ct=coutTotal(r), cpu=coutParUnite(r), marge=Number(r.prix||0)-cpu; let totPct=r.lignes.reduce((s,l)=>s+Number(l.pct||0),0);
-  return `<div class="box recette"><div class="r-head"><div><h3>${r.produit} <span class="badge">${r.version}</span> <span class="badge2">${r.statut}</span></h3><small>Id_Recette: <b>REC-${r.id}</b> • Code: ${r.code} • Date: ${r.date} • Format: ${r.format||""} • <b>Qté Fabriquée: ${r.qteFab} ${r.uniteFab||""}</b> • Unité: ${r.unitePF} • ${r.note||""}</small><br><small>Temps: ${r.temps||"-"} • Densité: ${r.densite||"-"} • pH: ${r.ph||"-"} • Couleur: ${r.couleur||"-"} • Mode: ${r.mode||"-"} • Autre: ${r.autre||"-"}</small></div><div><button class="sm edit" onclick="editRecette(${r.id})">Modifier</button> <button class="sm" style="background:#0f2a44;color:#fff" onclick="dupliquer(${r.id})">Dupliquer</button> <button class="sm del" onclick="delRecette(${r.id})">X</button></div></div>
-  <div class="props"><div><small>Coût Matières / Recette</small><b>${fmt(cm)}</b></div><div><small>Coût / 1 Unité</small><b>${fmt(cpu)}</b></div><div><small>Total %</small><b>${totPct}%</b></div><div><small>Prix Vente / 1 U</small><b>${fmt(r.prix)}</b></div></div>
-  <div class="wrapT"><table><thead><tr><th>Matière</th><th>%</th><th>Qté / Recette</th><th>Unité</th><th>Prix</th><th>Coût Ligne</th><th>Manuel ?</th></tr></thead><tbody>${r.lignes.map(l=>`<tr><td>${l.mat||"<i style=color:#999>Ligne libre — مادة يدوية</i>"}</td><td>${l.pct||0}%</td><td>${l.qte}</td><td>${l.unite}</td><td>${fmt(prixLigne(l))}</td><td><b>${fmt(l.qte*prixLigne(l))}</b></td><td>${l.manuel?"✍️ Manuel":"—"}</td></tr>`).join("")}</tbody></table></div>
-  <div class="cost">Coût total Recette (${r.qteFab} ${r.uniteFab||""}) : <b>${fmt(ct)}</b> • Coût / 1 unité : <b>${fmt(cpu)}</b> &nbsp;|&nbsp; Marge / 1 unité : <b>${fmt(marge)}</b> &nbsp;|&nbsp; ${r.lignes.length} matières</div></div>`;
- }).join("")||`<div class="box">Aucune recette</div>`;
- $("tRec").textContent=recettes.length; $("tFini").textContent=produits.length;
- $("tLignes").textContent=recettes.reduce((s,r)=>s+r.lignes.length,0);
- $("tMoy").textContent=fmt(recettes.length?recettes.reduce((s,r)=>s+coutTotal(r),0)/recettes.length:0);
- $("ofRecette").innerHTML=recettes.map(r=>`<option value="${r.id}">${r.produit} — ${r.version} (${r.code}) — ${fmt(coutParUnite(r))} / 1U — REC-${r.id}</option>`).join("");
+ let q=($("fRecette").value||"").toLowerCase(); let ff=$("fFini").value;
+ let rows=recettes.filter((r,i)=>{r._i=i; return (!ff||r.fini===ff) && (r.fini.toLowerCase().includes(q)||r.mat.toLowerCase().includes(q))});
+ $("tbodyRecette").innerHTML=rows.map(r=>{let c=cumpOf(r.mat);return `<tr><td><b>${r.fini}</b></td><td>${r.mat}</td><td>${fmt(r.qte).replace(" DH","")}</td><td>${r.unite}</td><td>${fmt(c)}</td><td><b>${fmt(r.qte*c)}</b></td><td><button class="btn-sm edit" onclick="editRecette(${r._i})">Modifier</button> <button class="btn-sm del" onclick="delRecette(${r._i})">X</button></td></tr>`}).join("")||`<tr><td colspan="7">Aucune ligne</td></tr>`;
+ // Coût recette produit sélectionné
+ let sel=ff||produitsFinis[0]; let tot=0; let det=[];
+ recettes.filter(r=>r.fini===sel).forEach(r=>{let c=r.qte*cumpOf(r.mat);tot+=c;det.push(r.mat+" "+r.qte+" × "+fmt(cumpOf(r.mat))+" = "+fmt(c))});
+ $("coutRecette").innerHTML=`Coût total Recette pour 1 unité <b>${sel}</b> : <b>${fmt(tot)}</b><br><small>${det.join(" + ")||"—"}</small>`;
+ $("tFini").textContent=new Set(recettes.map(r=>r.fini)).size;
+ $("tMat").textContent=new Set(recettes.map(r=>r.mat)).size;
+ $("tLignes").textContent=recettes.length;
+ $("tbodyHist").innerHTML=hist.map((h,i)=>`<tr><td>${h.date}</td><td>${h.fini}</td><td>${h.qte}</td><td>${fmt(h.cout)}</td><td>${h.statut}</td><td><button class="btn-sm del" onclick="hist.splice(${i},1);render()">X</button></td></tr>`).join("")||`<tr><td colspan="6">Aucune production</td></tr>`;
+ $("tProd").textContent=hist.reduce((s,h)=>s+Number(h.qte),0);
 }
-function onMatChange(){let m=matieres.find(x=>x.nom===$("lMat").value); if(m){$("lUnite").value=m.unite; $("lPrix").value=m.cump;} pctToQte();} function pctToQte(){let qf=parseFloat($("rQteFab").value)||100; $("lQte").value=((parseFloat($("lPct").value)||0)/100*qf).toFixed(3);} function freeLines(){return [{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1}];} function openRecette(){editId=-1;lignesModal=[...freeLines()];$("modalTitle").textContent="Nouvelle Recette";$("rDate").value=new Date().toISOString().slice(0,10);["rProduit","rCode","rNote","rTemps","rDensite","rPH","rCouleur","rMode","rAutre"].forEach(i=>$(i).value="");$("rVersion").value="V1";$("rFormat").value="1 L";$("rQteFab").value=100;$("rUniteFab").value="L";$("rMO").value=0;$("rFrais").value=0;$("rPrix").value=0;$("lMat").innerHTML=matieres.map(m=>`<option>${m.nom}</option>`).join("");renderModalLignes();calcModal();$("modalRec").classList.add("open")}
-function closeRecette(){$("modalRec").classList.remove("open")}
-function renderModalLignes(){$("tbodyModal").innerHTML=lignesModal.map((l,i)=>`<tr><td><input value="${l.mat||""}" onchange="lignesModal[${i}].mat=this.value;calcModal()" placeholder="Matière manuelle..." style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px"></td><td><input type="number" step="0.01" value="${l.pct||0}" onchange="lignesModal[${i}].pct=parseFloat(this.value)||0;calcModal()" style="width:70px;padding:8px;border:1px solid #ddd;border-radius:8px">%</td><td><input type="number" step="0.001" value="${l.qte||0}" onchange="lignesModal[${i}].qte=parseFloat(this.value)||0;calcModal()" style="width:80px;padding:8px;border:1px solid #ddd;border-radius:8px"></td><td>${l.unite}</td><td>${fmt(prixLigne(l))}</td><td>${fmt(l.qte*prixLigne(l))}</td><td><button class="sm del" onclick="lignesModal.splice(${i},1);renderModalLignes();calcModal()">X</button></td></tr>`).join(""); let tp=lignesModal.reduce((s,l)=>s+Number(l.pct||0),0); let el=$("pctTotal"); if(el) el.innerHTML=`Total % : <b>${tp}%</b> — ${tp===100?"✅ 100% مزيان":tp>100?"⚠️ فات 100%":"⏳ باقي "+(100-tp)+"%"}`;}
-function addLigneModal(){let manuel=$("lManuel").checked; let mat=manuel?"":$("lMat").value; if(!manuel && !mat) mat=$("lMat").value; lignesModal.push({mat:mat,qte:parseFloat($("lQte").value)||0,pct:parseFloat($("lPct").value)||0,unite:$("lUnite").value||"kg",prix:parseFloat($("lPrix").value)||0,manuel:manuel?1:0});renderModalLignes();calcModal()}
-function calcModal(){let cm=lignesModal.reduce((s,l)=>s+l.qte*cumpOf(l.mat),0);let ct=cm+Number($("rMO").value||0)+Number($("rFrais").value||0);$("rCoutMat").value=fmt(cm);$("coutModal").innerHTML=`Coût total Recette (${r.qteFab} ${r.uniteFab||""}) : <b>${fmt(ct)}</b> • Coût / 1 unité : <b>${fmt(cpu)}</b> — Marge : <b>${fmt(Number($("rPrix").value||0)-ct)}</b> — Coût matières : ${fmt(cm)}`}
+function openRecette(){editIdx=-1;$("modalRecette").classList.add("open")}
+function closeRecette(){$("modalRecette").classList.remove("open")}
 function saveRecette(){
- if(!$("rProduit").value){alert("Produit Fini ناقص");return}
- let r={id:editId>0?editId:Date.now(),produit:$("rProduit").value,code:$("rCode").value,version:$("rVersion").value,date:$("rDate").value,unitePF:$("rUnitePF").value,statut:$("rStatut").value,mo:parseFloat($("rMO").value)||0,frais:parseFloat($("rFrais").value)||0,prix:parseFloat($("rPrix").value)||0,note:$("rNote").value,format:$("rFormat").value,qteFab:parseFloat($("rQteFab").value)||0,uniteFab:$("rUniteFab").value,temps:$("rTemps").value,densite:$("rDensite").value,ph:$("rPH").value,couleur:$("rCouleur").value,mode:$("rMode").value,autre:$("rAutre").value,lignes:[...lignesModal]};
- if(editId>0){let i=recettes.findIndex(x=>x.id===editId);recettes[i]=r}else recettes.unshift(r);
- closeRecette();render();calculerOF();
+ let r={fini:$("rFini").value,mat:$("rMat").value,qte:parseFloat($("rQte").value)||0,unite:$("rUnite").value||"kg"};
+ if(!r.qte){alert("Qte invalide");return}
+ if(editIdx>=0) recettes[editIdx]=r; else recettes.push(r);
+ closeRecette(); render();
 }
-function editRecette(id){let r=recettes.find(x=>x.id===id);editId=id;lignesModal=[...r.lignes];$("modalTitle").textContent="Modifier Recette — "+r.produit;$("rProduit").value=r.produit;$("rCode").value=r.code;$("rVersion").value=r.version;$("rDate").value=r.date;$("rUnitePF").value=r.unitePF;$("rStatut").value=r.statut;$("rMO").value=r.mo;$("rFrais").value=r.frais;$("rPrix").value=r.prix;$("rNote").value=r.note;$("rFormat").value=r.format||"1 L";$("rQteFab").value=r.qteFab||100;$("rUniteFab").value=r.uniteFab||"L";$("rTemps").value=r.temps||"";$("rDensite").value=r.densite||"";$("rPH").value=r.ph||"";$("rCouleur").value=r.couleur||"";$("rMode").value=r.mode||"";$("rAutre").value=r.autre||"";$("lMat").innerHTML=matieres.map(m=>`<option>${m.nom}</option>`).join("");renderModalLignes();calcModal();$("modalRec").classList.add("open")}
-function dupliquer(id){let r=recettes.find(x=>x.id===id);let c=JSON.parse(JSON.stringify(r));c.id=Date.now();c.version=r.version+" - Copie";c.statut="Brouillon";recettes.unshift(c);render()}
-function delRecette(id){if(confirm("Supprimer cette Recette ?")){recettes=recettes.filter(r=>r.id!==id);render()}}
-function etudierStock(){
- let r=recettes.find(x=>x.id==$("ofRecette").value); if(!r) return; let q=parseFloat($("ofQte").value)||0; let qf=Number(r.qteFab||1); let nb=q/qf; let manquants=[];
- let maxProd=Infinity; r.lignes.forEach(l=>{if(!l.mat) return; let besoin=l.qte*nb; let st=stockOf(l.mat); if(st>0) maxProd=Math.min(maxProd, Math.floor(st/l.qte));});
- r.lignes.forEach(l=>{if(!l.mat) return; let besoin=l.qte*nb; if(stockOf(l.mat)<besoin) manquants.push(l.mat);});
- let box=$("etudeBox");
- if(manquants.length===0){ box.innerHTML=`<div class="ok">✅ <b>Stock suffisant</b> — تقدر تنتج ${q} ${r.uniteFab||""} من ${r.produit} (${r.format}) — Id_Recette: REC-${r.id}</div>`; $("etudeResult").innerHTML="✅ Suffisant"; }
- else { box.innerHTML=`<div class="nok">⚠️ <b>Stock insuffisant</b> — ناقص: ${manquants.join(", ")}<br>أقصى كمية تقدر تنتجها بهاد المخزن: <b>${maxProd===Infinity?0:maxProd} × Recette = ${(maxProd===Infinity?0:maxProd)*qf} ${r.uniteFab||""}</b> — نقص الكمية ولا زيد المخزون.</div>`; $("etudeResult").innerHTML="⚠️ Insuffisant"; }
- calculerOF();
-}
+function editRecette(i){editIdx=i;let r=recettes[i];$("rFini").value=r.fini;$("rMat").value=r.mat;$("rQte").value=r.qte;$("rUnite").value=r.unite;openRecette()}
+function delRecette(i){if(confirm("Supprimer cette ligne Recette ?")){recettes.splice(i,1);render()}}
 function calculerOF(){
- let r=recettes.find(x=>x.id==$("ofRecette").value); if(!r) return; let q=parseFloat($("ofQte").value)||0; let qf=Number(r.qteFab||1); let nb=q/qf; let tot=0;
- $("tbodyOF").innerHTML=r.lignes.map(l=>{let besoin=l.qte*nb;let c=besoin*prixLigne(l);tot+=c;let st=l.manuel?"— (manuel)":stockOf(l.mat);let manq=l.manuel?0:Math.max(0,besoin-Number(st));let stt=l.manuel?"✍️ Manuel":manq>0?`<span class="bad">❌ Manquant ${manq.toFixed(2)}</span>`:`<span class="good">✅ Suffisant</span>`;return `<tr><td>${l.mat||"<i>Ligne libre</i>"}</td><td>${l.pct||0}%</td><td>${l.qte}</td><td><b>${besoin.toFixed(2)}</b></td><td>${st}</td><td>${manq?manq.toFixed(2):"0"}</td><td>${stt}</td><td>${fmt(c)}</td></tr>`}).join("");
- let totAvecMO=coutParUnite(r)*q;
- $("coutOF").innerHTML=`Recette: <b>${r.produit} — ${r.version} — REC-${r.id}</b> • Qté voulue: ${q} ${r.uniteFab||""} = ${nb.toFixed(2)} × Recette (${qf} ${r.uniteFab||""}) • Coût matières: <b>${fmt(tot)}</b> • Coût total avec MO + Frais: <b>${fmt(totAvecMO)}</b> • Coût / 1 unité: <b>${fmt(coutParUnite(r))}</b>`;
- $("coutOF").dataset.tot=totAvecMO;
+ let fini=$("ofFini").value; let qte=parseFloat($("ofQte").value)||0;
+ let rows=recettes.filter(r=>r.fini===fini); let tot=0;
+ $("tbodyOF").innerHTML=rows.map(r=>{let besoin=r.qte*qte;let c=besoin*cumpOf(r.mat);tot+=c;return `<tr><td>${r.mat}</td><td>${r.qte}</td><td><b>${besoin}</b></td><td>${r.unite}</td><td>${fmt(cumpOf(r.mat))}</td><td>${fmt(c)}</td></tr>`}).join("")||`<tr><td colspan="6">Aucune Recette pour ce produit — زيد Recette الفوق</td></tr>`;
+ $("coutOF").innerHTML=`Coût total de production : <b>${fmt(tot)}</b> — Coût / 1 unité : <b>${fmt(qte?tot/qte:0)}</b> — Produit Fini يدخل للمخزن بهاد الثمن`;
+ $("coutOF").dataset.tot=tot;
 }
-function validerOF(){etudierStock(); let r=recettes.find(x=>x.id==$("ofRecette").value); if(!r) return; if($("etudeBox").innerHTML.includes("Insuffisant")){ if(!confirm("⚠️ Stock insuffisant — واش بغيتي تكمل الإنتاج رغم ذلك؟")) return; } alert("Production validée ✅\n"+r.produit+" — REC-"+r.id+"\nQté: "+$("ofQte").value+" "+(r.uniteFab||"")); }
-render(); calculerOF();
-</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+function validerOF(){
+ calculerOF(); let fini=$("ofFini").value; let qte=parseFloat($("ofQte").value)||0; let tot=parseFloat($("coutOF").dataset.tot||0);
+ if(!qte||!recettes.some(r=>r.fini===fini)){alert("زيد Recette أولا");return}
+ hist.unshift({date:$("ofDate").value,fini,qte,cout:tot,statut:"Validé"}); render(); alert("Production validée ✅\n"+fini+" × "+qte+" = "+fmt(tot));
+}
+fillSelects(); render(); calculerOF();
+</script></body></html>

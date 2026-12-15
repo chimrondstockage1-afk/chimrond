@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="fr"><head><style>
+<!DOCTYPE html>
+<html lang="fr"><head><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -22,7 +23,32 @@
 </style>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CHIMROND - PRODUITS STOCK</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../../supabase-config.js"></script>
+<script>
+/* ===== SUPABASE DANS LE CODE - PAS DE FICHIER EXTERNE ===== */
+var _sbClient = null;
+function getSupabase(){
+  if(_sbClient) return _sbClient;
+  var url = localStorage.getItem('sb_url') || "";
+  var key = localStorage.getItem('sb_key') || "";
+  if(!url || !key) return null;
+  if(!window.supabase) return null;
+  _sbClient = window.supabase.createClient(url, key);
+  return _sbClient;
+}
+function saveSupabaseConn(url, key){
+  localStorage.setItem('sb_url', url);
+  localStorage.setItem('sb_key', key);
+  _sbClient = null;
+}
+function activerRealtime(client, table, onChange){
+  try{
+    if(!client || !client.channel) return;
+    client.channel('rt-'+table+'-'+Date.now())
+      .on('postgres_changes', {event:'*', schema:'public', table:table}, function(){ if(onChange) onChange(); })
+      .subscribe();
+  }catch(e){}
+}
+</script>
 <script>
 document.documentElement.classList.add('noauth');
 try{

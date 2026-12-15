@@ -124,7 +124,6 @@ header p{font-size:11px;margin:1px 0 0}
 <button data-tab="ecriture" onclick="goTab('ecriture');closeMenu()">3. Ecriture Comptable</button>
 <div class="menuFoot"><button class="btn2" onclick="closeMenu();history.back()">Retour</button><button class="btn2" onclick="closeMenu()">Fermer</button><button class="btnR" onclick="deconnexion()">Deconnexion</button></div></nav>
 <main>
-
 <section id="clients" class="card">
 <div class="salHead"><div><h2>Clients</h2><p class="muted">Cliquer sur Client nouveau pour ajouter un client. Code Sage 3421... — Recherche par Code ou par Nom.</p></div><button class="btn noprint" onclick="openModalClient()">+ Client nouveau</button></div>
 <div class="searchRow noprint"><input id="qSearch" placeholder="Rechercher par Code 3421... / Nom / ICE / Téléphone / WhatsApp..." oninput="renderClients()"><select id="fSurv" onchange="renderClients()"><option value="">Tous les statuts Surveillance</option><option>Normal</option><option>Surveiller</option><option>Bloqué</option></select><select id="fDepot" onchange="renderClients()"><option value="">Tous les dépôts</option></select></div>
@@ -132,12 +131,10 @@ header p{font-size:11px;margin:1px 0 0}
 <table><thead><tr><th>Code</th><th>Intitulé</th><th>ICE</th><th>Ville</th><th>Tél / WhatsApp</th><th>Dépôt</th><th>Mode Règlement</th><th>Plafond</th><th>Encours / Solde</th><th>Surveillance</th><th class="noprint">Action</th></tr></thead><tbody id="tbClients"></tbody></table>
 <p class="small">⚠️ Solde / Encours = calculé automatiquement depuis Factures + Règlements + Chèques. Ne pas saisir le solde à la main. Le nom n'est jamais répété dans les mouvements — seul l'id / Code est stocké, le nom vient de cette fiche.</p>
 </section>
-
 <section id="archives" class="card" style="display:none">
 <h2>Archives — Clients</h2><p class="muted">On ne supprime jamais un client — il passe aux Archives car factures et chèques restent liés par son id / Code.</p>
 <table><thead><tr><th>Code</th><th>Intitulé</th><th>ICE</th><th>Ville</th><th>Tél</th><th>Motif Archive</th><th class="noprint">Action</th></tr></thead><tbody id="tbArchives"></tbody></table>
 </section>
-
 <section id="ecriture" class="card" style="display:none">
 <h2>Écriture Comptable — Clients — pour Sage</h2><p class="muted">Compte collectif : 34210000 — Compte client : Code 3421... Chaque facture crée automatiquement son écriture ici.</p>
 <div class="ctrlBar noprint"><div class="ctrl"><label>Mois à afficher</label><select id="ecrMois" onchange="renderEcriture()"><option value="">Tous les mois</option></select></div><div class="ctrl"><label>Statut Sage</label><select id="ecrFiltre" onchange="renderEcriture()"><option value="">Tous les statuts</option><option value="non">Non enregistrés dans Sage</option><option value="oui">Enregistrés dans Sage</option></select></div></div>
@@ -146,7 +143,6 @@ header p{font-size:11px;margin:1px 0 0}
 <table><thead><tr><th>Date</th><th>N° Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th></tr></thead><tbody id="tbEcriture"></tbody><tfoot><tr><td colspan="3">TOTAL (doit être équilibré)</td><td id="eDebit">0</td><td id="eCredit">0</td></tr></tfoot></table>
 <p class="small">Comptes: 3421... Client / 7111... Ventes / 4455... TVA / 34210000 Collectif Clients. Le règlement solde le compte client.</p>
 </section>
-
 <div class="modal" id="modalClient"><div class="modalBox"><button class="modalX noprint" onclick="closeModalClient()">X</button><h3>Client</h3><p class="small" id="mInfo">Nouveau client.</p><div class="modalGrid">
 <div><label>Code Plan Comptable * (3421...)</label><input id="mCode" placeholder="34210001"></div>
 <div><label>Intitulé *</label><input id="mIntitule" placeholder="Nom complet client"></div>
@@ -189,7 +185,6 @@ document.addEventListener("DOMContentLoaded",function(){majDernierContact();majN
 let archives=JSON.parse(localStorage.getItem('chimrond_clients_archives')||'[]');
 let editIndex=-1;
 let clients=JSON.parse(localStorage.getItem('chimrond_clients')||'[]');
-// Mouvements partagés (factures / règlements) pour calcul Solde — si absents, solde = 0
 let mouvements=JSON.parse(localStorage.getItem('chimrond_mouvements_clients')||'[]');
 const fmt=n=>Number(n||0).toLocaleString('fr-MA',{minimumFractionDigits:2,maximumFractionDigits:2});
 function save(){localStorage.setItem('chimrond_clients',JSON.stringify(clients));localStorage.setItem('chimrond_clients_archives',JSON.stringify(archives));try{localStorage.setItem('chimrond_clients_last_local',new Date().toISOString());}catch(e){}}

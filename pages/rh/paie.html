@@ -271,7 +271,7 @@ function updateSyncUI(){
 function setSyncStatus(t,ok){ const el=$('syncStatus'); if(el){ el.textContent=t; el.style.color=ok?'#0a7a42':'#b91c1c'; } }
 async function supabaseSaveAll(silent){
   if(!supa){ if(!silent) setSyncStatus('Mode local - Supabase non configure',false); return; }
-  if(!navigator.onLine || isSyncing) return;
+  if(isSyncing) return;
   if(!queue.length) return;
   isSyncing=true; if(!silent) setSyncStatus('Envoi...',false);
   const rest=[...queue]; queue=[];
@@ -297,7 +297,7 @@ function showTab(id,btn){ document.querySelectorAll('main section').forEach(s=>s
 function goTab(t){ const b=document.querySelector('nav button[data-tab="'+t+'"]'); if(b) showTab(t,b); }
 function deconnexion(){ try{ sessionStorage.clear(); }catch(e){} location.href='login.html'; }
 function getEntreprise(){ for(const k of ['chimrond_entreprise','entreprise','mon_entreprise','chimrond_mon_entreprise']){ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); if(v&&typeof v==='object') return v; }catch(e){} } return {}; }
-function entrepriseLigne(e){ const nom=e.nom||e.raisonSociale||'CHIMROND SARL'; const adr=e.adresse||''; const ville=e.ville||''; const rc=e.rc||''; const iff=e.iff||e.ice||''; const pat=e.patente||''; const cnss=e.cnss||''; let parts=[nom]; if(adr||ville) parts.push([adr,ville].filter(Boolean).join(' - '); let ids=[]; if(rc) ids.push('RC: '+rc); if(iff) ids.push('IF/ICE: '+iff); if(pat) ids.push('Patente: '+pat); if(cnss) ids.push('CNSS: '+cnss); if(ids.length) parts.push(ids.join(' | ')); return parts.join('<br>'); }
+function entrepriseLigne(e){ const nom=e.nom||e.raisonSociale||'CHIMROND SARL'; const adr=e.adresse||''; const ville=e.ville||''; const rc=e.rc||''; const iff=e.iff||e.ice||''; const pat=e.patente||''; const cnss=e.cnss||''; let parts=[nom]; if(adr||ville) parts.push([adr,ville].filter(Boolean).join(' - ')); let ids=[]; if(rc) ids.push('RC: '+rc); if(iff) ids.push('IF/ICE: '+iff); if(pat) ids.push('Patente: '+pat); if(cnss) ids.push('CNSS: '+cnss); if(ids.length) parts.push(ids.join(' | ')); return parts.join('<br>'); }
 function igr(net){ for(const r of BAREMES.igr){ if(net<=r[0]) return Math.max(0,net*r[1]/100-r[2]); } return 0; }
 function nextMatricule(){ let max=0; [...salaries,...archiveHistory].forEach(s=>{ const m=String(s.mat||'').match(/(\d+)/); if(m) max=Math.max(max,+m[1]); }); return 'SA-'+String(max+1).padStart(3,'0'); }
 function calcDuree(emb,sortie){ if(!emb||!sortie) return {mois:'',jours:''}; const ms=new Date(sortie)-new Date(emb); if(isNaN(ms)||ms<0) return {mois:'',jours:''}; return {mois:Math.floor(ms/2592000000),jours:Math.floor(ms/86400000)}; }

@@ -177,15 +177,15 @@ header p{font-size:11px;margin:1px 0 0}
 <button class="btn2" onclick="resetFiltre()">Réinitialiser</button>
 </div></div>
 <div class="small" id="lblFiltre" style="margin:6px 0"></div>
-<table><thead><tr><th>Date</th><th>Produit Fini</th><th>Qte Produite</th><th>Id_Salarie</th><th>Nom Ouvrier</th><th>Matieres Premieres</th><th>Statut</th><th class="noprint">Action</th></tr></thead><tbody id="tbProd"></tbody></table>
+<table><thead><tr><th>Date</th><th>Produit Fini</th><th>Qte Produite</th><th>Cout Total (DH)</th><th>Cout / Unite</th><th>Prix Vente</th><th>Marge</th><th>Id_Salarie</th><th>Nom Ouvrier</th><th>Matieres Premieres</th><th>Statut</th><th class="noprint">Action</th></tr></thead><tbody id="tbProd"></tbody></table>
 </section>
 <section id="produits" class="card" style="display:none">
 <div class="salHead"><div><h2>Produits Finis & Stock</h2><p class="muted">Stock = entrees de production Terminee. Les Produits Finis entrent au cout total.</p></div><button class="btn noprint" onclick="openModalProduit()">+ Nouveau Produit</button></div>
-<table><thead><tr><th>Produit</th><th>Stock (Qte)</th><th>Cout Total</th><th>Cout / Unite</th><th class="noprint">Action</th></tr></thead><tbody id="tbProduits"></tbody></table>
+<table><thead><tr><th>Produit</th><th>Stock (Qte)</th><th>Cout Total</th><th>Cout / Unite</th><th>Prix Vente / Unite</th><th>Marge / Unite</th><th class="noprint">Action</th></tr></thead><tbody id="tbProduits"></tbody></table>
 </section>
 <section id="matieres" class="card" style="display:none">
 <div class="salHead"><div><h2>Matieres Premieres</h2><p class="muted">1+3+4 CUMP, Emballages + Etiquettes = matieres premieres comme les autres.</p></div><button class="btn noprint" onclick="openModalMatiere()">+ Nouvelle Matiere</button></div>
-<table><thead><tr><th>Matiere</th><th>Unite</th><th>Stock</th><th class="noprint">Action</th></tr></thead><tbody id="tbMatieres"></tbody></table>
+<table><thead><tr><th>Matiere</th><th>Unite</th><th>Stock</th><th>Prix / Unite (DH)</th><th class="noprint">Action</th></tr></thead><tbody id="tbMatieres"></tbody></table>
 </section>
 
 <section id="recettes" class="card" style="display:none">
@@ -203,11 +203,11 @@ header p{font-size:11px;margin:1px 0 0}
 <div><label>Id_Salarie (ex: SAL-001)</label><input id="mPIdSal" placeholder="SAL-001" oninput="autoNomOuvrier()"></div>
 <div><label>Nom Ouvrier (auto)</label><input id="mPNom" readonly placeholder="Auto depuis Id_Salarie"></div>
 <div><label>Statut</label><select id="mPStatut"><option>En production</option><option>Terminee</option><option>Annulee</option></select></div>
-<div class="full"><label>Matieres Premieres utilisees</label><input id="mPMatieres" placeholder="1 CUMP, 3 CUMP, Emballages, Etiquettes..."></div>
+<div><label>Cout Matieres (DH) - auto depuis Recette</label><input id="mPCoutMat" type="number" step="0.01" value="0"></div><div><label>Cout Main d Oeuvre (DH)</label><input id="mPCoutMO" type="number" step="0.01" value="0"></div><div><label>Cout Total (DH) - auto</label><input id="mPCoutTot" type="number" step="0.01" value="0" readonly></div><div><label>Prix Vente / Unite (DH)</label><input id="mPVente" type="number" step="0.01" value="0"></div><div class="full"><label>Matieres Premieres utilisees</label><input id="mPMatieres" placeholder="1 CUMP, 3 CUMP, Emballages, Etiquettes..."></div>
 <div class="full"><label>Motif Annulation (si Annulee)</label><input id="mPMotif" placeholder="-"></div>
 </div><div class="modalBtns"><button class="btnG" onclick="saveModalProd()">Enregistrer</button><button class="btn2" onclick="closeModalProd()">Annuler</button></div></div></div>
-<div class="modal" id="modalProduit"><div class="modalBox"><button class="modalX noprint" onclick="closeModalProduit()">X</button><h3>Produit Fini</h3><div class="modalGrid"><div class="full"><label>Nom Produit</label><input id="mPrNom" placeholder="Ex: Produit Fini A"></div><div><label>Cout Total</label><input id="mPrCout" type="number" step="0.01" value="0"></div></div><div class="modalBtns"><button class="btnG" onclick="saveModalProduit()">Enregistrer</button><button class="btn2" onclick="closeModalProduit()">Annuler</button></div></div></div>
-<div class="modal" id="modalMatiere"><div class="modalBox"><button class="modalX noprint" onclick="closeModalMatiere()">X</button><h3>Matiere Premiere</h3><div class="modalGrid"><div><label>Nom</label><input id="mMNom" placeholder="Ex: 1 CUMP"></div><div><label>Unite</label><input id="mMUnite" placeholder="kg / L / pcs" value="kg"></div><div><label>Stock</label><input id="mMStock" type="number" step="0.01" value="0"></div></div><div class="modalBtns"><button class="btnG" onclick="saveModalMatiere()">Enregistrer</button><button class="btn2" onclick="closeModalMatiere()">Annuler</button></div></div></div>
+<div class="modal" id="modalProduit"><div class="modalBox"><button class="modalX noprint" onclick="closeModalProduit()">X</button><h3>Produit Fini</h3><div class="modalGrid"><div class="full"><label>Nom Produit</label><input id="mPrNom" placeholder="Ex: Produit Fini A"></div><div><label>Cout Total</label><input id="mPrCout" type="number" step="0.01" value="0"></div><div><label>Prix Vente / Unite (DH)</label><input id="mPrVente" type="number" step="0.01" value="0"></div></div><div class="modalBtns"><button class="btnG" onclick="saveModalProduit()">Enregistrer</button><button class="btn2" onclick="closeModalProduit()">Annuler</button></div></div></div>
+<div class="modal" id="modalMatiere"><div class="modalBox"><button class="modalX noprint" onclick="closeModalMatiere()">X</button><h3>Matiere Premiere</h3><div class="modalGrid"><div><label>Nom</label><input id="mMNom" placeholder="Ex: 1 CUMP"></div><div><label>Unite</label><input id="mMUnite" placeholder="kg / L / pcs" value="kg"></div><div><label>Stock</label><input id="mMStock" type="number" step="0.01" value="0"></div><div><label>Prix / Unite (DH)</label><input id="mMPrix" type="number" step="0.01" value="0"></div></div><div class="modalBtns"><button class="btnG" onclick="saveModalMatiere()">Enregistrer</button><button class="btn2" onclick="closeModalMatiere()">Annuler</button></div></div></div>
 
 <div class="modal" id="modalRecette"><div class="modalBox"><button class="modalX noprint" onclick="closeModalRecette()">X</button><h3>Ligne Recette</h3><div class="modalGrid"><div><label>Produit Fini</label><select id="mRProduit"></select></div><div><label>Matiere Premiere</label><select id="mRMatiere"></select></div><div><label>Qte / 1 Unite</label><input id="mRQte" type="number" step="0.01" value="1"></div><div><label>Unite</label><input id="mRUnite" value="kg"></div></div><div class="modalBtns"><button class="btnG" onclick="saveModalRecette()">Enregistrer</button><button class="btn2" onclick="closeModalRecette()">Annuler</button></div></div></div>
 </main>
@@ -275,9 +275,24 @@ function findSalarie(idSal){
   let norm=clean.replace(/^SAL-/,'SA-');
   return list.find(s=>String(s.mat||'').toUpperCase()===norm||String(s.mat||'').toUpperCase()===clean) || null;
 }
-function autoNomOuvrier(){ const s=findSalarie($('mPIdSal').value); $('mPNom').value=s? (s.nom||'') : ''; if(s) $('mPInfo').textContent='Ouvrier trouve : '+s.nom+' ('+s.mat+')'; else if($('mPIdSal').value.trim()) $('mPInfo').textContent='Id introuvable dans Salaries - tu peux taper le nom manuellement dans la prochaine version, ou ajouter le salarie dans paie.html'; else $('mPInfo').textContent='Nouvelle production.'; }
+function autoNomOuvrier(){ const s=findSalarie($('mPIdSal').value); $('mPNom').value=s? (s.nom||'') : ''; if(s) $('mPInfo').textContent='Ouvrier trouve : '+s.nom+' ('+s.mat+')'; else if($('mPIdSal').value.trim()) $('mPInfo').textContent='Id introuvable dans Salaries - tu peux taper le nom manuellement dans la prochaine version, ou ajouter le salarie dans paie.html'; else $('mPInfo').textContent='Nouvelle production.'; try{ $('mPProduit').onchange=onProduitChange; $('mPQte').oninput=calcCoutModal; $('mPCoutMat').oninput=function(){ this.dataset.manual='1'; calcCoutModal(); }; $('mPCoutMO').oninput=calcCoutModal; }catch(e){} }
 function toggleFiltre(){ const w=$('filtreWrap'); if(w) w.classList.toggle('cache'); }
 function resetFiltre(){ $('fDu').value=''; $('fAu').value=''; $('fProduit').value=''; $('fSalarie').value=''; $('fStatut').value=''; renderProd(); }
+
+function prixMatiere(nom){ const m=matieres.find(x=>x.nom===nom); return m? (+m.prix||0):0; }
+function coutRecettePour(produit, qte){
+  let c=0; recettes.filter(r=>r.produit===produit).forEach(r=>{ c+=(+r.qte||0)*prixMatiere(r.matiere); });
+  return c*(+qte||0);
+}
+function calcCoutModal(){
+  const prod=$('mPProduit')?$('mPProduit').value:''; const qte=+($('mPQte')?$('mPQte').value:0)||0;
+  const coutMatAuto=coutRecettePour(prod,qte);
+  if($('mPCoutMat') && !$('mPCoutMat').dataset.manual) $('mPCoutMat').value=coutMatAuto.toFixed(2);
+  const cm=+$('mPCoutMat').value||0, mo=+$('mPCoutMO').value||0;
+  if($('mPCoutTot')) $('mPCoutTot').value=(cm+mo).toFixed(2);
+}
+function onProduitChange(){ if($('mPCoutMat')) $('mPCoutMat').dataset.manual=''; calcCoutModal(); const pr=produits.find(x=>x.nom===$('mPProduit').value); if(pr && $('mPVente')) $('mPVente').value=pr.vente||0; }
+
 function renderProd(){
   // Filtres : date Du -> Au, produit, Id_Salarie, statut. Affichage seulement, jamais suppression.
   const du=$('fDu').value, au=$('fAu').value, fp=$('fProduit').value, fs=$('fSalarie').value, fst=$('fStatut').value;
@@ -294,8 +309,8 @@ function renderProd(){
     }
     return true;
   });
-  $('tbProd').innerHTML=aff.map(({l,i})=>`<tr style="${l.statut==='Annulée'||l.statut==='Annulee'?'background:#fee2e2':l.statut==='En production'?'background:#fef3c7':''}"><td>${fmtDateAff(l.date)}</td><td>${l.produit}</td><td>${fmt(l.qte)}</td><td>${l.idSal||''}</td><td>${l.nom||''}</td><td>${l.matieres||''}</td><td>${l.statut}</td><td class="noprint"><button class="btn2" onclick="editProd(${i})">Modifier</button> <button class="btnG" onclick="changerStatut(${i})">Statut</button> <button class="btnR" onclick="delProd(${i})">X</button></td></tr>`).join('')||'<tr><td colspan="8">Aucune production pour ce filtre.</td></tr>';
-  $('lblFiltre').textContent='Affiché : '+aff.length+' / '+productions.length+' lignes. Le filtre ne supprime rien.';
+  $('tbProd').innerHTML=aff.map(({l,i})=>`<tr style="${l.statut==='Annulée'||l.statut==='Annulee'?'background:#fee2e2':l.statut==='En production'?'background:#fef3c7':''}"><td>${fmtDateAff(l.date)}</td><td>${l.produit}</td><td>${fmt(l.qte)}</td><td>${fmt(l.coutTot)}</td><td>${fmt((+l.qte)?(+l.coutTot||0)/(+l.qte):0)}</td><td>${fmt(l.vente)}</td><td>${fmt((+l.vente||0)-((+l.qte)?(+l.coutTot||0)/(+l.qte):0))}</td><td>${l.idSal||''}</td><td>${l.nom||''}</td><td>${l.matieres||''}</td><td>${l.statut}</td><td class="noprint"><button class="btn2" onclick="editProd(${i})">Modifier</button> <button class="btnG" onclick="changerStatut(${i})">Statut</button> <button class="btnR" onclick="delProd(${i})">X</button></td></tr>`).join('')||'<tr><td colspan="12">Aucune production pour ce filtre.</td></tr>';
+  $('lblFiltre').textContent='Affiché : '+aff.length+' / '+productions.length+' lignes | Cout total affiché : '+fmt(aff.reduce((a,l)=>a+(+l.coutTot||0),0))+' DH. Le filtre ne supprime rien.';
   // Totaux header
   const totQ=productions.filter(l=>l.statut==='Terminée'||l.statut==='Terminee').reduce((a,l)=>a+(+l.qte||0),0);
   $('tProd').textContent=fmt(totQ); $('tEnCours').textContent=productions.filter(l=>l.statut==='En production').length; $('tAnnule').textContent=productions.filter(l=>l.statut==='Annulée'||l.statut==='Annulee').length; $('tTypes').textContent=new Set(produits.map(p=>p.nom)).size; $('tLignes').textContent=productions.length; $('tMatieres').textContent=matieres.length;
@@ -310,34 +325,34 @@ function renderProd(){
   $('mPProduit').innerHTML=produits.map(p=>`<option value="${p.nom}">${p.nom}</option>`).join('')||'<option value="">Ajouter un produit d abord</option>';
   if(curMP) $('mPProduit').value=curMP;
 }
-function openModalProd(){ editProdIdx=-1; $('mPDate').value=new Date().toISOString().slice(0,10); $('mPQte').value=1; $('mPIdSal').value=''; $('mPNom').value=''; $('mPStatut').value='En production'; $('mPMatieres').value=''; $('mPMotif').value=''; $('mPInfo').textContent='Nouvelle production.'; $('modalProd').classList.add('open'); renderProd(); }
+function openModalProd(){ editProdIdx=-1; $('mPDate').value=new Date().toISOString().slice(0,10); $('mPQte').value=1; $('mPIdSal').value=''; $('mPNom').value=''; $('mPStatut').value='En production'; $('mPMatieres').value=''; try{ $('mPCoutMat').value=0; $('mPCoutMO').value=0; $('mPCoutTot').value=0; $('mPVente').value=0; if($('mPCoutMat')) $('mPCoutMat').dataset.manual=''; }catch(e){} $('mPMotif').value=''; $('mPInfo').textContent='Nouvelle production.'; try{ $('mPProduit').onchange=onProduitChange; $('mPQte').oninput=calcCoutModal; $('mPCoutMat').oninput=function(){ this.dataset.manual='1'; calcCoutModal(); }; $('mPCoutMO').oninput=calcCoutModal; }catch(e){} $('modalProd').classList.add('open'); renderProd(); }
 function closeModalProd(){ $('modalProd').classList.remove('open'); }
 function saveModalProd(){
   const idSal=$('mPIdSal').value.trim().toUpperCase(); if(!idSal) return alert('Id_Salarie obligatoire (ex: SAL-001)');
   let nom=$('mPNom').value.trim(); const found=findSalarie(idSal); if(found) nom=found.nom||nom;
   if(!nom){ nom=prompt('Nom ouvrier pour '+idSal+' :',''); if(!nom) return; $('mPNom').value=nom; }
   const statut=$('mPStatut').value==='Terminee'?'Terminée':$('mPStatut').value==='Annulee'?'Annulée':$('mPStatut').value;
-  const ligne={id:editProdIdx>=0?productions[editProdIdx].id:Date.now().toString(), date:$('mPDate').value, produit:$('mPProduit').value, qte:+$('mPQte').value||0, idSal, nom, matieres:$('mPMatieres').value, statut, motif:$('mPMotif').value};
+  calcCoutModal(); const ligne={id:editProdIdx>=0?productions[editProdIdx].id:Date.now().toString(), date:$('mPDate').value, produit:$('mPProduit').value, qte:+$('mPQte').value||0, coutMat:+$('mPCoutMat').value||0, coutMO:+$('mPCoutMO').value||0, coutTot:+$('mPCoutTot').value||0, vente:+$('mPVente').value||0, idSal, nom, matieres:$('mPMatieres').value, statut, motif:$('mPMotif').value};
   if(!ligne.produit) return alert('Choisir un produit fini');
   if(editProdIdx>=0){ productions[editProdIdx]=ligne; editProdIdx=-1; } else productions.push(ligne);
   save(); pushOp('prod_productions','upsert',{id:'all',data:productions}); closeModalProd(); renderAll();
 }
-function editProd(i){ const l=productions[i]; if(!l) return; editProdIdx=i; $('mPDate').value=l.date; $('mPProduit').value=l.produit; $('mPQte').value=l.qte; $('mPIdSal').value=l.idSal; $('mPNom').value=l.nom; $('mPStatut').value=l.statut==='Terminée'?'Terminee':l.statut==='Annulée'?'Annulee':l.statut; $('mPMatieres').value=l.matieres||''; $('mPMotif').value=l.motif||''; $('mPInfo').textContent='Modification - '+l.produit; $('modalProd').classList.add('open'); }
+function editProd(i){ const l=productions[i]; if(!l) return; editProdIdx=i; $('mPDate').value=l.date; $('mPProduit').value=l.produit; $('mPQte').value=l.qte; $('mPIdSal').value=l.idSal; $('mPNom').value=l.nom; $('mPStatut').value=l.statut==='Terminée'?'Terminee':l.statut==='Annulée'?'Annulee':l.statut; $('mPMatieres').value=l.matieres||''; $('mPMotif').value=l.motif||''; try{ $('mPCoutMat').value=l.coutMat||0; $('mPCoutMO').value=l.coutMO||0; $('mPCoutTot').value=l.coutTot||0; $('mPVente').value=l.vente||0; $('mPCoutMat').dataset.manual='1'; }catch(e){} $('mPInfo').textContent='Modification - '+l.produit; $('modalProd').classList.add('open'); }
 function changerStatut(i){ const l=productions[i]; if(!l) return; const s=prompt('Nouveau statut (Terminee / En production / Annulee) :',l.statut); if(s===null) return; let st=s.trim(); if(st==='Terminee') st='Terminée'; if(st==='Annulee') st='Annulée'; if(!['Terminée','En production','Annulée'].includes(st)) return alert('Statut invalide'); l.statut=st; if(st==='Annulée'&&!l.motif){ l.motif=prompt('Motif annulation :','')||''; } save(); pushOp('prod_productions','upsert',{id:'all',data:productions}); renderAll(); }
 function delProd(i){ const l=productions[i]; if(!confirm('Supprimer cette production ?')) return; const motif=prompt('Motif suppression (obligatoire pour tracer) :',''); if(motif===null) return; productions.splice(i,1); save(); pushOp('prod_productions','upsert',{id:'all',data:productions}); renderAll(); }
 function renderProduits(){
-  $('tbProduits').innerHTML=produits.map((p,i)=>{ const stock=productions.filter(l=>l.produit===p.nom&&(l.statut==='Terminée'||l.statut==='Terminee')).reduce((a,l)=>a+(+l.qte||0),0); const coutU=stock? (+p.cout||0)/stock : 0; return `<tr><td>${p.nom}</td><td>${fmt(stock)}</td><td>${fmt(p.cout)}</td><td>${fmt(coutU)}</td><td class="noprint"><button class="btn2" onclick="editProduit(${i})">Modifier</button> <button class="btnR" onclick="delProduit(${i})">X</button></td></tr>`; }).join('')||'<tr><td colspan="5">Aucun produit.</td></tr>';
+  $('tbProduits').innerHTML=produits.map((p,i)=>{ const stock=productions.filter(l=>l.produit===p.nom&&(l.statut==='Terminée'||l.statut==='Terminee')).reduce((a,l)=>a+(+l.qte||0),0); const coutProd=productions.filter(l=>l.produit===p.nom).reduce((a,l)=>a+(+l.coutTot||0),0); const coutTotAff=(+p.cout||0)||coutProd; const coutU=stock? coutTotAff/stock : 0; const marge=(+p.vente||0)-coutU; return `<tr><td>${p.nom}</td><td>${fmt(stock)}</td><td>${fmt(coutTotAff)}</td><td>${fmt(coutU)}</td><td>${fmt(p.vente)}</td><td>${fmt(marge)}</td><td class="noprint"><button class="btn2" onclick="editProduit(${i})">Modifier</button> <button class="btnR" onclick="delProduit(${i})">X</button></td></tr>`; }).join('')||'<tr><td colspan="7">Aucun produit.</td></tr>';
 }
-function openModalProduit(){ editProduitIdx=-1; $('mPrNom').value=''; $('mPrCout').value=0; $('modalProduit').classList.add('open'); }
+function openModalProduit(){ editProduitIdx=-1; $('mPrNom').value=''; $('mPrCout').value=0; $('mPrVente').value=0; $('modalProduit').classList.add('open'); }
 function closeModalProduit(){ $('modalProduit').classList.remove('open'); }
-function saveModalProduit(){ const nom=$('mPrNom').value.trim(); if(!nom) return alert('Nom produit obligatoire'); const p={id:editProduitIdx>=0?produits[editProduitIdx].id:Date.now().toString(), nom, cout:+$('mPrCout').value||0}; if(editProduitIdx>=0) produits[editProduitIdx]=p; else produits.push(p); editProduitIdx=-1; save(); pushOp('prod_produits','upsert',{id:'all',data:produits}); closeModalProduit(); renderAll(); }
-function editProduit(i){ const p=produits[i]; if(!p) return; editProduitIdx=i; $('mPrNom').value=p.nom; $('mPrCout').value=p.cout||0; $('modalProduit').classList.add('open'); }
+function saveModalProduit(){ const nom=$('mPrNom').value.trim(); if(!nom) return alert('Nom produit obligatoire'); const p={id:editProduitIdx>=0?produits[editProduitIdx].id:Date.now().toString(), nom, cout:+$('mPrCout').value||0, vente:+$('mPrVente').value||0}; if(editProduitIdx>=0) produits[editProduitIdx]=p; else produits.push(p); editProduitIdx=-1; save(); pushOp('prod_produits','upsert',{id:'all',data:produits}); closeModalProduit(); renderAll(); }
+function editProduit(i){ const p=produits[i]; if(!p) return; editProduitIdx=i; $('mPrNom').value=p.nom; $('mPrCout').value=p.cout||0; $('mPrVente').value=p.vente||0; $('modalProduit').classList.add('open'); }
 function delProduit(i){ if(!confirm('Supprimer ce produit ?')) return; produits.splice(i,1); save(); pushOp('prod_produits','upsert',{id:'all',data:produits}); renderAll(); }
-function renderMatieres(){ $('tbMatieres').innerHTML=matieres.map((m,i)=>`<tr><td>${m.nom}</td><td>${m.unite||''}</td><td>${fmt(m.stock)}</td><td class="noprint"><button class="btn2" onclick="editMatiere(${i})">Modifier</button> <button class="btnR" onclick="delMatiere(${i})">X</button></td></tr>`).join('')||'<tr><td colspan="4">Aucune matiere. Ajoute 1 CUMP, 3 CUMP, 4 CUMP, Emballages, Etiquettes.</td></tr>'; }
-function openModalMatiere(){ editMatiereIdx=-1; $('mMNom').value=''; $('mMUnite').value='kg'; $('mMStock').value=0; $('modalMatiere').classList.add('open'); }
+function renderMatieres(){ $('tbMatieres').innerHTML=matieres.map((m,i)=>`<tr><td>${m.nom}</td><td>${m.unite||''}</td><td>${fmt(m.stock)}</td><td>${fmt(m.prix)}</td><td class="noprint"><button class="btn2" onclick="editMatiere(${i})">Modifier</button> <button class="btnR" onclick="delMatiere(${i})">X</button></td></tr>`).join('')||'<tr><td colspan="5">Aucune matiere. Ajoute 1 CUMP, 3 CUMP, 4 CUMP, Emballages, Etiquettes.</td></tr>'; }
+function openModalMatiere(){ editMatiereIdx=-1; $('mMNom').value=''; $('mMUnite').value='kg'; $('mMStock').value=0; $('mMPrix').value=0; $('modalMatiere').classList.add('open'); }
 function closeModalMatiere(){ $('modalMatiere').classList.remove('open'); }
-function saveModalMatiere(){ const nom=$('mMNom').value.trim(); if(!nom) return alert('Nom matiere obligatoire'); const m={id:editMatiereIdx>=0?matieres[editMatiereIdx].id:Date.now().toString(), nom, unite:$('mMUnite').value, stock:+$('mMStock').value||0}; if(editMatiereIdx>=0) matieres[editMatiereIdx]=m; else matieres.push(m); editMatiereIdx=-1; save(); pushOp('prod_matieres','upsert',{id:'all',data:matieres}); closeModalMatiere(); renderAll(); }
-function editMatiere(i){ const m=matieres[i]; if(!m) return; editMatiereIdx=i; $('mMNom').value=m.nom; $('mMUnite').value=m.unite||'kg'; $('mMStock').value=m.stock||0; $('modalMatiere').classList.add('open'); }
+function saveModalMatiere(){ const nom=$('mMNom').value.trim(); if(!nom) return alert('Nom matiere obligatoire'); const m={id:editMatiereIdx>=0?matieres[editMatiereIdx].id:Date.now().toString(), nom, unite:$('mMUnite').value, stock:+$('mMStock').value||0, prix:+$('mMPrix').value||0}; if(editMatiereIdx>=0) matieres[editMatiereIdx]=m; else matieres.push(m); editMatiereIdx=-1; save(); pushOp('prod_matieres','upsert',{id:'all',data:matieres}); closeModalMatiere(); renderAll(); }
+function editMatiere(i){ const m=matieres[i]; if(!m) return; editMatiereIdx=i; $('mMNom').value=m.nom; $('mMUnite').value=m.unite||'kg'; $('mMStock').value=m.stock||0; $('mMPrix').value=m.prix||0; $('modalMatiere').classList.add('open'); }
 function delMatiere(i){ if(!confirm('Supprimer cette matiere ?')) return; matieres.splice(i,1); save(); pushOp('prod_matieres','upsert',{id:'all',data:matieres}); renderAll(); }
 
 function renderRecettes(){
@@ -353,7 +368,7 @@ function saveModalRecette(){ const produit=$('mRProduit').value, matiere=$('mRMa
 function editRecette(i){ const r=recettes[i]; if(!r) return; editRecetteIdx=i; renderRecettes(); $('mRProduit').value=r.produit; $('mRMatiere').value=r.matiere; $('mRQte').value=r.qte; $('mRUnite').value=r.unite||'kg'; $('modalRecette').classList.add('open'); }
 function delRecette(i){ if(!confirm('Supprimer cette ligne de recette ?')) return; recettes.splice(i,1); save(); pushOp('prod_recettes','upsert',{id:'all',data:recettes}); renderAll(); }
 
-function renderArchives(){ const ann=productions.filter(l=>l.statut==='Annulée'||l.statut==='Annulee'); $('tbArchives').innerHTML=ann.map(l=>`<tr><td>${fmtDateAff(l.date)}</td><td>${l.produit}</td><td>${fmt(l.qte)}</td><td>${l.idSal||''}</td><td>${l.nom||''}</td><td>${l.motif||''}</td><td class="noprint"><button class="btn2" onclick="reactiverProd('${l.id}')">Reactiver</button></td></tr>`).join('')||'<tr><td colspan="7">Aucune production annulee.</td></tr>'; }
+function renderArchives(){ const ann=productions.filter(l=>l.statut==='Annulée'||l.statut==='Annulee'); $('tbArchives').innerHTML=ann.map(l=>`<tr><td>${fmtDateAff(l.date)}</td><td>${l.produit}</td><td>${fmt(l.qte)}</td><td>${fmt(l.coutTot)}</td><td>${fmt((+l.qte)?(+l.coutTot||0)/(+l.qte):0)}</td><td>${fmt(l.vente)}</td><td>${fmt((+l.vente||0)-((+l.qte)?(+l.coutTot||0)/(+l.qte):0))}</td><td>${l.idSal||''}</td><td>${l.nom||''}</td><td>${l.motif||''}</td><td class="noprint"><button class="btn2" onclick="reactiverProd('${l.id}')">Reactiver</button></td></tr>`).join('')||'<tr><td colspan="7">Aucune production annulee.</td></tr>'; }
 function reactiverProd(id){ const l=productions.find(x=>x.id===id); if(!l) return; l.statut='En production'; l.motif=''; save(); pushOp('prod_productions','upsert',{id:'all',data:productions}); renderAll(); goTab('production'); }
 function renderAll(){ renderProd(); renderProduits(); renderMatieres(); renderRecettes(); renderArchives(); updateSyncUI(); const l2=$('lblFiltre2'); if(l2) l2.textContent=$('lblFiltre')?$('lblFiltre').textContent:''; }
 renderAll(); updateSyncUI();

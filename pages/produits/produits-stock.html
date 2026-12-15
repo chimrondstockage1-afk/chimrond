@@ -21,17 +21,17 @@
 }
 </style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Produits & Stock</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
+<script src="../../supabase-config.js"></script>
 <script>
 document.documentElement.classList.add('noauth');
 try{
   var _s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');
-  if(!_s){ location.replace('login.html'); }
+  if(!_s){ location.replace('../../login.html'); }
   else if(!_s.isAdmin && !(_s.perms && _s.perms.produits && _s.perms.produits.voir)){
     alert("Tu n'as pas la permission de voir les Produits / Stock");
-    location.replace('index.html');
+    location.replace('../../index.html');
   } else { document.documentElement.classList.remove('noauth'); }
-}catch(e){ location.replace('login.html'); }
+}catch(e){ location.replace('../../login.html'); }
 </script>
 <style>html.noauth body{display:none}*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2}header{background:#111;color:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px}header a{color:#fff;text-decoration:none;background:#333;padding:8px 12px;border-radius:8px;font-size:13px}header .t{flex:1;text-align:center}header .t b{font-size:22px;letter-spacing:2px}header a.logout{background:#c0392b;font-weight:700}.wrap{max-width:1000px;margin:auto;padding:14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:#fff;border-radius:14px;padding:18px;cursor:pointer;border:2px solid transparent}.card:hover{border-color:#f39c12}.card.soon{opacity:.6;cursor:default}.card .ico{font-size:32px}.card h2{margin:8px 0 4px;font-size:18px}.card p{font-size:13px;color:#666;margin:0;line-height:1.5}.go{margin-top:10px;display:inline-block;background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px}
 .top{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.top div{background:#fff;border-radius:12px;padding:12px}.top b{font-size:20px;display:block}.top small{color:#666}
@@ -42,8 +42,8 @@ input,select{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;fon
 nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:#fff}nav a{background:#0b2a4a;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:14px}nav a.active{background:#f39c12}
 @media(max-width:700px){.cards{grid-template-columns:1fr}.top{grid-template-columns:1fr}}
 </style></head>
-<body><header><a href="index.html">← Accueil</a><div class="t"><b>CHIMROND</b><div>📦 Produits & Stock - Dashboard Stock</div></div><a href="#" class="logout" onclick="logout();return false">🚪 Deconnexion</a></header>
-<nav><a href="index.html">🏠 Accueil</a><a href="clients.html" id="navClients">👥 Clients</a><a href="fournisseurs.html" id="navFournisseurs">🏭 Fournisseurs</a><a href="produits.html" id="navProduits">📦 Produits</a><a href="produits-stock.html" class="active">📦 Produits - Stock</a><a href="cheques-clients.html" id="navChequesClients">🧾 Chèques Clients</a><a href="cheques-fournisseurs.html" id="navChequesFournisseurs">🧾 Chèques Fournisseurs</a><a href="factures-clients.html" id="navFactures">🧾 Factures Clients</a><a href="utilisateurs.html" id="linkUsers">👤 Utilisateurs</a></nav>
+<body><header><a href="../../index.html">← Accueil</a><div class="t"><b>CHIMROND</b><div>📦 Produits & Stock - Dashboard Stock</div></div><a href="#" class="logout" onclick="logout();return false">🚪 Deconnexion</a></header>
+<nav><a href="../../index.html">🏠 Accueil</a><a href="../../clients.html" id="navClients">👥 Clients</a><a href="../../fournisseurs.html" id="navFournisseurs">🏭 Fournisseurs</a><a href="produits.html" id="navProduits">📦 Produits</a><a href="produits-stock.html" class="active">📦 Produits - Stock</a><a href="../../cheques-clients.html" id="navChequesClients">🧾 Chèques Clients</a><a href="../../cheques-fournisseurs.html" id="navChequesFournisseurs">🧾 Chèques Fournisseurs</a><a href="../../factures-clients.html" id="navFactures">🧾 Factures Clients</a><a href="../../utilisateurs.html" id="linkUsers">👤 Utilisateurs</a></nav>
 <div class="wrap">
 <div class="cards">
 <div class="card" onclick="go('produits.html','Produits')"><div class="ico">📦</div><h2>Produits</h2><p>Liste produits, prix</p><span class="go">Ouvrir →</span></div>
@@ -59,9 +59,9 @@ nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;back
 <script>
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 function can(mod,act){var s=sess();if(!s)return false;if(s.isAdmin)return true;var pr=(s.perms&&s.perms[mod])||{};return !!pr[act];}
-function logout(){sessionStorage.removeItem('chimrond_session');location.href='login.html';}
+function logout(){sessionStorage.removeItem('chimrond_session');location.href='../../login.html';}
 (function(){
-  var s=sess(); if(!s){location.href='login.html';return;}
+  var s=sess(); if(!s){location.href='../../login.html';return;}
   if(!s.isAdmin){var lu=document.getElementById('linkUsers'); if(lu) lu.style.display='none';}
   var map={navClients:'clients',navFournisseurs:'fournisseurs',navProduits:'produits',navChequesClients:'cheques_clients',navChequesFournisseurs:'cheques_fournisseurs',navFactures:'factures'};
   Object.keys(map).forEach(function(id){var el=document.getElementById(id); if(el && !can(map[id],'voir')) el.style.display='none';});

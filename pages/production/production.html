@@ -1,378 +1,145 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHIMROND SARL V36 — Paie (Archive) & État Annuel DGI</title>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Production</title>
 <style>
-*{box-sizing:border-box} body{font-family:Arial,sans-serif;margin:0;background:#f3f4f6;color:#111}
-header{background:#0f3b5e;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-header h1{margin:0;font-size:19px} header p{margin:2px 0 0;opacity:.85;font-size:13px}
-.top{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px}
-.top div{background:#fff;border-radius:10px;padding:10px 14px;min-width:150px;box-shadow:0 1px 4px #0001}
-.top b{font-size:18px;display:block}.top span{font-size:12px;color:#666}
-nav{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px}
-nav button{border:0;background:#fff;padding:10px 14px;border-radius:20px;cursor:pointer;font-weight:700}
-nav button.active{background:#0f3b5e;color:#fff}
-main{padding:14px 16px 40px} .card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 4px #0001;margin-bottom:14px}
-h2{margin:0 0 6px;font-size:17px} h3{margin:14px 0 6px;font-size:15px} .muted{color:#666;font-size:13px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0}
-label{font-size:12px;color:#555;display:block;margin-bottom:3px}
-input,select{padding:8px 10px;border:1px solid #ccc;border-radius:8px;min-width:130px}
-button{padding:9px 14px;border:0;border-radius:8px;cursor:pointer;font-weight:700}
-.btn{background:#0f3b5e;color:#fff}.btn2{background:#e5e7eb}.btnG{background:#0a7a42;color:#fff}.btnR{background:#b91c1c;color:#fff}
-table{width:100%;border-collapse:collapse;font-size:13px;overflow:auto;display:block}
-th,td{border:1px solid #e5e7eb;padding:7px 8px;white-space:nowrap;text-align:left}
-th{background:#eef2f7} tfoot td{font-weight:700;background:#f8fafc}
-.small{font-size:12px;color:#666} .ok{background:#dcfce7;padding:8px;border-radius:8px;font-size:13px}
-@media print{header,nav,.noprint{display:none!important} main{padding:0} .card{box-shadow:none;border:1px solid #ddd}}
-.top{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.top div{min-width:0}
-#salaries .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#salaries .row>div{min-width:0}
-#salaries .row input,#salaries .row select{width:100%;min-width:0}
-#salaries .row button{grid-column:1/-1}
-#livre>.row.noprint{display:none}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;z-index:99;overflow:auto;padding:12px}
-.modal.open{display:flex}
-.modalBox{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:560px}
-.modalBox h3{margin:0 0 10px}
-.modalGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.modalGrid>div{min-width:0}
-.modalGrid input,.modalGrid select{width:100%;min-width:0}
-.modalGrid .full{grid-column:1/-1}
-.modalBtns{display:flex;gap:8px;margin-top:12px}
-.modalBtns button{flex:1}
-header{background:linear-gradient(135deg,#0f3b5e 0%,#145a8a 100%);padding:16px;border-radius:0 0 18px 18px;box-shadow:0 4px 14px #0f3b5e33}
-header h1{font-size:21px;letter-spacing:.2px}
-header p{font-size:12.5px}
-#syncBar{border:1px solid #f0d98c;box-shadow:0 1px 4px #0001}
-.top{gap:10px;padding:14px 16px 10px}
-.top div{border-radius:14px;padding:13px 14px;box-shadow:0 2px 8px #0001;border-top:4px solid #0f3b5e;position:relative}
-.top div:nth-child(1){border-top-color:#0f3b5e}
-.top div:nth-child(2){border-top-color:#0a7a42}
-.top div:nth-child(3){border-top-color:#b45309}
-.top div:nth-child(4){border-top-color:#7c3aed}
-.top div:nth-child(5){border-top-color:#0891b2}
-.top div:nth-child(6){border-top-color:#64748b}
-.top b{font-size:21px;line-height:1.2}
-.top span{font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
-nav{background:#fff;margin:2px 16px 0;padding:8px;border-radius:14px;box-shadow:0 1px 4px #0001;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-nav button{border-radius:12px;padding:11px 8px;font-size:13.5px;text-align:center}
-nav button.active{box-shadow:0 3px 8px #0f3b5e44}
-.livreHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
-.livreHead h2{font-size:20px;margin:0}
-.livreHead p{margin:2px 0 0;color:#666;font-size:12.5px}
-.livreHead .btn{font-size:15px!important;padding:12px 18px!important;border-radius:12px;box-shadow:0 3px 8px #0f3b5e33}
-.formules{margin-top:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px}
-.formules h3{margin:0 0 6px;font-size:14px;color:#0f3b5e}
-.formules ul{margin:0;padding-left:18px;font-size:12.5px;color:#444;line-height:1.7}
-.btnMenu{width:44px;height:44px;border-radius:12px;background:#ffffff22;color:#fff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-header{gap:10px}
-header>div:first-child{flex:1;min-width:0}
-#sideOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:80}
-#sideOverlay.open{display:block}
-nav#sideMenu{position:fixed;top:0;left:-280px;width:260px;max-width:85vw;height:100dvh;margin:0;background:#fff;z-index:90;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:0 18px 18px 0;box-shadow:4px 0 20px #0003;transition:left .25s ease;overflow:auto}
-nav#sideMenu.open{left:0}
-nav#sideMenu .menuHead{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px;border-bottom:1px solid #eef2f7;margin-bottom:6px}
-nav#sideMenu .menuHead b{font-size:16px;color:#0f3b5e}
-nav#sideMenu .menuHead button{background:#eef2f7;border-radius:10px;padding:6px 10px}
-nav#sideMenu button{border-radius:12px;padding:13px 12px;font-size:14.5px;text-align:left;background:#f8fafc}
-nav#sideMenu button.active{background:#0f3b5e;color:#fff}
-#syncBar{font-size:11px!important;padding:6px 10px!important;border-radius:20px!important;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;background:#f8fafc!important;border:1px solid #e2e8f0!important}
-#syncBar button{font-size:11px!important;padding:4px 9px!important;border-radius:20px!important}
-#syncBar b{font-size:11px}
-.headRow{display:flex;gap:10px;align-items:center}
-header{flex-direction:column;align-items:stretch}
-.headActions{display:flex;gap:8px;flex-wrap:wrap}
-.headActions button{flex:1;min-width:110px}
-.btnMenu{width:40px;height:40px}
-#syncBar{justify-content:space-between}
-.syncTxt{flex:1;min-width:0}
-.syncBtns{display:flex;gap:6px;flex-shrink:0}
-.syncBtns button{width:30px!important;height:30px!important;padding:0!important;font-size:15px!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center}
-#salaries #salariesForm{display:none!important}
-.salHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.salHead h2{margin:0}
-.salHead p{margin:2px 0 0}
-.salHead .btn{font-size:15px!important;padding:12px 18px!important;border-radius:12px}
-.menuFoot{margin-top:auto;padding-top:10px;border-top:1px solid #eef2f7;display:flex;flex-direction:column;gap:6px}.menuFoot button{width:100%}.modalBox{position:relative}.modalX{position:absolute;top:10px;right:12px;background:#eef2f7;border-radius:10px;padding:6px 10px}
-nav#sideMenu{background:#1c1c1e!important;color:#fff;border-radius:0 18px 18px 0}
-nav#sideMenu .menuHead{border-bottom:1px solid #3a3a3c}
-nav#sideMenu .menuHead b{color:#9cc4e8;font-size:19px;font-weight:700}
-nav#sideMenu .menuHead button{background:#2c2c2e!important;color:#fff}
-nav#sideMenu button{background:#2c2c2e!important;color:#fff}
-nav#sideMenu button.active{background:#24507e!important;color:#fff;box-shadow:0 3px 10px #0006}
-nav#sideMenu .menuFoot{border-top:1px solid #3a3a3c}
-nav#sideMenu .menuFoot .btnR{background:#5a1a1a!important;color:#fff}
-header{padding:10px 12px 8px;border-radius:0 0 14px 14px}
-header h1{font-size:18px}
-header p{font-size:11px;margin:1px 0 0}
-.headActions{display:grid!important;grid-template-columns:repeat(5,1fr);gap:5px}
-.headActions button{flex:none;min-width:0;padding:7px 2px!important;font-size:10.5px!important;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top{gap:6px;padding:8px 12px 6px}
-.top div{padding:8px 10px;border-radius:11px;border-top-width:3px}
-.top b{font-size:16px}
-.top span{font-size:9.5px}
-.baremeTable{font-size:13px}
-.baremeTable th{background:#0f3b5e;color:#fff;padding:8px}
-.baremeTable td{padding:7px 8px}
-.baremeTable input{width:100%;min-width:60px;padding:6px 8px;font-size:13px}
-.lastContact{font-size:11px;color:#555}
-.lastContact b{color:#0f3b5e}
-.fixedTop{position:sticky;top:0;z-index:60;background:#f4f7fa;padding-bottom:6px;border-bottom:3px solid #0f3b5e;box-shadow:0 3px 10px rgba(0,0,0,.12)}
-.fixedTop header{border-radius:0 0 12px 12px}
-@media print{.fixedTop{position:static!important;box-shadow:none;border-bottom:none}}
-.ctrlBar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0}
-.ctrlBar .ctrl{flex:1 1 160px;min-width:150px}
-.ctrlBar .ctrl select{width:100%;height:38px}
-.ctrlBar button{min-height:38px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 14px;white-space:normal;line-height:1.25}
-.ctrlBar .btnBig{flex:2 1 220px}
-@media(max-width:480px){.ctrlBar .ctrl{flex:1 1 100%}.ctrlBar button{flex:1 1 100%}}
-.netDot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-/* FILTRE COMPACT - production */
-.filtreWrap{border:1px solid #e5e7eb;border-radius:12px;padding:8px;margin:8px 0;background:#f8fafc}
-.filtreHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.filtreHead b{font-size:13px}
-.filtreHead button{padding:6px 10px;font-size:12px}
-.ctrlBar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
-.ctrlBar .ctrl label{font-size:11px;margin-bottom:2px}
-.ctrlBar .ctrl input,.ctrlBar .ctrl select{width:100%;min-width:0;padding:6px 8px;font-size:12px;border-radius:8px}
-.ctrlBar .btn2{grid-column:1/-1;padding:7px;font-size:12px}
-.filtreWrap.cache .ctrlBar{display:none}
-@media(min-width:700px){.ctrlBar{grid-template-columns:1fr 1fr 1fr 1fr 1fr auto}}
-.top button,.salHead button{padding:8px 12px;font-size:13px}
-</style>
-</head>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#f2f4f7;color:#111}
+header{background:#0f2a44;color:#fff;padding:14px 12px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:22px;letter-spacing:2px}header p{margin:4px 0 0;opacity:.8;font-size:13px}
+.top{display:flex;gap:8px;padding:10px;flex-wrap:wrap}.top button{border:0;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer}
+.btn-back{background:#fff}.btn-home{background:#111;color:#fff}.btn-deco{background:#c0392b;color:#fff;margin-left:auto}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px}.card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px #0001}
+.card small{color:#666;font-weight:700}.card b{font-size:22px;display:block;margin-top:4px}
+.box{background:#fff;margin:10px;border-radius:16px;padding:14px;box-shadow:0 2px 10px #0001}
+.box h2{margin:0 0 6px}.box p{color:#555;margin:0 0 12px;line-height:1.5;font-size:14px}
+.btn-main{background:#0f2a44;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}
+.btn-green{background:#178a50;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.filters input,.filters select{flex:1;min-width:130px;padding:10px;border:1px solid #ddd;border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:680px}th{background:#f7f7f7;text-align:left;padding:10px;font-size:13px}td{padding:10px;border-top:1px solid #eee;font-size:14px}
+.wrap{overflow-x:auto}.btn-sm{padding:7px 10px;border-radius:8px;border:0;font-weight:700;cursor:pointer}.edit{background:#eee}.del{background:#c0392b;color:#fff}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:50;overflow:auto}
+.modal.open{display:flex}.m-box{background:#fff;width:100%;max-width:560px;border-radius:18px;padding:16px;margin-top:20px}
+.m-box h3{margin:0 0 12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555}.grid2 input,.grid2 select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:4px}
+.foot{display:flex;gap:10px;margin-top:14px}.foot button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer}.save{background:#178a50;color:#fff}.cancel{background:#eee}
+.badge{display:inline-block;background:#178a50;color:#fff;font-size:11px;padding:4px 8px;border-radius:20px}
+.cost{background:#fff7e6;border:1px solid #f0d9a0;border-radius:12px;padding:12px;margin-top:10px}
+.cost b{font-size:18px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}}
+</style></head>
 <body>
-<div class="fixedTop"><header><div class="headRow"><button class="btnMenu noprint" onclick="toggleMenu()" aria-label="Menu"><span>☰</span></button><div><h1>CHIMROND SARL — Production</h1><p>Production • Matières Premières • Produits Finis • Stock</p></div></div>
-<div class="headActions noprint"><button class="btn2" title="Dashboard" onclick="history.back()">Retour</button><button class="btn2" title="Deconnexion" onclick="deconnexion()">Sortie</button><button class="btnG" title="Imprimer" onclick="window.print()">Imprimer</button> <button class="btn2" title="Export CSV" onclick="exportCSV()">CSV</button> <button class="btn2" title="Sauvegarde" onclick="backup()">Sauver</button></div></header>
-<div class="noprint" id="syncBar"><span class="syncTxt"><span id="netStatus"><span class="netDot" style="background:#b91c1c"></span>Hors connexion</span> • Supabase : <b id="syncStatus">Mode local</b> <span class="lastContact" id="lastContact"></span> <span id="pendingBadge" style="display:none;background:#fef3c7;border:1px solid #f0d98c;border-radius:20px;padding:2px 8px;font-size:11px">⏳ <span id="pendingCount">0</span> en attente</span></span><span class="syncBtns"><button class="btn2" title="Actualiser Supabase" onclick="supabaseLoad(true)">&#8635;</button><button class="btn2" title="Envoyer Supabase" onclick="supabaseSaveAll()">&#8593;</button></span></div></div>
-<div class="top">
-<div><span>Total Produit (Qté)</span><b id="tProd">0,00</b></div>
-<div><span>Total En Production</span><b id="tEnCours">0,00</b></div>
-<div><span>Total Annulé</span><b id="tAnnule">0,00</b></div>
-<div><span>Produits Finis (types)</span><b id="tTypes">0,00</b></div>
-<div><span>Lignes Production</span><b id="tLignes">0</b></div>
-<div><span>Matières Premières</span><b id="tMatieres">0</b></div>
+<header><h1>CHIMROND - PRODUCTION</h1><p>Ordres • Recette (Sage) • Coût • Stock Matières • Produits Finis</p></header>
+<div class="top"><button class="btn-back" onclick="history.back()">← Retour</button><button class="btn-home" onclick="location.href='../../index.html'">🏠 Dashboard</button><button class="btn-deco" onclick="location.href='../../login.html'">Deconnexion</button></div>
+
+<div class="cards">
+<div class="card"><small>TOTAL PRODUIT</small><b id="tProd">0</b></div>
+<div class="card"><small>PRODUITS FINIS (TYPES)</small><b id="tFini">0</b></div>
+<div class="card"><small>LIGNES PRODUCTION</small><b id="tLignes">0</b></div>
+<div class="card"><small>MATIÈRES PREMIÈRES</small><b id="tMat">0</b></div>
 </div>
-<div class="noprint" id="sideOverlay" onclick="closeMenu()"></div><nav class="noprint" id="sideMenu"><div class="menuHead"><b>Menu</b><button onclick="closeMenu()">X</button></div>
-<button class="active" data-tab="production" onclick="goTab('production');closeMenu()">1. Production</button>
-<button data-tab="produits" onclick="goTab('produits');closeMenu()">2. Produits & Stock</button>
-<button data-tab="matieres" onclick="goTab('matieres');closeMenu()">3. Matieres Premieres</button>
-<button data-tab="recettes" onclick="goTab('recettes');closeMenu()">3. Recette</button>
-<button data-tab="archives" onclick="goTab('archives');closeMenu()">4. Archives - Annulees</button>
-<div class="menuFoot"><button class="btn2" onclick="closeMenu();history.back()">Retour</button><button class="btn2" onclick="closeMenu()">Fermer</button><button class="btnR" onclick="deconnexion()">Deconnexion</button></div></nav>
 
-<main>
-<section id="production" class="card">
-<div class="salHead"><div><h2>Production</h2><p class="muted">Cliquer sur Nouvelle Production pour ajouter. Le filtre ne supprime rien, il change seulement l'affichage.</p></div><button class="btn noprint" onclick="openModalProd()">+ Nouvelle Production</button></div>
-<div class="filtreWrap noprint" id="filtreWrap">
-<div class="filtreHead"><b>Filtre</b><span class="small" id="lblFiltre2"></span><button class="btn2" onclick="toggleFiltre()">Afficher / Masquer</button></div>
-<div class="ctrlBar">
-<div class="ctrl"><label>Du</label><input id="fDu" type="date" onchange="renderProd()"></div>
-<div class="ctrl"><label>Au</label><input id="fAu" type="date" onchange="renderProd()"></div>
-<div class="ctrl"><label>Produit</label><select id="fProduit" onchange="renderProd()"><option value="">Tous</option></select></div>
-<div class="ctrl"><label>Ouvrier</label><select id="fSalarie" onchange="renderProd()"><option value="">Tous</option></select></div>
-<div class="ctrl"><label>Statut</label><select id="fStatut" onchange="renderProd()"><option value="">Tous</option><option value="Terminée">Terminée</option><option value="En production">En production</option><option value="Annulée">Annulée</option></select></div>
-<button class="btn2" onclick="resetFiltre()">Réinitialiser</button>
+<!-- RECETTE - SAGE -->
+<div class="box">
+<h2>Recette (Formule) <span class="badge">SAGE - Nomenclature</span></h2>
+<p>Chaque Produit Fini a sa Recette : quelles Matières Premières et quelle quantité pour 1 unité.<br>Ex : Produit A = 1 CUMP 2kg + 3 CUMP 1kg + Emballage 1 + Étiquette 1.<br><b>Emballages + Étiquettes</b> تدخل كـ Matière Première بحال أي مادة أخرى. المنتوج النهائي يدخل للمخزن بالثمن الكلي للتكلفة.</p>
+<button class="btn-main" onclick="openRecette()">+ Nouvelle Ligne Recette</button>
+<div class="filters" style="margin-top:12px">
+<input id="fRecette" placeholder="🔍 Rechercher Produit Fini / Matière..." oninput="render()">
+<select id="fFini" onchange="render()"><option value="">Tous les Produits Finis</option></select>
+</div>
+<div class="wrap"><table><thead><tr><th>Produit Fini</th><th>Matière Première</th><th>Qte / 1 Unité</th><th>Unité</th><th>CUMP</th><th>Coût Ligne</th><th>Action</th></tr></thead><tbody id="tbodyRecette"></tbody></table></div>
+<div class="cost" id="coutRecette">Coût total Recette pour 1 unité : <b>0,00 DH</b><br><small id="coutDetail">—</small></div>
+</div>
+
+<!-- ORDRE DE FABRICATION -->
+<div class="box">
+<h2>Ordre de Fabrication</h2>
+<p>ختار Produit Fini + الكمية، البرنامج يحسب لك تلقائيا شحال خاصك من كل مادة + التكلفة الكاملة.</p>
+<div class="filters">
+<select id="ofFini"></select>
+<input id="ofQte" type="number" value="10" min="1" placeholder="Quantité à produire">
+<input type="date" id="ofDate">
+<button class="btn-green" onclick="calculerOF()">Calculer Besoin + Coût</button>
+<button class="btn-main" onclick="validerOF()">✓ Valider Production</button>
+</div>
+<div class="wrap"><table><thead><tr><th>Matière</th><th>Qte / 1 Unité</th><th>Besoin Total</th><th>Unité</th><th>CUMP</th><th>Coût</th></tr></thead><tbody id="tbodyOF"></tbody></table></div>
+<div class="cost" id="coutOF">Coût total de production : <b>0,00 DH</b> — Coût / 1 unité : <b>0,00 DH</b></div>
+</div>
+
+<div class="box"><h2>Historique Production</h2><div class="wrap"><table><thead><tr><th>Date</th><th>Produit Fini</th><th>Qté Produite</th><th>Coût Total</th><th>Statut</th><th>Action</th></tr></thead><tbody id="tbodyHist"></tbody></table></div></div>
+
+<!-- MODAL RECETTE -->
+<div class="modal" id="modalRecette"><div class="m-box">
+<h3>Ligne Recette</h3>
+<div class="grid2">
+<label>Produit Fini<select id="rFini"></select></label>
+<label>Matière Première<select id="rMat"></select></label>
+<label>Qte / 1 Unité<input id="rQte" type="number" step="0.001" value="1"></label>
+<label>Unité<input id="rUnite" value="kg"></label>
+</div>
+<div class="foot"><button class="save" onclick="saveRecette()">Enregistrer</button><button class="cancel" onclick="closeRecette()">Annuler</button></div>
 </div></div>
-<div class="small" id="lblFiltre" style="margin:6px 0"></div>
-<table><thead><tr><th>Date</th><th>Produit Fini</th><th>Qte Produite</th><th>Cout Total (DH)</th><th>Cout / Unite</th><th>Prix Vente</th><th>Marge</th><th>Id_Salarie</th><th>Nom Ouvrier</th><th>Matieres Premieres</th><th>Statut</th><th class="noprint">Action</th></tr></thead><tbody id="tbProd"></tbody></table>
-</section>
-<section id="produits" class="card" style="display:none">
-<div class="salHead"><div><h2>Produits Finis & Stock</h2><p class="muted">Stock = entrees de production Terminee. Les Produits Finis entrent au cout total.</p></div><button class="btn noprint" onclick="openModalProduit()">+ Nouveau Produit</button></div>
-<table><thead><tr><th>Produit</th><th>Stock (Qte)</th><th>Cout Total</th><th>Cout / Unite</th><th>Prix Vente / Unite</th><th>Marge / Unite</th><th class="noprint">Action</th></tr></thead><tbody id="tbProduits"></tbody></table>
-</section>
-<section id="matieres" class="card" style="display:none">
-<div class="salHead"><div><h2>Matieres Premieres</h2><p class="muted">1+3+4 CUMP, Emballages + Etiquettes = matieres premieres comme les autres.</p></div><button class="btn noprint" onclick="openModalMatiere()">+ Nouvelle Matiere</button></div>
-<table><thead><tr><th>Matiere</th><th>Unite</th><th>Stock</th><th>Prix / Unite (DH)</th><th class="noprint">Action</th></tr></thead><tbody id="tbMatieres"></tbody></table>
-</section>
-
-<section id="recettes" class="card" style="display:none">
-<div class="salHead"><div><h2>Recette (Formule)</h2><p class="muted">Chaque Produit Fini a sa Recette : quelles Matieres Premieres et quelle quantite pour 1 unite. Ex : Produit A = 1 CUMP 2kg + 3 CUMP 1kg + Emballage 1.</p></div><button class="btn noprint" onclick="openModalRecette()">+ Nouvelle Ligne Recette</button></div>
-<table><thead><tr><th>Produit Fini</th><th>Matiere Premiere</th><th>Qte / 1 Unite</th><th>Unite</th><th class="noprint">Action</th></tr></thead><tbody id="tbRecettes"></tbody></table>
-</section>
-<section id="archives" class="card" style="display:none">
-<h2>Archives - Productions Annulees</h2>
-<table><thead><tr><th>Date</th><th>Produit Fini</th><th>Qte</th><th>Id_Salarie</th><th>Nom</th><th>Motif Annulation</th><th class="noprint">Action</th></tr></thead><tbody id="tbArchives"></tbody></table>
-</section>
-<div class="modal" id="modalProd"><div class="modalBox"><button class="modalX noprint" onclick="closeModalProd()">X</button><h3>Production</h3><p class="small" id="mPInfo">Nouvelle production.</p><div class="modalGrid">
-<div><label>Date de Production</label><input id="mPDate" type="date"></div>
-<div><label>Produit Fini / Melange</label><select id="mPProduit"></select></div>
-<div><label>Quantite Produite</label><input id="mPQte" type="number" step="0.01" value="1"></div>
-<div><label>Id_Salarie (ex: SAL-001)</label><input id="mPIdSal" placeholder="SAL-001" oninput="autoNomOuvrier()"></div>
-<div><label>Nom Ouvrier (auto)</label><input id="mPNom" readonly placeholder="Auto depuis Id_Salarie"></div>
-<div><label>Statut</label><select id="mPStatut"><option>En production</option><option>Terminee</option><option>Annulee</option></select></div>
-<div><label>Cout Matieres (DH) - auto depuis Recette</label><input id="mPCoutMat" type="number" step="0.01" value="0"></div><div><label>Cout Main d Oeuvre (DH)</label><input id="mPCoutMO" type="number" step="0.01" value="0"></div><div><label>Cout Total (DH) - auto</label><input id="mPCoutTot" type="number" step="0.01" value="0" readonly></div><div><label>Prix Vente / Unite (DH)</label><input id="mPVente" type="number" step="0.01" value="0"></div><div class="full"><label>Matieres Premieres utilisees</label><input id="mPMatieres" placeholder="1 CUMP, 3 CUMP, Emballages, Etiquettes..."></div>
-<div class="full"><label>Motif Annulation (si Annulee)</label><input id="mPMotif" placeholder="-"></div>
-</div><div class="modalBtns"><button class="btnG" onclick="saveModalProd()">Enregistrer</button><button class="btn2" onclick="closeModalProd()">Annuler</button></div></div></div>
-<div class="modal" id="modalProduit"><div class="modalBox"><button class="modalX noprint" onclick="closeModalProduit()">X</button><h3>Produit Fini</h3><div class="modalGrid"><div class="full"><label>Nom Produit</label><input id="mPrNom" placeholder="Ex: Produit Fini A"></div><div><label>Cout Total</label><input id="mPrCout" type="number" step="0.01" value="0"></div><div><label>Prix Vente / Unite (DH)</label><input id="mPrVente" type="number" step="0.01" value="0"></div></div><div class="modalBtns"><button class="btnG" onclick="saveModalProduit()">Enregistrer</button><button class="btn2" onclick="closeModalProduit()">Annuler</button></div></div></div>
-<div class="modal" id="modalMatiere"><div class="modalBox"><button class="modalX noprint" onclick="closeModalMatiere()">X</button><h3>Matiere Premiere</h3><div class="modalGrid"><div><label>Nom</label><input id="mMNom" placeholder="Ex: 1 CUMP"></div><div><label>Unite</label><input id="mMUnite" placeholder="kg / L / pcs" value="kg"></div><div><label>Stock</label><input id="mMStock" type="number" step="0.01" value="0"></div><div><label>Prix / Unite (DH)</label><input id="mMPrix" type="number" step="0.01" value="0"></div></div><div class="modalBtns"><button class="btnG" onclick="saveModalMatiere()">Enregistrer</button><button class="btn2" onclick="closeModalMatiere()">Annuler</button></div></div></div>
-
-<div class="modal" id="modalRecette"><div class="modalBox"><button class="modalX noprint" onclick="closeModalRecette()">X</button><h3>Ligne Recette</h3><div class="modalGrid"><div><label>Produit Fini</label><select id="mRProduit"></select></div><div><label>Matiere Premiere</label><select id="mRMatiere"></select></div><div><label>Qte / 1 Unite</label><input id="mRQte" type="number" step="0.01" value="1"></div><div><label>Unite</label><input id="mRUnite" value="kg"></div></div><div class="modalBtns"><button class="btnG" onclick="saveModalRecette()">Enregistrer</button><button class="btn2" onclick="closeModalRecette()">Annuler</button></div></div></div>
-</main>
 
 <script>
+// ===== DONNEES TEST - غادي تتبدل بـ Supabase من بعد، بلا ما يتحيد والو =====
+let produitsFinis=["Vaisselle RL RamCln","Produit A","Produit B"];
+let matieres=[
+ {nom:"CUMP 2kg",cump:45,unite:"kg"},
+ {nom:"CUMP 1kg",cump:28,unite:"kg"},
+ {nom:"Emballage",cump:3.5,unite:"pce"},
+ {nom:"Étiquette",cump:0.8,unite:"pce"},
+ {nom:"Matière X",cump:12,unite:"kg"},
+];
+let recettes=[
+ {fini:"Vaisselle RL RamCln",mat:"CUMP 2kg",qte:1,unite:"kg"},
+ {fini:"Vaisselle RL RamCln",mat:"CUMP 1kg",qte:2,unite:"kg"},
+ {fini:"Vaisselle RL RamCln",mat:"Emballage",qte:1,unite:"pce"},
+ {fini:"Vaisselle RL RamCln",mat:"Étiquette",qte:1,unite:"pce"},
+];
+let hist=[]; let editIdx=-1;
 const $=id=>document.getElementById(id);
-const SUPABASE_URL="https://sybjnoddoxxlufingmkc.supabase.co";
-const SUPABASE_KEY="sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
-let supa=null; try{ if(window.supabase) supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
-let productions=JSON.parse(localStorage.getItem('chimrond_prod_lignes')||'[]');
-let produits=JSON.parse(localStorage.getItem('chimrond_prod_produits')||'[]');
-let matieres=JSON.parse(localStorage.getItem('chimrond_prod_matieres')||'[]');
-let recettes=JSON.parse(localStorage.getItem('chimrond_prod_recettes')||'[]');
-let editRecetteIdx=-1;
-let editProdIdx=-1, editProduitIdx=-1, editMatiereIdx=-1;
-const fmt=n=>Number(n||0).toLocaleString('fr-MA',{minimumFractionDigits:2,maximumFractionDigits:2});
-const fmtDateAff=v=>{ if(!v) return ''; const s=String(v); let m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(m) return m[3]+'-'+m[2]+'-'+m[1]; let m2=s.match(/^(\d{4})-(\d{2})$/); if(m2) return m2[2]+'-'+m2[1]; return s; };
-// ===== OFFLINE + AUTO SYNC 15s - MEME SYSTEME QUE paie.html =====
-const QUEUE_KEY='chimrond_prod_queue_v36';
-let queue=JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]');
-let isSyncing=false;
-function saveLocal(){ localStorage.setItem('chimrond_prod_lignes',JSON.stringify(productions)); localStorage.setItem('chimrond_prod_produits',JSON.stringify(produits)); localStorage.setItem('chimrond_prod_matieres',JSON.stringify(matieres)); localStorage.setItem('chimrond_prod_recettes',JSON.stringify(recettes)); localStorage.setItem(QUEUE_KEY,JSON.stringify(queue)); updateSyncUI(); }
-function save(){ saveLocal(); }
-function pushOp(table,action,data){ queue.push({table,action,data,at:new Date().toISOString()}); saveLocal(); }
-function updateSyncUI(){
-  const on=navigator.onLine;
-  const ns=$('netStatus'); if(ns) ns.innerHTML='<span class="netDot" style="background:'+(on?'#0a7a42':'#b91c1c')+'"></span>'+(on?'En ligne':'Hors connexion');
-  const ss=$('syncStatus'); if(ss) ss.textContent=queue.length?('En attente : '+queue.length):(on?'Synchronisé':'Mode local');
-  const b=$('pendingBadge'),c=$('pendingCount'); if(b){ if(queue.length){ b.style.display='inline-block'; if(c) c.textContent=queue.length; } else b.style.display='none'; }
-  const lc=$('lastContact'); if(lc){ const v=localStorage.getItem('chimrond_prod_last_contact')||''; if(!v) lc.innerHTML=' | Dernier contact : <b>Jamais</b>'; else { const d=new Date(v); const j=Math.floor((Date.now()-d.getTime())/86400000); lc.innerHTML=' | Dernier contact : <b>'+d.toLocaleDateString('fr-MA')+' '+d.toLocaleTimeString('fr-MA',{hour:'2-digit',minute:'2-digit'})+' ('+j+' j)'+(j>=7?' - Projet risque pause !':'')+'</b>'; } }
+function fmt(n){return Number(n||0).toFixed(2).replace(".",",")+" DH"}
+function cumpOf(nom){let m=matieres.find(x=>x.nom===nom);return m?m.cump:0}
+function fillSelects(){
+ let pf=produitsFinis.map(p=>`<option>${p}</option>`).join("");
+ $("rFini").innerHTML=pf; $("ofFini").innerHTML=pf; $("fFini").innerHTML=`<option value="">Tous les Produits Finis</option>`+pf;
+ $("rMat").innerHTML=matieres.map(m=>`<option>${m.nom}</option>`).join("");
+ $("ofDate").value=new Date().toISOString().slice(0,10);
 }
-function setSyncStatus(t,ok){ const el=$('syncStatus'); if(el){ el.textContent=t; el.style.color=ok?'#0a7a42':'#b91c1c'; } }
-async function supabaseSaveAll(silent){
-  if(!supa || isSyncing) return; if(!queue.length) return;
-  isSyncing=true; if(!silent) setSyncStatus('Envoi...',false);
-  const rest=[...queue]; queue=[];
-  for(const q of rest){ try{ let res; if(q.action==='upsert') res=await supa.from(q.table).upsert(q.data); else if(q.action==='delete') res=await supa.from(q.table).delete().eq('id',q.data.id); if(res&&res.error) throw res.error; }catch(e){ queue.push(q); } }
-  if(!queue.length){ try{ for(const [tbl,data] of [['prod_productions',productions],['prod_produits',produits],['prod_matieres',matieres],['prod_recettes',recettes]]){ const r=await supa.from(tbl).upsert({id:'all',data:data}); if(r.error) throw r.error; } localStorage.setItem('chimrond_prod_last_contact',new Date().toISOString()); }catch(e){} }
-  saveLocal(); isSyncing=false; updateSyncUI();
+function render(){
+ let q=($("fRecette").value||"").toLowerCase(); let ff=$("fFini").value;
+ let rows=recettes.filter((r,i)=>{r._i=i; return (!ff||r.fini===ff) && (r.fini.toLowerCase().includes(q)||r.mat.toLowerCase().includes(q))});
+ $("tbodyRecette").innerHTML=rows.map(r=>{let c=cumpOf(r.mat);return `<tr><td><b>${r.fini}</b></td><td>${r.mat}</td><td>${fmt(r.qte).replace(" DH","")}</td><td>${r.unite}</td><td>${fmt(c)}</td><td><b>${fmt(r.qte*c)}</b></td><td><button class="btn-sm edit" onclick="editRecette(${r._i})">Modifier</button> <button class="btn-sm del" onclick="delRecette(${r._i})">X</button></td></tr>`}).join("")||`<tr><td colspan="7">Aucune ligne</td></tr>`;
+ // Coût recette produit sélectionné
+ let sel=ff||produitsFinis[0]; let tot=0; let det=[];
+ recettes.filter(r=>r.fini===sel).forEach(r=>{let c=r.qte*cumpOf(r.mat);tot+=c;det.push(r.mat+" "+r.qte+" × "+fmt(cumpOf(r.mat))+" = "+fmt(c))});
+ $("coutRecette").innerHTML=`Coût total Recette pour 1 unité <b>${sel}</b> : <b>${fmt(tot)}</b><br><small>${det.join(" + ")||"—"}</small>`;
+ $("tFini").textContent=new Set(recettes.map(r=>r.fini)).size;
+ $("tMat").textContent=new Set(recettes.map(r=>r.mat)).size;
+ $("tLignes").textContent=recettes.length;
+ $("tbodyHist").innerHTML=hist.map((h,i)=>`<tr><td>${h.date}</td><td>${h.fini}</td><td>${h.qte}</td><td>${fmt(h.cout)}</td><td>${h.statut}</td><td><button class="btn-sm del" onclick="hist.splice(${i},1);render()">X</button></td></tr>`).join("")||`<tr><td colspan="6">Aucune production</td></tr>`;
+ $("tProd").textContent=hist.reduce((s,h)=>s+Number(h.qte),0);
 }
-async function supabaseLoad(manual){
-  if(!supa) return;
-  if(queue.length && !manual){ await supabaseSaveAll(true); return; }
-  try{ for(const [tbl,key] of [['prod_productions','productions'],['prod_produits','produits'],['prod_matieres','matieres'],['prod_recettes','recettes']]){ const r=await supa.from(tbl).select('data').eq('id','all').maybeSingle(); if(r.data&&Array.isArray(r.data.data)){ if(key==='productions') productions=r.data.data; if(key==='produits') produits=r.data.data; if(key==='matieres') matieres=r.data.data; if(key==='recettes') recettes=r.data.data; } } saveLocal(); renderAll(); localStorage.setItem('chimrond_prod_last_contact',new Date().toISOString()); updateSyncUI(); }catch(e){ console.log(e); }
+function openRecette(){editIdx=-1;$("modalRecette").classList.add("open")}
+function closeRecette(){$("modalRecette").classList.remove("open")}
+function saveRecette(){
+ let r={fini:$("rFini").value,mat:$("rMat").value,qte:parseFloat($("rQte").value)||0,unite:$("rUnite").value||"kg"};
+ if(!r.qte){alert("Qte invalide");return}
+ if(editIdx>=0) recettes[editIdx]=r; else recettes.push(r);
+ closeRecette(); render();
 }
-window.addEventListener('online',()=>{ updateSyncUI(); supabaseSaveAll(true); });
-window.addEventListener('offline',updateSyncUI);
-if(window.__prodSyncTimer) clearInterval(window.__prodSyncTimer);
-window.__prodSyncTimer=setInterval(()=>{ if(navigator.onLine) supabaseSaveAll(true); },15000);
-function toggleMenu(){ const m=$('sideMenu'),o=$('sideOverlay'); if(!m) return; const open=m.classList.contains('open'); m.classList.toggle('open',!open); o.classList.toggle('open',!open); }
-function closeMenu(){ const m=$('sideMenu'),o=$('sideOverlay'); if(m) m.classList.remove('open'); if(o) o.classList.remove('open'); }
-function showTab(id,btn){ document.querySelectorAll('main section').forEach(s=>s.style.display='none'); const sec=$(id); if(sec) sec.style.display='block'; document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.remove('active')); const b2=btn||document.querySelector('nav button[data-tab="'+id+'"]'); if(b2) b2.classList.add('active'); }
-function goTab(t){ const b=document.querySelector('nav button[data-tab="'+t+'"]'); if(b) showTab(t,b); }
-function deconnexion(){ if(!confirm('Deconnexion ?')) return; try{ sessionStorage.removeItem('chimrond_user'); }catch(e){} location.href='../../login.html'; }
-// CHEMIN : ce fichier est dans pages/production/ -> Login = ../../login.html, Dashboard = ../../index.html, Paie = ../rh/paie.html
-// IMPORTANT : AUCUNE redirection automatique au chargement de production.html.
-// Si tu es renvoye vers Login, ca ne vient PAS de ce fichier : ca vient du fait que tu as ouvert production.html sans passer par Login/Dashboard, ou que production.html est dans un dossier different de login.html. Solution : mets production.html a cote de paie.html (meme dossier), puis entre par Dashboard apres Login.
-function exportCSV(){ const csv='Date;Produit;Qte;Id_Salarie;Nom;Matieres;Statut\n'+productions.map(l=>[l.date,l.produit,l.qte,l.idSal,l.nom,l.matieres,l.statut].join(';')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='production.csv'; a.click(); }
-function backup(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({productions,produits,matieres})])); a.download='chimrond-production-backup.json'; a.click(); }
-// --- Salaries : lecture seule depuis paie (meme localStorage) pour auto-nom ---
-function findSalarie(idSal){
-  const clean=String(idSal||'').trim().toUpperCase();
-  if(!clean) return null;
-  let list=[]; try{ list=JSON.parse(localStorage.getItem('chimrond_paie_sal')||'[]'); }catch(e){}
-  // Id_Salarie = Matricule dans paie : SA-001 / SAL-001 -> normalise SAL->SA
-  let norm=clean.replace(/^SAL-/,'SA-');
-  return list.find(s=>String(s.mat||'').toUpperCase()===norm||String(s.mat||'').toUpperCase()===clean) || null;
+function editRecette(i){editIdx=i;let r=recettes[i];$("rFini").value=r.fini;$("rMat").value=r.mat;$("rQte").value=r.qte;$("rUnite").value=r.unite;openRecette()}
+function delRecette(i){if(confirm("Supprimer cette ligne Recette ?")){recettes.splice(i,1);render()}}
+function calculerOF(){
+ let fini=$("ofFini").value; let qte=parseFloat($("ofQte").value)||0;
+ let rows=recettes.filter(r=>r.fini===fini); let tot=0;
+ $("tbodyOF").innerHTML=rows.map(r=>{let besoin=r.qte*qte;let c=besoin*cumpOf(r.mat);tot+=c;return `<tr><td>${r.mat}</td><td>${r.qte}</td><td><b>${besoin}</b></td><td>${r.unite}</td><td>${fmt(cumpOf(r.mat))}</td><td>${fmt(c)}</td></tr>`}).join("")||`<tr><td colspan="6">Aucune Recette pour ce produit — زيد Recette الفوق</td></tr>`;
+ $("coutOF").innerHTML=`Coût total de production : <b>${fmt(tot)}</b> — Coût / 1 unité : <b>${fmt(qte?tot/qte:0)}</b> — Produit Fini يدخل للمخزن بهاد الثمن`;
+ $("coutOF").dataset.tot=tot;
 }
-function autoNomOuvrier(){ const s=findSalarie($('mPIdSal').value); $('mPNom').value=s? (s.nom||'') : ''; if(s) $('mPInfo').textContent='Ouvrier trouve : '+s.nom+' ('+s.mat+')'; else if($('mPIdSal').value.trim()) $('mPInfo').textContent='Id introuvable dans Salaries - tu peux taper le nom manuellement dans la prochaine version, ou ajouter le salarie dans paie.html'; else $('mPInfo').textContent='Nouvelle production.'; try{ $('mPProduit').onchange=onProduitChange; $('mPQte').oninput=calcCoutModal; $('mPCoutMat').oninput=function(){ this.dataset.manual='1'; calcCoutModal(); }; $('mPCoutMO').oninput=calcCoutModal; }catch(e){} }
-function toggleFiltre(){ const w=$('filtreWrap'); if(w) w.classList.toggle('cache'); }
-function resetFiltre(){ $('fDu').value=''; $('fAu').value=''; $('fProduit').value=''; $('fSalarie').value=''; $('fStatut').value=''; renderProd(); }
-
-function prixMatiere(nom){ const m=matieres.find(x=>x.nom===nom); return m? (+m.prix||0):0; }
-function coutRecettePour(produit, qte){
-  let c=0; recettes.filter(r=>r.produit===produit).forEach(r=>{ c+=(+r.qte||0)*prixMatiere(r.matiere); });
-  return c*(+qte||0);
+function validerOF(){
+ calculerOF(); let fini=$("ofFini").value; let qte=parseFloat($("ofQte").value)||0; let tot=parseFloat($("coutOF").dataset.tot||0);
+ if(!qte||!recettes.some(r=>r.fini===fini)){alert("زيد Recette أولا");return}
+ hist.unshift({date:$("ofDate").value,fini,qte,cout:tot,statut:"Validé"}); render(); alert("Production validée ✅\n"+fini+" × "+qte+" = "+fmt(tot));
 }
-function calcCoutModal(){
-  const prod=$('mPProduit')?$('mPProduit').value:''; const qte=+($('mPQte')?$('mPQte').value:0)||0;
-  const coutMatAuto=coutRecettePour(prod,qte);
-  if($('mPCoutMat') && !$('mPCoutMat').dataset.manual) $('mPCoutMat').value=coutMatAuto.toFixed(2);
-  const cm=+$('mPCoutMat').value||0, mo=+$('mPCoutMO').value||0;
-  if($('mPCoutTot')) $('mPCoutTot').value=(cm+mo).toFixed(2);
-}
-function onProduitChange(){ if($('mPCoutMat')) $('mPCoutMat').dataset.manual=''; calcCoutModal(); const pr=produits.find(x=>x.nom===$('mPProduit').value); if(pr && $('mPVente')) $('mPVente').value=pr.vente||0; }
-
-function renderProd(){
-  // Filtres : date Du -> Au, produit, Id_Salarie, statut. Affichage seulement, jamais suppression.
-  const du=$('fDu').value, au=$('fAu').value, fp=$('fProduit').value, fs=$('fSalarie').value, fst=$('fStatut').value;
-  const aff=productions.map((l,i)=>({l,i})).filter(({l})=>{
-    if(du && l.date < du) return false;
-    if(au && l.date > au) return false;
-    if(fp && l.produit!==fp) return false;
-    if(fs && String(l.idSal||'').toUpperCase()!==fs.toUpperCase()) return false;
-    if(fst){
-      const st=(l.statut||'').toLowerCase();
-      const want=fst.toLowerCase();
-      const normSt=st.startsWith('termin')?'terminée':st.startsWith('en prod')?'en production':st.startsWith('annul')?'annulée':st;
-      if(normSt!==want) return false;
-    }
-    return true;
-  });
-  $('tbProd').innerHTML=aff.map(({l,i})=>`<tr style="${l.statut==='Annulée'||l.statut==='Annulee'?'background:#fee2e2':l.statut==='En production'?'background:#fef3c7':''}"><td>${fmtDateAff(l.date)}</td><td>${l.produit}</td><td>${fmt(l.qte)}</td><td>${fmt(l.coutTot)}</td><td>${fmt((+l.qte)?(+l.coutTot||0)/(+l.qte):0)}</td><td>${fmt(l.vente)}</td><td>${fmt((+l.vente||0)-((+l.qte)?(+l.coutTot||0)/(+l.qte):0))}</td><td>${l.idSal||''}</td><td>${l.nom||''}</td><td>${l.matieres||''}</td><td>${l.statut}</td><td class="noprint"><button class="btn2" onclick="editProd(${i})">Modifier</button> <button class="btnG" onclick="changerStatut(${i})">Statut</button> <button class="btnR" onclick="delProd(${i})">X</button></td></tr>`).join('')||'<tr><td colspan="12">Aucune production pour ce filtre.</td></tr>';
-  $('lblFiltre').textContent='Affiché : '+aff.length+' / '+productions.length+' lignes | Cout total affiché : '+fmt(aff.reduce((a,l)=>a+(+l.coutTot||0),0))+' DH. Le filtre ne supprime rien.';
-  // Totaux header
-  const totQ=productions.filter(l=>l.statut==='Terminée'||l.statut==='Terminee').reduce((a,l)=>a+(+l.qte||0),0);
-  $('tProd').textContent=fmt(totQ); $('tEnCours').textContent=productions.filter(l=>l.statut==='En production').length; $('tAnnule').textContent=productions.filter(l=>l.statut==='Annulée'||l.statut==='Annulee').length; $('tTypes').textContent=new Set(produits.map(p=>p.nom)).size; $('tLignes').textContent=productions.length; $('tMatieres').textContent=matieres.length;
-  // Remplir filtres sans ecraser le choix
-  const curP=$('fProduit').value, curS=$('fSalarie').value;
-  $('fProduit').innerHTML='<option value="">Tous les produits</option>'+[...new Set(productions.map(l=>l.produit).concat(produits.map(p=>p.nom)))].filter(Boolean).map(p=>`<option value="${p}">${p}</option>`).join('');
-  const ids=[...new Set(productions.map(l=>l.idSal).filter(Boolean))];
-  $('fSalarie').innerHTML='<option value="">Tous les ouvriers</option>'+ids.map(id=>{ const s=findSalarie(id); return `<option value="${id}">${id} - ${s?s.nom:''}</option>`; }).join('');
-  if(curP) $('fProduit').value=curP; if(curS) $('fSalarie').value=curS;
-  // Selects du modal
-  const curMP=$('mPProduit').value;
-  $('mPProduit').innerHTML=produits.map(p=>`<option value="${p.nom}">${p.nom}</option>`).join('')||'<option value="">Ajouter un produit d abord</option>';
-  if(curMP) $('mPProduit').value=curMP;
-}
-function openModalProd(){ editProdIdx=-1; $('mPDate').value=new Date().toISOString().slice(0,10); $('mPQte').value=1; $('mPIdSal').value=''; $('mPNom').value=''; $('mPStatut').value='En production'; $('mPMatieres').value=''; try{ $('mPCoutMat').value=0; $('mPCoutMO').value=0; $('mPCoutTot').value=0; $('mPVente').value=0; if($('mPCoutMat')) $('mPCoutMat').dataset.manual=''; }catch(e){} $('mPMotif').value=''; $('mPInfo').textContent='Nouvelle production.'; try{ $('mPProduit').onchange=onProduitChange; $('mPQte').oninput=calcCoutModal; $('mPCoutMat').oninput=function(){ this.dataset.manual='1'; calcCoutModal(); }; $('mPCoutMO').oninput=calcCoutModal; }catch(e){} $('modalProd').classList.add('open'); renderProd(); }
-function closeModalProd(){ $('modalProd').classList.remove('open'); }
-function saveModalProd(){
-  const idSal=$('mPIdSal').value.trim().toUpperCase(); if(!idSal) return alert('Id_Salarie obligatoire (ex: SAL-001)');
-  let nom=$('mPNom').value.trim(); const found=findSalarie(idSal); if(found) nom=found.nom||nom;
-  if(!nom){ nom=prompt('Nom ouvrier pour '+idSal+' :',''); if(!nom) return; $('mPNom').value=nom; }
-  const statut=$('mPStatut').value==='Terminee'?'Terminée':$('mPStatut').value==='Annulee'?'Annulée':$('mPStatut').value;
-  calcCoutModal(); const ligne={id:editProdIdx>=0?productions[editProdIdx].id:Date.now().toString(), date:$('mPDate').value, produit:$('mPProduit').value, qte:+$('mPQte').value||0, coutMat:+$('mPCoutMat').value||0, coutMO:+$('mPCoutMO').value||0, coutTot:+$('mPCoutTot').value||0, vente:+$('mPVente').value||0, idSal, nom, matieres:$('mPMatieres').value, statut, motif:$('mPMotif').value};
-  if(!ligne.produit) return alert('Choisir un produit fini');
-  if(editProdIdx>=0){ productions[editProdIdx]=ligne; editProdIdx=-1; } else productions.push(ligne);
-  save(); pushOp('prod_productions','upsert',{id:'all',data:productions}); closeModalProd(); renderAll();
-}
-function editProd(i){ const l=productions[i]; if(!l) return; editProdIdx=i; $('mPDate').value=l.date; $('mPProduit').value=l.produit; $('mPQte').value=l.qte; $('mPIdSal').value=l.idSal; $('mPNom').value=l.nom; $('mPStatut').value=l.statut==='Terminée'?'Terminee':l.statut==='Annulée'?'Annulee':l.statut; $('mPMatieres').value=l.matieres||''; $('mPMotif').value=l.motif||''; try{ $('mPCoutMat').value=l.coutMat||0; $('mPCoutMO').value=l.coutMO||0; $('mPCoutTot').value=l.coutTot||0; $('mPVente').value=l.vente||0; $('mPCoutMat').dataset.manual='1'; }catch(e){} $('mPInfo').textContent='Modification - '+l.produit; $('modalProd').classList.add('open'); }
-function changerStatut(i){ const l=productions[i]; if(!l) return; const s=prompt('Nouveau statut (Terminee / En production / Annulee) :',l.statut); if(s===null) return; let st=s.trim(); if(st==='Terminee') st='Terminée'; if(st==='Annulee') st='Annulée'; if(!['Terminée','En production','Annulée'].includes(st)) return alert('Statut invalide'); l.statut=st; if(st==='Annulée'&&!l.motif){ l.motif=prompt('Motif annulation :','')||''; } save(); pushOp('prod_productions','upsert',{id:'all',data:productions}); renderAll(); }
-function delProd(i){ const l=productions[i]; if(!confirm('Supprimer cette production ?')) return; const motif=prompt('Motif suppression (obligatoire pour tracer) :',''); if(motif===null) return; productions.splice(i,1); save(); pushOp('prod_productions','upsert',{id:'all',data:productions}); renderAll(); }
-function renderProduits(){
-  $('tbProduits').innerHTML=produits.map((p,i)=>{ const stock=productions.filter(l=>l.produit===p.nom&&(l.statut==='Terminée'||l.statut==='Terminee')).reduce((a,l)=>a+(+l.qte||0),0); const coutProd=productions.filter(l=>l.produit===p.nom).reduce((a,l)=>a+(+l.coutTot||0),0); const coutTotAff=(+p.cout||0)||coutProd; const coutU=stock? coutTotAff/stock : 0; const marge=(+p.vente||0)-coutU; return `<tr><td>${p.nom}</td><td>${fmt(stock)}</td><td>${fmt(coutTotAff)}</td><td>${fmt(coutU)}</td><td>${fmt(p.vente)}</td><td>${fmt(marge)}</td><td class="noprint"><button class="btn2" onclick="editProduit(${i})">Modifier</button> <button class="btnR" onclick="delProduit(${i})">X</button></td></tr>`; }).join('')||'<tr><td colspan="7">Aucun produit.</td></tr>';
-}
-function openModalProduit(){ editProduitIdx=-1; $('mPrNom').value=''; $('mPrCout').value=0; $('mPrVente').value=0; $('modalProduit').classList.add('open'); }
-function closeModalProduit(){ $('modalProduit').classList.remove('open'); }
-function saveModalProduit(){ const nom=$('mPrNom').value.trim(); if(!nom) return alert('Nom produit obligatoire'); const p={id:editProduitIdx>=0?produits[editProduitIdx].id:Date.now().toString(), nom, cout:+$('mPrCout').value||0, vente:+$('mPrVente').value||0}; if(editProduitIdx>=0) produits[editProduitIdx]=p; else produits.push(p); editProduitIdx=-1; save(); pushOp('prod_produits','upsert',{id:'all',data:produits}); closeModalProduit(); renderAll(); }
-function editProduit(i){ const p=produits[i]; if(!p) return; editProduitIdx=i; $('mPrNom').value=p.nom; $('mPrCout').value=p.cout||0; $('mPrVente').value=p.vente||0; $('modalProduit').classList.add('open'); }
-function delProduit(i){ if(!confirm('Supprimer ce produit ?')) return; produits.splice(i,1); save(); pushOp('prod_produits','upsert',{id:'all',data:produits}); renderAll(); }
-function renderMatieres(){ $('tbMatieres').innerHTML=matieres.map((m,i)=>`<tr><td>${m.nom}</td><td>${m.unite||''}</td><td>${fmt(m.stock)}</td><td>${fmt(m.prix)}</td><td class="noprint"><button class="btn2" onclick="editMatiere(${i})">Modifier</button> <button class="btnR" onclick="delMatiere(${i})">X</button></td></tr>`).join('')||'<tr><td colspan="5">Aucune matiere. Ajoute 1 CUMP, 3 CUMP, 4 CUMP, Emballages, Etiquettes.</td></tr>'; }
-function openModalMatiere(){ editMatiereIdx=-1; $('mMNom').value=''; $('mMUnite').value='kg'; $('mMStock').value=0; $('mMPrix').value=0; $('modalMatiere').classList.add('open'); }
-function closeModalMatiere(){ $('modalMatiere').classList.remove('open'); }
-function saveModalMatiere(){ const nom=$('mMNom').value.trim(); if(!nom) return alert('Nom matiere obligatoire'); const m={id:editMatiereIdx>=0?matieres[editMatiereIdx].id:Date.now().toString(), nom, unite:$('mMUnite').value, stock:+$('mMStock').value||0, prix:+$('mMPrix').value||0}; if(editMatiereIdx>=0) matieres[editMatiereIdx]=m; else matieres.push(m); editMatiereIdx=-1; save(); pushOp('prod_matieres','upsert',{id:'all',data:matieres}); closeModalMatiere(); renderAll(); }
-function editMatiere(i){ const m=matieres[i]; if(!m) return; editMatiereIdx=i; $('mMNom').value=m.nom; $('mMUnite').value=m.unite||'kg'; $('mMStock').value=m.stock||0; $('mMPrix').value=m.prix||0; $('modalMatiere').classList.add('open'); }
-function delMatiere(i){ if(!confirm('Supprimer cette matiere ?')) return; matieres.splice(i,1); save(); pushOp('prod_matieres','upsert',{id:'all',data:matieres}); renderAll(); }
-
-function renderRecettes(){
-  $('tbRecettes').innerHTML=recettes.map((r,i)=>`<tr><td>${r.produit}</td><td>${r.matiere}</td><td>${fmt(r.qte)}</td><td>${r.unite||''}</td><td class="noprint"><button class="btn2" onclick="editRecette(${i})">Modifier</button> <button class="btnR" onclick="delRecette(${i})">X</button></td></tr>`).join('')||'<tr><td colspan="5">Aucune recette. Ajoute une ligne par produit : ex Produit A -> 1 CUMP.</td></tr>';
-  const curP=$('mRProduit')?$('mRProduit').value:''; const curM=$('mRMatiere')?$('mRMatiere').value:'';
-  if($('mRProduit')) $('mRProduit').innerHTML=produits.map(x=>`<option value="${x.nom}">${x.nom}</option>`).join('')||'<option value="">Ajouter un produit d abord</option>';
-  if($('mRMatiere')) $('mRMatiere').innerHTML=matieres.map(x=>`<option value="${x.nom}">${x.nom}</option>`).join('')||'<option value="">Ajouter une matiere d abord</option>';
-  if(curP&&$('mRProduit')) $('mRProduit').value=curP; if(curM&&$('mRMatiere')) $('mRMatiere').value=curM;
-}
-function openModalRecette(){ editRecetteIdx=-1; $('mRQte').value=1; $('mRUnite').value='kg'; renderRecettes(); $('modalRecette').classList.add('open'); }
-function closeModalRecette(){ $('modalRecette').classList.remove('open'); }
-function saveModalRecette(){ const produit=$('mRProduit').value, matiere=$('mRMatiere').value; if(!produit||!matiere) return alert('Choisir Produit + Matiere'); const r={id:editRecetteIdx>=0?recettes[editRecetteIdx].id:Date.now().toString(), produit, matiere, qte:+$('mRQte').value||0, unite:$('mRUnite').value}; if(editRecetteIdx>=0) recettes[editRecetteIdx]=r; else recettes.push(r); editRecetteIdx=-1; save(); pushOp('prod_recettes','upsert',{id:'all',data:recettes}); closeModalRecette(); renderAll(); }
-function editRecette(i){ const r=recettes[i]; if(!r) return; editRecetteIdx=i; renderRecettes(); $('mRProduit').value=r.produit; $('mRMatiere').value=r.matiere; $('mRQte').value=r.qte; $('mRUnite').value=r.unite||'kg'; $('modalRecette').classList.add('open'); }
-function delRecette(i){ if(!confirm('Supprimer cette ligne de recette ?')) return; recettes.splice(i,1); save(); pushOp('prod_recettes','upsert',{id:'all',data:recettes}); renderAll(); }
-
-function renderArchives(){ const ann=productions.filter(l=>l.statut==='Annulée'||l.statut==='Annulee'); $('tbArchives').innerHTML=ann.map(l=>`<tr><td>${fmtDateAff(l.date)}</td><td>${l.produit}</td><td>${fmt(l.qte)}</td><td>${fmt(l.coutTot)}</td><td>${fmt((+l.qte)?(+l.coutTot||0)/(+l.qte):0)}</td><td>${fmt(l.vente)}</td><td>${fmt((+l.vente||0)-((+l.qte)?(+l.coutTot||0)/(+l.qte):0))}</td><td>${l.idSal||''}</td><td>${l.nom||''}</td><td>${l.motif||''}</td><td class="noprint"><button class="btn2" onclick="reactiverProd('${l.id}')">Reactiver</button></td></tr>`).join('')||'<tr><td colspan="7">Aucune production annulee.</td></tr>'; }
-function reactiverProd(id){ const l=productions.find(x=>x.id===id); if(!l) return; l.statut='En production'; l.motif=''; save(); pushOp('prod_productions','upsert',{id:'all',data:productions}); renderAll(); goTab('production'); }
-function renderAll(){ renderProd(); renderProduits(); renderMatieres(); renderRecettes(); renderArchives(); updateSyncUI(); const l2=$('lblFiltre2'); if(l2) l2.textContent=$('lblFiltre')?$('lblFiltre').textContent:''; }
-renderAll(); updateSyncUI();
-if(supa){ if(queue.length) supabaseSaveAll(true); else supabaseLoad(false); }
-</script>
-</body></html>
+fillSelects(); render(); calculerOF();
+</script></body></html>

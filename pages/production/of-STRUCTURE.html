@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
+<!-- ESSAI SEULEMENT : of-STRUCTURE.html - Ordres de Fabrication - NE PAS ECRASER production.html -->
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CHIMROND - Ordres de Fabrication (Essai)</title>
+<style>
+body{font-family:Arial;margin:0;background:#f2f2f2}
+header{background:#111;color:#fff;padding:14px;text-align:center} header b{font-size:20px;letter-spacing:2px} header div{font-size:13px;opacity:.8}
+.wrap{max-width:900px;margin:auto;padding:14px}
+.mode{background:#fff3cd;border:1px solid #f0c36d;border-radius:12px;padding:12px;font-size:14px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-top:14px} .card h3{margin:0 0 8px}
+input,select{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:15px;margin:5px 0;box-sizing:border-box}
+button{width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:8px;font-weight:800;cursor:pointer}
+.item{background:#fff;border-radius:12px;padding:14px;margin-top:10px;border:2px solid #eee} .item.encours{border-color:#e67e22} .item.termine{border-color:#0f7a3d;background:#f0fdf4}
+.item b{font-size:17px} .muted{color:#666;font-size:13px} .badge{padding:5px 9px;border-radius:20px;color:#fff;font-size:12px;font-weight:700} .b-enc{background:#e67e22} .b-ter{background:#0f7a3d}
+.acts{display:flex;gap:6px;margin-top:10px} .acts button{padding:9px 10px;font-size:14px} .btnT{background:#0f7a3d} .btnD{background:#c0392b} .btnR{background:#eef2f5;color:#111}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px} .nav a{background:#0b2a4a;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:14px}
+.note{background:#eef6ff;border:1px solid #bcd7ff;border-radius:10px;padding:10px;font-size:13px;margin-top:14px}
+</style></head>
+<body><header><b>CHIMROND</b><div>Production — 1. Ordres de Fabrication</div></header>
+<div class="wrap">
+<div class="mode">🛠️ <b>ESSAI SEULEMENT</b> — Données démo dans le téléphone. La consommation des matières viendra avec la page Recettes.</div>
+<div class="card"><h3>➕ Nouvel Ordre de Fabrication</h3>
+<label>Produit fini à produire *</label><select id="produit"><option value="Sani">Sani</option><option value="Autre produit fini">Autre produit fini</option></select>
+<label>Quantité à produire *</label><input id="qte" type="number" placeholder="Ex: 100" value="100">
+<label>Dépôt / Magasin</label><select id="depot"><option value="1 - Ouislan">1 - Ouislan</option><option value="2 - Sabaa Ayoun">2 - Sabaa Ayoun</option><option value="3 - Casablanca">3 - Casablanca</option></select>
+<label>Date</label><input id="date" type="date">
+<button onclick="creer()">Créer OF</button><p id="msg" class="muted"></p></div>
+<div class="card"><h3>📋 Liste des OF</h3><div style="display:flex;gap:6px"><button class="btnR" onclick="filtre='tous';afficher()">Tous</button><button class="btnR" onclick="filtre='encours';afficher()">En cours</button><button class="btnR" onclick="filtre='termine';afficher()">Terminés</button></div></div>
+<div id="liste"></div>
+<div class="note">💡 <b>Prochaine étape :</b> page <b>Recettes</b> — on dira : <i>1 Sani = ? HPMC + ? Sulfonique + ? Texapon</i>. À partir de là, le bouton <b>Terminer</b> consommera les matières tout seul et ajoutera le produit fini au stock.</div>
+<div class="nav"><a href="production-STRUCTURE.html">← Production</a><a href="../index.html">🏠 Dashboard</a></div>
+</div>
+<script>
+var KEY='chimrond_of_STRUCTURE_v1';
+var ofs=[]; var filtre='tous';
+function load(){ try{ var c=JSON.parse(localStorage.getItem(KEY)||'null'); ofs=(c&&Array.isArray(c))?c:[]; }catch(e){ ofs=[]; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(ofs)); }
+function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+document.getElementById('date').value=today();
+function creer(){
+  var p=document.getElementById('produit').value;
+  var q=parseInt(document.getElementById('qte').value)||0;
+  var dep=document.getElementById('depot').value;
+  var dt=document.getElementById('date').value||today();
+  if(q<=0){ alert("Dir une quantité > 0"); return; }
+  var num='OF-'+String(ofs.length+1).padStart(3,'0')+'-'+new Date().getFullYear();
+  ofs.unshift({id:'of'+Date.now(), num:num, produit:p, qte:q, depot:dep, date:dt, statut:'encours'});
+  save(); afficher(); document.getElementById('msg').textContent='OF créé : '+num+' — '+q+' x '+p+' ('+dep+')';
+}
+function afficher(){
+  var box=document.getElementById('liste');
+  var fil=ofs.filter(function(o){ if(filtre==='tous') return true; return o.statut===filtre; });
+  if(!fil.length){ box.innerHTML='<div class="card"><span class="muted">Aucun OF. Crée ton premier OF pour 2026 — ex: 100 Sani à Ouislan.</span></div>'; return; }
+  box.innerHTML=fil.map(function(o){
+    var cls=o.statut==='termine'?'termine':'encours';
+    var badge=o.statut==='termine'?'<span class="badge b-ter">TERMINÉ</span>':'<span class="badge b-enc">EN COURS</span>';
+    var btn = o.statut==='encours' ? '<button class="btnT" onclick="terminer(\''+o.id+'\')">✅ Terminer</button>' : '<button class="btnR" onclick="rouvrir(\''+o.id+'\')">↩ Rouvrir</button>';
+    return '<div class="item '+cls+'"><b>'+o.num+' — '+o.qte+' x '+o.produit+'</b> '+badge+'<div class="muted">Dépôt : '+o.depot+' | Date : '+o.date+'</div><div class="acts">'+btn+'<button class="btnD" onclick="suppr(\''+o.id+'\')">Supprimer</button></div></div>';
+  }).join('');
+}
+function terminer(id){ var o=ofs.find(function(x){return x.id===id}); if(!o) return; if(!confirm("Terminer "+o.num+" ?\nPour l'instant, on ne consomme pas encore les matières.\nÇa viendra avec Recettes.")) return; o.statut='termine'; save(); afficher(); }
+function rouvrir(id){ var o=ofs.find(function(x){return x.id===id}); if(!o) return; o.statut='encours'; save(); afficher(); }
+function suppr(id){ if(!confirm("Supprimer cet OF ?")) return; ofs=ofs.filter(function(x){return x.id!==id}); save(); afficher(); }
+load(); afficher();
+</script>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

@@ -127,7 +127,22 @@ header p{font-size:11px;margin:1px 0 0}
 .ctrlBar .btnBig{flex:2 1 220px}
 @media(max-width:480px){.ctrlBar .ctrl{flex:1 1 100%}.ctrlBar button{flex:1 1 100%}}
 .netDot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* FILTRE COMPACT - production */
+.filtreWrap{border:1px solid #e5e7eb;border-radius:12px;padding:8px;margin:8px 0;background:#f8fafc}
+.filtreHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.filtreHead b{font-size:13px}
+.filtreHead button{padding:6px 10px;font-size:12px}
+.ctrlBar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.ctrlBar .ctrl label{font-size:11px;margin-bottom:2px}
+.ctrlBar .ctrl input,.ctrlBar .ctrl select{width:100%;min-width:0;padding:6px 8px;font-size:12px;border-radius:8px}
+.ctrlBar .btn2{grid-column:1/-1;padding:7px;font-size:12px}
+.filtreWrap.cache .ctrlBar{display:none}
+@media(min-width:700px){.ctrlBar{grid-template-columns:1fr 1fr 1fr 1fr 1fr auto}}
+.top button,.salHead button{padding:8px 12px;font-size:13px}
+</style>
+</head>
 <body>
 <div class="fixedTop"><header><div class="headRow"><button class="btnMenu noprint" onclick="toggleMenu()" aria-label="Menu"><span>☰</span></button><div><h1>CHIMROND SARL — Production</h1><p>Production • Matières Premières • Produits Finis • Stock</p></div></div>
 <div class="headActions noprint"><button class="btn2" title="Dashboard" onclick="history.back()">Retour</button><button class="btn2" title="Deconnexion" onclick="deconnexion()">Sortie</button><button class="btnG" title="Imprimer" onclick="window.print()">Imprimer</button> <button class="btn2" title="Export CSV" onclick="exportCSV()">CSV</button> <button class="btn2" title="Sauvegarde" onclick="backup()">Sauver</button></div></header>
@@ -144,20 +159,23 @@ header p{font-size:11px;margin:1px 0 0}
 <button class="active" data-tab="production" onclick="goTab('production');closeMenu()">1. Production</button>
 <button data-tab="produits" onclick="goTab('produits');closeMenu()">2. Produits & Stock</button>
 <button data-tab="matieres" onclick="goTab('matieres');closeMenu()">3. Matieres Premieres</button>
+<button data-tab="recettes" onclick="goTab('recettes');closeMenu()">3. Recette</button>
 <button data-tab="archives" onclick="goTab('archives');closeMenu()">4. Archives - Annulees</button>
 <div class="menuFoot"><button class="btn2" onclick="closeMenu();history.back()">Retour</button><button class="btn2" onclick="closeMenu()">Fermer</button><button class="btnR" onclick="deconnexion()">Deconnexion</button></div></nav>
 
 <main>
 <section id="production" class="card">
-<div class="salHead"><div><h2>Production</h2><p class="muted">Cliquer sur Nouvelle Production</p></div><button class="btn noprint" onclick="openModalProd()">+ Nouvelle Production</button></div>
-<div class="ctrlBar noprint">
-<div class="ctrl"><label>Du (date)</label><input id="fDu" type="date" onchange="renderProd()"></div>
-<div class="ctrl"><label>Au (date)</label><input id="fAu" type="date" onchange="renderProd()"></div>
-<div class="ctrl"><label>Produit Fini / Melange</label><select id="fProduit" onchange="renderProd()"><option value="">Tous les produits</option></select></div>
-<div class="ctrl"><label>Ouvrier / Id_Salarie</label><select id="fSalarie" onchange="renderProd()"><option value="">Tous les ouvriers</option></select></div>
-<div class="ctrl"><label>Statut</label><select id="fStatut" onchange="renderProd()"><option value="">Tous les statuts</option><option value="Terminée">Terminée</option><option value="En production">En production</option><option value="Annulée">Annulée</option></select></div>
-<button class="btn2" onclick="resetFiltre()">Reinitialiser le filtre</button>
-</div>
+<div class="salHead"><div><h2>Production</h2><p class="muted">Cliquer sur Nouvelle Production pour ajouter. Le filtre ne supprime rien, il change seulement l'affichage.</p></div><button class="btn noprint" onclick="openModalProd()">+ Nouvelle Production</button></div>
+<div class="filtreWrap noprint" id="filtreWrap">
+<div class="filtreHead"><b>Filtre</b><span class="small" id="lblFiltre2"></span><button class="btn2" onclick="toggleFiltre()">Afficher / Masquer</button></div>
+<div class="ctrlBar">
+<div class="ctrl"><label>Du</label><input id="fDu" type="date" onchange="renderProd()"></div>
+<div class="ctrl"><label>Au</label><input id="fAu" type="date" onchange="renderProd()"></div>
+<div class="ctrl"><label>Produit</label><select id="fProduit" onchange="renderProd()"><option value="">Tous</option></select></div>
+<div class="ctrl"><label>Ouvrier</label><select id="fSalarie" onchange="renderProd()"><option value="">Tous</option></select></div>
+<div class="ctrl"><label>Statut</label><select id="fStatut" onchange="renderProd()"><option value="">Tous</option><option value="Terminée">Terminée</option><option value="En production">En production</option><option value="Annulée">Annulée</option></select></div>
+<button class="btn2" onclick="resetFiltre()">Réinitialiser</button>
+</div></div>
 <div class="small" id="lblFiltre" style="margin:6px 0"></div>
 <table><thead><tr><th>Date</th><th>Produit Fini</th><th>Qte Produite</th><th>Id_Salarie</th><th>Nom Ouvrier</th><th>Matieres Premieres</th><th>Statut</th><th class="noprint">Action</th></tr></thead><tbody id="tbProd"></tbody></table>
 </section>
@@ -168,6 +186,11 @@ header p{font-size:11px;margin:1px 0 0}
 <section id="matieres" class="card" style="display:none">
 <div class="salHead"><div><h2>Matieres Premieres</h2><p class="muted">1+3+4 CUMP, Emballages + Etiquettes = matieres premieres comme les autres.</p></div><button class="btn noprint" onclick="openModalMatiere()">+ Nouvelle Matiere</button></div>
 <table><thead><tr><th>Matiere</th><th>Unite</th><th>Stock</th><th class="noprint">Action</th></tr></thead><tbody id="tbMatieres"></tbody></table>
+</section>
+
+<section id="recettes" class="card" style="display:none">
+<div class="salHead"><div><h2>Recette (Formule)</h2><p class="muted">Chaque Produit Fini a sa Recette : quelles Matieres Premieres et quelle quantite pour 1 unite. Ex : Produit A = 1 CUMP 2kg + 3 CUMP 1kg + Emballage 1.</p></div><button class="btn noprint" onclick="openModalRecette()">+ Nouvelle Ligne Recette</button></div>
+<table><thead><tr><th>Produit Fini</th><th>Matiere Premiere</th><th>Qte / 1 Unite</th><th>Unite</th><th class="noprint">Action</th></tr></thead><tbody id="tbRecettes"></tbody></table>
 </section>
 <section id="archives" class="card" style="display:none">
 <h2>Archives - Productions Annulees</h2>
@@ -185,6 +208,8 @@ header p{font-size:11px;margin:1px 0 0}
 </div><div class="modalBtns"><button class="btnG" onclick="saveModalProd()">Enregistrer</button><button class="btn2" onclick="closeModalProd()">Annuler</button></div></div></div>
 <div class="modal" id="modalProduit"><div class="modalBox"><button class="modalX noprint" onclick="closeModalProduit()">X</button><h3>Produit Fini</h3><div class="modalGrid"><div class="full"><label>Nom Produit</label><input id="mPrNom" placeholder="Ex: Produit Fini A"></div><div><label>Cout Total</label><input id="mPrCout" type="number" step="0.01" value="0"></div></div><div class="modalBtns"><button class="btnG" onclick="saveModalProduit()">Enregistrer</button><button class="btn2" onclick="closeModalProduit()">Annuler</button></div></div></div>
 <div class="modal" id="modalMatiere"><div class="modalBox"><button class="modalX noprint" onclick="closeModalMatiere()">X</button><h3>Matiere Premiere</h3><div class="modalGrid"><div><label>Nom</label><input id="mMNom" placeholder="Ex: 1 CUMP"></div><div><label>Unite</label><input id="mMUnite" placeholder="kg / L / pcs" value="kg"></div><div><label>Stock</label><input id="mMStock" type="number" step="0.01" value="0"></div></div><div class="modalBtns"><button class="btnG" onclick="saveModalMatiere()">Enregistrer</button><button class="btn2" onclick="closeModalMatiere()">Annuler</button></div></div></div>
+
+<div class="modal" id="modalRecette"><div class="modalBox"><button class="modalX noprint" onclick="closeModalRecette()">X</button><h3>Ligne Recette</h3><div class="modalGrid"><div><label>Produit Fini</label><select id="mRProduit"></select></div><div><label>Matiere Premiere</label><select id="mRMatiere"></select></div><div><label>Qte / 1 Unite</label><input id="mRQte" type="number" step="0.01" value="1"></div><div><label>Unite</label><input id="mRUnite" value="kg"></div></div><div class="modalBtns"><button class="btnG" onclick="saveModalRecette()">Enregistrer</button><button class="btn2" onclick="closeModalRecette()">Annuler</button></div></div></div>
 </main>
 
 <script>
@@ -195,6 +220,8 @@ let supa=null; try{ if(window.supabase) supa=window.supabase.createClient(SUPABA
 let productions=JSON.parse(localStorage.getItem('chimrond_prod_lignes')||'[]');
 let produits=JSON.parse(localStorage.getItem('chimrond_prod_produits')||'[]');
 let matieres=JSON.parse(localStorage.getItem('chimrond_prod_matieres')||'[]');
+let recettes=JSON.parse(localStorage.getItem('chimrond_prod_recettes')||'[]');
+let editRecetteIdx=-1;
 let editProdIdx=-1, editProduitIdx=-1, editMatiereIdx=-1;
 const fmt=n=>Number(n||0).toLocaleString('fr-MA',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtDateAff=v=>{ if(!v) return ''; const s=String(v); let m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(m) return m[3]+'-'+m[2]+'-'+m[1]; let m2=s.match(/^(\d{4})-(\d{2})$/); if(m2) return m2[2]+'-'+m2[1]; return s; };
@@ -202,7 +229,7 @@ const fmtDateAff=v=>{ if(!v) return ''; const s=String(v); let m=s.match(/^(\d{4
 const QUEUE_KEY='chimrond_prod_queue_v36';
 let queue=JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]');
 let isSyncing=false;
-function saveLocal(){ localStorage.setItem('chimrond_prod_lignes',JSON.stringify(productions)); localStorage.setItem('chimrond_prod_produits',JSON.stringify(produits)); localStorage.setItem('chimrond_prod_matieres',JSON.stringify(matieres)); localStorage.setItem(QUEUE_KEY,JSON.stringify(queue)); updateSyncUI(); }
+function saveLocal(){ localStorage.setItem('chimrond_prod_lignes',JSON.stringify(productions)); localStorage.setItem('chimrond_prod_produits',JSON.stringify(produits)); localStorage.setItem('chimrond_prod_matieres',JSON.stringify(matieres)); localStorage.setItem('chimrond_prod_recettes',JSON.stringify(recettes)); localStorage.setItem(QUEUE_KEY,JSON.stringify(queue)); updateSyncUI(); }
 function save(){ saveLocal(); }
 function pushOp(table,action,data){ queue.push({table,action,data,at:new Date().toISOString()}); saveLocal(); }
 function updateSyncUI(){
@@ -218,13 +245,13 @@ async function supabaseSaveAll(silent){
   isSyncing=true; if(!silent) setSyncStatus('Envoi...',false);
   const rest=[...queue]; queue=[];
   for(const q of rest){ try{ let res; if(q.action==='upsert') res=await supa.from(q.table).upsert(q.data); else if(q.action==='delete') res=await supa.from(q.table).delete().eq('id',q.data.id); if(res&&res.error) throw res.error; }catch(e){ queue.push(q); } }
-  if(!queue.length){ try{ for(const [tbl,data] of [['prod_productions',productions],['prod_produits',produits],['prod_matieres',matieres]]){ const r=await supa.from(tbl).upsert({id:'all',data:data}); if(r.error) throw r.error; } localStorage.setItem('chimrond_prod_last_contact',new Date().toISOString()); }catch(e){} }
+  if(!queue.length){ try{ for(const [tbl,data] of [['prod_productions',productions],['prod_produits',produits],['prod_matieres',matieres],['prod_recettes',recettes]]){ const r=await supa.from(tbl).upsert({id:'all',data:data}); if(r.error) throw r.error; } localStorage.setItem('chimrond_prod_last_contact',new Date().toISOString()); }catch(e){} }
   saveLocal(); isSyncing=false; updateSyncUI();
 }
 async function supabaseLoad(manual){
   if(!supa) return;
   if(queue.length && !manual){ await supabaseSaveAll(true); return; }
-  try{ for(const [tbl,key] of [['prod_productions','productions'],['prod_produits','produits'],['prod_matieres','matieres']]){ const r=await supa.from(tbl).select('data').eq('id','all').maybeSingle(); if(r.data&&Array.isArray(r.data.data)){ if(key==='productions') productions=r.data.data; if(key==='produits') produits=r.data.data; if(key==='matieres') matieres=r.data.data; } } saveLocal(); renderAll(); localStorage.setItem('chimrond_prod_last_contact',new Date().toISOString()); updateSyncUI(); }catch(e){ console.log(e); }
+  try{ for(const [tbl,key] of [['prod_productions','productions'],['prod_produits','produits'],['prod_matieres','matieres'],['prod_recettes','recettes']]){ const r=await supa.from(tbl).select('data').eq('id','all').maybeSingle(); if(r.data&&Array.isArray(r.data.data)){ if(key==='productions') productions=r.data.data; if(key==='produits') produits=r.data.data; if(key==='matieres') matieres=r.data.data; if(key==='recettes') recettes=r.data.data; } } saveLocal(); renderAll(); localStorage.setItem('chimrond_prod_last_contact',new Date().toISOString()); updateSyncUI(); }catch(e){ console.log(e); }
 }
 window.addEventListener('online',()=>{ updateSyncUI(); supabaseSaveAll(true); });
 window.addEventListener('offline',updateSyncUI);
@@ -249,6 +276,7 @@ function findSalarie(idSal){
   return list.find(s=>String(s.mat||'').toUpperCase()===norm||String(s.mat||'').toUpperCase()===clean) || null;
 }
 function autoNomOuvrier(){ const s=findSalarie($('mPIdSal').value); $('mPNom').value=s? (s.nom||'') : ''; if(s) $('mPInfo').textContent='Ouvrier trouve : '+s.nom+' ('+s.mat+')'; else if($('mPIdSal').value.trim()) $('mPInfo').textContent='Id introuvable dans Salaries - tu peux taper le nom manuellement dans la prochaine version, ou ajouter le salarie dans paie.html'; else $('mPInfo').textContent='Nouvelle production.'; }
+function toggleFiltre(){ const w=$('filtreWrap'); if(w) w.classList.toggle('cache'); }
 function resetFiltre(){ $('fDu').value=''; $('fAu').value=''; $('fProduit').value=''; $('fSalarie').value=''; $('fStatut').value=''; renderProd(); }
 function renderProd(){
   // Filtres : date Du -> Au, produit, Id_Salarie, statut. Affichage seulement, jamais suppression.
@@ -311,9 +339,23 @@ function closeModalMatiere(){ $('modalMatiere').classList.remove('open'); }
 function saveModalMatiere(){ const nom=$('mMNom').value.trim(); if(!nom) return alert('Nom matiere obligatoire'); const m={id:editMatiereIdx>=0?matieres[editMatiereIdx].id:Date.now().toString(), nom, unite:$('mMUnite').value, stock:+$('mMStock').value||0}; if(editMatiereIdx>=0) matieres[editMatiereIdx]=m; else matieres.push(m); editMatiereIdx=-1; save(); pushOp('prod_matieres','upsert',{id:'all',data:matieres}); closeModalMatiere(); renderAll(); }
 function editMatiere(i){ const m=matieres[i]; if(!m) return; editMatiereIdx=i; $('mMNom').value=m.nom; $('mMUnite').value=m.unite||'kg'; $('mMStock').value=m.stock||0; $('modalMatiere').classList.add('open'); }
 function delMatiere(i){ if(!confirm('Supprimer cette matiere ?')) return; matieres.splice(i,1); save(); pushOp('prod_matieres','upsert',{id:'all',data:matieres}); renderAll(); }
+
+function renderRecettes(){
+  $('tbRecettes').innerHTML=recettes.map((r,i)=>`<tr><td>${r.produit}</td><td>${r.matiere}</td><td>${fmt(r.qte)}</td><td>${r.unite||''}</td><td class="noprint"><button class="btn2" onclick="editRecette(${i})">Modifier</button> <button class="btnR" onclick="delRecette(${i})">X</button></td></tr>`).join('')||'<tr><td colspan="5">Aucune recette. Ajoute une ligne par produit : ex Produit A -> 1 CUMP.</td></tr>';
+  const curP=$('mRProduit')?$('mRProduit').value:''; const curM=$('mRMatiere')?$('mRMatiere').value:'';
+  if($('mRProduit')) $('mRProduit').innerHTML=produits.map(x=>`<option value="${x.nom}">${x.nom}</option>`).join('')||'<option value="">Ajouter un produit d abord</option>';
+  if($('mRMatiere')) $('mRMatiere').innerHTML=matieres.map(x=>`<option value="${x.nom}">${x.nom}</option>`).join('')||'<option value="">Ajouter une matiere d abord</option>';
+  if(curP&&$('mRProduit')) $('mRProduit').value=curP; if(curM&&$('mRMatiere')) $('mRMatiere').value=curM;
+}
+function openModalRecette(){ editRecetteIdx=-1; $('mRQte').value=1; $('mRUnite').value='kg'; renderRecettes(); $('modalRecette').classList.add('open'); }
+function closeModalRecette(){ $('modalRecette').classList.remove('open'); }
+function saveModalRecette(){ const produit=$('mRProduit').value, matiere=$('mRMatiere').value; if(!produit||!matiere) return alert('Choisir Produit + Matiere'); const r={id:editRecetteIdx>=0?recettes[editRecetteIdx].id:Date.now().toString(), produit, matiere, qte:+$('mRQte').value||0, unite:$('mRUnite').value}; if(editRecetteIdx>=0) recettes[editRecetteIdx]=r; else recettes.push(r); editRecetteIdx=-1; save(); pushOp('prod_recettes','upsert',{id:'all',data:recettes}); closeModalRecette(); renderAll(); }
+function editRecette(i){ const r=recettes[i]; if(!r) return; editRecetteIdx=i; renderRecettes(); $('mRProduit').value=r.produit; $('mRMatiere').value=r.matiere; $('mRQte').value=r.qte; $('mRUnite').value=r.unite||'kg'; $('modalRecette').classList.add('open'); }
+function delRecette(i){ if(!confirm('Supprimer cette ligne de recette ?')) return; recettes.splice(i,1); save(); pushOp('prod_recettes','upsert',{id:'all',data:recettes}); renderAll(); }
+
 function renderArchives(){ const ann=productions.filter(l=>l.statut==='Annulée'||l.statut==='Annulee'); $('tbArchives').innerHTML=ann.map(l=>`<tr><td>${fmtDateAff(l.date)}</td><td>${l.produit}</td><td>${fmt(l.qte)}</td><td>${l.idSal||''}</td><td>${l.nom||''}</td><td>${l.motif||''}</td><td class="noprint"><button class="btn2" onclick="reactiverProd('${l.id}')">Reactiver</button></td></tr>`).join('')||'<tr><td colspan="7">Aucune production annulee.</td></tr>'; }
 function reactiverProd(id){ const l=productions.find(x=>x.id===id); if(!l) return; l.statut='En production'; l.motif=''; save(); pushOp('prod_productions','upsert',{id:'all',data:productions}); renderAll(); goTab('production'); }
-function renderAll(){ renderProd(); renderProduits(); renderMatieres(); renderArchives(); updateSyncUI(); }
+function renderAll(){ renderProd(); renderProduits(); renderMatieres(); renderRecettes(); renderArchives(); updateSyncUI(); const l2=$('lblFiltre2'); if(l2) l2.textContent=$('lblFiltre')?$('lblFiltre').textContent:''; }
 renderAll(); updateSyncUI();
 if(supa){ if(queue.length) supabaseSaveAll(true); else supabaseLoad(false); }
 </script>

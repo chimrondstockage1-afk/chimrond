@@ -1,234 +1,196 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHIMROND SARL — Production</title>
+<title>CHIMROND - Production</title>
 <style>
-*{box-sizing:border-box} body{font-family:Arial,sans-serif;margin:0;background:#f3f4f6;color:#111}
-header{background:#0f3b5e;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-header h1{margin:0;font-size:19px} header p{margin:2px 0 0;opacity:.85;font-size:13px}
-.top{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px}
-.top div{background:#fff;border-radius:10px;padding:10px 14px;min-width:150px;box-shadow:0 1px 4px #0001}
-.top b{font-size:18px;display:block}.top span{font-size:12px;color:#666}
-nav{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px}
-nav button{border:0;background:#fff;padding:10px 14px;border-radius:20px;cursor:pointer;font-weight:700}
-nav button.active{background:#0f3b5e;color:#fff}
-main{padding:14px 16px 40px} .card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 4px #0001;margin-bottom:14px}
-h2{margin:0 0 6px;font-size:17px} h3{margin:14px 0 6px;font-size:15px} .muted{color:#666;font-size:13px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0}
-label{font-size:12px;color:#555;display:block;margin-bottom:3px}
-input,select{padding:8px 10px;border:1px solid #ccc;border-radius:8px;min-width:130px}
-button{padding:9px 14px;border:0;border-radius:8px;cursor:pointer;font-weight:700}
-.btn{background:#0f3b5e;color:#fff}.btn2{background:#e5e7eb}.btnG{background:#0a7a42;color:#fff}.btnR{background:#b91c1c;color:#fff}
-table{width:100%;border-collapse:collapse;font-size:13px;overflow:auto;display:block}
-th,td{border:1px solid #e5e7eb;padding:7px 8px;white-space:nowrap;text-align:left}
-th{background:#eef2f7} tfoot td{font-weight:700;background:#f8fafc}
-.small{font-size:12px;color:#666} .ok{background:#dcfce7;padding:8px;border-radius:8px;font-size:13px}
-@media print{header,nav,.noprint{display:none!important} main{padding:0} .card{box-shadow:none;border:1px solid #ddd}}
-.top{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.top div{min-width:0}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;z-index:99;overflow:auto;padding:12px}
-.modal.open{display:flex}
-.modalBox{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:560px}
-.modalBox h3{margin:0 0 10px}
-.modalGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.modalGrid>div{min-width:0}
-.modalGrid input,.modalGrid select{width:100%;min-width:0}
-.modalGrid .full{grid-column:1/-1}
-.modalBtns{display:flex;gap:8px;margin-top:12px}
-.modalBtns button{flex:1}
-header{background:linear-gradient(135deg,#0f3b5e 0%,#145a8a 100%);padding:16px;border-radius:0 0 18px 18px;box-shadow:0 4px 14px #0f3b5e33}
-header h1{font-size:21px;letter-spacing:.2px}
-header p{font-size:12.5px}
-.top{gap:10px;padding:14px 16px 10px}
-.top div{border-radius:14px;padding:13px 14px;box-shadow:0 2px 8px #0001;border-top:4px solid #0f3b5e;position:relative}
-.top div:nth-child(1){border-top-color:#0f3b5e}
-.top div:nth-child(2){border-top-color:#0a7a42}
-.top div:nth-child(3){border-top-color:#b45309}
-.top div:nth-child(4){border-top-color:#7c3aed}
-.top div:nth-child(5){border-top-color:#0891b2}
-.top div:nth-child(6){border-top-color:#64748b}
-.top b{font-size:21px;line-height:1.2}
-.top span{font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
-.livreHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
-.livreHead h2{font-size:20px;margin:0}
-.livreHead p{margin:2px 0 0;color:#666;font-size:12.5px}
-.livreHead .btn{font-size:15px!important;padding:12px 18px!important;border-radius:12px;box-shadow:0 3px 8px #0f3b5e33}
-.formules{margin-top:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px}
-.formules h3{margin:0 0 6px;font-size:14px;color:#0f3b5e}
-.formules ul{margin:0;padding-left:18px;font-size:12.5px;color:#444;line-height:1.7}
-.btnMenu{width:44px;height:44px;border-radius:12px;background:#ffffff22;color:#fff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-header{gap:10px}
-header>div:first-child{flex:1;min-width:0}
-#sideOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:80}
-#sideOverlay.open{display:block}
-nav#sideMenu{position:fixed;top:0;left:-280px;width:260px;max-width:85vw;height:100dvh;margin:0;background:#fff;z-index:90;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:0 18px 18px 0;box-shadow:4px 0 20px #0003;transition:left .25s ease;overflow:auto}
-nav#sideMenu.open{left:0}
-nav#sideMenu .menuHead{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px;border-bottom:1px solid #eef2f7;margin-bottom:6px}
-nav#sideMenu .menuHead b{font-size:16px;color:#0f3b5e}
-nav#sideMenu .menuHead button{background:#eef2f7;border-radius:10px;padding:6px 10px}
-nav#sideMenu button{border-radius:12px;padding:13px 12px;font-size:14.5px;text-align:left;background:#f8fafc}
-nav#sideMenu button.active{background:#0f3b5e;color:#fff}
-#syncBar{font-size:11px!important;padding:6px 10px!important;border-radius:20px!important;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;background:#f8fafc!important;border:1px solid #e2e8f0!important}
-#syncBar button{font-size:11px!important;padding:4px 9px!important;border-radius:20px!important}
-.headRow{display:flex;gap:10px;align-items:center}
-header{flex-direction:column;align-items:stretch}
-.headActions{display:flex;gap:8px;flex-wrap:wrap}
-.headActions button{flex:1;min-width:110px}
-.btnMenu{width:40px;height:40px}
-#syncBar{justify-content:space-between}
-.syncTxt{flex:1;min-width:0}
-.syncBtns{display:flex;gap:6px;flex-shrink:0}
-.syncBtns button{width:30px!important;height:30px!important;padding:0!important;font-size:15px!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center}
-.salHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.salHead h2{margin:0}
-.salHead p{margin:2px 0 0}
-.salHead .btn{font-size:15px!important;padding:12px 18px!important;border-radius:12px}
-.menuFoot{margin-top:auto;padding-top:10px;border-top:1px solid #eef2f7;display:flex;flex-direction:column;gap:6px}.menuFoot button{width:100%}.modalBox{position:relative}.modalX{position:absolute;top:10px;right:12px;background:#eef2f7;border-radius:10px;padding:6px 10px}
-nav#sideMenu{background:#1c1c1e!important;color:#fff;border-radius:0 18px 18px 0}
-nav#sideMenu .menuHead{border-bottom:1px solid #3a3a3c}
-nav#sideMenu .menuHead b{color:#9cc4e8;font-size:19px;font-weight:700}
-nav#sideMenu .menuHead button{background:#2c2c2e!important;color:#fff}
-nav#sideMenu button{background:#2c2c2e!important;color:#fff}
-nav#sideMenu button.active{background:#24507e!important;color:#fff;box-shadow:0 3px 10px #0006}
-nav#sideMenu .menuFoot{border-top:1px solid #3a3a3c}
-nav#sideMenu .menuFoot .btnR{background:#5a1a1a!important;color:#fff}
-header{padding:10px 12px 8px;border-radius:0 0 14px 14px}
-header h1{font-size:18px}
-header p{font-size:11px;margin:1px 0 0}
-.headActions{display:grid!important;grid-template-columns:repeat(5,1fr);gap:5px}
-.headActions button{flex:none;min-width:0;padding:7px 2px!important;font-size:10.5px!important;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top{gap:6px;padding:8px 12px 6px}
-.top div{padding:8px 10px;border-radius:11px;border-top-width:3px}
-.top b{font-size:16px}
-.top span{font-size:9.5px}
-.fixedTop{position:sticky;top:0;z-index:60;background:#f4f7fa;padding-bottom:6px;border-bottom:3px solid #0f3b5e;box-shadow:0 3px 10px rgba(0,0,0,.12)}
-.fixedTop header{border-radius:0 0 12px 12px}
-@media print{.fixedTop{position:static!important;box-shadow:none;border-bottom:none}}
-.ctrlBar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0}
-.ctrlBar .ctrl{flex:1 1 160px;min-width:150px}
-.ctrlBar .ctrl select{width:100%;height:38px}
-.ctrlBar button{min-height:38px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 14px;white-space:normal;line-height:1.25}
-.ctrlBar .btnBig{flex:2 1 220px}
-@media(max-width:480px){.ctrlBar .ctrl{flex:1 1 100%}.ctrlBar button{flex:1 1 100%}}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f4f6;color:#111}
+header{background:#0f3d2e;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:13px}
+.topBtns{display:flex;gap:8px;flex-wrap:wrap}
+.topBtns button,.btn,.btn2,.btnG,.btnR{border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:700}
+.topBtns button{background:#fff;color:#0f3d2e}
+nav{background:#fff;padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:5}
+nav button{background:#eef2f7;padding:10px 14px;border:0;border-radius:8px;cursor:pointer;font-weight:700}
+nav button.active{background:#0f3d2e;color:#fff}
+main{padding:14px;max-width:1280px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}}
+.card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card h2{margin:0 0 6px;font-size:18px}.muted{color:#6b7280;font-size:13px}.small{font-size:12px;color:#555}
+.kpi{font-size:26px;font-weight:800}.kpi small{font-size:13px;color:#666}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}.row>div{flex:1;min-width:150px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:4px}input,select{width:100%;padding:9px;border:1px solid #d1d5db;border-radius:8px;background:#fff}
+.btn{background:#0f3d2e;color:#fff}.btn2{background:#e5e7eb}.btnG{background:#0a7a42;color:#fff}.btnR{background:#fee2e2;color:#b91c1c}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}th,td{border:1px solid #e5e7eb;padding:7px;text-align:left}th{background:#f8fafc}
 .badge{padding:3px 8px;border-radius:20px;font-size:12px;font-weight:700}.b-en{background:#fef3c7}.b-term{background:#dcfce7}.b-ann{background:#fee2e2}
+.ctrlBar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}.ctrl{flex:1;min-width:160px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:center;justify-content:center;padding:12px}
+.modal.open{display:flex}.modalBox{background:#fff;border-radius:12px;padding:16px;width:100%;max-width:760px;max-height:92vh;overflow:auto;position:relative}
+.modalX{position:absolute;right:10px;top:10px;border:0;background:#eee;border-radius:50%;width:30px;height:30px;cursor:pointer}
+.modalGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}.modalBtns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.formules{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px;margin-top:10px}
+@media print{.noprint,nav,header .topBtns{display:none!important}main{padding:0}}
+@media print{body *{visibility:hidden} #printArea,#printArea *{visibility:visible} #printArea{display:block!important;position:absolute;left:0;top:0;width:100%}}
 </style></head>
 <body>
-<div class="fixedTop"><header><div class="headRow"><button class="btnMenu noprint" onclick="toggleMenu()" aria-label="Menu"><span>☰</span></button><div><h1>CHIMROND SARL — Production</h1><p>Ordres • Recettes • Matières • Produits Finis • Historique — STRUCTURE démo locale</p></div></div>
-<div class="headActions noprint"><button class="btn2" onclick="history.back()">Retour</button><button class="btn2" onclick="deconnexion()">Sortie</button><button class="btnG" onclick="window.print()">Imprimer</button><button class="btn2" onclick="exportCSV()">CSV</button><button class="btn2" onclick="backup()">Sauver</button></div></header>
-<div class="noprint" id="tabsBar" style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#fff;margin:0 12px;border-radius:12px;box-shadow:0 1px 4px #0001"><button class="btn" data-tab="ordres" onclick="goTab('ordres')">1. Ordres</button><button class="btn2" data-tab="recettes" onclick="goTab('recettes')">2. Recettes</button><button class="btn2" data-tab="matieres" onclick="goTab('matieres')">3. Matières</button><button class="btn2" data-tab="finis" onclick="goTab('finis')">4. Produits Finis</button><button class="btn2" data-tab="historique" onclick="goTab('historique')">5. Historique</button></div>
-<div class="noprint" id="syncBar"><span class="syncTxt">Mode STRUCTURE — données démo locales • <b>Pas de Supabase / Pas de Login</b> • Sauvegarde locale</span></div></div>
-<div class="top">
-<div><span>Ordres En Cours</span><b id="tEnCours">0</b></div>
-<div><span>Ordres Terminés</span><b id="tTermines">0</b></div>
-<div><span>Recettes Créées</span><b id="tRecettes">0</b></div>
-<div><span>Produits Finis (Qté)</span><b id="tFinis">0</b></div>
-<div><span>Matières — Stock Total</span><b id="tStock">0</b></div>
-<div><span>Coût Total Production</span><b id="tCout">0</b></div><div><span>Dépôts</span><b>Ouislan / Sabaa Ayoun / Casablanca</b></div>
-</div>
-<div class="noprint" id="sideOverlay" onclick="closeMenu()"></div><nav class="noprint" id="sideMenu"><div class="menuHead"><b>Menu</b><button onclick="closeMenu()">X</button></div>
-<button class="active" data-tab="ordres" onclick="goTab('ordres');closeMenu()">1. Ordres de Fabrication</button>
-<button data-tab="recettes" onclick="goTab('recettes');closeMenu()">2. Recettes</button>
-<button data-tab="matieres" onclick="goTab('matieres');closeMenu()">3. Matières / Stock</button>
-<button data-tab="finis" onclick="goTab('finis');closeMenu()">4. Produits Finis</button>
-<button data-tab="historique" onclick="goTab('historique');closeMenu()">5. Historique / Écriture</button>
-<div class="menuFoot"><button class="btn2" onclick="closeMenu();history.back()">Retour</button><button class="btn2" onclick="closeMenu()">Fermer</button><button class="btnR" onclick="deconnexion()">Deconnexion</button></div></nav>
+<header><div><h1>CHIMROND SARL — Production</h1><p>Page unique comme Paie — Ordres + Recettes + Matières + Produits Finis. STRUCTURE — données démo locales, sans Supabase / sans Login.</p></div>
+<div class="topBtns noprint"><button type="button" onclick="window.location.href='index-STRUCTURE.html'">← Retour</button><button type="button" onclick="hideKeyboard()">Clavier</button><button type="button" onclick="exportCSV()">Export CSV</button><button type="button" onclick="backup()">Sauvegarde</button><button type="button" onclick="deconnexion()">Déconnexion</button></div></header>
+<nav class="noprint">
+<button type="button" data-tab="ordres" class="active" onclick="showTab('ordres',this)">Ordres de Fabrication</button>
+<button type="button" data-tab="recettes" onclick="showTab('recettes',this)">Recettes</button>
+<button type="button" data-tab="matieres" onclick="showTab('matieres',this)">Matières / Stock - Prix = CUMP</button>
+<button type="button" data-tab="finis" onclick="showTab('finis',this)">Produits Finis</button>
+<button type="button" data-tab="historique" onclick="showTab('historique',this)">Historique / Écriture</button>
+</nav>
 <main>
+<div class="cards">
+<div class="card"><div class="muted">Ordres En Cours</div><div class="kpi" id="tEnCours">0</div></div>
+<div class="card"><div class="muted">Ordres Terminés</div><div class="kpi" id="tTermines">0</div></div>
+<div class="card"><div class="muted">Recettes créées</div><div class="kpi" id="tRecettes">0</div></div>
+<div class="card"><div class="muted">Produits Finis (Qté totale)</div><div class="kpi" id="tFinis">0</div></div>
+</div>
+
+<!-- ORDRES -->
 <section id="ordres" class="card">
-<div class="salHead"><div><h2>Ordres de Fabrication</h2><p class="muted">Cliquer sur + Ajouter OF pour saisir un ordre. Comme Livre de Paie.</p></div><button class="btn noprint" onclick="openModalOF()">+ Ajouter OF</button></div>
-<div class="row noprint"><div><label>Dépôt</label><select id="fDepot" onchange="renderOrdres()"><option value="">Tous les dépôts</option><option>Ouislan</option><option>Sabaa Ayoun</option><option>Casablanca</option></select></div><div><label>Statut</label><select id="fStatut" onchange="renderOrdres()"><option value="">Tous</option><option value="En Cours">En Cours</option><option value="Terminé">Terminé</option><option value="Annulé">Annulé</option></select></div><div><label>Recherche produit</label><input id="fRech" placeholder="Ex: Sani..." oninput="renderOrdres()"></div></div>
-<table><thead><tr><th>N° OF</th><th>Date</th><th>Produit Fini</th><th>Recette</th><th>Qté</th><th>Dépôt</th><th>Coût Total</th><th>Coût / Unité</th><th>Statut</th><th class="noprint">Action</th></tr></thead><tbody id="tbOF"></tbody></table>
-<div class="formules noprint"><h3>Comment ça marche</h3><ul><li><b>Recette =</b> tu la crées toi-même dans Recettes, avec + Ajouter Recette.</li><li><b>Terminer OF =</b> sortie matières du dépôt + entrée produit fini.</li><li>Si stock insuffisant, on te prévient avant de terminer.</li></ul></div>
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2>Ordres de Fabrication</h2><p class="muted">Comme Livre de Paie : + Ajouter OF ouvre un popup. Terminer = sortie matières + entrée produit fini.</p></div><button type="button" class="btn noprint" onclick="openModalOF()">+ Ajouter OF</button></div>
+<div class="row noprint"><div><label>Dépôt</label><select id="fDepot" onchange="renderOrdres()"><option value="">Tous les dépôts</option><option>Ouislan</option><option>Sabaa Ayoun</option><option>Casablanca</option></select></div>
+<div><label>Statut</label><select id="fStatut" onchange="renderOrdres()"><option value="">Tous</option><option>En Production</option><option value="En Cours">En Cours</option><option value="Terminé">Terminé</option><option value="Annulé">Annulé</option></select></div>
+<div><label>Recherche produit</label><input id="fRech" placeholder="Ex: Sani..." oninput="renderOrdres()"></div></div>
+<table><thead><tr><th>N° OF</th><th>Date</th><th>Produit Fini</th><th>Recette</th><th>Qté à produire</th><th>Dépôt</th><th>Statut</th><th class="noprint">Action</th></tr></thead><tbody id="tbOF"></tbody></table>
+<div class="formules noprint"><h3>Comment ça marche</h3><ul><li><b>Recette =</b> tu la crées toi-même dans l'onglet Recettes, avec bouton + Ajouter Recette.</li><li><b>Terminer OF =</b> on enlève les matières du dépôt + on ajoute le produit fini.</li><li>Si stock matière insuffisant, on te prévient avant de terminer.</li></ul></div>
 </section>
+
+<!-- RECETTES -->
 <section id="recettes" class="card" style="display:none">
-<div class="salHead"><div><h2>Recettes</h2><p class="muted">Recette non fixe : tu ajoutes les lignes matières toi-même.</p></div><button class="btn noprint" onclick="openModalRecette()">+ Ajouter Recette</button></div>
-<table><thead><tr><th>Produit Fini</th><th>Lignes</th><th>Détail</th><th>Perte %</th><th>Validité (mois)</th><th>Coût Matières</th><th>Main d'Oeuvre</th><th>Autres Charges</th><th>Coût Total / Unité</th><th>Prix Vente</th><th>Marge / Unité</th><th class="noprint">Action</th></tr></thead><tbody id="tbRecettes"></tbody></table>
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2>Recettes</h2><p class="muted">Recette non fixe : tu ajoutes les lignes matières toi-même. Exemple : 1 Sani = ? HPMC + ? Sulfonique + ? Texapon — c'est toi qui décides.</p></div><button type="button" class="btn noprint" onclick="openModalRecette()">+ Ajouter Recette</button></div>
+<table><thead><tr><th>Produit Fini</th><th>Lignes</th><th>Detail</th><th>Perte</th><th>Validite</th><th>Matieres</th><th>Main Oeuvre</th><th>Autres</th><th>Cout Total / Unite</th><th>Prix CUMP Vente</th><th>Marge</th><th class="noprint">Action</th></tr></thead><tbody id="tbRecettes"></tbody></table>
 </section>
+
+<!-- MATIERES -->
 <section id="matieres" class="card" style="display:none">
-<div class="salHead"><div><h2>Matières / Stock par Dépôt</h2><p class="muted">Prix = CUMP — Coût Unitaire Moyen Pondéré, depuis les Achats.</p></div><button class="btn noprint" onclick="entreeAchat()">+ Entrée Achat (CUMP)</button></div><p class="muted">Stock démo. Quand tu termines un OF, les quantités diminuent automatiquement.</p>
+<h2>Matières / Stock - Prix = CUMP par Dépôt</h2><p class="muted">Stock démo. Quand tu termines un OF, les quantités ici diminuent automatiquement.</p>
 <div class="row noprint"><div><label>Dépôt</label><select id="fDepotMat" onchange="renderMatieres()"><option value="">Tous</option><option>Ouislan</option><option>Sabaa Ayoun</option><option>Casablanca</option></select></div></div>
-<table><thead><tr><th>Matière</th><th>Dépôt</th><th>Stock</th><th>Unité</th><th>Prix CUMP / Unité</th><th>Valeur Stock</th><th class="noprint">Action</th></tr></thead><tbody id="tbMat"></tbody></table>
+<table><thead><tr><th>Matière</th><th>Dépôt</th><th>Stock</th><th>Unité</th><th class="noprint">Action</th></tr></thead><div class="noprint" style="margin:8px 0"><button type="button" class="btn" onclick="entreeAchat()">+ Entree Achat (CUMP)</button></div><tbody id="tbMat"></tbody></table>
 </section>
+
+<!-- FINIS -->
 <section id="finis" class="card" style="display:none">
 <h2>Produits Finis</h2><p class="muted">Entrées créées par les OF terminés.</p>
-<table><thead><tr><th>Produit</th><th>N° Lot</th><th>Dépôt</th><th>Qté entrée</th><th>Coût / Unité</th><th>Coût Total</th><th>Depuis OF</th><th>Date</th><th>Expiration</th></tr></thead><tbody id="tbFinis"></tbody></table>
+<table><thead><tr><th>Produit</th><th>N Lot</th><th>Depot</th><th>Qte entree</th><th>Cout / Unite</th><th>Cout Total</th><th>Depuis OF</th><th>Date</th><th>Expiration</th><th>Action</th></tr></thead><tbody id="tbFinis"></tbody></table>
 </section>
+
+<!-- HISTORIQUE -->
 <section id="historique" class="card" style="display:none">
 <h2>Historique / Écriture — pour Sage</h2><p class="muted">Toutes les opérations de production dans un seul tableau.</p>
-<div class="ctrlBar noprint"><div class="ctrl"><label>Mois</label><select id="hMois" onchange="renderHist()"><option value="">Tous les mois</option></select></div><button class="btn2" onclick="exportCSV()">Export CSV Historique</button></div>
+<div class="ctrlBar noprint"><div class="ctrl"><label>Mois</label><select id="hMois" onchange="renderHist()"><option value="">Tous les mois</option></select></div><button type="button" class="btn2" onclick="exportCSV()">Export CSV Historique</button></div>
 <table><thead><tr><th>Date</th><th>N° OF</th><th>Libellé</th><th>Sortie Matières</th><th>Entrée Produit Fini</th></tr></thead><tbody id="tbHist"></tbody></table>
 </section>
-</main>
-<div class="modal" id="modalOF"><div class="modalBox"><button class="modalX noprint" onclick="closeModalOF()">X</button><h3>Ordre de Fabrication</h3><p class="small" id="mOFInfo">Nouvel OF.</p><div class="modalGrid"><div><label>N° OF</label><input id="mOFNum"></div><div><label>Date</label><input id="mOFDate" type="date"></div><div class="full"><label>Produit Fini</label><select id="mOFProduit" onchange="onProduitOF()"></select></div><div class="full"><label>Recette à utiliser</label><select id="mOFRecette"></select></div><div><label>Qté à produire</label><input id="mOFQte" type="number" value="1" min="1"></div><div><label>Dépôt</label><select id="mOFDepot"><option>Ouislan</option><option>Sabaa Ayoun</option><option>Casablanca</option></select></div><div class="full"><label>Statut</label><select id="mOFStatut"><option>En Cours</option><option>Terminé</option><option>Annulé</option></select></div><div class="full small" id="mOFBesoins"></div></div><div class="modalBtns"><button class="btnG" onclick="saveOF()">Enregistrer</button><button class="btn2" onclick="closeModalOF()">Annuler</button></div></div></div>
-<div class="modal" id="modalRecette"><div class="modalBox"><button class="modalX noprint" onclick="closeModalRecette()">X</button><h3>Recette</h3><p class="small">Ajoute les lignes matières une par une. La recette n'est pas fixe.</p><div class="modalGrid"><div class="full"><label>Produit Fini (ex: Sani 99)</label><input id="mRProduit" placeholder="Sani 99"></div><div class="full"><label>Prix de Vente / 1 Unité (DH) — pour calculer la marge</label><input id="mRPrixVente" type="number" step="0.01" value="0"></div><div><label>1 — Perte / Déchet en Production (%)</label><input id="mRPerte" type="number" step="0.1" value="0"></div>
-<div><label>5 — Durée de Validité (mois) — pour Lot / Expiration</label><input id="mRDuree" type="number" value="24"></div>
-<div><label>3 — Main d'Oeuvre : Mode</label><select id="mRModeMO" onchange="toggleMOMode()"><option value="Manuel">Manuel — je saisis le coût</option><option value="Auto">Auto — depuis Paie</option></select></div>
-<div id="wrapMOmanuel"><label>Coût Main d'Oeuvre / 1 Unité (DH) — Manuel</label><input id="mRCoutMO" type="number" step="0.01" value="0"></div>
-<div id="wrapMOauto" style="display:none"><label>Unités produites par jour (pour Auto Paie)</label><input id="mRUnitesJour" type="number" value="100"><div class="small" id="mRMOAutoInfo"></div></div>
-<div><label>Autres Charges / 1 Unité (DH) — électricité, emballage, transport...</label><input id="mRCoutAutres" type="number" step="0.01" value="0"></div>
-<div class="full small" id="mRCout">Coût / 1 unité : —</div>
-<div class="full small" style="background:#f8fafc;padding:8px;border-radius:8px">💡 <b>من بعد:</b> ثمن المادة غادي يجي أوتوماتيك من <b>آخر فاتورة شراء</b> في قسم <b>Achats</b>. دابا الثمن كيجي من <b>Prix Achat</b> في المخزون باش نجربو.</div></div><div id="lignesRecette" style="margin-top:10px"></div><button class="btn2" onclick="addLigneRecette()">+ Ajouter une matière</button><div class="modalBtns"><button class="btnG" onclick="saveRecette()">Enregistrer Recette</button><button class="btn2" onclick="closeModalRecette()">Annuler</button></div></div></div>
+</main><div id="printArea" style="display:none"></div>
+
+<!-- MODAL OF -->
+<div class="modal" id="modalOF"><div class="modalBox"><button type="button" class="modalX noprint" onclick="closeModalOF()">X</button><h3>Ordre de Fabrication</h3><p class="small" id="mOFInfo">Nouvel OF.</p>
+<div class="modalGrid"><div><label>N° OF</label><input id="mOFNum"></div><div><label>Date</label><input id="mOFDate" type="date"></div>
+<div class="full"><label>Produit Fini</label><select id="mOFProduit" onchange="onProduitOF()"></select></div>
+<div class="full"><label>Recette à utiliser</label><select id="mOFRecette"></select></div>
+<div><label>Qté à produire</label><input id="mOFQte" type="number" value="1" min="1"></div><div><label>Dépôt</label><select id="mOFDepot"><option>Ouislan</option><option>Sabaa Ayoun</option><option>Casablanca</option></select></div>
+<div class="full"><label>Statut</label><select id="mOFStatut"><option>En Cours</option><option>En Production</option><option>Terminé</option><option>Annulé</option></select></div>
+<div class="full small" id="mOFBesoins"></div></div>
+<div class="modalBtns"><button type="button" class="btnG" onclick="saveOF()">Enregistrer</button><button type="button" class="btn2" onclick="closeModalOF()">Annuler</button></div></div></div>
+
+<!-- MODAL RECETTE -->
+<div class="modal" id="modalRecette"><div class="modalBox"><button type="button" class="modalX noprint" onclick="closeModalRecette()">X</button><h3>Recette</h3><p class="small">Ajoute les lignes matières une par une. La recette n'est pas fixe.</p>
+<div class="modalGrid"><div class="full"><label>Produit Fini (ex: Sani 99)</label><input id="mRProduit" placeholder="Sani 99"></div>
+<div class="full"><label>Pour produire 1 unité de ce produit</label><input disabled value="Base = 1 unité — les quantités ci-dessous sont pour 1 unité"></div></div>
+<div id="lignesRecette" style="margin-top:10px"></div>
+<button type="button" class="btn2" onclick="addLigneRecette()">+ Ajouter une matière</button>
+<div class="modalBtns"><button type="button" class="btnG" onclick="saveRecette()">Enregistrer Recette</button><button type="button" class="btn2" onclick="closeModalRecette()">Annuler</button></div></div></div>
+
 <script>
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString('fr-MA',{minimumFractionDigits:2,maximumFractionDigits:2});
-const MATIERES=['HPMC 250','Sulfonique 250','Texapon 45','Sani 99','Emballage Bidon 1L','Emballage Bidon 5L','Emballage Bidon 25L','Étiquette Sani','Étiquette HPMC','Carton'];
-let recettes=JSON.parse(localStorage.getItem('chimrond_prod_recettes')||'null')||[{produit:'Sani 99',prixVente:220,coutMO:15,coutAutres:10,perte:2,modeMO:'Manuel',unitesParJour:100,dureeValidite:24,lignes:[{mat:'HPMC 250',qte:2},{mat:'Sulfonique 250',qte:5},{mat:'Texapon 45',qte:3},{mat:'Emballage Bidon 1L',qte:1},{mat:'Étiquette Sani',qte:1}]}];
-let ofs=JSON.parse(localStorage.getItem('chimrond_prod_of')||'null')||[{num:'OF-001',date:new Date().toISOString().slice(0,10),produit:'Sani 99',recette:'Sani 99',qte:10,depot:'Ouislan',statut:'En Cours'}];
-let stock=JSON.parse(localStorage.getItem('chimrond_prod_stock')||'null')||[{mat:'HPMC 250',depot:'Ouislan',qte:120,unite:'Kg',prix:45},{mat:'Sulfonique 250',depot:'Ouislan',qte:200,unite:'Kg',prix:18},{mat:'Texapon 45',depot:'Ouislan',qte:90,unite:'Kg',prix:25},{mat:'HPMC 250',depot:'Sabaa Ayoun',qte:60,unite:'Kg',prix:45},{mat:'Sulfonique 250',depot:'Sabaa Ayoun',qte:80,unite:'Kg',prix:18},{mat:'Texapon 45',depot:'Sabaa Ayoun',qte:40,unite:'Kg',prix:25},{mat:'HPMC 250',depot:'Casablanca',qte:0,unite:'Kg',prix:45},{mat:'Sulfonique 250',depot:'Casablanca',qte:0,unite:'Kg',prix:18},{mat:'Texapon 45',depot:'Casablanca',qte:0,unite:'Kg',prix:25},
- {mat:'Emballage Bidon 1L',depot:'Ouislan',qte:500,unite:'Pce',prix:4},{mat:'Étiquette Sani',depot:'Ouislan',qte:500,unite:'Pce',prix:1.5},{mat:'Carton',depot:'Ouislan',qte:100,unite:'Pce',prix:6},
- {mat:'Emballage Bidon 1L',depot:'Sabaa Ayoun',qte:200,unite:'Pce',prix:4},{mat:'Étiquette Sani',depot:'Sabaa Ayoun',qte:200,unite:'Pce',prix:1.5}];
-let finis=JSON.parse(localStorage.getItem('chimrond_prod_finis')||'[]');
+const MATIERES=['HPMC 250','Sulfonique 250','Texapon 45','Sani 99','Emballage Bidon 1L','Emballage Bidon 5L','Emballage Bidon 25L','Etiquette Sani','Etiquette HPMC','Carton'];
+let recettes=JSON.parse(localStorage.getItem('chimrond_prod_recettes')||'null')||[
+ {produit:'Sani 99',prixVente:220,coutMO:15,coutAutres:10,perte:2,modeMO:'Manuel',unitesParJour:100,dureeValidite:24,lignes:[{mat:'HPMC 250',qte:2},{mat:'Sulfonique 250',qte:5},{mat:'Texapon 45',qte:3},{mat:'Emballage Bidon 1L',qte:1},{mat:'Etiquette Sani',qte:1}]},
+ {produit:'HPMC 250',lignes:[{mat:'HPMC 250',qte:1}]}
+];
+let ofs=JSON.parse(localStorage.getItem('chimrond_prod_of')||'null')||[
+ {num:'OF-001',date:new Date().toISOString().slice(0,10),produit:'Sani 99',recette:'Sani 99',qte:10,depot:'Ouislan',statut:'En Cours'},
+ {num:'OF-002',date:new Date().toISOString().slice(0,10),produit:'Sani 99',recette:'Sani 99',qte:5,depot:'Sabaa Ayoun',statut:'Terminé'}
+];
+let stock=JSON.parse(localStorage.getItem('chimrond_prod_stock')||'null')||[
+ {mat:'HPMC 250',depot:'Ouislan',qte:120,unite:'Kg',prix:40},{mat:'Sulfonique 250',depot:'Ouislan',qte:200,unite:'Kg',prix:30},{mat:'Texapon 45',depot:'Ouislan',qte:90,unite:'Kg',prix:25},{mat:'Emballage Bidon 1L',depot:'Ouislan',qte:500,unite:'Pce',prix:4},{mat:'Etiquette Sani',depot:'Ouislan',qte:500,unite:'Pce',prix:1.5},{mat:'Carton',depot:'Ouislan',qte:100,unite:'Pce',prix:6},
+ {mat:'HPMC 250',depot:'Sabaa Ayoun',qte:60,unite:'Kg',prix:40},{mat:'Sulfonique 250',depot:'Sabaa Ayoun',qte:80,unite:'Kg',prix:30},{mat:'Texapon 45',depot:'Sabaa Ayoun',qte:40,unite:'Kg',prix:25},{mat:'Emballage Bidon 1L',depot:'Sabaa Ayoun',qte:200,unite:'Pce',prix:4},{mat:'Etiquette Sani',depot:'Sabaa Ayoun',qte:200,unite:'Pce',prix:1.5},
+ {mat:'HPMC 250',depot:'Casablanca',qte:0,unite:'Kg',prix:40},{mat:'Sulfonique 250',depot:'Casablanca',qte:0,unite:'Kg',prix:30},{mat:'Texapon 45',depot:'Casablanca',qte:0,unite:'Kg',prix:25}
+];
+let bons=[];
+let finis=JSON.parse(localStorage.getItem('chimrond_prod_finis')||'null')||[
+ {produit:'Sani 99',depot:'Sabaa Ayoun',qte:5,of:'OF-002',date:new Date().toISOString().slice(0,10)}
+];
 let hist=JSON.parse(localStorage.getItem('chimrond_prod_hist')||'[]');
-let editOFIdx=-1,editRecetteIdx=-1;
-function prixMat(mat,depot){var s=stock.find(x=>x.mat===mat&&x.depot===depot);if(s&&s.prix)return s.prix;var a=stock.find(x=>x.mat===mat);return a?a.prix||0:0;}
-function coutMatieres(r,depot){if(!r)return 0;return r.lignes.reduce((a,l)=>a+l.qte*prixMat(l.mat,depot),0);}
-function coutRecette(r,depot){if(!r)return 0;var base=coutMatieres(r,depot)+coutMO(r)+(r.coutAutres||0);return coutAvecPerte(base,r.perte);}
-function coutRecetteDetail(r,depot){var cm=coutMatieres(r,depot);var mo=coutMO(r);var au=r.coutAutres||0;var base=cm+mo+au;var total=coutAvecPerte(base,r.perte);return {cm:cm,mo:mo,au:au,base:base,perte:r.perte||0,total:total};}
+let editOFIdxIdx=-1, editRecetteIdxIdx=-1;
+function prixMat(mat,depot){let s=stock.find(x=>x.mat===mat&&x.depot===depot);if(s&&s.prix!=null)return s.prix;let a=stock.find(x=>x.mat===mat);return a?a.prix||0:0;}
 function coutJournalierPaie(){try{var sal=JSON.parse(localStorage.getItem('chimrond_paie_sal')||'[]');var tot=sal.filter(s=>s.stat!=='Sorti').reduce((a,s)=>a+(+s.sal||0),0);if(tot>0)return tot/26;}catch(e){}return 300;}
 function coutMO(r){if(!r)return 0;if(r.modeMO==='Auto'){var up=+r.unitesParJour||100;if(up<=0)up=100;return coutJournalierPaie()/up;}return r.coutMO||0;}
-function coutAvecPerte(base,perte){var pr=+perte||0;return base*(1+pr/100);}
-function coutAutres(r){return r?r.coutAutres||0:0;}
-function save(){localStorage.setItem('chimrond_prod_recettes',JSON.stringify(recettes));localStorage.setItem('chimrond_prod_of',JSON.stringify(ofs));localStorage.setItem('chimrond_prod_stock',JSON.stringify(stock));localStorage.setItem('chimrond_prod_finis',JSON.stringify(finis));localStorage.setItem('chimrond_prod_hist',JSON.stringify(hist));}
-function showTab(id,btn){document.querySelectorAll('main section').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.remove('active'));(btn||document.querySelector('nav button[data-tab="'+id+'"]')).classList.add('active');if(id==='historique')renderHist();}
-function goTab(tab){let b=document.querySelector('nav button[data-tab="'+tab+'"]');if(b)showTab(tab,b);}
-function toggleMenu(){var m=document.getElementById('sideMenu');var o=document.getElementById('sideOverlay');if(!m)return false;var open=m.classList.contains('open');if(open){m.classList.remove('open');m.style.left='-280px';if(o)o.classList.remove('open');}else{m.classList.add('open');m.style.left='0px';if(o)o.classList.add('open');}return false;}
-document.addEventListener('DOMContentLoaded',function(){var b=document.querySelector('.btnMenu');if(b){b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();toggleMenu();});}});
-function closeMenu(){var m=document.getElementById('sideMenu');var o=document.getElementById('sideOverlay');if(m)m.classList.remove('open');if(o)o.classList.remove('open');}
+function coutMatieres(r,depot){if(!r)return 0;return r.lignes.reduce((a,l)=>a+l.qte*prixMat(l.mat,depot),0);}
+function coutRecette(r,depot){if(!r)return 0;var base=coutMatieres(r,depot)+coutMO(r)+(r.coutAutres||0);return base*(1+((+r.perte||0)/100));}
+function nextLot(){var n=finis.length+1;var d=new Date();return 'LOT-'+d.getFullYear()+'-'+String(n).padStart(3,'0');}
+function entreeAchat(){var mat=prompt('Matiere a entrer (achat) :\n'+MATIERES.join(', '),MATIERES[0]);if(!mat)return;var depot=prompt('Depot : Ouislan / Sabaa Ayoun / Casablanca','Ouislan');if(!depot)return;var q=parseFloat(prompt('Quantite entree :','100'));if(!q||isNaN(q))return alert('Quantite invalide');var px=parseFloat(prompt('Prix Achat / unite de cette entree (DH) :','0'));if(isNaN(px))return alert('Prix invalide');var s=stock.find(x=>x.mat===mat&&x.depot===depot);if(!s){s={mat:mat,depot:depot,qte:0,unite:'Pce',prix:px};stock.push(s);}var aq=s.qte,ap=s.prix||0;s.qte=aq+q;s.prix=Math.round(((aq*ap+q*px)/(aq+q))*100)/100;save();document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')){e.preventDefault();e.target.blur();}});
+renderAll();alert('Entree Achat - '+mat+' - '+depot+'\nAncien : '+aq+' x '+ap+' DH\nNouvelle entree : '+q+' x '+px+' DH\nNouveau CUMP : '+fmt(s.prix)+' DH');}
+function save(){localStorage.setItem('chimrond_prod_recettes',JSON.stringify(recettes));localStorage.setItem('chimrond_prod_of',JSON.stringify(ofs));localStorage.setItem('chimrond_prod_stock',JSON.stringify(stock));localStorage.setItem('chimrond_prod_finis',JSON.stringify(finis));localStorage.setItem('chimrond_prod_hist',JSON.stringify(hist));localStorage.setItem('chimrond_prod_bons',JSON.stringify(bons));}
+function showTab(id,btn){document.querySelectorAll('main section').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));(btn||document.querySelector('nav button[data-tab="'+id+'"]')).classList.add('active');if(id==='historique')renderHist();}
 function deconnexion(){try{sessionStorage.clear();}catch(e){}window.location.href='login.html';}
 function badge(s){return s==='Terminé'?'<span class="badge b-term">Terminé</span>':s==='Annulé'?'<span class="badge b-ann">Annulé</span>':'<span class="badge b-en">En Cours</span>';}
-function renderOrdres(){let fD=$('fDepot').value,fS=$('fStatut').value,q=($('fRech').value||'').toLowerCase();let list=ofs.filter(o=>(!fD||o.depot===fD)&&(!fS||o.statut===fS)&&(!q||o.produit.toLowerCase().includes(q)));$('tbOF').innerHTML=list.map(o=>{let idx=ofs.indexOf(o);let _r=recettes.find(x=>x.produit===o.recette);let _cu=_r?coutRecette(_r,o.depot):0;return `<tr><td><b>${o.num}</b></td><td>${o.date}</td><td>${o.produit}</td><td>${o.recette}</td><td>${o.qte}</td><td>${o.depot}</td><td>${fmt(_cu*o.qte)}</td><td>${fmt(_cu)}</td><td>${badge(o.statut)}</td><td class="noprint"><button class="btn2" onclick="editOF(${idx})">Modifier</button> ${o.statut==='En Cours'?`<button class="btnG" onclick="terminerOF(${idx})">Terminer</button>`:''} <button class="btnR" onclick="delOF(${idx})">X</button></td></tr>`;}).join('')||'<tr><td colspan="10">Aucun OF.</td></tr>';$('tEnCours').textContent=ofs.filter(o=>o.statut==='En Cours').length;$('tTermines').textContent=ofs.filter(o=>o.statut==='Terminé').length;$('tRecettes').textContent=recettes.length;$('tFinis').textContent=finis.reduce((a,x)=>a+x.qte,0);$('tStock').textContent=fmt(stock.reduce((a,x)=>a+x.qte,0));var _tc=ofs.reduce((a,o)=>{var _r=recettes.find(x=>x.produit===o.recette);return a+(_r?coutRecette(_r,o.depot)*o.qte:0);},0);var _el=$('tCout');if(_el)_el.textContent=fmt(_tc);}
-function renderRecettes(){ $('tbRecettes').innerHTML=recettes.map((r,i)=>{let d=coutRecetteDetail(r,'Ouislan');let pv=r.prixVente||0;let marge=pv-d.total;return `<tr><td><b>${r.produit}</b></td><td>${r.lignes.length} ligne(s)</td><td>${r.lignes.map(l=>l.mat+' : '+l.qte).join(' + ')}</td><td>${fmt(r.perte||0)}%</td><td>${r.dureeValidite||'—'}</td><td>${fmt(d.cm)}</td><td>${fmt(d.mo)} ${r.modeMO==='Auto'?'<small>(Auto Paie)</small>':''}</td><td>${fmt(d.au)}</td><td><b>${fmt(d.total)}</b></td><td>${fmt(pv)}</td><td style="color:${marge>=0?'#0a7a42':'#b91c1c'};font-weight:700">${fmt(marge)}</td><td class="noprint"><button class="btn2" onclick="editRecette(${i})">Modifier</button> <button class="btnR" onclick="delRecette(${i})">X</button></td></tr>`;}).join('')||'<tr><td colspan="13">Aucune recette.</td></tr>';}
+function renderOrdres(){let fD=$('fDepot').value,fS=$('fStatut').value,q=($('fRech').value||'').toLowerCase();let list=ofs.filter(o=>(!fD||o.depot===fD)&&(!fS||o.statut===fS)&&(!q||o.produit.toLowerCase().includes(q)));$('tbOF').innerHTML=list.map(o=>{let idx=ofs.indexOf(o);return `<tr><td><b>${o.num}</b></td><td>${o.date}</td><td>${o.produit}</td><td>${o.recette}</td><td>${o.qte}</td><td>${o.depot}</td><td>${badge(o.statut)}</td><td class="noprint"><button type="button" class="btn2" onclick="editOF(${idx})">Modifier</button> ${o.statut==='En Cours'?`<button type="button" class="btnG" onclick="demarrerOF(${idx})">Demarrer</button>`:''} ${o.statut==='En Production'?`<button type="button" class="btnG" onclick="terminerOF(${idx})">Terminer</button>`:''} <button type="button" class="btn2" onclick="printOF(${idx})">Bon Production</button> <button type="button" class="btnR" onclick="delOF(${idx})">X</button></td></tr>`;}).join('')||'<tr><td colspan="8">Aucun OF.</td></tr>';$('tEnCours').textContent=ofs.filter(o=>o.statut==='En Cours').length;$('tTermines').textContent=ofs.filter(o=>o.statut==='Terminé').length;$('tRecettes').textContent=recettes.length;$('tFinis').textContent=finis.reduce((a,x)=>a+x.qte,0);}
 
-function renderMatieres(){let f=$('fDepotMat').value;let list=stock.filter(s=>!f||s.depot===f);$('tbMat').innerHTML=list.map(s=>{let idx=stock.indexOf(s);return `<tr><td>${s.mat}</td><td>${s.depot}</td><td>${fmt(s.qte)}</td><td>${s.unite}</td><td>${fmt(s.prix||0)}</td><td>${fmt(s.qte*(s.prix||0))}</td><td class="noprint"><button class="btn2" onclick="ajusterStock(${idx})">Ajuster</button> <button class="btn2" onclick="ajusterPrix(${idx})">Prix</button></td></tr>`;}).join('');}
+function renderRecettes(){ $('tbRecettes').innerHTML=recettes.map((r,i)=>{let cm=coutMatieres(r,'Ouislan');let mo=coutMO(r);let au=r.coutAutres||0;let cu=coutRecette(r,'Ouislan');let pv=r.prixVente||0;let marge=pv-cu;return `<tr><td><b>${r.produit}</b></td><td>${r.lignes.length} ligne(s)</td><td>${r.lignes.map(l=>l.mat+' : '+l.qte).join(' + ')}</td><td>${fmt(r.perte||0)}%</td><td>${r.dureeValidite||'--'} mois</td><td>${fmt(cm)}</td><td>${fmt(mo)} ${r.modeMO==='Auto'?'<small>(Auto Paie)</small>':''}</td><td>${fmt(au)}</td><td><b>${fmt(cu)}</b></td><td>${fmt(pv)}</td><td style="color:${marge>=0?'#0a7a42':'#b91c1c'};font-weight:700">${fmt(marge)}</td><td class="noprint"><button type="button" class="btn2" onclick="editRecette(${i})">Modifier</button> <button type="button" class="btnR" onclick="delRecette(${i})">X</button></td></tr>`;}).join('')||'<tr><td colspan="12">Aucune recette.</td></tr>';}
 
-function renderFinis(){ $('tbFinis').innerHTML=finis.map(f=>{let cu=(f.coutUnite!=null?f.coutUnite:(function(){let r=recettes.find(x=>x.produit===f.produit);return r?coutRecette(r,f.depot):0;})());let ct=(f.coutTotal!=null?f.coutTotal:cu*f.qte);return `<tr><td>${f.produit}</td><td><b>${f.lot||'—'}</b></td><td>${f.depot}</td><td>${f.qte}</td><td>${fmt(cu)}</td><td><b>${fmt(ct)}</b></td><td>${f.of}</td><td>${f.date}</td><td>${f.expiration||'—'}</td></tr>`;}).join('')||'<tr><td colspan="9">Aucun produit fini.</td></tr>';}
+function seuilDef(s){if(s.seuil!=null)return s.seuil;return (s.unite==='Pce'?50:20);}
+function renderMatieres(){let filtre=$('filtreStockBas')&&$('filtreStockBas').checked;let rows=stock.filter(s=>{if(!filtre)return true;return s.qte<=seuilDef(s);});$('tbMat').innerHTML=rows.map((x,i)=>{let al=x.qte<=seuilDef(x);let idx=stock.indexOf(x);return `<tr style="${al?'background:#fef2f2':''}"><td>${x.mat}</td><td>${x.depot}</td><td style="font-weight:700;color:${al?'#b91c1c':'#111'}">${fmt(x.qte)}</td><td>${x.unite}</td><td><input type="number" value="${seuilDef(x)}" style="width:70px" onchange="setSeuil('${x.mat}','${x.depot}',this.value)"></td><td>${al?'🔴 <b>STOCK BAS</b>':'✅ OK'}</td><td>${fmt(x.prix)}</td><td class="noprint"><button type="button" class="btn2" onclick="ajusterStock(${idx})">Ajuster Stock</button> <button type="button" class="btn2" onclick="ajusterPrix(${idx})">Ajuster Prix</button></td></tr>`;}).join('')||'<tr><td colspan="8">Aucune matière.</td></tr>';let nb=stock.filter(s=>s.qte<=seuilDef(s)).length;let el=$('alerteStockCount');if(el)el.textContent=nb?('⚠️ '+nb+' matière(s) en STOCK BAS'):('✅ Aucun stock bas');}
+function setSeuil(mat,depot,val){let s=stock.find(x=>x.mat===mat&&x.depot===depot);if(s){s.seuil=+val||0;save();renderMatieres();}}
 
-function renderHist(){let mois=[...new Set(hist.map(h=>h.date.slice(0,7)))].sort();let sel=$('hMois');let cur=sel.value;sel.innerHTML='<option value="">Tous les mois</option>'+mois.map(m=>`<option value="${m}">${m}</option>`).join('');sel.value=cur;let list=hist.filter(h=>!cur||h.date.slice(0,7)===cur);$('tbHist').innerHTML=list.map(h=>`<tr><td>${h.date}</td><td>${h.of}</td><td>${h.lib}</td><td>${h.sortie}</td><td>${h.entree}</td></tr>`).join('')||'<tr><td colspan="5">Aucun historique.</td></tr>';}
+function renderFinis(){ $('tbFinis').innerHTML=finis.map((f,fi)=>{let cu=(f.coutUnite!=null?f.coutUnite:(function(){let r=recettes.find(x=>x.produit===f.produit);return r?coutRecette(r,f.depot):0;})());let ct=(f.coutTotal!=null?f.coutTotal:cu*f.qte);return `<tr><td>${f.produit}</td><td><b>${f.lot||'--'}</b></td><td>${f.depot}</td><td>${f.qte}</td><td>${fmt(cu)}</td><td><b>${fmt(ct)}</b></td><td>${f.of}</td><td>${f.date}</td><td>${f.expiration||'--'}</td><td class="noprint"><button type="button" class="btn2" onclick="printEtiquette(finis[${fi}])">Etiquette</button></td></tr>`;}).join('')||'<tr><td colspan="10">Aucun produit fini.</td></tr>';}
+
+function renderHist(){let du=$('fHistDu')?$('fHistDu').value:'';let au=$('fHistAu')?$('fHistAu').value:'';let q=(($('fHistMat')?$('fHistMat').value:'')||'').toLowerCase();let list=hist.filter(x=>(!du||x.date>=du)&&(!au||x.date<=au)&&(!q||(x.lib||'').toLowerCase().includes(q)||(x.sortie||'').toLowerCase().includes(q)||(x.entree||'').toLowerCase().includes(q)));$('tbHist').innerHTML=list.map(x=>`<tr><td>${x.date}</td><td>${x.of}</td><td>${x.lib}</td><td>${x.sortie}</td><td>${x.entree}</td></tr>`).join('')||'<tr><td colspan="5">Aucun historique.</td></tr>';let bl=bons.filter(b=>(!du||b.date>=du)&&(!au||b.date<=au)&&(!q||(b.produit||'').toLowerCase().includes(q)||(b.sortie||'').toLowerCase().includes(q)));let tb=$('tbBons');if(tb)tb.innerHTML=bl.map(b=>`<tr><td><b>${b.num}</b></td><td>${b.date}</td><td>${b.of}</td><td>${b.produit}</td><td>${b.qte}</td><td>${b.sortie}</td></tr>`).join('')||'<tr><td colspan="6">Aucun bon de sortie.</td></tr>';}
+
+function printOF(i){let o=ofs[i];if(!o)return;let r=recettes.find(x=>x.produit===o.recette);let lignes=r?r.lignes.map(l=>`<tr><td>${l.mat}</td><td>${fmt(l.qte*(1+((r.perte||0)/100)))}</td><td>${fmt(l.qte*o.qte*(1+((r.perte||0)/100)))}</td></tr>`).join(''):'<tr><td colspan="3">Pas de recette</td></tr>';let area=document.getElementById('printArea');area.innerHTML=`<div style="font-family:Arial;padding:16px"><h2>CHIMROND SARL - BON DE PRODUCTION</h2><p><b>OF :</b> ${o.num} &nbsp; <b>Date :</b> ${o.date} &nbsp; <b>Depot :</b> ${o.depot} &nbsp; <b>Statut :</b> ${o.statut}</p><p><b>Produit :</b> ${o.produit} &nbsp; <b>Qte :</b> ${o.qte} &nbsp; <b>Recette :</b> ${o.recette}</p><table border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse"><tr><th>Matiere</th><th>Besoin / unite</th><th>Besoin total</th></tr>${lignes}</table><p>Cout / unite : <b>${r?fmt(coutRecette(r,o.depot))+' DH':'--'}</b> - Cout total : <b>${r?fmt(coutRecette(r,o.depot)*o.qte)+' DH':'--'}</b></p><br><p>Prepare par : _______________ &nbsp; Verifie par : _______________ &nbsp; Signature : _______________</p></div>`;document.body.classList.add('printing-bon');window.print();setTimeout(()=>document.body.classList.remove('printing-bon'),500);}
+function printEtiquette(f){let area=document.getElementById('printArea');area.innerHTML=`<div style="font-family:Arial;padding:20px;text-align:center;border:2px solid #111;width:320px"><h2 style="margin:0">CHIMROND SARL</h2><h3 style="margin:6px 0">${f.produit}</h3><div style="font-size:26px;font-weight:900">||| ${f.lot||'--'} |||</div><p style="font-size:16px"><b>Lot :</b> ${f.lot||'--'}<br><b>Qte :</b> ${f.qte}<br><b>Production :</b> ${f.date}<br><b>Expiration :</b> ${f.expiration||'--'}<br><b>Depot :</b> ${f.depot}</p></div>`;document.body.classList.add('printing-bon');window.print();setTimeout(()=>document.body.classList.remove('printing-bon'),500);}
+function goDashboard(){try{if(document.activeElement)document.activeElement.blur();}catch(e){}window.location.href='../../index-STRUCTURE.html';}
+function hideKeyboard(){try{if(document.activeElement)document.activeElement.blur();}catch(e){}window.scrollTo({top:0,behavior:'smooth'});}
 function renderAll(){renderOrdres();renderRecettes();renderMatieres();renderFinis();renderHist();}
+// OF modal
 function nextOF(){let m=0;ofs.forEach(o=>{let x=parseInt(String(o.num).replace(/\D/g,''));if(x>m)m=x;});return 'OF-'+String(m+1).padStart(3,'0');}
 function openModalOF(){editOFIdx=-1;$('mOFNum').value=nextOF();$('mOFDate').value=new Date().toISOString().slice(0,10);$('mOFQte').value=1;$('mOFStatut').value='En Cours';fillProduitOF();$('mOFInfo').textContent='Nouvel OF.';$('modalOF').classList.add('open');}
 function closeModalOF(){$('modalOF').classList.remove('open');}
 function fillProduitOF(){let prods=[...new Set([...recettes.map(r=>r.produit),...MATIERES])];$('mOFProduit').innerHTML=prods.map(p=>`<option>${p}</option>`).join('');onProduitOF();}
-function onProduitOF(){let p=$('mOFProduit').value;let rec=recettes.filter(r=>r.produit===p);$('mOFRecette').innerHTML=rec.length?rec.map(r=>`<option>${r.produit}</option>`).join(''):'<option value="">— Aucune recette —</option>';updateBesoins();}
-function updateBesoins(){let r=recettes.find(x=>x.produit===$('mOFRecette').value);let q=+($('mOFQte').value||1);if(!r){$('mOFBesoins').innerHTML='⚠️ Crée d’abord la recette dans l’onglet Recettes.';return;}let depot=$('mOFDepot').value;$('mOFBesoins').innerHTML='<b>Besoins pour '+q+' x '+r.produit+' :</b> — Coût / unité : <b>'+fmt(coutRecette(r,depot))+' DH</b> — Coût total : <b>'+fmt(coutRecette(r,depot)*q)+' DH</b> (Matières '+fmt(coutMatieres(r,depot)*q)+' + Main d\'Oeuvre '+fmt((r.coutMO||0)*q)+' + Autres '+fmt((r.coutAutres||0)*q)+')'+'<br>'+r.lignes.map(l=>{let s=stock.find(x=>x.mat===l.mat&&x.depot===depot);let dispo=s?s.qte:0;let besoin=l.qte*q*(1+((r.perte||0)/100));return l.mat+' : besoin '+fmt(besoin)+' — dispo '+fmt(dispo)+' — coût '+fmt(l.qte*prixMat(l.mat,depot))+' DH / unité '+(besoin>dispo?'❌ Insuffisant':'✅ OK');}).join('<br>');}
-function saveOF(){let o={num:$('mOFNum').value.trim(),date:$('mOFDate').value,produit:$('mOFProduit').value,recette:$('mOFRecette').value,qte:+$('mOFQte').value||1,depot:$('mOFDepot').value,statut:$('mOFStatut').value};if(!o.num||!o.produit)return alert('N° OF + Produit obligatoires');if(editOFIdx>=0)ofs[editOFIdx]=o;else ofs.push(o);if(o.statut==='Terminé'&&editOFIdx<0){appliquerOF(o);}save();['mRCoutMO','mRCoutAutres','mRPrixVente','mRPerte','mRUnitesJour','mRDuree'].forEach(id=>{var e=$(id);if(e)e.addEventListener('input',calcCoutRecetteModal);});
-renderAll();closeModalOF();}
+function onProduitOF(){let p=$('mOFProduit').value;let rec=recettes.filter(r=>r.produit===p);$('mOFRecette').innerHTML=rec.length?rec.map(r=>`<option>${r.produit}</option>`).join(''):'<option value="">— Aucune recette pour ce produit —</option>';updateBesoins();}
+function updateBesoins(){let r=recettes.find(x=>x.produit===$('mOFRecette').value);let q=+($('mOFQte').value||1);if(!r){$('mOFBesoins').innerHTML='Cree d abord la recette dans l onglet Recettes.';return;}let depot=$('mOFDepot').value;let cu=coutRecette(r,depot);$('mOFBesoins').innerHTML='<b>Besoins pour '+q+' x '+r.produit+' :</b> - Cout / unite : <b>'+fmt(cu)+' DH</b> - Cout total : <b>'+fmt(cu*q)+' DH</b> (Matieres '+fmt(coutMatieres(r,depot)*q)+' + Main Oeuvre '+fmt(coutMO(r)*q)+' + Autres '+fmt((r.coutAutres||0)*q)+') - Perte '+fmt(r.perte||0)+'% incluse<br>'+r.lignes.map(l=>{let s=stock.find(x=>x.mat===l.mat&&x.depot===depot);let dispo=s?s.qte:0;let besoin=l.qte*q*(1+((r.perte||0)/100));return l.mat+' : besoin '+fmt(besoin)+' - dispo '+fmt(dispo)+' '+(besoin>dispo?'Insuffisant':'OK');}).join('<br>');}
+
+$('mOFQte').addEventListener('input',updateBesoins);$('mOFDepot').addEventListener('change',updateBesoins);$('mOFRecette').addEventListener('change',updateBesoins);
+function saveOF(){
+ let o={num:$('mOFNum').value.trim(),date:$('mOFDate').value,produit:$('mOFProduit').value,recette:$('mOFRecette').value,qte:+$('mOFQte').value||1,depot:$('mOFDepot').value,statut:$('mOFStatut').value};
+ if(!o.num||!o.produit)return alert('N° OF + Produit obligatoires');
+ if(editOFIdx>=0)ofs[editOFIdx]=o;else ofs.push(o);
+ if(o.statut==='Terminé'&&editOFIdx<0){appliquerOF(o);}
+ save();renderAll();closeModalOF();
+}
 function editOF(i){let o=ofs[i];editOFIdx=i;fillProduitOF();$('mOFNum').value=o.num;$('mOFDate').value=o.date;$('mOFProduit').value=o.produit;onProduitOF();$('mOFRecette').value=o.recette;$('mOFQte').value=o.qte;$('mOFDepot').value=o.depot;$('mOFStatut').value=o.statut;$('mOFInfo').textContent='Modification de '+o.num;$('modalOF').classList.add('open');}
 function delOF(i){if(!confirm('Supprimer cet OF ?'))return;ofs.splice(i,1);save();renderAll();}
-function appliquerOF(o){let r=recettes.find(x=>x.produit===o.recette);if(!r)return;let manque=r.lignes.filter(l=>{let s=stock.find(x=>x.mat===l.mat&&x.depot===o.depot);return !s||s.qte<l.qte*o.qte*(1+((r.perte||0)/100));});if(manque.length){alert('⛔ Stock insuffisant (avec perte '+fmt(r.perte||0)+'% ) : '+manque.map(l=>l.mat).join(', '));o.statut='En Cours';return;}r.lignes.forEach(l=>{let s=stock.find(x=>x.mat===l.mat&&x.depot===o.depot);if(s)s.qte-=l.qte*o.qte*(1+((r.perte||0)/100));});let cu=coutRecette(r,o.depot);let lot=nextLot();let exp='';if(r.dureeValidite){let d=new Date(o.date);d.setMonth(d.getMonth()+ (+r.dureeValidite||0));exp=d.toISOString().slice(0,10);}finis.push({produit:o.produit,depot:o.depot,qte:o.qte,of:o.num,date:o.date,lot:lot,expiration:exp,coutUnite:Math.round(cu*100)/100,coutTotal:Math.round(cu*o.qte*100)/100});hist.push({date:o.date,of:o.num,lib:'Production '+o.qte+' x '+o.produit+' — Recette '+o.recette+' — Lot '+lot,sortie:r.lignes.map(l=>l.mat+' '+fmt(l.qte*o.qte*(1+((r.perte||0)/100)))).join(', '),entree:o.produit+' '+o.qte+' — Coût total '+fmt(cu*o.qte)+' DH'});}
+function appliquerOF(o){let r=recettes.find(x=>x.produit===o.recette);if(!r)return;let manque=r.lignes.filter(l=>{let s=stock.find(x=>x.mat===l.mat&&x.depot===o.depot);return !s||s.qte<l.qte*o.qte*(1+((r.perte||0)/100));});if(manque.length){alert('Stock insuffisant (avec perte '+fmt(r.perte||0)+'% ) : '+manque.map(l=>l.mat).join(', '));o.statut='En Cours';return;}r.lignes.forEach(l=>{let s=stock.find(x=>x.mat===l.mat&&x.depot===o.depot);if(s)s.qte-=l.qte*o.qte*(1+((r.perte||0)/100));});let cu=coutRecette(r,o.depot);let lot=nextLot();let exp='';if(r.dureeValidite){let d=new Date(o.date);d.setMonth(d.getMonth()+(+r.dureeValidite||0));exp=d.toISOString().slice(0,10);}bons.push({num:'BS-'+o.num,date:o.date,of:o.num,produit:o.produit,qte:o.qte,depot:o.depot,sortie:r.lignes.map(l=>l.mat+' '+fmt(l.qte*o.qte*(1+((r.perte||0)/100)))).join(', ')});finis.push({produit:o.produit,depot:o.depot,qte:o.qte,of:o.num,date:o.date,lot:lot,expiration:exp,coutUnite:Math.round(cu*100)/100,coutTotal:Math.round(cu*o.qte*100)/100});hist.push({date:o.date,of:o.num,lib:'Production '+o.qte+' x '+o.produit+' - Recette '+o.recette+' - Lot '+lot,sortie:r.lignes.map(l=>l.mat+' '+fmt(l.qte*o.qte*(1+((r.perte||0)/100)))).join(', '),entree:o.produit+' '+o.qte+' - Cout total '+fmt(cu*o.qte)+' DH'});}
 
-function terminerOF(i){let o=ofs[i];if(!confirm('Terminer '+o.num+' ? Sortie matières + entrée '+o.qte+' x '+o.produit))return;let avant=o.statut;o.statut='Terminé';appliquerOF(o);if(o.statut!=='Terminé'){o.statut=avant;return;}save();renderAll();alert('✅ OF terminé.');}
-function openModalRecette(){editRecetteIdx=-1;$('mRProduit').value='';if($('mRPrixVente'))$('mRPrixVente').value=0;if($('mRCoutMO'))$('mRCoutMO').value=0;if($('mRCoutAutres'))$('mRCoutAutres').value=0;if($('mRPerte'))$('mRPerte').value=0;if($('mRDuree'))$('mRDuree').value=24;if($('mRModeMO'))$('mRModeMO').value='Manuel';if($('mRUnitesJour'))$('mRUnitesJour').value=100;toggleMOMode();$('lignesRecette').innerHTML='';addLigneRecette();addLigneRecette();$('modalRecette').classList.add('open');}
+function demarrerOF(i){let o=ofs[i];if(!o)return;if(o.statut==='Terminé')return alert('OF déjà terminé');o.statut='En Production';save();renderAll();alert('▶ OF '+o.num+' — En Production');}
+function terminerOF(i){let o=ofs[i];if(!confirm('Terminer '+o.num+' ?\nSortie matières + entrée '+o.qte+' x '+o.produit+' dans '+o.depot))return;let avant=o.statut;o.statut='Terminé';appliquerOF(o);if(o.statut!=='Terminé'){o.statut=avant;return;}save();renderAll();alert('✅ OF terminé.');}
+// Recette modal
+function openModalRecette(){editRecetteIdx=-1;$('mRProduit').value='';$('lignesRecette').innerHTML='';addLigneRecette();addLigneRecette();$('modalRecette').classList.add('open');}
 function closeModalRecette(){$('modalRecette').classList.remove('open');}
-function addLigneRecette(mat='',qte=''){let d=document.createElement('div');d.className='row';d.innerHTML=`<div><label>Matière</label><select class="lr-mat">${MATIERES.map(m=>`<option ${m===mat?'selected':''}>${m}</option>`).join('')}</select></div><div><label>Qté pour 1 unité</label><input class="lr-qte" type="number" step="0.01" value="${qte}"></div><div style="flex:0"><button class="btnR" onclick="this.parentElement.parentElement.remove()">X</button></div>`;$('lignesRecette').appendChild(d);d.querySelectorAll('select,input').forEach(e=>e.addEventListener('input',calcCoutRecetteModal));calcCoutRecetteModal();}
-function toggleMOMode(){var mode=$('mRModeMO')?$('mRModeMO').value:'Manuel';var man=$('wrapMOmanuel'),aut=$('wrapMOauto');if(man)man.style.display=(mode==='Auto'?'none':'block');if(aut)aut.style.display=(mode==='Auto'?'block':'none');var info=$('mRMOAutoInfo');if(info&&mode==='Auto'){var up=+($('mRUnitesJour').value||100);info.textContent='Coût journalier Paie (total salaires / 26 j) = '+fmt(coutJournalierPaie())+' DH / jour ÷ '+up+' unités = '+fmt(coutJournalierPaie()/up)+' DH / unité';}calcCoutRecetteModal();}
-function calcCoutRecetteModal(){var el=$('mRCout');if(!el)return;var lignes=[...document.querySelectorAll('#lignesRecette .row')].map(row=>({mat:row.querySelector('.lr-mat').value,qte:+row.querySelector('.lr-qte').value||0}));var cm=lignes.reduce((a,l)=>a+l.qte*prixMat(l.mat,'Ouislan'),0);var mo=+($('mRCoutMO').value||0);var au=+($('mRCoutAutres').value||0);var cout=cm+mo+au;var pv=+($('mRPrixVente').value||0);el.innerHTML='Matières : <b>'+fmt(cm)+' DH</b> + Main d\'Oeuvre : <b>'+fmt(mo)+' DH</b> '+(_tmp.modeMO==='Auto'?'(Auto Paie)':'')+' + Autres : <b>'+fmt(au)+' DH</b> = Sous-total '+fmt(cm+mo+au)+' DH + Perte '+fmt(perte)+'% = Coût Total : <b>'+fmt(cout)+' DH</b> — Prix Vente : '+fmt(pv)+' DH — Marge : <b>'+fmt(pv-cout)+' DH</b>';}
-
-function saveRecette(){let produit=$('mRProduit').value.trim();if(!produit)return alert('Produit fini obligatoire');let lignes=[...document.querySelectorAll('#lignesRecette .row')].map(row=>({mat:row.querySelector('.lr-mat').value,qte:+row.querySelector('.lr-qte').value||0})).filter(l=>l.qte>0);if(!lignes.length)return alert('Ajoute au moins une matière');let r={produit,prixVente:+($('mRPrixVente').value||0),coutMO:+($('mRCoutMO').value||0),coutAutres:+($('mRCoutAutres').value||0),perte:+($('mRPerte').value||0),modeMO:$('mRModeMO').value,unitesParJour:+($('mRUnitesJour').value||100),dureeValidite:+($('mRDuree').value||24),lignes};if(editRecetteIdx>=0)recettes[editRecetteIdx]=r;else recettes.push(r);save();renderAll();closeModalRecette();}
-function editRecette(i){let r=recettes[i];editRecetteIdx=i;$('mRProduit').value=r.produit;$('mRPrixVente').value=r.prixVente||0;$('mRCoutMO').value=r.coutMO||0;$('mRCoutAutres').value=r.coutAutres||0;$('mRPerte').value=r.perte||0;$('mRDuree').value=r.dureeValidite||24;$('mRModeMO').value=r.modeMO||'Manuel';$('mRUnitesJour').value=r.unitesParJour||100;toggleMOMode();$('lignesRecette').innerHTML='';r.lignes.forEach(l=>addLigneRecette(l.mat,l.qte));$('modalRecette').classList.add('open');}
+function addLigneRecette(mat='',qte=''){let d=document.createElement('div');d.className='row';d.innerHTML=`<div><label>Matière</label><select class="lr-mat">${MATIERES.map(m=>`<option ${m===mat?'selected':''}>${m}</option>`).join('')}</select></div><div><label>Qté pour 1 unité</label><input class="lr-qte" type="number" step="0.01" value="${qte}"></div><div style="flex:0"><button type="button" class="btnR" onclick="this.parentElement.parentElement.remove()">X</button></div>`;$('lignesRecette').appendChild(d);d.querySelector('.lr-qte').addEventListener('input',calcCoutRecetteModal);d.querySelector('.lr-mat').addEventListener('change',calcCoutRecetteModal);calcCoutRecetteModal();}
+function saveRecette(){
+ let produit=$('mRProduit').value.trim();if(!produit)return alert('Produit fini obligatoire');
+ let lignes=[...document.querySelectorAll('#lignesRecette .row')].map(row=>({mat:row.querySelector('.lr-mat').value,qte:+row.querySelector('.lr-qte').value||0})).filter(l=>l.qte>0);
+ if(!lignes.length)return alert('Ajoute au moins une matière');
+ let r={produit,lignes};if(editRecetteIdx>=0)recettes[editRecetteIdx]=r;else recettes.push(r);save();renderAll();closeModalRecette();
+}
+function editRecette(i){let r=recettes[i];editRecetteIdx=i;$('mRProduit').value=r.produit;$('lignesRecette').innerHTML='';r.lignes.forEach(l=>addLigneRecette(l.mat,l.qte));$('modalRecette').classList.add('open');}
 function delRecette(i){if(!confirm('Supprimer cette recette ?'))return;recettes.splice(i,1);save();renderAll();}
 function ajusterStock(i){let s=stock[i];let v=prompt('Nouveau stock '+s.mat+' — '+s.depot+' (actuel '+s.qte+') :',s.qte);if(v===null)return;let n=+v;if(isNaN(n))return alert('Nombre invalide');s.qte=n;save();renderAll();}
-function ajusterPrix(i){let s=stock[i];let v=prompt('Nouveau Prix Achat '+s.mat+' — '+s.depot+' (actuel '+(s.prix||0)+' DH) :',s.prix||0);if(v===null)return;let n=+v;if(isNaN(n))return alert('Nombre invalide');s.prix=n;save();renderAll();}
-function nextLot(){var n=finis.length+1;var d=new Date();return 'LOT-'+d.getFullYear()+'-'+String(n).padStart(3,'0');}
-function entreeAchat(){var mat=prompt('Matière à entrer (achat) :\n'+MATIERES.join(', '),MATIERES[0]);if(!mat)return;var depot=prompt('Dépôt : Ouislan / Sabaa Ayoun / Casablanca','Ouislan');if(!depot)return;var q=parseFloat(prompt('Quantité entrée :','100'));if(!q||isNaN(q))return alert('Quantité invalide');var px=parseFloat(prompt('Prix Achat / unité de cette entrée (DH) :','0'));if(isNaN(px))return alert('Prix invalide');var s=stock.find(x=>x.mat===mat&&x.depot===depot);if(!s){s={mat:mat,depot:depot,qte:0,unite:'Kg',prix:px};stock.push(s);}var ancienQ=s.qte,ancienP=s.prix||0;var nouveauCUMP=(ancienQ*ancienP+q*px)/(ancienQ+q);s.qte=ancienQ+q;s.prix=Math.round(nouveauCUMP*100)/100;save();renderAll();alert('✅ Entrée Achat — '+mat+' — '+depot+'\nAncien stock : '+ancienQ+' x '+ancienP+' DH\nNouvelle entrée : '+q+' x '+px+' DH\nNouveau CUMP : '+fmt(s.prix)+' DH\nNouveau stock : '+s.qte);}
 function exportCSV(){let csv='OF;Date;Produit;Recette;Qte;Depot;Statut\n'+ofs.map(o=>[o.num,o.date,o.produit,o.recette,o.qte,o.depot,o.statut].join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='production.csv';a.click();}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({recettes,ofs,stock,finis,hist})]));a.download='chimrond-production-backup.json';a.click();}
 renderAll();

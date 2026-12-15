@@ -21,42 +21,24 @@
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
 </style>
-<!-- FICHIER 2 / 2 : produits-stocks.html = STOCK PAR DEPOT (Ouislan / Sabaa Ayoun) - NE PAS METTRE LE CODE DE produits.html ICI -->
+<!-- STRUCTURE V1 : produits-stocks.html - FONCTIONNE SANS SUPABASE -->
+<!-- Les donnees sont en local (demo). Quand on finira la structure, on branchera Supabase ici. -->
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CHIMROND - Produits & Stock</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-/* SUPABASE DANS LE CODE - PAS DE FICHIER EXTERNE */
-var _sbClient = null;
-function getSupabase(){
-  if(_sbClient) return _sbClient;
-  var url = localStorage.getItem('sb_url') || "";
-  var key = localStorage.getItem('sb_key') || "";
-  if(!url || !key) return null;
-  if(!window.supabase) return null;
-  _sbClient = window.supabase.createClient(url, key);
-  return _sbClient;
-}
-function saveSupabaseConn(url, key){ localStorage.setItem('sb_url', url); localStorage.setItem('sb_key', key); _sbClient = null; }
-function activerRealtime(client, table, onChange){
-  try{ if(!client || !client.channel) return;
-    client.channel('rt-'+table+'-'+Date.now()).on('postgres_changes',{event:'*',schema:'public',table:table},function(){ if(onChange) onChange(); }).subscribe();
-  }catch(e){}
-}
-</script>
 <script>
 document.documentElement.classList.add('noauth');
 try{
   var _s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');
-  if(!_s){ location.replace('../../login.html'); }
+  if(!_s){ /* MODE STRUCTURE : pas de redirection, pour tester le design */ document.documentElement.classList.remove('noauth'); }
   else if(!_s.isAdmin && !(_s.perms && _s.perms.produits && _s.perms.produits.voir)){ alert("Tu n'as pas la permission de voir les Produits"); location.replace('../../index.html'); }
   else { document.documentElement.classList.remove('noauth'); }
-}catch(e){ location.replace('../../login.html'); }
+}catch(e){ document.documentElement.classList.remove('noauth'); }
 </script>
 <style>
 html.noauth body{display:none} *{box-sizing:border-box} body{margin:0;font-family:Arial;background:#f2f2f2}
 header{background:#111;color:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px} header a{color:#fff;text-decoration:none;background:#333;padding:8px 12px;border-radius:8px;font-size:13px} header .t{flex:1;text-align:center} header .t b{font-size:22px;letter-spacing:2px} header a.logout{background:#c0392b;font-weight:700}
 .wrap{max-width:1000px;margin:auto;padding:14px} .top{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px} .top div{background:#fff;border-radius:12px;padding:12px} .top b{font-size:20px;display:block} .top small{color:#666}
-.box{background:#fff;border-radius:12px;padding:14px;margin-top:14px} .sync{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .sync button{padding:10px 14px;border:0;border-radius:8px;font-weight:700;cursor:pointer} .sync .sy{background:#e67e22;color:#fff} .sync .rf{background:#eef2f5}
+.box{background:#fff;border-radius:12px;padding:14px;margin-top:14px}
+.mode{background:#fff3cd;border:1px solid #f0c36d;border-radius:12px;padding:12px;margin-top:14px;font-size:14px}
 input,select{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:15px}
 .item{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:10px;align-items:center} .item.rupture{border:2px solid #c0392b;background:#fff5f5} .item.alerte{border:2px solid #e67e22} .info{flex:1} .info b{font-size:17px} .muted{color:#666;font-size:13px} .badge{padding:5px 9px;border-radius:20px;color:#fff;font-size:12px;font-weight:700;white-space:nowrap} .b-ok{background:#0f7a3d} .b-al{background:#e67e22} .b-rup{background:#c0392b}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px} .btn2{padding:9px 11px;border:0;border-radius:8px;font-weight:700;cursor:pointer} .edit{background:#dbeafe;color:#1e40af} .plus{background:#dcfce7;color:#166534} .moins{background:#fee2e2;color:#991b1b}
@@ -64,40 +46,66 @@ nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;back
 @media(max-width:700px){.top{grid-template-columns:1fr}}
 </style></head>
 <body><header><a href="../../index.html">← Accueil</a><div class="t"><b>CHIMROND</b><div>📦 Produits & Stock - Dashboard Stock</div></div><a href="#" class="logout" onclick="logout();return false">🚪 Deconnexion</a></header>
-<nav><a href="../../index.html">🏠 Accueil</a><a href="../../clients.html" id="navClients">👥 Clients</a><a href="../../fournisseurs.html" id="navFournisseurs">🏭 Fournisseurs</a><a href="produits.html" id="navProduits">📦 Produits</a><a href="produits-stocks.html" class="active">📦 Produits - Stock</a><a href="../../cheques-clients.html" id="navChequesClients">🧾 Chèques Clients</a><a href="../../cheques-fournisseurs.html" id="navChequesFournisseurs">🧾 Chèques Fournisseurs</a><a href="../../factures-clients.html" id="navFactures">🧾 Factures Clients</a><a href="../../utilisateurs.html" id="linkUsers">👤 Utilisateurs</a></nav>
+<nav><a href="../../index.html">🏠 Accueil</a><a href="../clients/clients.html">👥 Clients</a><a href="../fournisseurs/fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html">📦 Produits</a><a href="produits-stocks.html" class="active">📦 Produits - Stock</a><a href="../cheques/cheques-clients.html">🧾 Chèques Clients</a><a href="../cheques/cheques-fournisseurs.html">🧾 Chèques Fournisseurs</a><a href="../factures/factures-clients.html">🧾 Factures Clients</a><a href="../utilisateurs/utilisateurs.html">👤 Utilisateurs</a></nav>
 <div class="wrap">
+<div class="mode">🛠️ <b>MODE STRUCTURE</b> — Page qui marche sans Supabase. Données démo enregistrées dans le téléphone. Quand on finira la structure, on branchera Supabase ici.</div>
 <div class="top"><div><small>Total Produits</small><b id="tNb">0</b></div><div><small>En rupture (0)</small><b id="tRup" style="color:#c0392b">0</b></div><div><small>Alerte (&lt; 10)</small><b id="tAl" style="color:#e67e22">0</b></div></div>
-<div class="box" style="border:2px solid #0b2a4a"><b>DEBUG - V3</b><div id="debugBox" class="muted">... en attente ...</div></div><div class="box sync"><span id="syncMsg">—</span><button class="sy" onclick="syncPending(false)">🔄 Envoyer / Sync</button><button class="rf" onclick="charger()">↻ Actualiser</button><span id="connMsg" style="font-size:13px;color:#666"></span></div>
-<div class="box"><h3 style="margin:0 0 8px">🔌 Connexion</h3><input id="url" type="password" placeholder="Supabase URL"><input id="key" type="password" placeholder="Anon / Publishable Key" style="margin-top:8px"><button onclick="saveConn()" style="width:100%;padding:12px;background:#0b2a4a;color:#fff;border:0;border-radius:8px;font-weight:800;margin-top:8px;cursor:pointer">Enregistrer</button><p id="msgConn" class="muted"></p></div>
 <div class="box"><label>Rechercher un produit</label><input id="q" placeholder="Rechercher par nom..." oninput="afficher()"><label style="display:block;margin-top:10px">Dépôt / Magasin</label><select id="depotFilter" onchange="onDepotChange()"><option value="">Tous les dépôts</option></select><label style="display:block;margin-top:10px">Filtre</label><select id="filtre" onchange="afficher()"><option value="tous">Tous</option><option value="rupture">Rupture seulement (0)</option><option value="alerte">Alerte seulement (&lt; 10)</option><option value="ok">Stock OK</option></select></div>
 <div id="listeStock"></div>
 </div>
 <script>
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
-function can(mod,act){var s=sess();if(!s)return false;if(s.isAdmin)return true;var pr=(s.perms&&s.perms[mod])||{};return !!pr[act];}
+function can(mod,act){var s=sess();if(!s)return true;if(s.isAdmin)return true;var pr=(s.perms&&s.perms[mod])||{};return !!pr[act];}
 function logout(){sessionStorage.removeItem('chimrond_session');location.href='../../login.html';}
-(function(){ var s=sess(); if(!s){location.href='../../login.html';return;} if(!s.isAdmin){var lu=document.getElementById('linkUsers'); if(lu) lu.style.display='none';} var map={navClients:'clients',navFournisseurs:'fournisseurs',navProduits:'produits',navChequesClients:'cheques_clients',navChequesFournisseurs:'cheques_fournisseurs',navFactures:'factures'}; Object.keys(map).forEach(function(id){var el=document.getElementById(id); if(el && !can(map[id],'voir')) el.style.display='none';}); })();
-var supabaseClient = null;
-try{ supabaseClient = getSupabase(); }catch(e){}
-var stocks=[]; var depots=[]; var depotFilter=''; var CACHE_KEY='chimrond_stock_cache_v2'; var PEND_KEY='chimrond_stock_pending';
-function saveConn(){ var url=document.getElementById('url').value.trim(); var key=document.getElementById('key').value.trim(); if(!url||!key){alert("Dir URL w Key");return;} saveSupabaseConn(url,key); supabaseClient=getSupabase(); document.getElementById('msgConn').textContent="Enregistré - Connexion créée"; demarrerRealtime(); charger(); }
-function initConn(){ var url=localStorage.getItem('sb_url'); var key=localStorage.getItem('sb_key'); if(url&&key){ document.getElementById('url').value=url; document.getElementById('key').value=key; supabaseClient=getSupabase(); return true; } return false; }
-function demarrerRealtime(){ activerRealtime(supabaseClient,'stocks',function(){charger();}); activerRealtime(supabaseClient,'depots',function(){loadDepots();charger();}); }
-function getPending(){ try{return JSON.parse(localStorage.getItem(PEND_KEY)||'[]')}catch(e){return []} }
-function setPending(p){ localStorage.setItem(PEND_KEY, JSON.stringify(p)); }
-function saveCache(){ localStorage.setItem(CACHE_KEY, JSON.stringify(stocks)); }
-function loadCache(){ try{ var c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null'); if(c && Array.isArray(c) && c.length && c[0] && c[0].stockId && c[0].depot_id){ stocks=c; } else { stocks=[]; } }catch(e){ stocks=[]; } }
-function refreshSyncBar(){ var p=getPending(); document.getElementById('syncMsg').textContent = p.length ? (p.length+" modification(s) non envoyee(s)") : "Tout est envoye ✅"; document.getElementById('connMsg').textContent = navigator.onLine ? "En ligne" : "Hors-ligne"; }
-async function loadDepots(){ if(!supabaseClient) return; var res = await supabaseClient.from('depots').select('id, id_depot, nom').order('id_depot',{ascending:true}); if(res.error){ document.getElementById('listeStock').innerHTML='<div class="box">Erreur depots: '+res.error.message+'<br><span class="muted">Va dans Supabase > SQL Editor et lance le fichier CHIMROND-tables-produits-stocks.sql</span></div>'; return; } depots = res.data||[]; var sel = document.getElementById('depotFilter'); var cur = sel.value; sel.innerHTML = '<option value="">Tous les dépôts</option>'; depots.forEach(function(d){ var o=document.createElement('option'); o.value=d.id; o.textContent=(d.id_depot!=null?d.id_depot+' - ':'')+d.nom; sel.appendChild(o); }); sel.value = cur; }
-function onDepotChange(){ depotFilter = document.getElementById('depotFilter').value||''; afficher(); }
-async function charger(){ try{localStorage.removeItem(CACHE_KEY);}catch(e){} stocks=[]; afficher(); refreshSyncBar(); document.getElementById('debugBox').textContent='Connexion: '+(supabaseClient?'OK':'NULL - Dir Enregistrer'); if(!supabaseClient) return; await loadDepots(); document.getElementById('debugBox').textContent+=' | Depots: '+depots.length+' | noms: '+depots.map(function(d){return d.nom;}).join(', '); var res = await supabaseClient.from('stocks').select('id, quantite, produit_id, depot_id, produits(id,nom,prix), depots(id,id_depot,nom)'); if(res.error){ document.getElementById('listeStock').innerHTML='<div class="box">Erreur stocks: '+res.error.message+'<br><span class="muted">Va dans Supabase > SQL Editor et lance le fichier CHIMROND-tables-produits-stocks.sql</span></div>'; return; } stocks = (res.data||[]).map(function(r){ var dep = r.depots || null; if(!dep && r.depot_id){ for(var i=0;i<depots.length;i++){ if(depots[i].id===r.depot_id){ dep=depots[i]; break; } } } return { stockId:r.id, produit_id:r.produit_id, depot_id:r.depot_id, quantite:Number(r.quantite||0), nom:(r.produits&&r.produits.nom)||'', prix:(r.produits&&r.produits.prix)||0, depot_nom:(dep&&dep.nom)||'', id_depot:(dep&&dep.id_depot) }; }).sort(function(a,b){ return (a.id_depot||999)-(b.id_depot||999) || (a.nom||'').localeCompare(b.nom||''); }); document.getElementById('debugBox').textContent+=' | Stocks recus: '+(stocks.length); saveCache(); afficher(); refreshSyncBar(); }
-function afficher(){ var q=(document.getElementById('q').value||"").toLowerCase(); var f=document.getElementById('filtre').value; var fil=stocks.filter(function(p){ if(depotFilter && String(p.depot_id)!==String(depotFilter)) return false; if(q && (p.nom||"").toLowerCase().indexOf(q)===-1) return false; var qt=Number(p.quantite||0); if(f==='rupture' && qt!==0) return false; if(f==='alerte' && !(qt>0 && qt<10)) return false; if(f==='ok' && qt<10) return false; return true; }); var seen={}; fil.forEach(function(p){ seen[p.produit_id]=true; }); var totByProd={}; stocks.forEach(function(p){ totByProd[p.produit_id]=(totByProd[p.produit_id]||0)+Number(p.quantite||0); }); var rup=0, al=0; Object.keys(totByProd).forEach(function(k){ var x=totByProd[k]; if(x===0) rup++; else if(x<10) al++; }); document.getElementById('tNb').textContent=Object.keys(seen).length; document.getElementById('tRup').textContent=rup; document.getElementById('tAl').textContent=al; var box=document.getElementById('listeStock'); if(!fil.length){ box.innerHTML='<div class="box">Aucun produit pour ce dépôt.<br><span class="muted">La table stocks est vide. Lance le SQL pour creer les lignes stocks depuis tes produits.</span></div>'; return; } box.innerHTML=""; fil.forEach(function(p){ var qt=Number(p.quantite||0); var cls= qt===0 ? 'rupture' : (qt<10 ? 'alerte' : ''); var badge= qt===0 ? '<span class="badge b-rup">RUPTURE</span>' : (qt<10 ? '<span class="badge b-al">ALERTE</span>' : '<span class="badge b-ok">OK</span>'); var div=document.createElement('div'); div.className='item '+cls; div.innerHTML='<div class="info"><b></b><div class="muted"></div><div class="acts"></div></div>'+badge; div.querySelector('.info b').textContent=p.nom||""; div.querySelector('.info .muted').textContent='Quantite : '+qt+'  |  Dépôt : '+((p.id_depot!=null?p.id_depot+' - ':'')+(p.depot_nom||'—')); var acts=div.querySelector('.acts'); if(can('produits','editer')){ var plus=document.createElement('button'); plus.className='btn2 plus'; plus.textContent='+ 1'; plus.onclick=function(){ changerQte(p, qt+1); }; var moins=document.createElement('button'); moins.className='btn2 moins'; moins.textContent='- 1'; moins.onclick=function(){ changerQte(p, Math.max(0, qt-1)); }; var edit=document.createElement('button'); edit.className='btn2 edit'; edit.textContent='✏️ Modifier quantite'; edit.onclick=function(){ var v=prompt("Nouvelle quantite pour "+(p.nom||"")+" ("+p.depot_nom+")", qt); if(v===null) return; changerQte(p, parseInt(v)||0); }; acts.appendChild(plus); acts.appendChild(moins); acts.appendChild(edit); } box.appendChild(div); }); }
-async function syncProduitTotal(produit_id){ if(!supabaseClient) return; var total=0; stocks.forEach(function(s){ if(s.produit_id===produit_id) total+=Number(s.quantite||0); }); await supabaseClient.from('produits').update({quantite:total}).eq('id',produit_id); }
-async function changerQte(p, nouvelle){ p.quantite=nouvelle; saveCache(); afficher(); refreshSyncBar(); if(!navigator.onLine || !supabaseClient){ var pend=getPending(); pend.push({type:'stock', stockId:p.stockId, produit_id:p.produit_id, data:{quantite:nouvelle}}); setPending(pend); refreshSyncBar(); return; } var res=await supabaseClient.from('stocks').update({quantite:nouvelle}).eq('id',p.stockId); if(res.error){ var pend2=getPending(); pend2.push({type:'stock', stockId:p.stockId, produit_id:p.produit_id, data:{quantite:nouvelle}}); setPending(pend2); refreshSyncBar(); } else { await syncProduitTotal(p.produit_id); charger(); } }
-var _syncing=false;
-async function syncPending(silent){ if(_syncing) return; var pend=getPending(); if(!pend.length){ if(!silent) alert("Rien a envoyer"); return; } if(!navigator.onLine){ if(!silent) alert("Pas de connexion"); return; } if(!supabaseClient){ if(!silent) alert("Reconnectez-vous"); return; } _syncing=true; document.getElementById('syncMsg').textContent="Envoi en cours..."; var rest=[]; var ok=0; var touched={}; for(var i=0;i<pend.length;i++){ var op=pend[i]; try{ var r; if(op.type==='stock') r=await supabaseClient.from('stocks').update(op.data).eq('id',op.stockId); else r=await supabaseClient.from('produits').update(op.data).eq('id',op.id); if(r.error) throw new Error(r.error.message); ok++; if(op.produit_id) touched[op.produit_id]=true; }catch(e){ rest.push(op); } } setPending(rest); refreshSyncBar(); for(var pid in touched){ await syncProduitTotal(pid); } document.getElementById('syncMsg').textContent= ok+" envoye(s), "+rest.length+" restant(s)"; _syncing=false; if(!rest.length){ if(!silent) alert("Tout est envoye"); } charger(); }
-async function tryAutoSync(){ if(_syncing) return; if(!navigator.onLine || !supabaseClient) return; if(!getPending().length) return; return syncPending(true); }
-window.onload=function(){ if(initConn()){ demarrerRealtime(); charger(); } else { loadCache(); afficher(); } refreshSyncBar(); setInterval(tryAutoSync,15000); };
-window.addEventListener('online', function(){ refreshSyncBar(); setTimeout(tryAutoSync,800); });
+/* ===== DONNEES DEMO - STRUCTURE ===== */
+var KEY='chimrond_stock_STRUCTURE_v1';
+var DEMO_DEPOTS=[{id:'d1',id_depot:1,nom:'Ouislan'},{id:'d2',id_depot:2,nom:'Sabaa Ayoun'},{id:'d3',id_depot:3,nom:'Casablanca'}];
+var DEMO_PRODUITS=[{id:'p1',nom:'HPMC'},{id:'p2',nom:'Sani'},{id:'p3',nom:'Sulfonique'},{id:'p4',nom:'Texapon'}];
+var DEMO_STOCKS=[
+ {stockId:'s1',produit_id:'p1',depot_id:'d1',nom:'HPMC',depot_nom:'Ouislan',id_depot:1,quantite:250},
+ {stockId:'s2',produit_id:'p2',depot_id:'d1',nom:'Sani',depot_nom:'Ouislan',id_depot:1,quantite:99},
+ {stockId:'s3',produit_id:'p3',depot_id:'d1',nom:'Sulfonique',depot_nom:'Ouislan',id_depot:1,quantite:250},
+ {stockId:'s4',produit_id:'p4',depot_id:'d1',nom:'Texapon',depot_nom:'Ouislan',id_depot:1,quantite:45},
+ {stockId:'s5',produit_id:'p1',depot_id:'d2',nom:'HPMC',depot_nom:'Sabaa Ayoun',id_depot:2,quantite:0},
+ {stockId:'s6',produit_id:'p2',depot_id:'d2',nom:'Sani',depot_nom:'Sabaa Ayoun',id_depot:2,quantite:0},
+ {stockId:'s7',produit_id:'p3',depot_id:'d2',nom:'Sulfonique',depot_nom:'Sabaa Ayoun',id_depot:2,quantite:0},
+ {stockId:'s8',produit_id:'p4',depot_id:'d2',nom:'Texapon',depot_nom:'Sabaa Ayoun',id_depot:2,quantite:0},
+ {stockId:'s9',produit_id:'p1',depot_id:'d3',nom:'HPMC',depot_nom:'Casablanca',id_depot:3,quantite:0},
+ {stockId:'s10',produit_id:'p2',depot_id:'d3',nom:'Sani',depot_nom:'Casablanca',id_depot:3,quantite:0},
+ {stockId:'s11',produit_id:'p3',depot_id:'d3',nom:'Sulfonique',depot_nom:'Casablanca',id_depot:3,quantite:0},
+ {stockId:'s12',produit_id:'p4',depot_id:'d3',nom:'Texapon',depot_nom:'Casablanca',id_depot:3,quantite:0}
+];
+var stocks=[];
+var depotFilter='';
+function load(){ try{ var c=JSON.parse(localStorage.getItem(KEY)||'null'); stocks = (c && c.length===12) ? c : JSON.parse(JSON.stringify(DEMO_STOCKS)); }catch(e){ stocks=JSON.parse(JSON.stringify(DEMO_STOCKS)); } save(); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(stocks)); }
+function buildDepots(){ var sel=document.getElementById('depotFilter'); sel.innerHTML='<option value="">Tous les dépôts</option>'; DEMO_DEPOTS.forEach(function(d){ var o=document.createElement('option'); o.value=d.id; o.textContent=d.id_depot+' - '+d.nom; sel.appendChild(o); }); }
+function onDepotChange(){ depotFilter=document.getElementById('depotFilter').value||''; afficher(); }
+function afficher(){
+  var q=(document.getElementById('q').value||"").toLowerCase(); var f=document.getElementById('filtre').value;
+  var fil=stocks.filter(function(p){ if(depotFilter && String(p.depot_id)!==String(depotFilter)) return false; if(q && (p.nom||"").toLowerCase().indexOf(q)===-1) return false; var qt=Number(p.quantite||0); if(f==='rupture' && qt!==0) return false; if(f==='alerte' && !(qt>0 && qt<10)) return false; if(f==='ok' && qt<10) return false; return true; });
+  var totByProd={}; stocks.forEach(function(p){ totByProd[p.produit_id]=(totByProd[p.produit_id]||0)+Number(p.quantite||0); });
+  var rup=0, al=0; Object.keys(totByProd).forEach(function(k){ var x=totByProd[k]; if(x===0) rup++; else if(x<10) al++; });
+  document.getElementById('tNb').textContent=Object.keys(totByProd).length; document.getElementById('tRup').textContent=rup; document.getElementById('tAl').textContent=al;
+  var box=document.getElementById('listeStock');
+  if(!fil.length){ box.innerHTML='<div class="box">Aucun produit pour ce dépôt.</div>'; return; }
+  box.innerHTML="";
+  fil.forEach(function(p){
+    var qt=Number(p.quantite||0); var cls= qt===0 ? 'rupture' : (qt<10 ? 'alerte' : '');
+    var badge= qt===0 ? '<span class="badge b-rup">RUPTURE</span>' : (qt<10 ? '<span class="badge b-al">ALERTE</span>' : '<span class="badge b-ok">OK</span>');
+    var div=document.createElement('div'); div.className='item '+cls;
+    div.innerHTML='<div class="info"><b></b><div class="muted"></div><div class="acts"></div></div>'+badge;
+    div.querySelector('.info b').textContent=p.nom||"";
+    div.querySelector('.info .muted').textContent='Quantite : '+qt+'  |  Dépôt : '+(p.id_depot+' - '+(p.depot_nom||'—'));
+    var acts=div.querySelector('.acts');
+    var plus=document.createElement('button'); plus.className='btn2 plus'; plus.textContent='+ 1'; plus.onclick=function(){ changerQte(p, qt+1); };
+    var moins=document.createElement('button'); moins.className='btn2 moins'; moins.textContent='- 1'; moins.onclick=function(){ changerQte(p, Math.max(0, qt-1)); };
+    var edit=document.createElement('button'); edit.className='btn2 edit'; edit.textContent='✏️ Modifier quantite'; edit.onclick=function(){ var v=prompt("Nouvelle quantite pour "+(p.nom||"")+" ("+p.depot_nom+")", qt); if(v===null) return; changerQte(p, parseInt(v)||0); };
+    acts.appendChild(plus); acts.appendChild(moins); acts.appendChild(edit);
+    box.appendChild(div);
+  });
+}
+function changerQte(p, nouvelle){ p.quantite=nouvelle; save(); afficher(); }
+window.onload=function(){ buildDepots(); load(); afficher(); };
 </script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

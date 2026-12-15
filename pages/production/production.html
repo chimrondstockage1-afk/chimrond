@@ -261,7 +261,8 @@ function toggleMenu(){ const m=$('sideMenu'),o=$('sideOverlay'); if(!m) return; 
 function closeMenu(){ const m=$('sideMenu'),o=$('sideOverlay'); if(m) m.classList.remove('open'); if(o) o.classList.remove('open'); }
 function showTab(id,btn){ document.querySelectorAll('main section').forEach(s=>s.style.display='none'); const sec=$(id); if(sec) sec.style.display='block'; document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.remove('active')); const b2=btn||document.querySelector('nav button[data-tab="'+id+'"]'); if(b2) b2.classList.add('active'); }
 function goTab(t){ const b=document.querySelector('nav button[data-tab="'+t+'"]'); if(b) showTab(t,b); }
-function deconnexion(){ if(!confirm('Deconnexion ?')) return; try{ sessionStorage.removeItem('chimrond_user'); }catch(e){} location.href='login.html'; }
+function deconnexion(){ if(!confirm('Deconnexion ?')) return; try{ sessionStorage.removeItem('chimrond_user'); }catch(e){} location.href='../../login.html'; }
+// CHEMIN : ce fichier est dans pages/production/ -> Login = ../../login.html, Dashboard = ../../index.html, Paie = ../rh/paie.html
 // IMPORTANT : AUCUNE redirection automatique au chargement de production.html.
 // Si tu es renvoye vers Login, ca ne vient PAS de ce fichier : ca vient du fait que tu as ouvert production.html sans passer par Login/Dashboard, ou que production.html est dans un dossier different de login.html. Solution : mets production.html a cote de paie.html (meme dossier), puis entre par Dashboard apres Login.
 function exportCSV(){ const csv='Date;Produit;Qte;Id_Salarie;Nom;Matieres;Statut\n'+productions.map(l=>[l.date,l.produit,l.qte,l.idSal,l.nom,l.matieres,l.statut].join(';')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='production.csv'; a.click(); }

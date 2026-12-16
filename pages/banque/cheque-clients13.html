@@ -60,7 +60,9 @@ th,td{border:1px solid #e5e7eb;padding:7px 8px;white-space:nowrap;text-align:lef
 
 
   <script>
-function _sbConn(){return{u:localStorage.getItem('sb_url')||'',k:localStorage.getItem('sb_key')||''}}
+const SUPABASE_URL="https://sybjnoddoxxlufingmkc.supabase.co"; // نفس السطر اللي نسختي من clients1.html
+const SUPABASE_KEY="sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5"; // نفس السطر اللي نسختي من clients1.html
+function _sbConn(){return{u:localStorage.getItem('sb_url')||SUPABASE_URL,k:localStorage.getItem('sb_key')||SUPABASE_KEY}}
 function _sbHeaders(){var c=_sbConn();return{'apikey':c.k,'Authorization':'Bearer '+c.k,'Content-Type':'application/json','Prefer':'return=representation'}}
 function _cleanForDb(d){var o={},a=['client','client_id','numero_cheque','banque','montant','date_echeance','statut','photo','note_impaye','date_statut'];for(var k in d)if(a.indexOf(k)>=0&&k!=='date_depot')o[k]=d[k];return o}
 async function _rest(m,t,q,b){var c=_sbConn();try{var r=await fetch(c.u+'/rest/v1/'+t+(q||''),{method:m,headers:_sbHeaders(),body:b?JSON.stringify(b):undefined});var txt=await r.text(),data=null;try{data=JSON.parse(txt)}catch(e){}if(!r.ok)return{data:null,error:{message:(data&&data.message)||txt||('HTTP '+r.status)}};return{data:data,error:null}}catch(e){return{data:null,error:{message:e.message}}}}

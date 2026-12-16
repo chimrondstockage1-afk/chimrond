@@ -1,38 +1,27 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHIMROND - Recettes - Familles</title>
+<title>CHIMROND - Recettes</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#eef1f5;color:#111;overflow-x:hidden}
 header{background:#0f2a44;color:#fff;padding:12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
-header h1{font-size:19px;margin:0;line-height:1.2}header small{display:block;font-weight:400;opacity:.8;font-size:12px}
+header h1{font-size:19px;margin:0}header small{display:block;font-weight:400;opacity:.8;font-size:12px}
 .burger{background:#fff;color:#0f2a44;border:0;width:42px;height:42px;border-radius:10px;font-size:22px;cursor:pointer;font-weight:900;flex-shrink:0}
-.h-right{margin-left:auto;display:flex;gap:8px;flex-shrink:0}.h-right button{border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer;white-space:nowrap}.deco{background:#c0392b;color:#fff}
+.h-right{margin-left:auto;display:flex;gap:8px}.h-right button{border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer;white-space:nowrap}.deco{background:#c0392b;color:#fff}
 .overlay{position:fixed;inset:0;background:#0006;display:none;z-index:30}.overlay.open{display:block}
 aside{position:fixed;top:0;left:-300px;width:280px;height:100%;background:#fff;z-index:40;transition:.25s;padding:16px;overflow:auto}
-aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;text-decoration:none;color:#111;font-weight:700;margin-bottom:6px;background:#f4f6f8;white-space:normal;word-break:break-word}
-.menu a.active{background:#0f2a44;color:#fff}.close{float:right;border:0;background:#eee;border-radius:50%;width:32px;height:32px;cursor:pointer}
+aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;text-decoration:none;color:#111;font-weight:700;margin-bottom:6px;background:#f4f6f8}.menu a.active{background:#0f2a44;color:#fff}.close{float:right;border:0;background:#eee;border-radius:50%;width:32px;height:32px;cursor:pointer}
 .wrap{padding:12px;max-width:1100px;margin:auto}.secTop{background:#fff;border-radius:16px;padding:12px}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.card{background:#fff;border-radius:14px;padding:12px;min-width:0}.card small{color:#666;font-weight:700;font-size:11px}.card b{font-size:20px;display:block;word-break:break-word}
 .box{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;overflow:hidden}
-.btn{background:#178a50;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%;white-space:normal;line-height:1.3}
-.btn2{background:#0f2a44;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%;white-space:normal}
-.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.filters input,.filters select{padding:11px;border:1px solid #ddd;border-radius:10px;width:100%;min-width:0;font-size:14px}.filters .fullF{grid-column:1/-1}
-.famGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.famCard{background:#fff;border-radius:16px;padding:16px;cursor:pointer;border:2px solid #e2e8f0;text-align:center;min-width:0;word-break:break-word}
-.famCard b{font-size:19px;display:block}.famCard span{color:#666;font-size:13px}
-.famCard.active{border-color:#178a50;background:#f0fff4}
-.recette{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;overflow:hidden}
-.r-head{display:block}.r-head h3{margin:0;line-height:1.4;word-break:break-word}.badge,.badge2,.badgeId{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;margin:2px 2px 2px 0}.badge{background:#eef6ff}.badge2{background:#e6f7ee;color:#178a50}.badgeId{background:#0f2a44;color:#fff}
-.props{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.props div{background:#f8fafc;border-radius:12px;padding:10px;min-width:0}.props small{color:#666;font-size:12px}.props b{display:block;word-break:break-word}
-.btnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.voirBtn{background:#0f2a44;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;white-space:nowrap}.sm{border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;white-space:nowrap}.edit{background:#ffe9a8}.del{background:#ffd6d6;color:#900}
-.matHidden{display:none}.cost,.rendBox,.etapesBox,.qcBox{border-radius:12px;padding:10px;margin-top:10px;font-size:14px;line-height:1.5;word-break:break-word}.cost{background:#fff7e6;border:1px solid #f0d9a0}.rendBox{background:#fff0f0;border:1px solid #ffb3b3}.etapesBox{background:#f0fff4;border:1px solid #a8e6b8}.qcBox{background:#eef6ff;border:1px solid #bcd7ff}
+.btn{background:#178a50;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%}.btn2{background:#0f2a44;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%}
+.famGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.famCard{background:#fff;border-radius:14px;padding:14px;text-align:center;cursor:pointer;border:2px solid transparent}.famCard.sel{border-color:#178a50;background:#e6f7ee}.famCard b{display:block;margin-top:6px}.famCard small{color:#666}
+.recCard{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;background:#eef6ff;margin:2px}.badge2{background:#e6f7ee;color:#178a50}
+.sm{border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer}.edit{background:#ffe9a8}.del{background:#ffd6d6;color:#900}
 .modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:60;overflow:auto}.modal.open{display:flex}.m-box{background:#fff;width:100%;max-width:680px;border-radius:18px;padding:16px;margin-top:16px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555;min-width:0}.grid2 input,.grid2 select,.grid2 textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:4px;min-width:0}.full{grid-column:1/-1}
-.foot{display:flex;gap:10px;margin-top:14px}.foot button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer;white-space:normal}.save{background:#178a50;color:#fff}.cancel{background:#eee}
-.sec{font-size:13px;font-weight:800;color:#0f2a44;margin:16px 0 6px;padding-top:12px;border-top:1px dashed #ddd}
-input.ligne{padding:8px;border:1px solid #ddd;border-radius:8px;width:100%;min-width:0}
-@media(max-width:600px){.cards,.props,.famGrid{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555}.grid2 input,.grid2 select,.grid2 textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:4px}.full{grid-column:1/-1}
+.foot{display:flex;gap:10px;margin-top:14px}.foot button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer}.save{background:#178a50;color:#fff}.cancel{background:#eee}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.famGrid{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Production - Recettes</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Deconnexion</button></div></header>
@@ -43,7 +32,15 @@ input.ligne{padding:8px;border:1px solid #ddd;border-radius:8px;width:100%;min-w
 <a href="../achats/achats.html">🛍️ 2. Achats</a>
 <a href="../produits/produits-stocks.html">📦 3. Produits & Stock</a>
 <a href="../banque/banque.html">🏦 4. Banque & Caisse</a>
-<a href="production.html" class="active">🏭 5. Production</a>
+<div style="margin-bottom:6px">
+<button onclick="toggleProdSub()" style="width:100%;display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;border:0;background:#0f2a44;color:#fff;font-weight:700;cursor:pointer;text-align:left">🏭 5. Production <span id="prodArrow" style="margin-left:auto">▼</span></button>
+<div id="prodSub" style="display:none;padding:6px 0 0 12px">
+<a href="recettes.html" class="active" style="margin-bottom:4px">📖 Recettes</a>
+<a href="ordre-de-fabrication.html" style="margin-bottom:4px">📋 OF</a>
+<a href="production.html" style="margin-bottom:4px">🏭 Production</a>
+<a href="archives.html">📜 Archives</a>
+</div>
+</div>
 <a href="../comptabilite/comptabilite.html">🧾 6. Comptabilité</a>
 <a href="../utilisateurs/utilisateurs.html">👤 7. Utilisateurs</a>
 <a href="../rh/rh.html">👥 8. RH</a>
@@ -52,134 +49,65 @@ input.ligne{padding:8px;border:1px solid #ddd;border-radius:8px;width:100%;min-w
 <div class="wrap">
 <div class="secTop"><div class="cards">
 <div class="card"><small>NOMBRE RECETTES</small><b id="tRec">0</b></div>
-<div class="card"><small>PRODUITS FINIS</small><b id="tFini">0</b></div>
+<div class="card"><small>PRODUITS FINIS</small><b id="tProd">0</b></div>
 <div class="card"><small>FAMILLES</small><b id="tFam">0</b></div>
-<div class="card"><small>COÛT MOYEN / 1 U</small><b id="tMoy">0 DH</b></div>
+<div class="card"><small>COÛT MOYEN / U</small><b id="tCout">0</b></div>
 </div></div>
 <div class="box" style="margin-top:12px">
 <h2 style="margin:0">Familles Produits <span class="badge">Playlist - Nettoyage</span></h2>
-<p style="font-size:13px;color:#666">ورك على Famille باش تدخل ليها و تشوف الوصفات ديالها.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="openFamille()">+ Nouvelle Famille</button><button class="btn2" onclick="showAllFamilles()">Toutes les Familles</button></div>
+<p style="font-size:13px;color:#666">باش تدخل ليها، تسنى و شوف الوصفات ديالها - Famille دابا.</p>
+<button class="btn" onclick="openFam()">+ Nouvelle Famille</button>
+<button class="btn2" style="margin-top:8px" onclick="openRec()">+ Nouvelle Recette</button>
 <div class="famGrid" id="famGrid"></div>
 </div>
-<div class="box" id="boxRecettes">
-<h2 id="titreFam" style="margin:0">Toutes les Recettes</h2>
-<button class="btn" onclick="openRecette()" style="margin-top:10px">+ Nouvelle Recette</button>
-<div class="filters"><input id="fSearch" placeholder="🔍 Rechercher : Produit / Code / REC..." oninput="render()"><select id="fFini" onchange="render()"></select><select id="fFormat" class="fullF" onchange="render()"><option value="">Tous Formats</option><option>1 L</option><option>5 L</option><option>20 L</option></select></div>
+<div id="listRec"></div>
 </div>
-<div id="listRecettes"></div>
-</div>
-<div class="modal" id="modalFam"><div class="m-box">
-<h3>Nouvelle Famille</h3>
-<div class="grid2">
-<label class="full">Nom Famille *<input id="fNom" placeholder="Ex: Flash / Cosmétique"></label>
-<label class="full">Icône / Emoji<input id="fIcon" placeholder="Ex: 🧴"></label>
-<label class="full">Description<textarea id="fDesc" placeholder="Ex: Produits de nettoyage..."></textarea></label>
-</div>
-<div class="foot"><button class="save" onclick="saveFamille()">Enregistrer Famille</button><button class="cancel" onclick="$('modalFam').classList.remove('open')">Annuler</button></div>
-</div></div>
-
-<div class="modal" id="modalRec"><div class="m-box">
-<h3 id="modalTitle">Nouvelle Recette</h3>
-<div class="grid2">
-<label>Famille *<select id="rFamille"></select></label>
-<label class="full">Produit Fini *<input id="rProduit" placeholder="Ex: Vaisselle RL RamCln"></label>
-<label>Code PF<input id="rCode" placeholder="PF-001"></label>
-<label>Version<input id="rVersion" value="V1"></label>
-<label>Date<input id="rDate" type="date"></label>
-<label>Statut<select id="rStatut"><option>Active</option><option>Brouillon</option><option>Archivée</option></select></label>
-<label>Format<select id="rFormat"><option>1 L</option><option>5 L</option><option>20 L</option></select></label>
-<label>Qté Fabriquée - Théorique<input id="rQteFab" type="number" value="100" oninput="calcModal()"></label>
-<label>Unité Fab.<select id="rUniteFab"><option>L</option><option>Kg</option><option>pce</option></select></label>
-<label>Unité PF<select id="rUnitePF"><option>pce</option><option>L</option><option>Kg</option></select></label>
-</div>
-<div class="sec">Perte / Rendement</div>
-<div class="grid2">
-<label>% Perte<input id="rPerte" type="number" value="2" oninput="calcModal()"></label>
-<label>Qté Réelle<input id="rQteReelle" readonly style="background:#eee"></label>
-</div>
-<div class="rendBox" id="rendBox"></div>
-<div class="sec">Ajouter Matière - % ↔ Qté automatique</div>
-<div class="grid2">
-<label>Matière<select id="lMat" onchange="onMatChange()"></select></label>
-<label>% - كيتحسب بوحدو<input id="lPct" type="number" value="0" oninput="pctToQte()"></label>
-<label>Qté - إلا دخلتي هنا، % كيتحسب<input id="lQte" type="number" oninput="qteToPct()"></label>
-<label>Unité<input id="lUnite"></label>
-<label>Prix<input id="lPrix" type="number"></label>
-<label class="full"><button class="btn" style="width:100%" onclick="addLigne()">+ Ajouter Ligne</button></label>
-</div>
-<div class="sec">Lignes de la Recette</div>
-<div style="overflow:auto"><table style="width:100%;font-size:13px"><thead><tr><th>Matière</th><th>%</th><th>Qté</th><th>Unité</th><th>Prix</th><th>Coût</th><th></th></tr></thead><tbody id="tbodyModal"></tbody></table></div>
-<div class="cost" id="coutModal"></div>
-<div class="sec">Mode Opératoire - المراحل</div>
-<div id="etapes"></div>
-<button onclick="addEtape()" style="margin-top:8px;padding:8px 12px;border-radius:8px;border:1px dashed #178a50;background:#fff;color:#178a50;font-weight:800;width:100%">+ Ajouter Étape</button>
-<div class="sec">Contrôle Qualité + Autres</div>
-<div class="grid2">
-<label>Temps<input id="rTemps" placeholder="45 min"></label>
-<label>Densité<input id="rDensite" placeholder="1.02"></label>
-<label>pH<input id="rPH" placeholder="7.5"></label>
-<label>Couleur<input id="rCouleur" placeholder="Transparent"></label>
-<label>Contrôle Qualité<select id="rQC"><option>Accepté</option><option>Refusé</option><option>En attente</option></select></label>
-<label>Main d'Oeuvre (DH)<input id="rMO" type="number" value="0" oninput="calcModal()"></label>
-<label>Frais (DH)<input id="rFrais" type="number" value="0" oninput="calcModal()"></label>
-<label>Prix Vente / 1 U<input id="rPrix" type="number" value="0" oninput="calcModal()"></label>
-<label class="full">Note<textarea id="rNote"></textarea></label>
-</div>
-<div class="foot"><button class="save" onclick="saveRecette()">Enregistrer Recette</button><button class="cancel" onclick="closeRecette()">Annuler</button></div>
-</div></div>
-<script>
-let matieres=[{nom:"CUMP 2kg",cump:45,unite:"kg"},{nom:"CUMP 1kg",cump:28,unite:"kg"},{nom:"Emballage",cump:3.5,unite:"pce"},{nom:"Étiquette",cump:0.8,unite:"pce"},{nom:"Matière X",cump:12,unite:"kg"}];
-let familles=[{id:1,nom:"Vaisselle",icon:"🍽️",desc:"Produits Vaisselle"},{id:2,nom:"Javel",icon:"🧴",desc:"Eau de Javel"},{id:3,nom:"Lessive",icon:"👕",desc:"Lessive"},{id:4,nom:"Sol",icon:"🧹",desc:"Nettoyant Sols"},{id:5,nom:"Vitre",icon:"🪟",desc:"Nettoyant Vitres"},{id:6,nom:"Flash",icon:"🍽️",desc:"AUTRES"}];
-let recettes=[{id:1,famille:"Vaisselle",produit:"Vaisselle RL RamCln",code:"PF-002",version:"V1",date:"2026-12-16",unitePF:"pce",statut:"Active",mo:5,frais:2,prix:12,note:"Exemple",format:"1 L",qteFab:100,uniteFab:"L",perte:2,temps:"45 min",densite:"1.02",ph:"7.5",couleur:"Transparent",qc:"Accepté",etapes:["Mélanger","Ajouter eau","Contrôler pH","Remplir"],lignes:[{mat:"CUMP 2kg",qte:40,pct:40,unite:"kg",prix:45},{mat:"CUMP 1kg",qte:50,pct:50,unite:"kg",prix:28},{mat:"Emballage",qte:100,pct:0,unite:"pce",prix:3.5},{mat:"Étiquette",qte:100,pct:0,unite:"pce",prix:0.8}]},{id:2,famille:"Flash",produit:"Flash 1L",code:"",version:"V1",date:"2026-12-16",unitePF:"pce",statut:"Active",mo:0,frais:0,prix:0,note:"",format:"1 L",qteFab:100,uniteFab:"L",perte:2,temps:"",densite:"",ph:"",couleur:"",qc:"Accepté",etapes:["Mélanger"],lignes:[]}];
-let nextId=3,nextFamId=7,editId=-1,lignesModal=[],etapesModal=[],filtreFamille="";
+<div class="modal" id="modalFam"><div class="m-box"><h3>Nouvelle Famille</h3><div class="grid2"><label class="full">Nom Famille<input id="fNom" placeholder="Ex: Flash"></label><label class="full">Description<input id="fDesc" placeholder="Ex: Nettoyant multi-usages"></label><label class="full">Emoji / Icône<input id="fEmoji" placeholder="Ex: ✨"></label></div><div class="foot"><button class="save" onclick="saveFam()">Enregistrer</button><button class="cancel" onclick="closeFam()">Annuler</button></div></div></div>
+<div class="modal" id="modalRec"><div class="m-box"><h3 id="modalTitleRec">Nouvelle Recette</h3><div class="grid2">
+<label class="full">Famille<select id="rFam"></select></label>
+<label class="full">Nom Produit<input id="rNom" placeholder="Ex: Vaisselle RL RamCln"></label>
+<label>Unité<select id="rUnite"><option>L</option><option>Kg</option><option>U</option></select></label>
+<label>Qté de Base<input id="rQte" type="number" value="100"></label>
+<label>Perte %<input id="rPerte" type="number" value="2"></label>
+<label>Prix Vente DH<input id="rPrix" type="number" value="0"></label>
+<label class="full">Ingrédients - واحد في كل سطر : Nom | Qté | Unité | Prix<input id="rIng" placeholder="CUMP 2kg | 2 | kg | 45&#10;CUMP 1kg | 2.5 | kg | 30"></label>
+<label class="full">Note<textarea id="rNote" placeholder="Note..."></textarea></label>
+</div><div id="coutRec" style="background:#eef6ff;border-radius:12px;padding:10px;margin-top:10px;font-size:14px"></div>
+<div class="foot"><button class="save" onclick="saveRec()">Enregistrer Recette</button><button class="cancel" onclick="closeRec()">Annuler</button></div></div></div><script>
+let familles=[
+{id:1,nom:"Vaisselle",desc:"Produits Vaisselle",emoji:"🍽️"},
+{id:2,nom:"Javel",desc:"Eau de Javel",emoji:"🧴"},
+{id:3,nom:"Lessive",desc:"Lessive",emoji:"👕"},
+{id:4,nom:"Sol",desc:"Nettoyant Sol",emoji:"🧹"},
+{id:5,nom:"Vitre",desc:"Nettoyant Vitre",emoji:"🪟"},
+{id:6,nom:"Flash",desc:"Nettoyant Flash",emoji:"✨"},
+];
+let recettes=[
+{id:1,famille:"Vaisselle",nom:"Vaisselle RL RamCln",unite:"L",qte:100,perte:2,prix:25,ing:"CUMP 2kg | 2 | kg | 45\nCUMP 1kg | 2.5 | kg | 30",note:"Recette de base",cout:181.5},
+{id:2,famille:"Vaisselle",nom:"Vaisselle Citron",unite:"L",qte:100,perte:2,prix:22,ing:"Base | 2 | kg | 40",note:"",cout:120},
+];
+let nextFam=7, nextRec=3, selFam="Toutes";
 const $=id=>document.getElementById(id);
-function fmt(n){let v=Number(n||0);let s=v.toFixed(2);if(s.endsWith("00"))s=String(Math.round(v));else if(s.endsWith("0"))s=s.slice(0,-1);return s.replace(".",",")+" DH"}
-function cumpOf(n){let m=matieres.find(x=>x.nom===n);return m?m.cump:0}
-function prixLigne(l){return Number(l.prix||0)||cumpOf(l.mat)}
-function coutMat(r){return r.lignes.reduce((s,l)=>s+l.qte*prixLigne(l),0)}
-function coutTotal(r){return coutMat(r)+Number(r.mo||0)+Number(r.frais||0)}
-function qteReelle(r){return Number(r.qteFab||0)*(1-Number(r.perte||0)/100)}
-function coutParUnite(r){return coutTotal(r)/(qteReelle(r)||1)}
-function toggleMat(id){let el=document.getElementById("mat-"+id);let b=document.getElementById("btnVoir-"+id);let h=el.classList.toggle("matHidden");if(b)b.textContent=h?"👁️ Voir":"🙈 Masquer"}
 function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("open")}
-function freeLines(){return [{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1},{mat:"",qte:0,pct:0,unite:"kg",prix:0,manuel:1}]}
-function renderFamilles(){$("famGrid").innerHTML=familles.map(f=>{let nb=recettes.filter(r=>r.famille===f.nom).length;return `<div class="famCard ${filtreFamille===f.nom?"active":""}" onclick="openFamilleView('${f.nom}')"><div style="font-size:32px">${f.icon||"📦"}</div><b>${f.nom}</b><span>${f.desc||""}</span><br><span style="color:#178a50;font-weight:800">${nb} Recette(s)</span></div>`;}).join("");$("tFam").textContent=familles.length;}
-function openFamilleView(nom){filtreFamille=nom;$("titreFam").textContent="Famille : "+nom;renderFamilles();render();document.getElementById("boxRecettes").scrollIntoView({behavior:"smooth"});}
-function showAllFamilles(){filtreFamille="";$("titreFam").textContent="Toutes les Recettes";renderFamilles();render();}
-function openFamille(){$("fNom").value="";$("fIcon").value="";$("fDesc").value="";$("modalFam").classList.add("open");}
-function saveFamille(){let nom=$("fNom").value.trim();if(!nom){alert("كتب اسم Famille");return;}familles.push({id:nextFamId++,nom,icon:$("fIcon").value||"📦",desc:$("fDesc").value});$("modalFam").classList.remove("open");renderFamilles();}
+function toggleProdSub(){let s=$("prodSub"),a=$("prodArrow");if(s.style.display==="none"||s.style.display===""){s.style.display="block";a.textContent="▲";}else{s.style.display="none";a.textContent="▼";}}
+function calcCout(ing){let t=0;ing.split("\n").forEach(l=>{let p=l.split("|");if(p.length>=4)t+=parseFloat(p[1]||0)*parseFloat(p[3]||0);});return t;}
+</script>
+<script>
 function render(){
-let q=($("fSearch").value||"").toLowerCase(),ff=$("fFini").value,ffo=$("fFormat").value;
-let produits=[...new Set(recettes.map(r=>r.produit))];
-$("fFini").innerHTML=`<option value="">Tous les Produits Finis</option>`+produits.map(p=>`<option ${p===ff?"selected":""}>${p}</option>`).join("");
-let list=recettes.filter(r=>(!filtreFamille||r.famille===filtreFamille)&&(!ff||r.produit===ff)&&(!ffo||r.format===ffo)&&(r.produit+" "+r.code+" REC-"+r.id).toLowerCase().includes(q));
-$("listRecettes").innerHTML=list.map(r=>{
-let cm=coutMat(r),ct=coutTotal(r),cpu=coutParUnite(r),marge=Number(r.prix||0)-cpu,totPct=r.lignes.reduce((s,l)=>s+Number(l.pct||0),0),qr=qteReelle(r);
-return `<div class="recette"><div class="r-head"><h3>${r.produit} <span class="badge">${r.version}</span> <span class="badge2">${r.statut}</span> <span class="badgeId">REC-${r.id}</span> <span class="badge">Famille: ${r.famille}</span></h3><div style="font-size:13px;color:#666;margin-top:4px">Code: ${r.code||"-"} - Date: ${r.date} - Format: ${r.format} - Qté: ${r.qteFab} ${r.uniteFab}</div><div class="btnRow"><button class="sm edit" onclick="editRecette(${r.id})">Modifier</button><button class="sm" style="background:#0f2a44;color:#fff" onclick="dupliquer(${r.id})">Dupliquer</button><button class="sm del" onclick="delRecette(${r.id})">Supprimer</button></div></div>
-<div class="props"><div><small>Coût Matières</small><b>${fmt(cm)}</b></div><div><small>Coût / 1 U réelle</small><b>${fmt(cpu)}</b></div><div><small>Total %</small><b>${totPct}%</b></div><div><small>Prix Vente</small><b>${fmt(r.prix)}</b></div></div>
-<div class="rendBox">Perte: <b>${r.perte||0}%</b> - Théorique: <b>${r.qteFab} ${r.uniteFab}</b> - Réelle: <b>${qr.toFixed(2)} ${r.uniteFab}</b></div>
-<div class="etapesBox"><b>Mode Opératoire:</b><br>${(r.etapes||[]).map((e,i)=>`<div>${i+1}. ${e}</div>`).join("")}</div>
-<div class="qcBox">QC: <b>${r.qc||"Accepté"}</b> - Marge: <b>${fmt(marge)}</b></div>
-<div style="margin-top:10px"><button class="voirBtn" id="btnVoir-${r.id}" onclick="toggleMat(${r.id})">👁️ Voir</button></div>
-<div id="mat-${r.id}" class="matHidden"><div style="overflow:auto;margin-top:10px"><table style="width:100%;font-size:13px"><thead><tr><th>Matière</th><th>%</th><th>Qté</th><th>Unité</th><th>Prix</th><th>Coût</th></tr></thead><tbody>${r.lignes.map(l=>`<tr><td>${l.mat||"Ligne libre"}</td><td>${l.pct||0}%</td><td>${l.qte}</td><td>${l.unite}</td><td>${fmt(prixLigne(l))}</td><td><b>${fmt(l.qte*prixLigne(l))}</b></td></tr>`).join("")}</tbody></table></div>
-<div class="cost">Total: <b>${fmt(ct)}</b> - Coût / 1 U: <b>${fmt(cpu)}</b></div></div></div>`;
-}).join("")||`<div class="box">Aucune recette dans cette Famille - برك + Nouvelle Recette</div>`;
-$("tRec").textContent=recettes.length;$("tFini").textContent=produits.length;$("tMoy").textContent=fmt(recettes.length?recettes.reduce((s,r)=>s+coutParUnite(r),0)/recettes.length:0);
+$("famGrid").innerHTML=`<div class="famCard ${selFam==="Toutes"?"sel":""}" onclick="selFam='Toutes';render()"><b>📦 Toutes</b><small>Toutes les Familles</small></div>`+familles.map(f=>{let n=recettes.filter(r=>r.famille===f.nom).length;return `<div class="famCard ${selFam===f.nom?"sel":""}" onclick="selFam='${f.nom}';render()"><b>${f.emoji} ${f.nom}</b><small>${f.desc}</small><br><small>${n} Recette(s)</small><br><button class="sm del" onclick="event.stopPropagation();delFam(${f.id})">🗑️ Supprimer</button></div>`}).join("");
+let list=selFam==="Toutes"?recettes:recettes.filter(r=>r.famille===selFam);
+$("listRec").innerHTML=list.map(r=>`<div class="recCard"><h3 style="margin:0">${r.nom} <span class="badge">${r.famille}</span> <span class="badge badge2">${r.cout.toFixed(2)} DH / ${r.qte} ${r.unite}</span></h3><div style="font-size:13px;color:#666;margin-top:4px">Qté: ${r.qte} ${r.unite} - Perte: ${r.perte}% - Prix Vente: ${r.prix} DH</div><div style="background:#f8fafc;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;white-space:pre-line">${r.ing}</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="sm edit" onclick="editRec(${r.id})">Modifier</button><button class="sm" style="background:#0f2a44;color:#fff" onclick="dupliquerRec(${r.id})">Dupliquer</button><button class="sm del" onclick="delRec(${r.id})">Supprimer</button></div></div>`).join("")||`<div class="box">Aucune Recette - ورك + Nouvelle Recette</div>`;
+$("tRec").textContent=recettes.length;$("tProd").textContent=recettes.length;$("tFam").textContent=familles.length;$("tCout").textContent=recettes.length?(recettes.reduce((s,r)=>s+r.cout,0)/recettes.length).toFixed(2)+" DH":"0";
 }
-function onMatChange(){let m=matieres.find(x=>x.nom===$("lMat").value);if(m){$("lUnite").value=m.unite;$("lPrix").value=m.cump;}pctToQte();}
-function pctToQte(){let qf=parseFloat($("rQteFab").value)||100;$("lQte").value=((parseFloat($("lPct").value)||0)/100*qf).toFixed(3);}
-function qteToPct(){let qf=parseFloat($("rQteFab").value)||100;let q=parseFloat($("lQte").value)||0;$("lPct").value=((q/qf)*100).toFixed(2);}
-function addLigne(){lignesModal.push({mat:$("lMat").value,qte:parseFloat($("lQte").value)||0,pct:parseFloat($("lPct").value)||0,unite:$("lUnite").value||"kg",prix:parseFloat($("lPrix").value)||0});renderModalLignes();calcModal();}
-function addEtape(){etapesModal.push("");renderEtapes();}
-function renderEtapes(){$("etapes").innerHTML=etapesModal.map((e,i)=>`<div style="display:flex;gap:6px;margin-top:6px"><span style="font-weight:800;white-space:nowrap">Étape ${i+1} :</span><input class="ligne" value="${e}" onchange="etapesModal[${i}]=this.value"><button class="sm del" onclick="etapesModal.splice(${i},1);renderEtapes()">X</button></div>`).join("");}
-function openRecette(){editId=-1;lignesModal=[...freeLines()];etapesModal=["Mélanger..."];$("modalTitle").textContent="Nouvelle Recette";$("rDate").value=new Date().toISOString().slice(0,10);["rProduit","rCode","rNote","rTemps","rDensite","rPH","rCouleur"].forEach(i=>$(i).value="");$("rVersion").value="V1";$("rFormat").value="1 L";$("rQteFab").value=100;$("rUniteFab").value="L";$("rUnitePF").value="pce";$("rStatut").value="Active";$("rMO").value=0;$("rFrais").value=0;$("rPrix").value=0;$("rPerte").value=2;$("rQC").value="Accepté";$("rFamille").innerHTML=familles.map(f=>`<option ${f.nom===filtreFamille?"selected":""}>${f.nom}</option>`).join("");$("lMat").innerHTML=matieres.map(m=>`<option>${m.nom}</option>`).join("");onMatChange();renderModalLignes();renderEtapes();calcModal();$("modalRec").classList.add("open")}
-function closeRecette(){$("modalRec").classList.remove("open")}
-function renderModalLignes(){$("tbodyModal").innerHTML=lignesModal.map((l,i)=>`<tr><td><input class="ligne" value="${l.mat||""}" onchange="lignesModal[${i}].mat=this.value;calcModal()"></td><td><input class="ligne" type="number" value="${l.pct||0}" onchange="lignesModal[${i}].pct=parseFloat(this.value)||0;lignesModal[${i}].qte=(lignesModal[${i}].pct/100)*(parseFloat($('rQteFab').value)||100);renderModalLignes();calcModal()">%</td><td><input class="ligne" type="number" value="${l.qte||0}" onchange="lignesModal[${i}].qte=parseFloat(this.value)||0;lignesModal[${i}].pct=(lignesModal[${i}].qte/(parseFloat($('rQteFab').value)||100))*100;renderModalLignes();calcModal()"></td><td>${l.unite}</td><td><input class="ligne" type="number" value="${l.prix||0}" onchange="lignesModal[${i}].prix=parseFloat(this.value)||0;calcModal()"></td><td>${fmt(l.qte*prixLigne(l))}</td><td><button class="sm del" onclick="lignesModal.splice(${i},1);renderModalLignes();calcModal()">X</button></td></tr>`).join("");}
-function calcModal(){let qf=parseFloat($("rQteFab").value)||100,perte=parseFloat($("rPerte").value)||0,qr=qf*(1-perte/100);$("rQteReelle").value=qr.toFixed(2);let cm=lignesModal.reduce((s,l)=>s+l.qte*prixLigne(l),0),ct=cm+Number($("rMO").value||0)+Number($("rFrais").value||0),cpu=ct/(qr||1);$("coutModal").innerHTML=`Coût Matières: <b>${fmt(cm)}</b> - Total: <b>${fmt(ct)}</b> - Coût / 1 U: <b>${fmt(cpu)}</b>`;$("rendBox").innerHTML=`Théorique: <b>${qf}</b> - Perte: <b>${perte}%</b> - Réelle: <b>${qr.toFixed(2)}</b>`;}
-function saveRecette(){let r={id:editId>0?editId:nextId++,famille:$("rFamille").value,produit:$("rProduit").value,code:$("rCode").value,version:$("rVersion").value,date:$("rDate").value,unitePF:$("rUnitePF").value,statut:$("rStatut").value,mo:$("rMO").value,frais:$("rFrais").value,prix:$("rPrix").value,note:$("rNote").value,format:$("rFormat").value,qteFab:$("rQteFab").value,uniteFab:$("rUniteFab").value,perte:$("rPerte").value,temps:$("rTemps").value,densite:$("rDensite").value,ph:$("rPH").value,couleur:$("rCouleur").value,qc:$("rQC").value,etapes:[...etapesModal],lignes:[...lignesModal]};if(editId>0){let i=recettes.findIndex(x=>x.id===editId);recettes[i]=r}else recettes.unshift(r);closeRecette();renderFamilles();render();}
-function editRecette(id){let r=recettes.find(x=>x.id===id);editId=id;lignesModal=JSON.parse(JSON.stringify(r.lignes));etapesModal=[...(r.etapes||[])];$("modalTitle").textContent="Modifier Recette - REC-"+r.id;$("rFamille").innerHTML=familles.map(f=>`<option ${f.nom===r.famille?"selected":""}>${f.nom}</option>`).join("");$("rProduit").value=r.produit;$("rCode").value=r.code;$("rVersion").value=r.version;$("rDate").value=r.date;$("rUnitePF").value=r.unitePF;$("rStatut").value=r.statut;$("rMO").value=r.mo;$("rFrais").value=r.frais;$("rPrix").value=r.prix;$("rNote").value=r.note;$("rFormat").value=r.format||"1 L";$("rQteFab").value=r.qteFab||100;$("rUniteFab").value=r.uniteFab||"L";$("rPerte").value=r.perte||0;$("rTemps").value=r.temps||"";$("rDensite").value=r.densite||"";$("rPH").value=r.ph||"";$("rCouleur").value=r.couleur||"";$("rQC").value=r.qc||"Accepté";$("lMat").innerHTML=matieres.map(m=>`<option>${m.nom}</option>`).join("");onMatChange();renderModalLignes();renderEtapes();calcModal();$("modalRec").classList.add("open")}
-function dupliquer(id){let r=recettes.find(x=>x.id===id);let c=JSON.parse(JSON.stringify(r));c.id=nextId++;c.version=r.version+" - Copie";c.statut="Brouillon";recettes.unshift(c);renderFamilles();render()}
-function delRecette(id){if(confirm("Supprimer REC-"+id+" ?")){recettes=recettes.filter(r=>r.id!==id);renderFamilles();render()}}
-renderFamilles();render();
+function openFam(){$("fNom").value="";$("fDesc").value="";$("fEmoji").value="";$("modalFam").classList.add("open")}
+function closeFam(){$("modalFam").classList.remove("open")}
+function saveFam(){if(!$("fNom").value)return alert("Nom Famille");familles.push({id:nextFam++,nom:$("fNom").value,desc:$("fDesc").value,emoji:$("fEmoji").value||"📦"});closeFam();render()}
+function delFam(id){if(!confirm("Supprimer Famille ?"))return;let f=familles.find(x=>x.id===id);familles=familles.filter(x=>x.id!==id);if(selFam===f.nom)selFam="Toutes";render()}
+function openRec(){window._editRec=null;$("modalTitleRec").textContent="Nouvelle Recette";$("rFam").innerHTML=familles.map(f=>`<option>${f.nom}</option>`).join("");$("rNom").value="";$("rQte").value=100;$("rPerte").value=2;$("rPrix").value=0;$("rIng").value="";$("rNote").value="";$("modalRec").classList.add("open")}
+function closeRec(){$("modalRec").classList.remove("open")}
+function saveRec(){let c=calcCout($("rIng").value);let r={id:window._editRec||nextRec++,famille:$("rFam").value,nom:$("rNom").value,unite:$("rUnite").value,qte:parseFloat($("rQte").value)||0,perte:parseFloat($("rPerte").value)||0,prix:parseFloat($("rPrix").value)||0,ing:$("rIng").value,note:$("rNote").value,cout:c};if(window._editRec){let i=recettes.findIndex(x=>x.id===window._editRec);recettes[i]=r;window._editRec=null;}else recettes.unshift(r);closeRec();render()}
+function editRec(id){let r=recettes.find(x=>x.id===id);window._editRec=id;$("modalTitleRec").textContent="Modifier Recette";$("rFam").innerHTML=familles.map(f=>`<option ${f.nom===r.famille?"selected":""}>${f.nom}</option>`).join("");$("rNom").value=r.nom;$("rUnite").value=r.unite;$("rQte").value=r.qte;$("rPerte").value=r.perte;$("rPrix").value=r.prix;$("rIng").value=r.ing;$("rNote").value=r.note;$("modalRec").classList.add("open")}
+function dupliquerRec(id){let r=recettes.find(x=>x.id===id);let c=JSON.parse(JSON.stringify(r));c.id=nextRec++;c.nom=r.nom+" - Copie";recettes.unshift(c);render()}
+function delRec(id){if(confirm("Supprimer Recette ?")){recettes=recettes.filter(r=>r.id!==id);render()}}
+render();
 </script></body></html>

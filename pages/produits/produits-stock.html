@@ -1,111 +1,165 @@
 <!DOCTYPE html>
-<html lang="fr"><head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style>
-<!-- STRUCTURE V1 : produits-stocks.html - FONCTIONNE SANS SUPABASE -->
-<!-- Les donnees sont en local (demo). Quand on finira la structure, on branchera Supabase ici. -->
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CHIMROND - Produits & Stock</title>
-<script>
-document.documentElement.classList.add('noauth');
-try{
-  var _s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');
-  if(!_s){ /* MODE STRUCTURE : pas de redirection, pour tester le design */ document.documentElement.classList.remove('noauth'); }
-  else if(!_s.isAdmin && !(_s.perms && _s.perms.produits && _s.perms.produits.voir)){ alert("Tu n'as pas la permission de voir les Produits"); location.replace('../../index.html'); }
-  else { document.documentElement.classList.remove('noauth'); }
-}catch(e){ document.documentElement.classList.remove('noauth'); }
-</script>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Produits & Stock</title>
 <style>
-html.noauth body{display:none} *{box-sizing:border-box} body{margin:0;font-family:Arial;background:#f2f2f2}
-header{background:#111;color:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px} header a{color:#fff;text-decoration:none;background:#333;padding:8px 12px;border-radius:8px;font-size:13px} header .t{flex:1;text-align:center} header .t b{font-size:22px;letter-spacing:2px} header a.logout{background:#c0392b;font-weight:700}
-.wrap{max-width:1000px;margin:auto;padding:14px} .top{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px} .top div{background:#fff;border-radius:12px;padding:12px} .top b{font-size:20px;display:block} .top small{color:#666}
-.box{background:#fff;border-radius:12px;padding:14px;margin-top:14px}
-.mode{background:#fff3cd;border:1px solid #f0c36d;border-radius:12px;padding:12px;margin-top:14px;font-size:14px}
-input,select{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:15px}
-.item{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:10px;align-items:center} .item.rupture{border:2px solid #c0392b;background:#fff5f5} .item.alerte{border:2px solid #e67e22} .info{flex:1} .info b{font-size:17px} .muted{color:#666;font-size:13px} .badge{padding:5px 9px;border-radius:20px;color:#fff;font-size:12px;font-weight:700;white-space:nowrap} .b-ok{background:#0f7a3d} .b-al{background:#e67e22} .b-rup{background:#c0392b}
-.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px} .btn2{padding:9px 11px;border:0;border-radius:8px;font-weight:700;cursor:pointer} .edit{background:#dbeafe;color:#1e40af} .plus{background:#dcfce7;color:#166534} .moins{background:#fee2e2;color:#991b1b}
-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:#fff} nav a{background:#0b2a4a;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:14px} nav a.active{background:#f39c12}
-@media(max-width:700px){.top{grid-template-columns:1fr}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#eef1f5;color:#111;overflow-x:hidden}
+header{background:#0f2a44;color:#fff;padding:12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+header h1{font-size:19px;margin:0}header small{display:block;font-weight:400;opacity:.8;font-size:12px}
+.burger{background:#fff;color:#0f2a44;border:0;width:42px;height:42px;border-radius:10px;font-size:22px;cursor:pointer;font-weight:900;flex-shrink:0}
+.h-right{margin-left:auto;display:flex;gap:8px}.h-right button{border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer;white-space:nowrap}.deco{background:#c0392b;color:#fff}
+.overlay{position:fixed;inset:0;background:#0006;display:none;z-index:30}.overlay.open{display:block}
+aside{position:fixed;top:0;left:-300px;width:280px;height:100%;background:#fff;z-index:40;transition:.25s;padding:16px;overflow:auto}
+aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;text-decoration:none;color:#111;font-weight:700;margin-bottom:6px;background:#f4f6f8}.menu a.active{background:#0f2a44;color:#fff}.close{float:right;border:0;background:#eee;border-radius:50%;width:32px;height:32px;cursor:pointer}
+.wrap{padding:12px;max-width:1100px;margin:auto}.secTop{background:#fff;border-radius:16px;padding:12px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.card{background:#fff;border-radius:14px;padding:12px;min-width:0}.card small{color:#666;font-weight:700;font-size:11px}.card b{font-size:20px;display:block;word-break:break-word}
+.box{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;overflow:hidden}
+.btn{background:#178a50;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.filters input,.filters select{padding:11px;border:1px solid #ddd;border-radius:10px;width:100%}.filters .fullF{grid-column:1/-1}
+.prodCard{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;overflow:hidden}
+.badge,.badge2,.badgeId,.badgeLot{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;margin:2px}.badge{background:#eef6ff}.badge2{background:#e6f7ee;color:#178a50}.badgeId{background:#0f2a44;color:#fff}.badgeLot{background:#fff0f0;color:#c0392b}.badgeWarn{background:#ffe9a8}.badgeDanger{background:#ffd6d6;color:#900}
+.props{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.props div{background:#f8fafc;border-radius:12px;padding:10px;min-width:0}.props small{color:#666;font-size:12px}.props b{display:block;word-break:break-word}
+.btnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.voirBtn{background:#0f2a44;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;white-space:nowrap}.sm{border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;white-space:nowrap}.edit{background:#ffe9a8}.del{background:#ffd6d6;color:#900}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:60;overflow:auto}.modal.open{display:flex}.m-box{background:#fff;width:100%;max-width:680px;border-radius:18px;padding:16px;margin-top:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555}.grid2 input,.grid2 select,.grid2 textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:4px}.full{grid-column:1/-1}
+.foot{display:flex;gap:10px;margin-top:14px}.foot button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer}.save{background:#178a50;color:#fff}.cancel{background:#eee}
+.sec{font-size:13px;font-weight:800;color:#0f2a44;margin:16px 0 6px;padding-top:12px;border-top:1px dashed #ddd}
+@media(max-width:600px){.cards,.props{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media print{header,aside,.noPrint{display:none!important}}
 </style></head>
-<body><header><a href="../../index.html">← Accueil</a><div class="t"><b>CHIMROND</b><div>📦 Produits & Stock - Dashboard Stock</div></div><a href="#" class="logout" onclick="logout();return false">🚪 Deconnexion</a></header>
-<nav><a href="../../index.html">🏠 Accueil</a><a href="../clients/clients.html">👥 Clients</a><a href="../fournisseurs/fournisseurs.html">🏭 Fournisseurs</a><a href="produits.html">📦 Produits</a><a href="produits-stocks.html" class="active">📦 Produits - Stock</a><a href="../cheques/cheques-clients.html">🧾 Chèques Clients</a><a href="../cheques/cheques-fournisseurs.html">🧾 Chèques Fournisseurs</a><a href="../factures/factures-clients.html">🧾 Factures Clients</a><a href="../utilisateurs/utilisateurs.html">👤 Utilisateurs</a></nav>
-<div class="wrap">
-<div class="mode">🛠️ <b>MODE STRUCTURE</b> — Page qui marche sans Supabase. Données démo enregistrées dans le téléphone. Quand on finira la structure, on branchera Supabase ici.</div>
-<div class="top"><div><small>Total Produits</small><b id="tNb">0</b></div><div><small>En rupture (0)</small><b id="tRup" style="color:#c0392b">0</b></div><div><small>Alerte (&lt; 10)</small><b id="tAl" style="color:#e67e22">0</b></div></div>
-<div class="box"><label>Rechercher un produit</label><input id="q" placeholder="Rechercher par nom..." oninput="afficher()"><label style="display:block;margin-top:10px">Dépôt / Magasin</label><select id="depotFilter" onchange="onDepotChange()"><option value="">Tous les dépôts</option></select><label style="display:block;margin-top:10px">Filtre</label><select id="filtre" onchange="afficher()"><option value="tous">Tous</option><option value="rupture">Rupture seulement (0)</option><option value="alerte">Alerte seulement (&lt; 10)</option><option value="ok">Stock OK</option></select></div>
-<div id="listeStock"></div>
+<body>
+<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Produits & Stock</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Deconnexion</button></div></header>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<aside id="sidebar"><button class="close" onclick="toggleMenu()">X</button><h2>CHIMROND</h2><p>Gestion - Choisis un module</p><div class="menu">
+<a href="../../index.html">🏠 Dashboard</a>
+<a href="../ventes/ventes.html">🛒 1. Ventes</a>
+<a href="../achats/achats.html">🛍️ 2. Achats</a>
+<a href="../produits/produits-stocks.html" class="active">📦 3. Produits & Stock</a>
+<a href="../banque/banque.html">🏦 4. Banque & Caisse</a>
+<div style="margin-bottom:6px">
+<button onclick="toggleProdSub()" style="width:100%;display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;border:0;background:#f4f6f8;color:#111;font-weight:700;cursor:pointer;text-align:left">🏭 5. Production <span id="prodArrow" style="margin-left:auto">▼</span></button>
+<div id="prodSub" style="display:none;padding:6px 0 0 12px">
+<a href="../production/recettes.html" style="margin-bottom:4px">📖 Recettes</a>
+<a href="../production/ordre-de-fabrication.html" style="margin-bottom:4px">📋 OF</a>
+<a href="../production/production.html" style="margin-bottom:4px">🏭 Production</a>
+<a href="../production/archives.html">📜 Archives</a>
 </div>
+</div>
+<a href="../comptabilite/comptabilite.html">🧾 6. Comptabilité</a>
+<a href="../utilisateurs/utilisateurs.html">👤 7. Utilisateurs</a>
+<a href="../rh/rh.html">👥 8. RH</a>
+<a href="../paie/paie.html">💰 9. Paie</a>
+</div></aside>
+<div class="wrap">
+<div class="secTop"><div class="cards">
+<div class="card"><small>TOTAL PRODUITS (Filtré)</small><b id="tProd">0</b></div>
+<div class="card"><small>VALEUR STOCK</small><b id="tVal">0 DH</b></div>
+<div class="card"><small>ALERTE STOCK</small><b id="tAlert" style="color:#c0392b">0</b></div>
+<div class="card"><small>RUPTURE</small><b id="tRupt" style="color:#c0392b">0</b></div>
+</div></div>
+<div class="box noPrint" style="margin-top:12px">
+<h2 style="margin:0">Produits & Stock <span class="badge">Étape 3</span></h2>
+<p style="font-size:13px;color:#666">هنا فين كتشوف شنو كاين في المخزن، و شنو قرب يسالي.</p>
+<button class="btn" onclick="openProd()">+ Nouveau Produit</button>
+<div class="filters"><input id="fSearch" placeholder="🔍 Rechercher : Nom / Famille / Code..." oninput="render()"><select id="fFam" onchange="render()"></select><select id="fStock" onchange="render()" class="fullF"><option value="">Tous Stock</option><option value="ok">Stock OK</option><option value="alerte">⚠️ Alerte - قرب يسالي</option><option value="rupture">🔴 Rupture - سالا</option></select></div>
+</div>
+<div id="listProd"></div>
+</div>
+<div class="modal" id="modalProd"><div class="m-box">
+<h3 id="modalTitleProd">Nouveau Produit</h3>
+<div class="grid2">
+<label class="full">Nom Produit *<input id="pNom" placeholder="Vaisselle Citron 5L"></label>
+<label>Famille<select id="pFam"><option>Vaisselle</option><option>Lessive</option><option>Javel</option><option>Nettoyant</option><option>Autre</option></select></label>
+<label>Unité<select id="pUnite"><option>L</option><option>Kg</option><option>Pièce</option><option>Bidon</option></select></label>
+<label>Prix Vente (DH)<input id="pPrix" type="number" value="0"></label>
+<label>Coût (DH)<input id="pCout" type="number" value="0"></label>
+<label>Code Barre / Réf<input id="pCode" placeholder="REF-001"></label>
+<label>Seuil Alerte - ملي يوصل لهنا يعلمك<input id="pSeuil" type="number" value="20"></label>
+</div>
+<div class="sec">Stock - المخزن</div>
+<div class="grid2">
+<label>Qté en Stock<input id="pQte" type="number" value="0"></label>
+<label>Emplacement<input id="pEmpl" placeholder="Rayon A - Étagère 1"></label>
+<label>Date Expiration<input id="pExp" type="date"></label>
+<label>Fournisseur<input id="pFourn" placeholder="Nom fournisseur"></label>
+<label class="full">Note<textarea id="pNote" placeholder="Note..."></textarea></label>
+</div>
+<div class="sec">Mouvement Rapide - دخل / خرج</div>
+<div class="grid2">
+<label>Type<select id="pMvtType"><option value="">Aucun - ما تبدل والو</option><option value="entree">Entrée + دخل</option><option value="sortie">Sortie - خرج</option></select></label>
+<label>Qté Mouvement<input id="pMvtQte" type="number" value="0"></label>
+<label class="full">Motif Mouvement<input id="pMvtMotif" placeholder="Ex: Production / Vente / Inventaire"></label>
+</div>
+<div class="foot"><button class="save" onclick="saveProd()">Enregistrer Produit</button><button class="cancel" onclick="closeProd()">Annuler</button></div>
+</div></div>
 <script>
-function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
-function can(mod,act){var s=sess();if(!s)return true;if(s.isAdmin)return true;var pr=(s.perms&&s.perms[mod])||{};return !!pr[act];}
-function logout(){sessionStorage.removeItem('chimrond_session');location.href='../../login.html';}
-/* ===== DONNEES DEMO - STRUCTURE ===== */
-var KEY='chimrond_stock_STRUCTURE_v1';
-var DEMO_DEPOTS=[{id:'d1',id_depot:1,nom:'Ouislan'},{id:'d2',id_depot:2,nom:'Sabaa Ayoun'},{id:'d3',id_depot:3,nom:'Casablanca'}];
-var DEMO_PRODUITS=[{id:'p1',nom:'HPMC'},{id:'p2',nom:'Sani'},{id:'p3',nom:'Sulfonique'},{id:'p4',nom:'Texapon'}];
-var DEMO_STOCKS=[
- {stockId:'s1',produit_id:'p1',depot_id:'d1',nom:'HPMC',depot_nom:'Ouislan',id_depot:1,quantite:250},
- {stockId:'s2',produit_id:'p2',depot_id:'d1',nom:'Sani',depot_nom:'Ouislan',id_depot:1,quantite:99},
- {stockId:'s3',produit_id:'p3',depot_id:'d1',nom:'Sulfonique',depot_nom:'Ouislan',id_depot:1,quantite:250},
- {stockId:'s4',produit_id:'p4',depot_id:'d1',nom:'Texapon',depot_nom:'Ouislan',id_depot:1,quantite:45},
- {stockId:'s5',produit_id:'p1',depot_id:'d2',nom:'HPMC',depot_nom:'Sabaa Ayoun',id_depot:2,quantite:0},
- {stockId:'s6',produit_id:'p2',depot_id:'d2',nom:'Sani',depot_nom:'Sabaa Ayoun',id_depot:2,quantite:0},
- {stockId:'s7',produit_id:'p3',depot_id:'d2',nom:'Sulfonique',depot_nom:'Sabaa Ayoun',id_depot:2,quantite:0},
- {stockId:'s8',produit_id:'p4',depot_id:'d2',nom:'Texapon',depot_nom:'Sabaa Ayoun',id_depot:2,quantite:0},
- {stockId:'s9',produit_id:'p1',depot_id:'d3',nom:'HPMC',depot_nom:'Casablanca',id_depot:3,quantite:0},
- {stockId:'s10',produit_id:'p2',depot_id:'d3',nom:'Sani',depot_nom:'Casablanca',id_depot:3,quantite:0},
- {stockId:'s11',produit_id:'p3',depot_id:'d3',nom:'Sulfonique',depot_nom:'Casablanca',id_depot:3,quantite:0},
- {stockId:'s12',produit_id:'p4',depot_id:'d3',nom:'Texapon',depot_nom:'Casablanca',id_depot:3,quantite:0}
+let produits=[
+{id:1,nom:"Vaisselle Citron 5L",famille:"Vaisselle",unite:"L",prix:45,cout:32,code:"REF-001",seuil:20,qte:120,empl:"Rayon A",exp:"2027-12-16",fourn:"Fournisseur 1",note:"Exemple"},
+{id:2,nom:"Lessive 5L",famille:"Lessive",unite:"L",prix:55,cout:38,code:"REF-002",seuil:15,qte:8,empl:"Rayon B",exp:"2027-06-16",fourn:"Fournisseur 2",note:"Exemple - قرب يسالي"},
+{id:3,nom:"Javel 5L",famille:"Javel",unite:"L",prix:30,cout:20,code:"REF-003",seuil:10,qte:0,empl:"Rayon C",exp:"2026-12-16",fourn:"Fournisseur 1",note:"Exemple - سالا"}
 ];
-var stocks=[];
-var depotFilter='';
-function load(){ try{ var c=JSON.parse(localStorage.getItem(KEY)||'null'); stocks = (c && c.length===12) ? c : JSON.parse(JSON.stringify(DEMO_STOCKS)); }catch(e){ stocks=JSON.parse(JSON.stringify(DEMO_STOCKS)); } save(); }
-function save(){ localStorage.setItem(KEY, JSON.stringify(stocks)); }
-function buildDepots(){ var sel=document.getElementById('depotFilter'); sel.innerHTML='<option value="">Tous les dépôts</option>'; DEMO_DEPOTS.forEach(function(d){ var o=document.createElement('option'); o.value=d.id; o.textContent=d.id_depot+' - '+d.nom; sel.appendChild(o); }); }
-function onDepotChange(){ depotFilter=document.getElementById('depotFilter').value||''; afficher(); }
-function afficher(){
-  var q=(document.getElementById('q').value||"").toLowerCase(); var f=document.getElementById('filtre').value;
-  var fil=stocks.filter(function(p){ if(depotFilter && String(p.depot_id)!==String(depotFilter)) return false; if(q && (p.nom||"").toLowerCase().indexOf(q)===-1) return false; var qt=Number(p.quantite||0); if(f==='rupture' && qt!==0) return false; if(f==='alerte' && !(qt>0 && qt<10)) return false; if(f==='ok' && qt<10) return false; return true; });
-  var totByProd={}; stocks.forEach(function(p){ totByProd[p.produit_id]=(totByProd[p.produit_id]||0)+Number(p.quantite||0); });
-  var rup=0, al=0; Object.keys(totByProd).forEach(function(k){ var x=totByProd[k]; if(x===0) rup++; else if(x<10) al++; });
-  document.getElementById('tNb').textContent=Object.keys(totByProd).length; document.getElementById('tRup').textContent=rup; document.getElementById('tAl').textContent=al;
-  var box=document.getElementById('listeStock');
-  if(!fil.length){ box.innerHTML='<div class="box">Aucun produit pour ce dépôt.</div>'; return; }
-  box.innerHTML="";
-  fil.forEach(function(p){
-    var qt=Number(p.quantite||0); var cls= qt===0 ? 'rupture' : (qt<10 ? 'alerte' : '');
-    var badge= qt===0 ? '<span class="badge b-rup">RUPTURE</span>' : (qt<10 ? '<span class="badge b-al">ALERTE</span>' : '<span class="badge b-ok">OK</span>');
-    var div=document.createElement('div'); div.className='item '+cls;
-    div.innerHTML='<div class="info"><b></b><div class="muted"></div><div class="acts"></div></div>'+badge;
-    div.querySelector('.info b').textContent=p.nom||"";
-    div.querySelector('.info .muted').textContent='Quantite : '+qt+'  |  Dépôt : '+(p.id_depot+' - '+(p.depot_nom||'—'));
-    var acts=div.querySelector('.acts');
-    var plus=document.createElement('button'); plus.className='btn2 plus'; plus.textContent='+ 1'; plus.onclick=function(){ changerQte(p, qt+1); };
-    var moins=document.createElement('button'); moins.className='btn2 moins'; moins.textContent='- 1'; moins.onclick=function(){ changerQte(p, Math.max(0, qt-1)); };
-    var edit=document.createElement('button'); edit.className='btn2 edit'; edit.textContent='✏️ Modifier quantite'; edit.onclick=function(){ var v=prompt("Nouvelle quantite pour "+(p.nom||"")+" ("+p.depot_nom+")", qt); if(v===null) return; changerQte(p, parseInt(v)||0); };
-    acts.appendChild(plus); acts.appendChild(moins); acts.appendChild(edit);
-    box.appendChild(div);
-  });
-}
-function changerQte(p, nouvelle){ p.quantite=nouvelle; save(); afficher(); }
-window.onload=function(){ buildDepots(); load(); afficher(); };
+let nextProdId=4;
+let mouvements=[];
+function saveData(){localStorage.setItem("chimrond_produits",JSON.stringify(produits));localStorage.setItem("chimrond_nextProdId",String(nextProdId));localStorage.setItem("chimrond_mouvements",JSON.stringify(mouvements));}
+try{let p=localStorage.getItem("chimrond_produits");if(p) produits=JSON.parse(p);let n=localStorage.getItem("chimrond_nextProdId");if(n) nextProdId=Number(n);let m=localStorage.getItem("chimrond_mouvements");if(m) mouvements=JSON.parse(m);}catch(e){}
+const $=id=>document.getElementById(id);
+function fmt(n){let v=Number(n||0);let s=v.toFixed(2);if(s.endsWith("00"))s=String(Math.round(v));else if(s.endsWith("0"))s=s.slice(0,-1);return s.replace(".",",")+" DH"}
+function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("open")}
+function toggleProdSub(){let s=$("prodSub"),a=$("prodArrow");if(s.style.display==="none"||s.style.display===""){s.style.display="block";a.textContent="▲";}else{s.style.display="none";a.textContent="▼";}}
+function getEtat(p){if(p.qte<=0)return "rupture";if(p.qte<=p.seuil)return "alerte";return "ok";}
+function badgeEtat(p){let e=getEtat(p);if(e==="rupture")return `<span class="badgeDanger">🔴 Rupture - سالا</span>`;if(e==="alerte")return `<span class="badgeWarn">⚠️ Alerte - قرب يسالي</span>`;return `<span class="badge2">✅ Stock OK</span>`;}
 </script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+<script>
+function render(){
+let q=($("fSearch").value||"").toLowerCase(),ff=$("fFam").value,fs=$("fStock").value;
+let fams=[...new Set(produits.map(p=>p.famille))];
+$("fFam").innerHTML=`<option value="">Toutes Familles</option>`+fams.map(f=>`<option ${f===ff?"selected":""}>${f}</option>`).join("");
+let list=produits.filter(p=>{
+let okQ=(p.nom+" "+p.famille+" "+p.code).toLowerCase().includes(q);
+let okF=!ff||p.famille===ff;
+let okS=true;if(fs==="ok")okS=getEtat(p)==="ok";if(fs==="alerte")okS=getEtat(p)==="alerte";if(fs==="rupture")okS=getEtat(p)==="rupture";
+return okQ&&okF&&okS;
+});
+$("listProd").innerHTML=list.map(p=>{
+let val=p.qte*p.cout;
+return `<div class="prodCard"><div><h3 style="margin:0">${p.nom} ${badgeEtat(p)} <span class="badge">${p.famille}</span> <span class="badgeId">${p.code}</span></h3><div style="font-size:13px;color:#666;margin-top:4px">Emplacement: ${p.empl||"-"} - Fournisseur: ${p.fourn||"-"} - Exp: ${p.exp||"-"}</div>
+<div class="btnRow"><button class="sm edit" onclick="editProd(${p.id})">Modifier</button><button class="sm" style="background:#178a50;color:#fff" onclick="quickMvt(${p.id},'entree')">+ Entrée</button><button class="sm" style="background:#e67e22;color:#fff" onclick="quickMvt(${p.id},'sortie')">- Sortie</button><button class="sm" style="background:#eef6ff" onclick="printProd(${p.id})">🖨️ Imprimer</button><button class="sm del" onclick="delProd(${p.id})">Supprimer</button></div></div>
+<div class="props"><div><small>Qté en Stock</small><b style="${getEtat(p)!=="ok"?"color:#c0392b":""}">${p.qte} ${p.unite}</b></div><div><small>Seuil Alerte</small><b>${p.seuil} ${p.unite}</b></div><div><small>Prix Vente</small><b>${fmt(p.prix)}</b></div><div><small>Coût</small><b>${fmt(p.cout)}</b></div><div><small>Valeur Stock</small><b>${fmt(val)}</b></div><div><small>Marge</small><b>${fmt(p.prix-p.cout)}</b></div></div>
+<div style="font-size:13px;color:#666;margin-top:8px">Note: ${p.note||"-"}</div></div>`;
+}).join("")||`<div class="box">Aucun Produit - ورك + Nouveau Produit</div>`;
+$("tProd").textContent=list.length;
+$("tVal").textContent=fmt(list.reduce((s,p)=>s+p.qte*p.cout,0));
+$("tAlert").textContent=list.filter(p=>getEtat(p)==="alerte").length;
+$("tRupt").textContent=list.filter(p=>getEtat(p)==="rupture").length;
+}
+function openProd(){
+$("modalTitleProd").textContent="Nouveau Produit";
+["pNom","pCode","pEmpl","pFourn","pNote","pMvtMotif"].forEach(i=>$(i).value="");
+$("pFam").value="Vaisselle";$("pUnite").value="L";$("pPrix").value=0;$("pCout").value=0;$("pSeuil").value=20;$("pQte").value=0;$("pExp").value="";$("pMvtType").value="";$("pMvtQte").value=0;
+window._editId=null;$("modalProd").classList.add("open")}
+function closeProd(){$("modalProd").classList.remove("open")}
+function quickMvt(id,type){
+let p=produits.find(x=>x.id===id);
+let q=prompt(type==="entree"?"+ Entrée - شحال دخلتي لـ "+p.nom+" ?":"- Sortie - شحال خرجتي من "+p.nom+" ?","0");
+if(q===null)return;q=Number(q)||0;
+if(type==="sortie"&&q>p.qte){alert("ما كاينش هاد الكمية في Stock ! كاين غي "+p.qte);return;}
+p.qte=type==="entree"?p.qte+q:p.qte-q;
+mouvements.unshift({date:new Date().toISOString().slice(0,10),produit:p.nom,type:type,, qte:q, motif:type==="entree"?"Entrée rapide":"Sortie rapide", stockApres:p.qte});
+saveData();render();}
+function saveProd(){
+let nom=$("pNom").value.trim();if(!nom){alert("دخل اسم المنتج");return;}
+let qte=Number($("pQte").value)||0;
+let mvtType=$("pMvtType").value,mvtQte=Number($("pMvtQte").value)||0;
+if(mvtType==="entree")qte+=mvtQte;
+if(mvtType==="sortie"){if(mvtQte>qte){alert("Sortie أكبر من Stock !");return;}qte-=mvtQte;}
+let p={id:window._editId||nextProdId++,nom,famille:$("pFam").value,unite:$("pUnite").value,prix:Number($("pPrix").value)||0,cout:Number($("pCout").value)||0,code:$("pCode").value,seuil:Number($("pSeuil").value)||0,qte,empl:$("pEmpl").value,exp:$("pExp").value,fourn:$("pFourn").value,note:$("pNote").value};
+if(window._editId){let i=produits.findIndex(x=>x.id===window._editId);produits[i]=p;window._editId=null;}else produits.unshift(p);
+if(mvtType){mouvements.unshift({date:new Date().toISOString().slice(0,10),produit:nom,type:mvtType,qte:mvtQte,motif:$("pMvtMotif").value||"Mouvement",stockApres:qte});}
+saveData();closeProd();render();}
+</script>
+ <script>
+function editProd(id){let p=produits.find(x=>x.id===id);window._editId=id;$("modalTitleProd").textContent="Modifier - "+p.nom;$("pNom").value=p.nom;$("pFam").value=p.famille;$("pUnite").value=p.unite;$("pPrix").value=p.prix;$("pCout").value=p.cout;$("pCode").value=p.code;$("pSeuil").value=p.seuil;$("pQte").value=p.qte;$("pEmpl").value=p.empl;$("pExp").value=p.exp;$("pFourn").value=p.fourn;$("pNote").value=p.note;$("pMvtType").value="";$("pMvtQte").value=0;$("pMvtMotif").value="";$("modalProd").classList.add("open")}
+function delProd(id){if(confirm("Supprimer ce produit ?")){produits=produits.filter(p=>p.id!==id);saveData();render()}}
+function printProd(id){let p=produits.find(x=>x.id===id);let w=window.open("","_blank");w.document.write(`<h2>${p.nom} - ${p.code}</h2><p>Famille: ${p.famille} - Stock: ${p.qte} ${p.unite} - Prix: ${p.prix} DH - Coût: ${p.cout} DH</p><p>Emplacement: ${p.empl} - Exp: ${p.exp} - Fournisseur: ${p.fourn}</p><p>Note: ${p.note}</p><button onclick="window.print()">Imprimer</button>`);}
+render();
+</script></body></html> 

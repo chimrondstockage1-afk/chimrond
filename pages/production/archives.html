@@ -61,15 +61,27 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
 <div id="listArch"></div>
 </div>
 <script>
-let archives=[
+let archives=[];
+try{let a=localStorage.getItem("chimrond_archives");if(a) archives=JSON.parse(a);}catch(e){}
+if(!archives.length) archives=[
 {id:1,date:"2026-12-16",heure:"01:45",user:"Yassine",type:"Recette",action:"Ajout",ref:"REC-1",titre:"Vaisselle RL RamCln",avant:"-",apres:"Recette créée - 100 L - Coût 181.50 DH / L"},
 {id:2,date:"2026-12-16",heure:"01:50",user:"Yassine",type:"OF",action:"Ajout",ref:"OF-001",titre:"Vaisselle - 500 L",avant:"-",apres:"OF créé - Statut En cours - Urgent"},
 {id:3,date:"2026-12-16",heure:"01:55",user:"Yassine",type:"OF",action:"Ajout",ref:"OF-002",titre:"Lessive 5L - 85 L",avant:"-",apres:"OF créé - Statut En attente"},
-{id:4,date:"2026-12-16",heure:"02:00",user:"Yassine",type:"Famille",action:"Ajout",ref:"FAM-Flash",titre:"Flash",avant:"-",apres:"Famille Flash créée"},
-{id:5,date:"2026-12-16",heure:"02:10",user:"Yassine",type:"Recette",action:"Modification",ref:"REC-1",titre:"Vaisselle RL RamCln",avant:"Prix 12 DH",apres:"Prix 12 DH - Perte 2% ajoutée"},
 {id:6,date:"2026-12-16",heure:"02:20",user:"Yassine",type:"Production",action:"Ajout",ref:"LOT-001",titre:"Vaisselle - 480 L",avant:"OF-001 - 500 L théorique",apres:"Production 480 L - Réelle 470.4 L - QC Accepté"},
-{id:7,date:"2026-12-16",heure:"02:30",user:"Admin",type:"Recette",action:"Suppression",ref:"REC-99",titre:"Test supprimé",avant:"Recette Test",apres:"Supprimée"},
 ];
+function buildArchivesFromData(){
+let rec=[],ofs=[],prods=[];
+try{let r=localStorage.getItem("chimrond_recettes");if(r) rec=JSON.parse(r);}catch(e){}
+try{let o=localStorage.getItem("chimrond_ofs");if(o) ofs=JSON.parse(o);}catch(e){}
+try{let p=localStorage.getItem("chimrond_prods");if(p) prods=JSON.parse(p);}catch(e){}
+let today=new Date().toISOString().slice(0,10);
+let heure=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+rec.forEach(r=>{if(!archives.find(a=>a.ref==="REC-"+r.id&&a.type==="Recette")) archives.push({id:Date.now()+r.id,date:today,heure,user:"Yassine",type:"Recette",action:"Ajout",ref:"REC-"+r.id,titre:r.nom,avant:"-",apres:"Recette - "+r.qte+" "+(r.unite||"")+" - Famille "+r.famille});});
+ofs.forEach(o=>{if(!archives.find(a=>a.ref==="OF-"+String(o.id).padStart(3,"0")&&a.type==="OF")) archives.push({id:Date.now()+o.id+1000,date:o.date||today,heure,user:o.resp||"Yassine",type:"OF",action:"Ajout",ref:"OF-"+String(o.id).padStart(3,"0"),titre:o.produit+" - "+o.qte+" "+(o.unite||""),avant:"-",apres:"OF créé - Statut "+o.statut+" - "+o.prio});});
+prods.forEach(p=>{if(!archives.find(a=>a.ref===p.lot&&a.type==="Production")) archives.push({id:Date.now()+p.id+2000,date:p.date||today,heure,user:p.resp||"Yassine",type:"Production",action:"Ajout",ref:p.lot||("LOT-"+p.id),titre:p.produit+" - "+p.qteProd+" L",avant:"OF-"+p.ofId+" - "+p.qteTheo+" L théorique",apres:"Production "+p.qteProd+" L - Réelle "+p.qteReelle+" L - QC "+p.qc});});
+try{localStorage.setItem("chimrond_archives",JSON.stringify(archives));}catch(e){}
+}
+buildArchivesFromData();
 const $=id=>document.getElementById(id);
 function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("open")}
 function toggleProdSub(){let s=$("prodSub"),a=$("prodArrow");if(s.style.display==="none"||s.style.display===""){s.style.display="block";a.textContent="▲";}else{s.style.display="none";a.textContent="▼";}}
@@ -109,6 +121,7 @@ let blob=new Blob(["\uFEFF"+csv],{type:"text/csv"});let url=URL.createObjectURL(
 function addArchive(user,type,action,ref,titre,avant,apres){
 let now=new Date();
 archives.unshift({id:Date.now(),date:now.toISOString().slice(0,10),heure:now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),user,type,action,ref,titre,avant,apres});
+try{localStorage.setItem("chimrond_archives",JSON.stringify(archives));}catch(e){}
 render();
 }
 render();

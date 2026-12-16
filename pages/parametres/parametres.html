@@ -20,7 +20,7 @@ input{padding:11px;border:1px solid #ddd;border-radius:10px;width:100%}
 .addRow{display:flex;gap:6px;margin-top:10px}.addRow button{background:#0f2a44;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer;white-space:nowrap}
 </style></head>
 <body>
-<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Paramètres - الحويجات لي كيتبدلو</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Deconnexion</button></div></header>
+<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Paramètres -</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Deconnexion</button></div></header>
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 <aside id="sidebar"><button class="close" onclick="toggleMenu()">X</button><h2>CHIMROND</h2><p>Gestion - Choisis un module</p><div class="menu">
 <a href="../../index.html">🏠 Dashboard</a>
@@ -45,10 +45,10 @@ input{padding:11px;border:1px solid #ddd;border-radius:10px;width:100%}
 </div></aside>
 <div class="wrap">
 <div class="box"><h2 style="margin:0">⚙️ Paramètres</h2><p style="color:#666;font-size:13px">هنا فين كتزيد و تمسح كاع الحويجات لي كيتبدلو. أي حاجة تزيدها هنا، كتبان ليك في `Produits / Ventes / Achats / Production`.</p></div>
-<div class="box"><h3 style="margin:0">🏬 Dépôts - المخازن</h3><div id="list_depots"></div><div class="addRow"><input id="in_depots" placeholder="Ex: Rabat"><button onclick="addItem('depots')">+ Ajouter</button></div></div>
-<div class="box"><h3 style="margin:0">🌸 Parfums - الريحة</h3><div id="list_parfums"></div><div class="addRow"><input id="in_parfums" placeholder="Ex: Menthe"><button onclick="addItem('parfums')">+ Ajouter</button></div></div>
-<div class="box"><h3 style="margin:0">📂 Familles - العائلات</h3><div id="list_familles"></div><div class="addRow"><input id="in_familles" placeholder="Ex: Désinfectant"><button onclick="addItem('familles')">+ Ajouter</button></div></div>
-<div class="box"><h3 style="margin:0">📏 Unités - الوحدات</h3><div id="list_unites"></div><div class="addRow"><input id="in_unites" placeholder="Ex: Carton"><button onclick="addItem('unites')">+ Ajouter</button></div></div>
+<div class="box"><h3 style="margin:0">🏬 Dépôts - </h3><div id="list_depots"></div><div class="addRow"><input id="in_depots" placeholder="Ex: Rabat"><button onclick="addItem('depots')">+ Ajouter</button></div></div>
+<div class="box"><h3 style="margin:0">🌸 Parfums - </h3><div id="list_parfums"></div><div class="addRow"><input id="in_parfums" placeholder="Ex: Menthe"><button onclick="addItem('parfums')">+ Ajouter</button></div></div>
+<div class="box"><h3 style="margin:0">📂 Familles - </h3><div id="list_familles"></div><div class="addRow"><input id="in_familles" placeholder="Ex: Désinfectant"><button onclick="addItem('familles')">+ Ajouter</button></div></div>
+<div class="box"><h3 style="margin:0">📏 Unités -  </h3><div id="list_unites"></div><div class="addRow"><input id="in_unites" placeholder="Ex: Carton"><button onclick="addItem('unites')">+ Ajouter</button></div></div>
 <div class="box"><h3 style="margin:0">🚚 Fournisseurs</h3><div id="list_fournisseurs"></div><div class="addRow"><input id="in_fournisseurs" placeholder="Ex: Fournisseur 3"><button onclick="addItem('fournisseurs')">+ Ajouter</button></div></div>
 </div>
 <script>
@@ -58,22 +58,22 @@ function toggleProdSub(){let s=$("prodSub"),a=$("prodArrow");if(s.style.display=
 let data={
 depots:["Meknès","Casablanca"],
 parfums:["Citron","Lavande","Fraise","Pomme","Neutre"],
-familles:["Vaisselle","Lessive","Javel","Nettoyant","Autre"],
+familles:["Vaisselle","Lessive","Javel","Nettoyant","Matiére Première","Autre"],
 unites:["L","Kg","Pièce","Bidon"],
-fournisseurs:["Fournisseur 1","Fournisseur 2"]
+fournisseurs:["Hiba H Color","Top Négoce"]
 };
 let keys={depots:"chimrond_depots",parfums:"chimrond_parfums",familles:"chimrond_familles",unites:"chimrond_unites",fournisseurs:"chimrond_fournisseurs"};
 for(let k in keys){try{let v=localStorage.getItem(keys[k]);if(v) data[k]=JSON.parse(v);}catch(e){}}
 function save(k){localStorage.setItem(keys[k],JSON.stringify(data[k]));}
 function render(){
 for(let k in data){
-$("list_"+k).innerHTML=data[k].map((v,i)=>`<div class="chip"><span><b>${v}</b></span><button onclick="delItem('${k}',${i})">Supprimer</button></div>`).join("")||`<div style="padding:10px;color:#666">Aucun - ما كاين والو</div>`;
+$("list_"+k).innerHTML=data[k].map((v,i)=>`<div class="chip"><span><b>${v}</b></span><button onclick="delItem('${k}',${i})">Supprimer</button></div>`).join("")||`<div style="padding:10px;color:#666">Aucun -</div>`;
 }
 }
 function addItem(k){
 let inp=$("in_"+k);let v=inp.value.trim();if(!v)return;
-if(data[k].includes(v)){alert("كاين داجا");return;}
-data[k].push(v);save(k);inp.value="";render();alert(v+" زاد ✅");
+if(data[k].includes(v)){alert("");return;}
+data[k].push(v);save(k);inp.value="";render();alert(v+" ✅");
 }
 function delItem(k,i){
 if(!confirm("Supprimer "+data[k][i]+" ?"))return;

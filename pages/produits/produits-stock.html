@@ -144,7 +144,7 @@ let q=prompt(type==="entree"?"+ Entrée - شحال دخلتي لـ "+p.nom+" ?":
 if(q===null)return;q=Number(q)||0;
 if(type==="sortie"&&q>p.qte){alert("ما كاينش هاد الكمية في Stock ! كاين غي "+p.qte);return;}
 p.qte=type==="entree"?p.qte+q:p.qte-q;
-mouvements.unshift({date:new Date().toISOString().slice(0,10),produit:p.nom,type:type,, qte:q, motif:type==="entree"?"Entrée rapide":"Sortie rapide", stockApres:p.qte});
+mouvements.unshift({date:new Date().toISOString().slice(0,10),produit:p.nom,type:type, qte:q, motif:type==="entree"?"Entrée rapide":"Sortie rapide", stockApres:p.qte});
 saveData();render();}
 function saveProd(){
 let nom=$("pNom").value.trim();if(!nom){alert("دخل اسم المنتج");return;}

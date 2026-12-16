@@ -148,8 +148,7 @@ return `<div class="prodCard"><div><h3 style="margin:0">${p.nom} ${badgeEtat(p)}
 <div class="props"><div><small>Qté en Stock</small><b style="${getEtat(p)!=="ok"?"color:#c0392b":""}">${p.qte} ${p.unite}</b></div><div><small>Seuil Alerte</small><b>${p.seuil} ${p.unite}</b></div><div><small>Prix Vente</small><b>${fmt(p.prix)}</b></div><div><small>Coût</small><b>${fmt(p.cout)}</b></div><div><small>Valeur Stock</small><b>${fmt(val)}</b></div><div><small>Marge</small><b>${fmt(p.prix-p.cout)}</b></div></div>
 <div style="font-size:13px;color:#666;margin-top:8px">Note: ${p.note||"-"}</div></div>`;
 }).join("")||`<div class="box">Aucun Produit - ورك + Nouveau Produit</div>`;
-$("tProd").textContent=list.lengt
-  h;
+$("tProd").textContent=list.length;
 $("tVal").textContent=fmt(list.reduce((s,p)=>s+p.qte*p.cout,0));
 $("tAlert").textContent=list.filter(p=>getEtat(p)==="alerte").length;
 $("tRupt").textContent=list.filter(p=>getEtat(p)==="rupture").length;
@@ -167,9 +166,7 @@ $("listInv").innerHTML=produits.map(p=>`<div style="display:flex;justify-content
 function doInventaire(){
 let diffs=[];
 produits.forEach(p=>{let reel=Number($("inv_"+p.id).value)||0;let diff=reel-p.qte;if(diff!==0){diffs.push(p.nom+" : "+p.qte+"
-                                                                                                          
-                                                                                                       
-                                                                            <script>
+<script>                                                                                                        
 function saveProd(){
 let nom=$("pNom").value.trim();if(!nom){alert("دخل اسم المنتج");return;}
 let qte=Number($("pQte").value)||0;

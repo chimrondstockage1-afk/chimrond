@@ -18,10 +18,12 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
 .famGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.famCard{background:#fff;border-radius:14px;padding:14px;text-align:center;cursor:pointer;border:2px solid transparent}.famCard.sel{border-color:#178a50;background:#e6f7ee}.famCard b{display:block;margin-top:6px}.famCard small{color:#666}
 .recCard{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;background:#eef6ff;margin:2px}.badge2{background:#e6f7ee;color:#178a50}
 .sm{border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer}.edit{background:#ffe9a8}.del{background:#ffd6d6;color:#900}
-.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:60;overflow:auto}.modal.open{display:flex}.m-box{background:#fff;width:100%;max-width:680px;border-radius:18px;padding:16px;margin-top:16px}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:10px;z-index:60;overflow-y:auto}.modal.open{display:flex}.m-box{background:#fff;width:100%;max-width:720px;border-radius:18px;padding:16px;margin:10px auto 40px auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555}.grid2 input,.grid2 select,.grid2 textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:4px}.full{grid-column:1/-1}
+.sec{font-size:13px;font-weight:800;color:#0f2a44;margin:16px 0 6px;padding-top:12px;border-top:1px dashed #ddd}
+.ligne{display:grid;grid-template-columns:1fr 60px 70px 60px 70px 70px 30px;gap:5px;align-items:center;margin-bottom:6px;font-size:12px}.ligne input,.ligne select{padding:8px;border:1px solid #ddd;border-radius:8px;width:100%}
 .foot{display:flex;gap:10px;margin-top:14px}.foot button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer}.save{background:#178a50;color:#fff}.cancel{background:#eee}
-@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.famGrid{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.famGrid{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.ligne{grid-template-columns:1fr 50px 60px}}
 </style></head>
 <body>
 <header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Production - Recettes</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Deconnexion</button></div></header>
@@ -48,93 +50,23 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
 <a href="../parametres/parametres.html">⚙️ 10. Paramètres</a>
 </div></aside>
 <div class="wrap">
-<div class="secTop"><div class="cards">
+<div class="secTop">
+  <div class="cards">
 <div class="card"><small>NOMBRE RECETTES</small><b id="tRec">0</b></div>
 <div class="card"><small>PRODUITS FINIS</small><b id="tProd">0</b></div>
 <div class="card"><small>FAMILLES</small><b id="tFam">0</b></div>
 <div class="card"><small>COÛT MOYEN / U</small><b id="tCout">0</b></div>
 </div></div>
-       <div class="box" style="margin-top:12px">
-<h2 style="margin:0">Familles Produits <span class="badge">Playlist - Nettoyage</span></h2>
-<p style="font-size:13px;color:#666">باش تدخل ليها، تسنى و شوف الوصفات ديالها - Famille دابا.</p>
+<div class="box" style="margin-top:12px">
+<h2 style="margin:0">Familles Produits</h2>
 <button class="btn" onclick="openFam()">+ Nouvelle Famille</button>
-<button class="btn2" style="margin-top:8px" onclick="openRec()">+ Nouvelle Recette</button>
 <div class="famGrid" id="famGrid"></div>
 </div>
+<div class="box">
+<h2 style="margin:0">Toutes les Recettes</h2>
+<button class="btn2" style="margin-top:8px" onclick="openRec()">+ Nouvelle Recette</button>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><input id="fSearch" placeholder="🔍 Rechercher : Prod..." oninput="render()" style="padding:11px;border:1px solid #ddd;border-radius:10px"><select id="fProd" onchange="render()" style="padding:11px;border:1px solid #ddd;border-radius:10px"><option value="">Tous les Produits Finis</option></select></div>
+<select id="fFormat" onchange="render()" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:8px"><option value="">Tous Formats</option><option>1L</option><option>5L</option><option>10L</option><option>20L</option></select>
+</div>
 <div id="listRec"></div>
-</div>
-<div class="modal" id="modalFam"><div class="m-box"><h3>Nouvelle Famille</h3><div class="grid2"><label class="full">Nom Famille<input id="fNom" placeholder="Ex: Flash"></label><label class="full">Description<input id="fDesc" placeholder="Ex: Nettoyant multi-usages"></label><label class="full">Emoji / Icône<input id="fEmoji" placeholder="Ex: ✨"></label></div><div class="foot"><button class="save" onclick="saveFam()">Enregistrer</button><button class="cancel" onclick="closeFam()">Annuler</button></div></div></div>
-<div class="modal" id="modalRec"><div class="m-box"><h3 id="modalTitleRec">Nouvelle Recette</h3><div class="grid2">
-<label class="full">Famille<select id="rFam"></select></label>
-<label class="full">Nom Produit<input id="rNom" placeholder="Ex: Vaisselle RL RamCln"></label>
-<label>Unité<select id="rUnite"><option>L</option><option>Kg</option><option>U</option></select></label>
-<label>Qté de Base<input id="rQte" type="number" value="100"></label>
-<label>Perte %<input id="rPerte" type="number" value="2"></label>
-<label>Prix Vente DH<input id="rPrix" type="number" value="0"></label>
-<label class="full">Ingrédients - المقادير</label>
-<div style="display:grid;grid-template-columns:1fr 70px 70px 80px;gap:6px">
-<input id="ingNom" placeholder="Nom - Ex: CUMP">
-<input id="ingQte" type="number" placeholder="Qté" value="1">
-<input id="ingUnite" placeholder="Unité" value="kg">
-<input id="ingPrix" type="number" placeholder="Prix" value="0">
-</div>
-<button type="button" onclick="addIng()" style="width:100%;margin-top:6px;background:#0f2a44;color:#fff;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer">+ زيد المقادير</button>
-<div id="listIng" style="background:#f8fafc;border-radius:12px;padding:8px;margin-top:8px;font-size:13px"></div>
-<textarea id="rIng" style="display:none"></textarea>
-<label class="full">Note<textarea id="rNote" placeholder="Note..."></textarea></label>
-</div><div id="coutRec" style="background:#eef6ff;border-radius:12px;padding:10px;margin-top:10px;font-size:14px"></div>
-<div class="foot"><button class="save" onclick="saveRec()">Enregistrer Recette</button><button class="cancel" onclick="closeRec()">Annuler</button></div></div></div>
-<script>
-let familles=[
-{id:1,nom:"Vaisselle",desc:"Produits Vaisselle",emoji:"🍽️"},
-{id:2,nom:"Javel",desc:"Eau de Javel",emoji:"🧴"},
-{id:3,nom:"Lessive",desc:"Lessive",emoji:"👕"},
-{id:4,nom:"Sol",desc:"Nettoyant Sol",emoji:"🧹"},
-{id:5,nom:"Vitre",desc:"Nettoyant Vitre",emoji:"🪟"},
-{id:6,nom:"Flash",desc:"Nettoyant Flash",emoji:"✨"},
-];
-let recettes=[
-{id:1,famille:"Vaisselle",nom:"Vaisselle RL RamCln",unite:"L",qte:100,perte:2,prix:25,ing:"CUMP 2kg | 2 | kg | 45\nCUMP 1kg | 2.5 | kg | 30",note:"Recette de base",cout:181.5},
-{id:2,famille:"Vaisselle",nom:"Vaisselle Citron",unite:"L",qte:100,perte:2,prix:22,ing:"Base | 2 | kg | 40",note:"",cout:120},
-];
-let nextFam=7, nextRec=3, selFam="Toutes";
-function loadData(){
-try{
-let r=localStorage.getItem("chimrond_recettes");
-if(r) recettes=JSON.parse(r);
-let f=localStorage.getItem("chimrond_familles_recettes");
-if(f) familles=JSON.parse(f);
-let nf=localStorage.getItem("chimrond_nextFam"); if(nf) nextFam=Number(nf);
-let nr=localStorage.getItem("chimrond_nextRec"); if(nr) nextRec=Number(nr);
-let u=localStorage.getItem("chimrond_unites"); if(u){ let us=JSON.parse(u); let sel=document.getElementById("rUnite"); if(sel) sel.innerHTML=us.map(x=>`<option>${x}</option>`).join(""); }
-}catch(e){}
-}
-function saveData(){
-localStorage.setItem("chimrond_recettes", JSON.stringify(recettes));
-localStorage.setItem("chimrond_familles_recettes", JSON.stringify(familles));
-localStorage.setItem("chimrond_nextFam", String(nextFam));
-localStorage.setItem("chimrond_nextRec", String(nextRec));
-}
-loadData();
-const $=id=>document.getElementById(id);
-function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("open")}
-function toggleProdSub(){let s=$("prodSub"),a=$("prodArrow");if(s.style.display==="none"||s.style.display===""){s.style.display="block";a.textContent="▲";}else{s.style.display="none";a.textContent="▼";}}
-function calcCout(ing){let t=0;ing.split("\n").forEach(l=>{let p=l.split("|");if(p.length>=4)t+=parseFloat(p[1]||0)*parseFloat(p[3]||0);});return t;}
- function render(){
-$("famGrid").innerHTML=`<div class="famCard ${selFam==="Toutes"?"sel":""}" onclick="selFam='Toutes';render()"><b>📦 Toutes</b><small>Toutes les Familles</small></div>`+familles.map(f=>{let n=recettes.filter(r=>r.famille===f.nom).length;return `<div class="famCard ${selFam===f.nom?"sel":""}" onclick="selFam='${f.nom}';render()"><b>${f.emoji} ${f.nom}</b><small>${f.desc}</small><br><small>${n} Recette(s)</small><br><button class="sm del" onclick="event.stopPropagation();delFam(${f.id})">🗑️ Supprimer</button></div>`}).join("");
-let list=selFam==="Toutes"?recettes:recettes.filter(r=>r.famille===selFam);
-$("listRec").innerHTML=list.map(r=>`<div class="recCard"><h3 style="margin:0">${r.nom} <span class="badge">${r.famille}</span> <span class="badge badge2">${Number(r.cout||0).toFixed(2)} DH / ${r.qte} ${r.unite}</span></h3><div style="font-size:13px;color:#666;margin-top:4px">Qté: ${r.qte} ${r.unite} - Perte: ${r.perte}% - Prix Vente: ${r.prix} DH</div><div style="background:#f8fafc;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;white-space:pre-line">${r.ing}</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="sm edit" onclick="editRec(${r.id})">Modifier</button><button class="sm" style="background:#0f2a44;color:#fff" onclick="dupliquerRec(${r.id})">Dupliquer</button><button class="sm" style="background:#178a50;color:#fff" onclick="location.href='production.html?recette=${r.id}'">🏭 Produire</button><button class="sm del" onclick="delRec(${r.id})">Supprimer</button></div></div>`).join("")||`<div class="box">Aucune Recette - ورك + Nouvelle Recette</div>`;
-$("tRec").textContent=recettes.length;$("tProd").textContent=recettes.length;$("tFam").textContent=familles.length;$("tCout").textContent=recettes.length?(recettes.reduce((s,r)=>s+Number(r.cout||0),0)/recettes.length).toFixed(2)+" DH":"0";
-}
-function openFam(){$("fNom").value="";$("fDesc").value="";$("fEmoji").value="";$("modalFam").classList.add("open")}
-function closeFam(){$("modalFam").classList.remove("open")}
-function saveFam(){if(!$("fNom").value)return alert("Nom Famille");familles.push({id:nextFam++,nom:$("fNom").value,desc:$("fDesc").value,emoji:$("fEmoji").value||"📦"});saveData();closeFam();render()}
-function delFam(id){if(!confirm("Supprimer Famille ?"))return;let f=familles.find(x=>x.id===id);familles=familles.filter(x=>x.id!==id);if(selFam===f.nom)selFam="Toutes";saveData();render()}
-function openRec(){window._editRec=null;$("modalTitleRec").textContent="Nouvelle Recette";$("rFam").innerHTML=familles.map(f=>`<option>${f.nom}</option>`).join("");$("rNom").value="";$("rQte").value=100;$("rPerte").value=2;$("rPrix").value=0;$("rIng").value="";$("rNote").value="";$("coutRec").textContent="";$("modalRec").classList.add("open")}
-function closeRec(){$("modalRec").classList.remove("open")}
-function saveRec(){if(!$("rNom").value.trim())return alert("دخل اسم المنتج");let c=calcCout($("rIng").value);let r={id:window._editRec||nextRec++,famille:$("rFam").value,nom:$("rNom").value,unite:$("rUnite").value,qte:parseFloat($("rQte").value)||0,perte:parseFloat($("rPerte").value)||0,prix:parseFloat($("rPrix").value)||0,ing:$("rIng").value,note:$("rNote").value,cout:c};if(window._editRec){let i=recettes.findIndex(x=>x.id===window._editRec);recettes[i]=r;window._editRec=null;}else recettes.unshift(r);saveData();closeRec();render()}
-function editRec(id){let r=recettes.find(x=>x.id===id);window._editRec=id;$("modalTitleRec").textContent="Modifier Recette";$("rFam").innerHTML=familles.map(f=>`<option ${f.nom===r.famille?"selected":""}>${f.nom}</option>`).join("");$("rNom").value=r.nom;$("rUnite").value=r.unite;$("rQte").value=r.qte;$("rPerte").value=r.perte;$("rPrix").value=r.prix;$("rIng").value=r.ing;$("rNote").value=r.note;$("coutRec").textContent="Coût estimé: "+Number(r.cout||0).toFixed(2)+" DH";$("modalRec").classList.add("open")}
-function dupliquerRec(id){let r=recettes.find(x=>x.id===id);let c=JSON.parse(JSON.stringify(r));c.id=nextRec++;c.nom=r.nom+" - Copie";recettes.unshift(c);saveData();render()}
-function delRec(id){if(confirm("Supprimer Recette ?")){recettes=recettes.filter(r=>r.id!==id);saveData();render()}}
-render();
-</script></body></html> 
+</div>     

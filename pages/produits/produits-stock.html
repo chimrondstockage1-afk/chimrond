@@ -126,7 +126,9 @@ function getEtat(p){if(p.qte<=0)return "rupture";if(p.qte<=p.seuil)return "alert
 function badgeEtat(p){let e=getEtat(p);if(e==="rupture")return `<span class="badgeDanger">🔴 Rupture - سالا</span>`;if(e==="alerte")return `<span class="badgeWarn">⚠️ Alerte - قرب يسالي</span>`;return `<span class="badge2">✅ Stock OK</span>`;}
 function fillDepots(){let curF=$("fDepot").value;let opts=depots.map(d=>`<option ${d===curF?"selected":""}>${d}</option>`).join("");$("fDepot").innerHTML=`<option value="">Tous Dépôts</option>`+opts;let curP=$("pDepot").value;$("pDepot").innerHTML=depots.map(d=>`<option ${d===curP?"selected":""}>${d}</option>`).join("");}
 function fillParfums(){let curF=$("fParfum").value;let opts=parfums.map(d=>`<option ${d===curF?"selected":""}>${d}</option>`).join("");$("fParfum").innerHTML=`<option value="">Tous Parfums</option>`+opts;let curP=$("pParfum").value;$("pParfum").innerHTML=parfums.map(d=>`<option ${d===curP?"selected":""}>${d}</option>`).join("");}
-function fillFamilles(){let curF=$("pFam").value;$("pFam").innerHTML=familles.map(v=>`<option ${v===curF?"selected":""}>${v}</option>`).join("");let curU=$("pUnite").value;$("pUnite").innerHTML=unites.map(v=>`<option ${v===curU?"selected":""}
+function fillFamilles(){let curF=$("pFam").value;$("pFam").innerHTML=familles.map(v=>`<option ${v===curF?"selected":""}>${v}</option>`).join("");let curU=$("pUnite").value;$("pUnite").innerHTML=unites.map(v=>`<option ${v===curU?"selected":""}>${v}</option>`).join("");let curFo=$("pFourn").value;$("pFourn").innerHTML=fournisseurs.map(v=>`<option ${v===curFo?"selected":""}>${v}</option>`).join("");}
+function exportCSV(){let rows=[["Nom","Famille","Code","Depot","Parfum","Qte","Unite","Prix","Cout","Valeur","Seuil","Etat"]];produits.forEach(p=>rows.push([p.nom,p.famille,p.code,p.depot,p.parfum||"",p.qte,p.unite,p.prix,p.cout,p.qte*p.cout,p.seuil,getEtat(p)]));let csv=rows.map(r=>r.join(";")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="stock-chimrond.csv";a.click();}
+</script>
 <script>
 function render(){
 fillDepots();fillParfums();fillFamilles();
@@ -164,6 +166,38 @@ function renderInv(){
 $("listInv").innerHTML=produits.map(p=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:8px;border-bottom:1px solid #eee;font-size:13px"><span><b>${p.nom}</b> - 🏬 ${p.depot} - Système: <b>${p.qte} ${p.unite}</b></span><span>Réel: <input id="inv_${p.id}" type="number" value="${p.qte}" style="width:70px;padding:6px;border:1px solid #ddd;border-radius:8px"></span></div>`).join("")||"Aucun produit";
 }
 function doInventaire(){
+let diffs=[];
+produits.forEach(p=>{let reel=Number($("inv_"+p.id).value)||0;let diff=reel-p.qte;if(diff!==0){diffs.push(p.nom+" : "+p.qte+" -> "+reel+" ( "+(diff>0?"+":"")+diff+" )");mouvements.unshift({date:new Date().toISOString().slice(0,10),produit:p.nom,type:"inventaire",qte:Math.abs(diff),motif:"Inventaire - Ajustement "+(diff>0?"Entrée":"Sortie"),stockApres:reel,depot:p.depot});p.qte=reel;}});
+saveData();render();if(diffs.length)alert("Inventaire دار ✅\n"+diffs.join("\n"));else alert("Inventaire - ما كاين حتى فرق ✅ Stock مطابق");
+}
+function openProd(){
+$("modalTitleProd").textContent="Nouveau Produit";
+["pNom","pCode","pEmpl","pNote","pMvtMotif"].forEach(i=>$(i).value="");
+fillDepots();fillParfums();fillFamilles();
+$("pFam").value=familles[0]||"";$("pUnite").value=unites[0]||"";$("pPrix").value=0;$("pCout").value=0;$("pSeuil").value=20;$("pQte").value=0;$("pExp").value="";$("pMvtType").value="";$("pMvtQte").value=0;
+window._editId=null;$("modalProd").classList.add("open")}
+function closeProd(){$("modalProd").classList.remove("open")}
+function quickMvt(id,type){
+let p=produits.find(x=>x.id===id);
+let q=prompt(type==="entree"?"+ Entrée - شحال دخلتي لـ "+p.nom+" ?":"- Sortie - شحال خرجتي من "+p.nom+" ?","0");
+if(q===null)return;q=Number(q)||0;
+if(type==="sortie"&&q>p.qte){alert("ما كاينش هاد الكمية في Stock ! كاين غي "+p.qte);return;}
+p.qte=type==="entree"?p.qte+q:p.qte-q;
+mouvements.unshift({date:new Date().toISOString().slice(0,10),produit:p.nom,type:type,qte:q,motif:type==="entree"?"Entrée rapide":"Sortie rapide",stockApres:p.qte,depot:p.depot});
+saveData();render();}
+function transfertProd(id){
+let p=produits.find(x=>x.id===id);
+if(depots.length<2){alert("خاصك جوج Dépôts على الأقل باش دير Transfert - زيد من Paramètres");return;}
+let dest=prompt("Transfert من "+p.depot+" لـ فين ؟\nDépôts: "+depots.join(" - "),"");
+if(!dest||!depots.includes(dest)||dest===p.depot){alert("Dépôt غير صحيح");return;}
+let q=Number(prompt("شحال بغيتي تنقل من "+p.nom+" من "+p.depot+" لـ "+dest+" ?","0"))||0;
+if(q<=0||q>p.qte){alert("الكمية غير صحيحة - كاين غي "+p.qte);return;}
+p.qte-=q;
+let autre=produits.find(x=>x.nom===p.nom&&x.depot===dest);
+if(autre){autre.qte+=q;}else{let c=JSON.parse(JSON.stringify(p));c.id=nextProdId++;c.depot=dest;c.qte=q;produits.push(c);}
+mouvements.unshift({date:new Date().toISOString().slice(0,10),produit:p.nom,type:"transfert",qte:q,motif:"Transfert "+p.depot+" -> "+dest,stockApres:p.qte,depot:dest});
+saveData();render();alert("Transfert دار ✅ "+q+" "+p.unite+" من "+p.depot+" لـ "+dest);}
+</script>
 let diffs=[];
 produits.forEach(p=>{let reel=Number($("inv_"+p.id).value)||0;let diff=reel-p.qte;if(diff!==0){diffs.push(p.nom+" : "+p.qte+"
 <script>                                                                                                        

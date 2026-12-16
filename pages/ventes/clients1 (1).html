@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND SARL — Clients</title>
+<style>
+*{box-sizing:border-box} body{font-family:Arial,sans-serif;margin:0;background:#f3f4f6;color:#111}
+header{background:#0f3b5e;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{margin:0;font-size:19px} header p{margin:2px 0 0;opacity:.85;font-size:13px}
+.top{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px}
+.top div{background:#fff;border-radius:10px;padding:10px 14px;min-width:150px;box-shadow:0 1px 4px #0001}
+.top b{font-size:18px;display:block}.top span{font-size:12px;color:#666}
+main{padding:14px 16px 40px} .card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 4px #0001;margin-bottom:14px}
+h2{margin:0 0 6px;font-size:17px} h3{margin:14px 0 6px;font-size:15px} .muted{color:#666;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0}
+label{font-size:12px;color:#555;display:block;margin-bottom:3px}
+input,select{padding:8px 10px;border:1px solid #ccc;border-radius:8px;min-width:130px}
+button{padding:9px 14px;border:0;border-radius:8px;cursor:pointer;font-weight:700}
+.btn{background:#0f3b5e;color:#fff}.btn2{background:#e5e7eb}.btnG{background:#0a7a42;color:#fff}.btnR{background:#b91c1c;color:#fff}.btnO{background:#b45309;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px;overflow:auto;display:block}
+th,td{border:1px solid #e5e7eb;padding:7px 8px;white-space:nowrap;text-align:left}
+th{background:#eef2f7} tfoot td{font-weight:700;background:#f8fafc}
+.small{font-size:12px;color:#666} .ok{background:#dcfce7;padding:8px;border-radius:8px;font-size:13px}
+@media print{header,nav,.noprint{display:none!important} main{padding:0} .card{box-shadow:none;border:1px solid #ddd}}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.top div{min-width:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;z-index:99;overflow:auto;padding:12px}
+.modal.open{display:flex}
+.modalBox{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:620px}
+.modalBox h3{margin:0 0 10px}
+.modalGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modalGrid>div{min-width:0}
+.modalGrid input,.modalGrid select{width:100%;min-width:0}
+.modalGrid .full{grid-column:1/-1}
+.modalBtns{display:flex;gap:8px;margin-top:12px}
+.modalBtns button{flex:1}
+header{background:linear-gradient(135deg,#0f3b5e 0%,#145a8a 100%);padding:16px;border-radius:0 0 18px 18px;box-shadow:0 4px 14px #0f3b5e33}
+header h1{font-size:21px;letter-spacing:.2px}
+header p{font-size:12.5px}
+.top{gap:10px;padding:14px 16px 10px}
+.top div{border-radius:14px;padding:13px 14px;box-shadow:0 2px 8px #0001;border-top:4px solid #0f3b5e;position:relative}
+.top div:nth-child(1){border-top-color:#0f3b5e}
+.top div:nth-child(2){border-top-color:#0a7a42}
+.top div:nth-child(3){border-top-color:#b45309}
+.top div:nth-child(4){border-top-color:#7c3aed}
+.top div:nth-child(5){border-top-color:#0891b2}
+.top div:nth-child(6){border-top-color:#64748b}
+.top b{font-size:21px;line-height:1.2}
+.top span{font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.btnMenu{width:44px;height:44px;border-radius:12px;background:#ffffff22;color:#fff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+header{gap:10px}
+header>div:first-child{flex:1;min-width:0}
+#sideOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:80}
+#sideOverlay.open{display:block}
+nav#sideMenu{position:fixed;top:0;left:-280px;width:260px;max-width:85vw;height:100dvh;margin:0;background:#fff;z-index:90;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:0 18px 18px 0;box-shadow:4px 0 20px #0003;transition:left .25s ease;overflow:auto}
+nav#sideMenu.open{left:0}
+nav#sideMenu .menuHead{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px;border-bottom:1px solid #eef2f7;margin-bottom:6px}
+nav#sideMenu .menuHead b{font-size:16px;color:#0f3b5e}
+nav#sideMenu .menuHead button{background:#eef2f7;border-radius:10px;padding:6px 10px}
+nav#sideMenu button{border-radius:12px;padding:13px 12px;font-size:14.5px;text-align:left;background:#f8fafc}
+nav#sideMenu button.active{background:#0f3b5e;color:#fff}
+#syncBar{font-size:11px!important;padding:6px 10px!important;border-radius:20px!important;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;background:#f8fafc!important;border:1px solid #e2e8f0!important}
+#syncBar button{font-size:11px!important;padding:4px 9px!important;border-radius:20px!important}
+#syncBar b{font-size:11px}
+.headRow{display:flex;gap:10px;align-items:center}
+header{flex-direction:column;align-items:stretch}
+.headActions{display:flex;gap:8px;flex-wrap:wrap}
+.headActions button{flex:1;min-width:110px}
+.btnMenu{width:40px;height:40px}
+#syncBar{justify-content:space-between}
+.syncTxt{flex:1;min-width:0}
+.syncBtns{display:flex;gap:6px;flex-shrink:0}
+.syncBtns button{width:30px!important;height:30px!important;padding:0!important;font-size:15px!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center}
+.salHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.salHead h2{margin:0}
+.salHead p{margin:2px 0 0}
+.salHead .btn{font-size:15px!important;padding:12px 18px!important;border-radius:12px}
+.menuFoot{margin-top:auto;padding-top:10px;border-top:1px solid #eef2f7;display:flex;flex-direction:column;gap:6px}.menuFoot button{width:100%}.modalBox{position:relative}.modalX{position:absolute;top:10px;right:12px;background:#eef2f7;border-radius:10px;padding:6px 10px}
+nav#sideMenu{background:#1c1c1e!important;color:#fff;border-radius:0 18px 18px 0}
+nav#sideMenu .menuHead{border-bottom:1px solid #3a3a3c}
+nav#sideMenu .menuHead b{color:#9cc4e8;font-size:19px;font-weight:700}
+nav#sideMenu .menuHead button{background:#2c2c2e!important;color:#fff}
+nav#sideMenu button{background:#2c2c2e!important;color:#fff}
+nav#sideMenu button.active{background:#24507e!important;color:#fff;box-shadow:0 3px 10px #0006}
+nav#sideMenu .menuFoot{border-top:1px solid #3a3a3c}
+nav#sideMenu .menuFoot .btnR{background:#5a1a1a!important;color:#fff}
+header{padding:10px 12px 8px;border-radius:0 0 14px 14px}
+header h1{font-size:18px}
+header p{font-size:11px;margin:1px 0 0}
+.headActions{display:grid!important;grid-template-columns:repeat(5,1fr);gap:5px}
+.headActions button{flex:none;min-width:0;padding:7px 2px!important;font-size:10.5px!important;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top{gap:6px;padding:8px 12px 6px}
+.top div{padding:8px 10px;border-radius:11px;border-top-width:3px}
+.top b{font-size:16px}
+.top span{font-size:9.5px}
+.lastContact{font-size:11px;color:#555}
+.lastContact b{color:#0f3b5e}
+.fixedTop{position:sticky;top:0;z-index:60;background:#f4f7fa;padding-bottom:6px;border-bottom:3px solid #0f3b5e;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.fixedTop header{border-radius:0 0 12px 12px}
+@media print{.fixedTop{position:static!important;box-shadow:none;border-bottom:none}}
+.ctrlBar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0}
+.ctrlBar .ctrl{flex:1 1 160px;min-width:150px}
+.ctrlBar .ctrl select,.ctrlBar .ctrl input{width:100%;height:38px}
+.ctrlBar button{min-height:38px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 14px;white-space:normal;line-height:1.25}
+.netDot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.badgeSurv{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.badgeSurv.Normal{background:#dcfce7}.badgeSurv.Surveiller{background:#fef3c7}.badgeSurv.Bloque{background:#fee2e2}
+.searchRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.searchRow input{flex:1;min-width:200px}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body>
+<div class="fixedTop"><header><div class="headRow"><button class="btnMenu noprint" onclick="toggleMenu()" aria-label="Menu"><span>☰</span></button><div><h1>CHIMROND SARL — Clients</h1><p>Clients • Code 3421... • Plafond / Encours • Surveillance • Écriture Comptable</p></div></div>
+<div class="headActions noprint"><button class="btn2" title="Retour" onclick="history.back()">Retour</button><button class="btn2" title="Deconnexion" onclick="deconnexion()">Sortie</button><button class="btnG" title="Imprimer" onclick="window.print()">Imprimer</button> <button class="btn2" title="Export CSV" onclick="exportCSV()">CSV</button> <button class="btn2" title="Sauvegarde" onclick="backup()">Sauver</button></div></header>
+<div class="noprint" id="syncBar"><span class="syncTxt"><span id="netStatus"><span class="netDot" style="background:#b91c1c"></span>Hors connexion</span> • Supabase : <b id="syncStatus">Mode local</b> <span class="lastContact" id="lastContact"></span> <span id="pendingBadge" style="display:none;background:#fef3c7;border:1px solid #f0d98c;border-radius:20px;padding:2px 8px;font-size:11px">⏳ <span id="pendingCount">0</span> en attente</span></span><span class="syncBtns"><button class="btn2" title="Actualiser Supabase" onclick="supabaseLoad(true)">&#8635;</button><button class="btn2" title="Envoyer Supabase" onclick="supabaseSaveAll()">&#8593;</button></span></div></div>
+<div class="top">
+<div><span>Clients Actifs</span><b id="tActifs">0</b></div>
+<div><span>Clients Archivés</span><b id="tArchives">0</b></div>
+<div><span>Encours Total (Solde)</span><b id="tEncours">0,00</b></div>
+<div><span>À Surveiller</span><b id="tSurv">0</b></div>
+<div><span>Bloqués</span><b id="tBloq">0</b></div>
+<div><span>Plafond Total Accordé</span><b id="tPlafond">0,00</b></div>
+</div>
+<div class="noprint" id="sideOverlay" onclick="closeMenu()"></div><nav class="noprint" id="sideMenu"><div class="menuHead"><b>Menu</b><button onclick="closeMenu()">X</button></div>
+<button class="active" data-tab="clients" onclick="goTab('clients');closeMenu()">1. Clients</button>
+<button data-tab="archives" onclick="goTab('archives');closeMenu()">2. Archives - Clients</button>
+<button data-tab="ecriture" onclick="goTab('ecriture');closeMenu()">3. Ecriture Comptable</button>
+<div class="menuFoot"><button class="btn2" onclick="closeMenu();history.back()">Retour</button><button class="btn2" onclick="closeMenu()">Fermer</button><button class="btnR" onclick="deconnexion()">Deconnexion</button></div></nav>
+<main>
+<section id="clients" class="card">
+<div class="salHead"><div><h2>Clients</h2><p class="muted">Cliquer sur Client nouveau pour ajouter un client. Code Sage 3421... — Recherche par Code ou par Nom.</p></div><div class="row noprint" style="margin-bottom:8px">
+<div><label>Du - Date</label><input id="fDateDu" type="date" onchange="renderClients()"></div>
+<div><label>Au - Date</label><input id="fDateAu" type="date" onchange="renderClients()"></div>
+<div><label>Type</label><select id="fType" onchange="renderClients()"><option value="">Tous Types</option><option>Grossiste</option><option>Détaillant</option><option>Société</option><option>Particulier</option></select></div>
+<div><label>Solde</label><select id="fSolde" onchange="renderClients()"><option value="">Tous Soldes</option><option value="pos">Solde > 0</option><option value="zero">Solde = 0</option></select></div>
+</div><button class="btn noprint" onclick="openModalClient()">+ Client nouveau</button></div>
+<div class="searchRow noprint"><input id="qSearch" placeholder="Rechercher par Code 3421... / Nom / ICE / Téléphone / WhatsApp..." oninput="renderClients()"><select id="fSurv" onchange="renderClients()"><option value="">Tous les statuts Surveillance</option><option>Normal</option><option>Surveiller</option><option>Bloqué</option></select><select id="fDepot" onchange="renderClients()"><option value="">Tous les dépôts</option></select></div>
+<div class="row noprint" id="clientsForm" style="display:none!important"></div>
+<table><thead><tr><th>Code</th><th>Intitulé</th><th>ICE</th><th>Ville</th><th>Tél / WhatsApp</th><th>Dépôt</th><th>Mode Règlement</th><th>Plafond</th><th>Encours / Solde</th><th>Surveillance</th><th class="noprint">Action</th></tr></thead><tbody id="tbClients"></tbody></table>
+<p class="small">⚠️ Solde / Encours = calculé automatiquement depuis Factures + Règlements + Chèques + Solde Initial. Ne pas saisir le solde à la main. Le nom n'est jamais répété dans les mouvements — seul l'id / Code est stocké, le nom vient de cette fiche.</p>
+</section>
+<section id="archives" class="card" style="display:none">
+<h2>Archives — Clients</h2><p class="muted">On ne supprime jamais un client — il passe aux Archives car factures et chèques restent liés par son id / Code.</p>
+<table><thead><tr><th>Code</th><th>Intitulé</th><th>ICE</th><th>Ville</th><th>Tél</th><th>Motif Archive</th><th class="noprint">Action</th></tr></thead><tbody id="tbArchives"></tbody></table>
+</section>
+<section id="ecriture" class="card" style="display:none">
+<h2>Écriture Comptable — Clients — pour Sage</h2><p class="muted">Compte collectif : 34210000 — Compte client : Code 3421... Chaque facture crée automatiquement son écriture ici.</p>
+<div class="ctrlBar noprint"><div class="ctrl"><label>Mois à afficher</label><select id="ecrMois" onchange="renderEcriture()"><option value="">Tous les mois</option></select></div><div class="ctrl"><label>Statut Sage</label><select id="ecrFiltre" onchange="renderEcriture()"><option value="">Tous les statuts</option><option value="non">Non enregistrés dans Sage</option><option value="oui">Enregistrés dans Sage</option></select></div></div>
+<div class="ctrlBar noprint"><button class="btnG" onclick="marquerSage(true)">Marquer mois comme enregistré dans Sage</button><button class="btn2" onclick="marquerSage(false)">Annuler l'enregistrement</button><button class="btn2" onclick="exportEcritureCSV()">Export CSV Écriture affichée</button></div>
+<p class="small" id="ecrStatut"></p>
+<table><thead><tr><th>Date</th><th>N° Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th></tr></thead><tbody id="tbEcriture"></tbody><tfoot><tr><td colspan="3">TOTAL (doit être équilibré)</td><td id="eDebit">0</td><td id="eCredit">0</td></tr></tfoot></table>
+<p class="small">Comptes: 3421... Client / 7111... Ventes / 4455... TVA / 34210000 Collectif Clients. Le règlement solde le compte client.</p>
+</section>
+<div class="modal" id="modalClient"><div class="modalBox"><button class="modalX noprint" onclick="closeModalClient()">X</button><h3>Client</h3><p class="small" id="mInfo">Nouveau client.</p><div class="modalGrid">
+<div><label>Code Plan Comptable * (3421...)</label><input id="mCode" placeholder="34210001"></div>
+<div><label>Intitulé *</label><input id="mIntitule" placeholder="Nom complet client"></div>
+<div><label>Abrégé</label><input id="mAbrege" placeholder="Nom court"></div>
+<div><label>ICE</label><input id="mICE" placeholder="ICE"></div>
+<div><label>Type</label><select id="mType"><option>Grossiste</option><option>Détaillant</option><option>Société</option><option>Particulier</option></select></div>
+<div><label>CNIE</label><input id="mCNIE" placeholder="CNIE"></div>
+<div><label>RC</label><input id="mRC" placeholder="RC"></div>
+<div><label>Patente</label><input id="mPatente" placeholder="Patente"></div>
+<div><label>Banque</label><select id="mBanque"><option value="">—</option><option>Attijariwafa</option><option>BMCE</option><option>CIH</option><option>Banque Populaire</option><option>BMCI</option></select></div>
+<div><label>Remise %</label><input id="mRemise" type="number" value="0"></div>
+<div><label>Solde Initial (DH)</label><input id="mSoldeInit" type="number" value="0"></div>
+<div><label>Origine</label><select id="mOrigine"><option value="">—</option><option>Bouche-à-oreille</option><option>Instagram</option><option>Visite</option><option>Salon</option></select></div>
+<div><label>Adresse Livraison</label><input id="mAdrLiv" placeholder="Si différente"></div>
+<div><label>Date Premier Contact</label><input id="mDatePremier" type="date"></div>
+<div class="full"><label>Adresse</label><input id="mAdr" placeholder="Adresse"></div>
+<div><label>Ville</label><input id="mVille" value="Meknès"></div>
+<div><label>Téléphone</label><input id="mTel" placeholder="06..."></div>
+<div><label>WhatsApp *</label><input id="mWhats" placeholder="06..."></div>
+<div><label>Email</label><input id="mEmail" placeholder="...@..."></div>
+<div><label>Contact</label><input id="mContact" placeholder="Personne à contacter"></div>
+<div><label>Représentant / Commercial</label><input id="mRep" placeholder="Commercial"></div>
+<div><label>Dépôt</label><select id="mDepot"><option value="">—</option><option>Ouislan</option><option>Sabaa Ayoun</option><option>Casablanca</option></select></div>
+<div><label>Mode de règlement</label><select id="mMode"><option>Chèque</option><option>Espèce</option><option>Virement</option><option>Traite</option><option>Mixte</option></select></div>
+<div><label>Délai de paiement (jours)</label><input id="mDelai" type="number" value="0"></div>
+<div><label>Plafond / Crédit accordé (DH)</label><input id="mPlafond" type="number" step="0.01" value="0"></div>
+<div><label>RIB</label><input id="mRIB" placeholder="RIB"></div>
+<div><label>Surveillance</label><select id="mSurv"><option>Normal</option><option>Surveiller</option><option>Bloqué</option></select></div>
+<div class="full"><label>Note / Motif Archive</label><input id="mNote" placeholder="Note..."></div>
+</div><div class="modalBtns"><button class="btnG" id="btnSaveModal" onclick="saveModalClient()">Enregistrer</button><button class="btnO" id="btnEditFromView" style="display:none" onclick="editFromView()">Modifier</button><button class="btn2" id="btnCancelModal" onclick="closeModalClient()">Annuler</button></div></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const SUPABASE_URL="https://sybjnoddoxxlufingmkc.supabase.co";
+const SUPABASE_KEY="sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
+const SYNC_ID="00000000-0000-0000-0000-000000000001";
+function getPending(){try{return JSON.parse(localStorage.getItem('chimrond_clients_pending')||'[]');}catch(e){return [];}}
+function setPending(a){try{localStorage.setItem('chimrond_clients_pending',JSON.stringify(a));}catch(e){} majPendingBadge();}
+function majPendingBadge(){var n=getPending().length;var b=$('pendingBadge');var c=$('pendingCount');if(!b)return;if(n>0){b.style.display='inline-block';if(c)c.textContent=n;}else{b.style.display='none';}}
+function queuePending(){var q=getPending();q.push({at:new Date().toISOString(),clients:JSON.parse(JSON.stringify(clients)),archives:JSON.parse(JSON.stringify(archives))});if(q.length>20)q=q.slice(-20);setPending(q);}
+function majNetStatus(){var el=$('netStatus');if(!el)return;var on=navigator.onLine;el.innerHTML='<span class="netDot" style="background:'+(on?'#0a7a42':'#b91c1c')+'"></span>'+(on?'En ligne':'Hors connexion');}
+window.addEventListener('online',function(){majNetStatus();flushPending();});
+window.addEventListener('offline',function(){majNetStatus();});
+async function flushPending(){if(!supa||!navigator.onLine)return;var q=getPending();if(!q.length)return;setSyncStatus('⏳ Auto Sync : envoi...',false);try{var last=q[q.length-1];clients=last.clients;archives=last.archives;_saveOrig();renderAll();await supabaseSaveAll(true);setPending([]);setSyncStatus('✅ Auto Sync terminé',true);}catch(e){setSyncStatus('❌ Auto Sync : '+e.message,false);}}
+let supa=null;
+try{var configReady=SUPABASE_URL.startsWith("https://")&&SUPABASE_KEY.length>20;if(configReady&&window.supabase){supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);}}catch(e){console.error(e);}
+function setSyncStatus(t,ok){var el=document.getElementById("syncStatus");if(!el)return;el.textContent=t;el.style.color=ok?"#0a7a42":"#b91c1c";}
+async function supabaseSaveAll(silent){if(!supa){if(!silent)setSyncStatus(" — URL anon key Supabase",false);queuePending();return;}if(!silent)setSyncStatus("⏳ Envoi en cours...",false);try{var collections=[["clients",clients],["clients_archives",archives]];for(var ci=0;ci<collections.length;ci++){var table=collections[ci][0],data=collections[ci][1];var res=await supa.from(table).upsert({id:SYNC_ID,data:data},{onConflict:"id"});if(res.error)throw new Error(table+": "+res.error.message);}setSyncStatus("✅ Données envoyées vers Supabase",true);noterContact();}catch(e){console.error(e);queuePending();if(!silent)setSyncStatus("❌ Erreur Supabase (mis en attente): "+(e.message||e),false);}}
+async function supabaseLoad(manual){if(!supa){setSyncStatus(" — URL anon key Supabase",false);return;}if(getPending().length&&!manual){setSyncStatus("⏳ Modifications locales en attente — chargement bloqué",false);return;}if(manual&&getPending().length){if(!confirm("Il y a des modifications locales en attente. Charger depuis Supabase peut les écraser. Continuer ?"))return;}setSyncStatus("⏳ Chargement depuis Supabase...",false);try{var tables=[["clients","clients"],["clients_archives","archives"]];var loaded={};for(var ti=0;ti<tables.length;ti++){var t=tables[ti][0],k=tables[ti][1];var r=await supa.from(t).select("data").eq("id",SYNC_ID).maybeSingle();if(r.error)throw new Error(t+": "+r.error.message);if(r.data&&Array.isArray(r.data.data))loaded[k]=r.data.data;}if(Object.prototype.hasOwnProperty.call(loaded,"clients"))clients=loaded.clients;if(Object.prototype.hasOwnProperty.call(loaded,"archives"))archives=loaded.archives;_saveOrig();renderAll();setSyncStatus("✅ Chargé: "+clients.length+" clients, "+archives.length+" archives",true);noterContact();}catch(e){console.error(e);setSyncStatus("❌ Erreur Supabase: "+(e.message||e),false);}}
+document.addEventListener("DOMContentLoaded",function(){majDernierContact();majNetStatus();majPendingBadge();if(supa){if(getPending().length){flushPending();}else{supabaseLoad();}}else{setSyncStatus("Mode local — Supabase URL anon key ",false);}});
+let archives=JSON.parse(localStorage.getItem('chimrond_clients_archives')||'[]');
+let editIndex=-1;
+let clients=JSON.parse(localStorage.getItem('chimrond_clients')||'[]');
+let mouvements=JSON.parse(localStorage.getItem('chimrond_mouvements_clients')||'[]');
+const fmt=n=>Number(n||0).toLocaleString('fr-MA',{minimumFractionDigits:2,maximumFractionDigits:2});
+function save(){localStorage.setItem('chimrond_clients',JSON.stringify(clients));localStorage.setItem('chimrond_clients_archives',JSON.stringify(archives));try{localStorage.setItem('chimrond_clients_last_local',new Date().toISOString());}catch(e){}}
+let _saveOrig=save;let _syncTimer=null;save=function(){_saveOrig();if(supa){if(!navigator.onLine){queuePending();}else{clearTimeout(_syncTimer);_syncTimer=setTimeout(function(){supabaseSaveAll();},1500);}}};
+function showTab(id,btn){document.querySelectorAll('main section').forEach(function(s){s.style.display='none';});var sec=document.getElementById(id);if(sec)sec.style.display='block';document.querySelectorAll('nav button[data-tab]').forEach(function(b){b.classList.remove('active');});var b2=btn||document.querySelector('nav button[data-tab="'+id+'"]');if(b2)b2.classList.add('active');if(id==='ecriture')renderEcriture();}
+function goTab(tab){let b=document.querySelector('nav button[data-tab="'+tab+'"]');if(b)showTab(tab,b);}
+function deconnexion(){try{sessionStorage.clear();}catch(e){}window.location.href='../../login.html';}
+function nextCode(){let max=34210000;clients.forEach(c=>{let n=parseInt(String(c.code||'').replace(/\D/g,''));if(!isNaN(n)&&n>max)max=n;});archives.forEach(c=>{let n=parseInt(String(c.code||'').replace(/\D/g,''));if(!isNaN(n)&&n>max)max=n;});return String(max+1);}
+function soldeClient(code){let s=0;let cl=clients.find(x=>String(x.code)===String(code))||archives.find(x=>String(x.code)===String(code));if(cl)s+=Number(cl.soldeInit||0);mouvements.forEach(m=>{if(String(m.clientCode)===String(code)||String(m.clientId)===String(code)){s+= (Number(m.debit)||0)-(Number(m.credit)||0);}});return s;}
+function toggleMenu(){var m=document.getElementById('sideMenu');var o=document.getElementById('sideOverlay');if(!m)return;var open=m.classList.contains('open');if(open){m.classList.remove('open');o.classList.remove('open');}else{m.classList.add('open');o.classList.add('open');}}
+function closeMenu(){var m=document.getElementById('sideMenu');var o=document.getElementById('sideOverlay');if(m)m.classList.remove('open');if(o)o.classList.remove('open');}
+function fillModal(c){$('mCode').value=c.code||'';$('mIntitule').value=c.intitule||'';$('mAbrege').value=c.abrege||'';$('mICE').value=c.ice||'';$('mAdr').value=c.adr||'';$('mVille').value=c.ville||'Meknès';$('mTel').value=c.tel||'';$('mWhats').value=c.whats||'';$('mEmail').value=c.email||'';$('mContact').value=c.contact||'';$('mRep').value=c.rep||'';$('mDepot').value=c.depot||'';$('mMode').value=c.mode||'Chèque';$('mDelai').value=c.delai??0;$('mPlafond').value=c.plafond??0;$('mRIB').value=c.rib||'';$('mSurv').value=c.surv||'Normal';$('mNote').value=c.note||'';$('mType').value=c.type||'Grossiste';$('mCNIE').value=c.cnie||'';$('mRC').value=c.rc||'';$('mPatente').value=c.patente||'';$('mBanque').value=c.banque||'';$('mRemise').value=c.remise??0;$('mSoldeInit').value=c.soldeInit??0;$('mOrigine').value=c.origine||'';$('mAdrLiv').value=c.adrLiv||'';$('mDatePremier').value=c.datePremier||'';}
+function openModalClient(){viewMode=false;setModalEditable(true);editIndex=-1;fillModal({code:nextCode(),ville:'Meknès',mode:'Chèque',delai:0,plafond:0,surv:'Normal'});$('mInfo').textContent='Nouveau client.';$('modalClient').classList.add('open');}
+function closeModalClient(){if(viewMode){viewMode=false;setModalEditable(true);}if(editIndex>=0)editIndex=-1;$('modalClient').classList.remove('open');}
+function saveModalClient(){
+  if(viewMode)return;
+  let code=$('mCode').value.trim();
+  if(!code.startsWith('3421'))return alert('⛔ Code doit commencer par 3421 — Code Plan Comptable Clients');
+  if(!/^\d+$/.test(code))return alert('⛔ Code doit être chiffres seulement');
+  let intitule=$('mIntitule').value.trim();
+  if(!code||!intitule)return alert('Code + Intitulé obligatoires');
+  let c={code,intitule,abrege:$('mAbrege').value.trim(),ice:$('mICE').value.trim(),adr:$('mAdr').value.trim(),ville:$('mVille').value.trim(),tel:$('mTel').value.trim(),whats:$('mWhats').value.trim(),email:$('mEmail').value.trim(),contact:$('mContact').value.trim(),rep:$('mRep').value.trim(),depot:$('mDepot').value,mode:$('mMode').value,delai:+$('mDelai').value||0,plafond:+$('mPlafond').value||0,rib:$('mRIB').value.trim(),surv:$('mSurv').value,note:$('mNote').value.trim(),type:$('mType').value,cnie:$('mCNIE').value.trim(),rc:$('mRC').value.trim(),patente:$('mPatente').value.trim(),banque:$('mBanque').value,remise:+$('mRemise').value||0,soldeInit:+$('mSoldeInit').value||0,origine:$('mOrigine').value,adrLiv:$('mAdrLiv').value.trim(),datePremier:$('mDatePremier').value,stat:'Actif',id:code};
+  if(editIndex>=0){clients[editIndex]=c;editIndex=-1;}
+  else{
+    if(clients.some(x=>String(x.code)===String(code))||archives.some(x=>String(x.code)===String(code)))return alert('⛔ Code '+code+' déjà existant ! Prochain code : '+nextCode());
+    clients.push(c);
+  }
+  save();renderAll();closeModalClient();
+}
+function editClient(i){let c=clients[i];if(!c)return;viewMode=false;setModalEditable(true);editIndex=i;fillModal(c);$('mInfo').textContent='Modification de '+c.intitule+' - '+c.code;$('modalClient').classList.add('open');}
+let viewMode=false;
+function setModalEditable(on){document.querySelectorAll('#modalClient .modalGrid input, #modalClient .modalGrid select').forEach(function(el){el.disabled=!on;});var sb=document.getElementById('btnSaveModal');if(sb)sb.style.display=on?'':'none';var cb=document.getElementById('btnCancelModal');if(cb)cb.textContent=on?'Annuler':'Fermer';var eb=document.getElementById('btnEditFromView');if(eb)eb.style.display=on?'none':'';}
+function voirClient(i){let c=clients[i];if(!c)return;editIndex=i;viewMode=true;fillModal(c);$('mInfo').textContent='👁️ Fiche Client — Lecture seule | Solde: '+fmt(soldeClient(c.code))+' DH | Plafond: '+fmt(c.plafond)+' DH';setModalEditable(false);$('modalClient').classList.add('open');}
+function editFromView(){if(editIndex<0)return;viewMode=false;setModalEditable(true);$('mInfo').textContent='Modification de '+clients[editIndex].intitule+' - '+clients[editIndex].code;}
+function archiverClient(i){let c=clients[i];let motif=prompt('Motif Archive de '+c.intitule+' ?','');if(motif===null)return;c.note=motif;c.stat='Archivé';archives.push(c);clients.splice(i,1);save();renderAll();alert('✅ '+c.intitule+' → Archives.');goTab('archives');}
+function reactiverClient(i){let c=archives[i];archives.splice(i,1);c.stat='Actif';clients.push(c);save();renderAll();alert('✅ '+c.intitule+' réactivé.');goTab('clients');}
+function whatsappClient(code){let c=clients.find(x=>x.code===code);if(!c||!c.whats)return alert('Pas de WhatsApp pour ce client');let solde=soldeClient(code);let msg=encodeURIComponent('Bonjour '+c.intitule+', votre solde chez CHIMROND SARL est de '+fmt(solde)+' DH. Merci.');window.open('https://wa.me/212'+String(c.whats).replace(/^0/,'')+'?text='+msg,'_blank');}
+function renderClients(){
+  let q=($('qSearch').value||'').toLowerCase();let fSurv=$('fSurv').value;let fDepot=$('fDepot').value;let fType=$('fType')?$('fType').value:'';let fSolde=$('fSolde')?$('fSolde').value:'';let fDu=$('fDateDu')?$('fDateDu').value:'';let fAu=$('fDateAu')?$('fDateAu').value:'';
+  let depots=[...new Set(clients.map(c=>c.depot).filter(Boolean))];let sel=$('fDepot');let cur=sel.value;sel.innerHTML='<option value="">Tous les dépôts</option>'+depots.map(d=>'<option>'+d+'</option>').join('');sel.value=cur;
+  let list=clients.filter(c=>{
+    if(fSurv&&c.surv!==fSurv)return false;if(fDepot&&c.depot!==fDepot)return false;
+    if(fType&&c.type!==fType)return false;let _s=soldeClient(c.code);if(fSolde==='pos'&&!(_s>0))return false;if(fSolde==='zero'&&!(_s===0))return false;if(fDu&&c.datePremier&&c.datePremier<fDu)return false;if(fAu&&c.datePremier&&c.datePremier>fAu)return false;
+    if(!q)return true;let hay=[c.code,c.intitule,c.abrege,c.ice,c.cnie,c.tel,c.whats,c.ville,c.type,c.email].join(' ').toLowerCase();return hay.includes(q);
+  });
+  $('tbClients').innerHTML=list.map(c=>{
+    let idx=clients.findIndex(x=>x.code===c.code);let solde=soldeClient(c.code);let depasse=c.plafond>0&&solde>c.plafond;
+    return `<tr style="${depasse?'background:#fef3c7':''}"><td><b>${c.code}</b></td><td>${c.intitule}</td><td>${c.ice||''}</td><td>${c.ville||''}</td><td>${c.tel||''}<br><small>WA: ${c.whats||''}</small></td><td>${c.depot||''}</td><td>${c.mode||''} - ${c.delai||0}j</td><td>${fmt(c.plafond)}</td><td>${fmt(solde)}${depasse?' ⚠️ Dépassement':''}</td><td><span class="badgeSurv ${c.surv||'Normal'}">${c.surv||'Normal'}</span></td><td class="noprint"><button class="btn2" style="background:#0f3b5e;color:#fff" onclick="voirClient(${idx})">👁️ Voir</button> <button class="btn2" onclick="editClient(${idx})">Modifier</button> <button class="btnG" onclick="whatsappClient('${c.code}')">WhatsApp</button> <button class="btnO" onclick="archiverClient(${idx})">Archives</button></td></tr>`;
+  }).join('')||'<tr><td colspan="11">Aucun client.</td></tr>';
+  $('tActifs').textContent=clients.length;$('tArchives').textContent=archives.length;
+  $('tEncours').textContent=fmt(clients.reduce((a,c)=>a+soldeClient(c.code),0));
+  $('tSurv').textContent=clients.filter(c=>c.surv==='Surveiller').length;
+  $('tBloq').textContent=clients.filter(c=>c.surv==='Bloqué').length;
+  $('tPlafond').textContent=fmt(clients.reduce((a,c)=>a+(+c.plafond||0),0));
+}
+function renderArchives(){
+  $('tbArchives').innerHTML=archives.map((c,i)=>`<tr><td>${c.code}</td><td>${c.intitule}</td><td>${c.ice||''}</td><td>${c.ville||''}</td><td>${c.tel||''}</td><td>${c.note||''}</td><td class="noprint"><button class="btnG" onclick="reactiverClient(${i})">Réactiver</button></td></tr>`).join('')||'<tr><td colspan="7">Aucun client archivé.</td></tr>';
+}
+var SAGE_STATUT={};try{SAGE_STATUT=JSON.parse(localStorage.getItem('chimrond_clients_sage')||'{}');}catch(e){SAGE_STATUT={};}
+function sauverSageStatut(){try{localStorage.setItem('chimrond_clients_sage',JSON.stringify(SAGE_STATUT));}catch(e){}}
+function marquerSage(oui){var mois=document.getElementById('ecrMois').value;if(!mois){alert('Choisir d\'abord un mois.');return;}if(oui)SAGE_STATUT[mois]={enregistre:true,date:new Date().toISOString().slice(0,10)};else delete SAGE_STATUT[mois];sauverSageStatut();renderEcriture();}
+function exportEcritureCSV(){var rows=[['Date','Compte','Libelle','Debit','Credit']];document.querySelectorAll('#tbEcriture tr').forEach(function(tr){var td=tr.querySelectorAll('td');if(td.length===5)rows.push([td[0].textContent,td[1].textContent,td[2].textContent,td[3].textContent,td[4].textContent]);});var csv=rows.map(function(r){return r.join(';');}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ecriture-clients-'+(document.getElementById('ecrMois').value||'tous')+'.csv';a.click();}
+function renderEcriture(){
+  var sel=document.getElementById('ecrMois');var moisChoisi=sel?sel.value:'';var filtre=document.getElementById('ecrFiltre')?document.getElementById('ecrFiltre').value:'';
+  var mois=[...new Set(mouvements.map(m=>String(m.periode||'').slice(0,7)).filter(Boolean))].sort();
+  if(sel){var cur=sel.value;sel.innerHTML='<option value="">Tous les mois</option>'+mois.map(function(m){return '<option value="'+m+'">'+m+'</option>';}).join('');sel.value=cur;}
+  var lignes=mouvements.filter(function(m){if(moisChoisi&&String(m.periode).slice(0,7)!==moisChoisi)return false;if(filtre==='non'&&SAGE_STATUT[String(m.periode).slice(0,7)]&&SAGE_STATUT[String(m.periode).slice(0,7)].enregistre)return false;if(filtre==='oui'&&!(SAGE_STATUT[String(m.periode).slice(0,7)]&&SAGE_STATUT[String(m.periode).slice(0,7)].enregistre))return false;return true;});
+  var totD=0,totC=0;var rows=[];
+  lignes.forEach(function(m){var c=clients.find(x=>x.code===String(m.clientCode))||archives.find(x=>x.code===String(m.clientCode))||{intitule:m.clientCode};rows.push('<tr><td>'+(m.date||m.periode||'')+'</td><td>'+(m.compte||m.clientCode)+'</td><td>'+(m.libelle||'')+' - '+c.intitule+'</td><td>'+fmt(m.debit)+'</td><td>'+fmt(m.credit)+'</td></tr>');totD+=+m.debit||0;totC+=+m.credit||0;});
+  $('tbEcriture').innerHTML=rows.join('')||'<tr><td colspan="5">Aucune écriture. Les factures créeront leurs écritures ici automatiquement.</td></tr>';
+  $('eDebit').textContent=fmt(totD);$('eCredit').textContent=fmt(totC);
+  var st=document.getElementById('ecrStatut');if(st){if(moisChoisi){var s=SAGE_STATUT[moisChoisi];st.innerHTML='Mois <b>'+moisChoisi+'</b> : '+(s&&s.enregistre?'✅ <b>Enregistré dans Sage</b> le '+s.date:'⚠️ <b>Non enregistré dans Sage</b>')+' | Débit = '+fmt(totD)+' | Crédit = '+fmt(totC);}else{st.innerHTML=mois.length+' mois. '+mois.filter(m=>!(SAGE_STATUT[m]&&SAGE_STATUT[m].enregistre)).length+' mois non enregistrés dans Sage.';}}
+}
+function renderAll(){renderClients();renderArchives();renderEcriture();majPendingBadge();}
+function exportCSV(){let csv='Code;Intitule;ICE;Ville;Tel;WhatsApp;Depot;Mode;Delai;Plafond;Solde;Surveillance\n'+clients.map(c=>[c.code,c.intitule,c.ice,c.ville,c.tel,c.whats,c.depot,c.mode,c.delai,c.plafond,soldeClient(c.code),c.surv].join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='clients.csv';a.click();}
+function backup(){let data=JSON.stringify({clients,archives});let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download='chimrond-clients-backup.json';a.click();}
+function majDernierContact(){var el=document.getElementById('lastContact');if(!el)return;var v='';try{v=localStorage.getItem('chimrond_clients_last_contact')||'';}catch(e){}if(!v){el.innerHTML=' | Dernier contact : <b>Jamais</b>';return;}var d=new Date(v);var jours=Math.floor((Date.now()-d.getTime())/86400000);var txt=d.toLocaleDateString('fr-MA').replace(/\//g,'-')+' '+d.toLocaleTimeString('fr-MA',{hour:'2-digit',minute:'2-digit'});var coul=jours>=7?'#b91c1c':(jours>=6?'#b45309':'#0a7a42');var alerte=jours>=7?' - Projet risque pause ! Reactiver sur Supabase':(jours>=6?' - Attention, 6 jours sans contact':'');el.innerHTML=' | Dernier contact : <b style="color:'+coul+'">'+txt+' ('+jours+' j)'+alerte+'</b>';}
+function noterContact(){try{localStorage.setItem('chimrond_clients_last_contact',new Date().toISOString());}catch(e){}majDernierContact();}
+renderAll();majNetStatus();majPendingBadge();
+</script>
+</body></html>

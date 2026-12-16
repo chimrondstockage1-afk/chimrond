@@ -144,7 +144,8 @@ let recettes=[{id:1,famille:"Vaisselle",produit:"Vaisselle RL RamCln",code:"PF-0
 let nextId=3,nextFamId=7,editId=-1,lignesModal=[],etapesModal=[],filtreFamille="";
 const $=id=>document.getElementById(id);
 function saveData(){try{localStorage.setItem("chimrond_recettes",JSON.stringify(recettes));localStorage.setItem("chimrond_familles_recettes",JSON.stringify(familles));localStorage.setItem("chimrond_matieres_recettes",JSON.stringify(matieres));}catch(e){}}
-function loadData(){try{let r=JSON.parse(localStorage.getItem("chimrond_recettes")||"null");if(Array.isArray(r)&&r.length)recettes=r.filter(x=>x&&x.produit);recettes.forEach(x=>{if(!Array.isArray(x.lignes))x.lignes=[];if(!Array.isArray(x.etapes))x.etapes=[];});function fmt(n){let v=Number(n||0);let s=v.toFixed(2);if(s.endsWith("00"))s=String(Math.round(v));else if(s.endsWith("0"))s=s.slice(0,-1);return s.replace(".",",")+" DH"}
+function loadData(){try{let r=JSON.parse(localStorage.getItem("chimrond_recettes")||"null");if(Array.isArray(r)&&r.length)recettes=r.filter(x=>x&&x.produit);recettes.forEach(x=>{if(!Array.isArray(x.lignes))x.lignes=[];if(!Array.isArray(x.etapes))x.etapes=[];});let f=JSON.parse(localStorage.getItem("chimrond_familles_recettes")||"null");if(Array.isArray(f)&&f.length)familles=f;let m=JSON.parse(localStorage.getItem("chimrond_matieres_recettes")||"null");if(Array.isArray(m)&&m.length)matieres=m;if(recettes.length)nextId=Math.max(...recettes.map(x=>x.id))+1;if(familles.length)nextFamId=Math.max(...familles.map(x=>x.id))+1;}catch(e){}}
+function fmt(n){ let v=Number(n||0);let s=v.toFixed(2);if(s.endsWith("00"))s=String(Math.round(v));else if(s.endsWith("0"))s=s.slice(0,-1);return s.replace(".",",")+" DH"}
 function cumpOf(n){let m=matieres.find(x=>x.nom===n);return m?m.cump:0}
 function prixLigne(l){return Number(l.prix||0)||cumpOf(l.mat)}
 function coutMat(r){return (r.lignes||[]).reduce((s,l)=>s+(Number(l.qte)||0)*prixLigne(l),0)}
@@ -173,7 +174,7 @@ return `<div class="recette"><div class="r-head"><h3>${r.produit} <span class="b
 <div class="etapesBox"><b>Mode Opératoire:</b><br>${(r.etapes||[]).map((e,i)=>`<div>${i+1}. ${e}</div>`).join("")}</div>
 <div class="qcBox">QC: <b>${r.qc||"Accepté"}</b> - Marge: <b>${fmt(marge)}</b></div>
 <div style="margin-top:10px"><button class="voirBtn" id="btnVoir-${r.id}" onclick="toggleMat(${r.id})">👁️ Voir</button></div>
-<div id="mat-${r.id}" class="matHidden"><div style="overflow:auto;margin-top:10px"><table style="width:100%;font-size:13px"><thead><tr><th>Matière</th><th>%</th><th>Qté</th><th>Unité</th><th>Prix</th><th>Coût</th></tr></thead><tbody>${r.lignes.map(l=>`<tr><td>${l.mat||"Ligne libre"}</td><td>${l.pct||0}%</td><td>${l.qte}</td><td>${l.unite}</td><td>${fmt(prixLigne(l))}</td><td><b>${fmt(l.qte*prixLigne(l))}</b></td></tr>`).join("")}</tbody></table></div>
+<div id="mat-${r.id}" class="matHidden"><div style="overflow:auto;margin-top:10px"><table style="width:100%;font-size:13px"><thead><tr><th>Matière</th><th>%</th><th>Qté</th><th>Unité</th><th>Prix</th><th>Coût</th></tr></thead><tbody>${(r.lignes||[]).map(l=>`<tr><td>${l.mat||"Ligne libre"}</td><td>${l.pct||0}%</td><td>${l.qte}</td><td>${l.unite}</td><td>${fmt(prixLigne(l))}</td><td><b>${fmt(l.qte*prixLigne(l))}</b></td></tr>`).join("")}</tbody></table></div>
 <div class="cost">Total: <b>${fmt(ct)}</b> - Coût / 1 U: <b>${fmt(cpu)}</b></div></div></div>`;
 }).join("")||`<div class="box">Aucune recette dans cette Famille - برك + Nouvelle Recette</div>`;
 $("tRec").textContent=recettes.length;$("tFini").textContent=produits.length;$("tMoy").textContent=fmt(recettes.length?recettes.reduce((s,r)=>s+coutParUnite(r),0)/recettes.length:0);

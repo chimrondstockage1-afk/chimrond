@@ -61,11 +61,13 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
 <h2 style="margin:0">Produits & Stock <span class="badge">Multi Dépôt</span></h2>
 <p style="font-size:13px;color:#666">هنا فين كتشوف شنو كاين في كل مخزن، و شنو قرب يسالي.</p>
 <button class="btn" onclick="openProd()">+ Nouveau Produit</button>
-<div class="filters"><input id="fSearch" placeholder="🔍 Rechercher : Nom / Famille / Code..." oninput="render()"><select id="fFam" onchange="render()"></select><select id="fStock" onchange="render()"><option value="">Tous Stock</option><option value="ok">Stock OK</option><option value="alerte">⚠️ Alerte - قرب يسالي</option><option value="rupture">🔴 Rupture - سالا</option></select><select id="fDepot" onchange="render()" class="fullF"><option value="">Tous Dépôts</option></select><div style="display:flex;gap:6px" class="fullF"><button onclick="addDepot()" style="flex:1;background:#0f2a44;color:#fff;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer">+ Ajouter Dépôt</button><button onclick="delDepot()" style="flex:1;background:#ffd6d6;color:#900;border:0;border-radius:10px;padding:11px;font-weight:700;cursor:pointer">Supprimer Dépôt</button></div></div>
+<div class="filters"><input id="fSearch" placeholder="🔍 Rechercher : Nom / Famille / Code..." oninput="render()"><select id="fFam" onchange="render()"></select><select id="fStock" onchange="render()"><option value="">Tous Stock</option><option value="ok">Stock OK</option><option value="alerte">⚠️ Alerte - قرب يسالي</option><option value="rupture">🔴 Rupture - سالا</option></select><select id="fDepot" onchange="render()" class="fullF"><option value="">Tous Dépôts</option></select><div style="display:flex;gap:6px" class="fullF"><button onclick="addDepot()" style="flex:1;background:#0f2a44;color:#fff;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer">+ Ajouter Dépôt</button><button onclick="delDepot()" style="flex:1;background:#ffd6d6;color:#900;border:0;border-radius:10px;padding:11px;font-weight:700;cursor:pointer">Supprimer Dépôt</button></div><div style="display:flex;gap:6px" class="fullF"><button onclick="exportCSV()" style="flex:1;background:#178a50;color:#fff;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer">⬇️ Export Excel / CSV</button><button onclick="window.print()" style="flex:1;background:#eee;border:0;border-radius:10px;padding:11px;font-weight:700;cursor:pointer">🖨️ Imprimer Stock</button></div></div>
 </div>
 <div id="listProd"></div>
+<div class="box" style="margin-top:12px"><h3 style="margin:0">📜 Historique Mouvements - شنو دخل و شنو خرج</h3><div style="display:flex;gap:6px;margin:10px 0"><input id="fMvt" placeholder="🔍 Rechercher dans mouvements..." oninput="renderMvt()" style="flex:1;padding:11px;border:1px solid #ddd;border-radius:10px"><button onclick="clearMvt()" style="background:#ffd6d6;color:#900;border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer">Effacer</button></div><div id="listMvt"></div></div>
+<div class="box" style="margin-top:12px"><h3 style="margin:0">📋 Inventaire - الجرد</h3><p style="font-size:13px;color:#666">حسب Stock الحقيقي، و قارنو مع السيستيم.</p><div id="listInv"></div><button class="btn" onclick="doInventaire()" style="margin-top:10px">Lancer Inventaire</button></div>
 </div>
- <div class="modal" id="modalProd"><div class="m-box">
+<div class="modal" id="modalProd"><div class="m-box">
 <h3 id="modalTitleProd">Nouveau Produit</h3>
 <div class="grid2">
 <label class="full">Nom Produit *<input id="pNom" placeholder="Vaisselle Citron 5L"></label>
@@ -114,6 +116,7 @@ function saveDepots(){localStorage.setItem("chimrond_depots",JSON.stringify(depo
 function addDepot(){let n=prompt("Nom du nouveau Dépôt ?","Rabat");if(!n)return;n=n.trim();if(!n||depots.includes(n))return;depots.push(n);saveDepots();render();alert("Dépôt "+n+" زاد ✅");}
 function delDepot(){let d=$("fDepot").value;if(!d){alert("ختار Dépôt من الفلتر باش تمسحو");return;}if(!confirm("Supprimer Dépôt "+d+" ?"))return;depots=depots.filter(x=>x!==d);saveDepots();render();}
 function fillDepots(){let curF=$("fDepot").value;let opts=depots.map(d=>`<option ${d===curF?"selected":""}>${d}</option>`).join("");$("fDepot").innerHTML=`<option value="">Tous Dépôts</option>`+opts;let curP=$("pDepot").value;$("pDepot").innerHTML=depots.map(d=>`<option ${d===curP?"selected":""}>${d}</option>`).join("");}
+function exportCSV(){let rows=[["Nom","Famille","Code","Depot","Qte","Unite","Prix","Cout","Valeur","Seuil","Etat"]];produits.forEach(p=>rows.push([p.nom,p.famille,p.code,p.depot,p.qte,p.unite,p.prix,p.cout,p.qte*p.cout,p.seuil,getEtat(p)]));let csv=rows.map(r=>r.join(";")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="stock-chimrond.csv";a.click();}
 </script>
 <script>
 function render(){
@@ -139,6 +142,21 @@ $("tProd").textContent=list.length;
 $("tVal").textContent=fmt(list.reduce((s,p)=>s+p.qte*p.cout,0));
 $("tAlert").textContent=list.filter(p=>getEtat(p)==="alerte").length;
 $("tRupt").textContent=list.filter(p=>getEtat(p)==="rupture").length;
+renderMvt();renderInv();
+}
+function renderMvt(){
+let q=($("fMvt").value||"").toLowerCase();
+let list=mouvements.filter(m=>(m.produit+" "+m.type+" "+m.motif+" "+(m.depot||"")).toLowerCase().includes(q));
+$("listMvt").innerHTML=list.slice(0,50).map(m=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:10px;border-bottom:1px solid #eee;font-size:13px"><span><b>${m.date}</b> - ${m.produit} - <b>${m.type==="entree"?"🟢 Entrée +":m.type==="sortie"?"🔴 Sortie -":m.type==="transfert"?"🔄 Transfert":"📋 Inventaire"}</b> - ${m.qte} - ${m.motif||""}</span><span style="white-space:nowrap">🏬 ${m.depot||"-"} | Stock: ${m.stockApres}</span></div>`).join("")||`<div style="padding:10px;color:#666">Aucun mouvement - ما كاين والو دابا</div>`;
+}
+function clearMvt(){if(confirm("Effacer tout Historique ?")){mouvements=[];saveData();renderMvt();}}
+function renderInv(){
+$("listInv").innerHTML=produits.map(p=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:8px;border-bottom:1px solid #eee;font-size:13px"><span><b>${p.nom}</b> - 🏬 ${p.depot} - Système: <b>${p.qte} ${p.unite}</b></span><span>Réel: <input id="inv_${p.id}" type="number" value="${p.qte}" style="width:70px;padding:6px;border:1px solid #ddd;border-radius:8px"></span></div>`).join("")||"Aucun produit";
+}
+function doInventaire(){
+let diffs=[];
+produits.forEach(p=>{let reel=Number($("inv_"+p.id).value)||0;let diff=reel-p.qte;if(diff!==0){diffs.push(p.nom+" : "+p.qte+" -> "+reel+" ( "+(diff>0?"+":"")+diff+" )");mouvements.unshift({date:new Date().toISOString().slice(0,10),produit:p.nom,type:"inventaire",qte:Math.abs(diff),motif:"Inventaire - Ajustement "+(diff>0?"Entrée":"Sortie"),stockApres:reel,depot:p.depot});p.qte=reel;}});
+saveData();render();if(diffs.length)alert("Inventaire دار ✅\n"+diffs.join("\n"));else alert("Inventaire - ما كاين حتى فرق ✅ Stock مطابق");
 }
 function openProd(){
 $("modalTitleProd").textContent="Nouveau Produit";
@@ -167,7 +185,7 @@ if(autre){autre.qte+=q;}else{let c=JSON.parse(JSON.stringify(p));c.id=nextProdId
 mouvements.unshift({date:new Date().toISOString().slice(0,10),produit:p.nom,type:"transfert",qte:q,motif:"Transfert "+p.depot+" -> "+dest,stockApres:p.qte,depot:dest});
 saveData();render();alert("Transfert دار ✅ "+q+" "+p.unite+" من "+p.depot+" لـ "+dest);}
 </script>
- <script>
+<script>
 function saveProd(){
 let nom=$("pNom").value.trim();if(!nom){alert("دخل اسم المنتج");return;}
 let qte=Number($("pQte").value)||0;
@@ -183,4 +201,3 @@ function delProd(id){if(confirm("Supprimer ce produit ?")){produits=produits.fil
 function printProd(id){let p=produits.find(x=>x.id===id);let w=window.open("","_blank");w.document.write(`<h2>${p.nom} - ${p.code}</h2><p>Famille: ${p.famille} - Dépôt: ${p.depot} - Stock: ${p.qte} ${p.unite} - Prix: ${p.prix} DH - Coût: ${p.cout} DH</p><p>Emplacement: ${p.empl} - Exp: ${p.exp} - Fournisseur: ${p.fourn}</p><p>Note: ${p.note}</p><button onclick="window.print()">Imprimer</button>`);}
 render();
 </script></body></html>
-                      

@@ -144,9 +144,7 @@ let recettes=[{id:1,famille:"Vaisselle",produit:"Vaisselle RL RamCln",code:"PF-0
 let nextId=3,nextFamId=7,editId=-1,lignesModal=[],etapesModal=[],filtreFamille="";
 const $=id=>document.getElementById(id);
 function saveData(){try{localStorage.setItem("chimrond_recettes",JSON.stringify(recettes));localStorage.setItem("chimrond_familles_recettes",JSON.stringify(familles));localStorage.setItem("chimrond_matieres_recettes",JSON.stringify(matieres));}catch(e){}}
-function loadData(){try{let r=JSON.parse(localStorage.getItem("chimrond_recettes")||"null");if(Array.isArray(r)&&r.length)recettes=r;let f=JSON.parse(localStorage.getItem("chimrond_familles_recettes")||"null");if(Array.isArray(f)&&f.length)familles=f;let m=JSON.parse(localStorage.getItem("chimrond_matieres_recettes")||"null");if(Array.isArray(m)&&m.length)matieres=m;if(recettes.length)nextId=Math.max(...recettes.map(x=>x.id))+1;if(familles.length)nextFamId=Math.max(...familles.map(x=>x.id))+1;}catch(e){}}
-if(Array.isArray(r)&&r.length)recettes=r.filter(x=>x&&x.produit);recettes.forEach(x=>{if(!Array.isArray(x.lignes))x.lignes=[];if(!Array.isArray(x.etapes))x.etapes=[];});
-function fmt(n){let v=Number(n||0);let s=v.toFixed(2);if(s.endsWith("00"))s=String(Math.round(v));else if(s.endsWith("0"))s=s.slice(0,-1);return s.replace(".",",")+" DH"}
+function loadData(){try{let r=JSON.parse(localStorage.getItem("chimrond_recettes")||"null");if(Array.isArray(r)&&r.length)recettes=r.filter(x=>x&&x.produit);recettes.forEach(x=>{if(!Array.isArray(x.lignes))x.lignes=[];if(!Array.isArray(x.etapes))x.etapes=[];});function fmt(n){let v=Number(n||0);let s=v.toFixed(2);if(s.endsWith("00"))s=String(Math.round(v));else if(s.endsWith("0"))s=s.slice(0,-1);return s.replace(".",",")+" DH"}
 function cumpOf(n){let m=matieres.find(x=>x.nom===n);return m?m.cump:0}
 function prixLigne(l){return Number(l.prix||0)||cumpOf(l.mat)}
 function coutMat(r){return (r.lignes||[]).reduce((s,l)=>s+(Number(l.qte)||0)*prixLigne(l),0)}
@@ -168,7 +166,7 @@ let produits=[...new Set(recettes.map(r=>r.produit))];
 $("fFini").innerHTML=`<option value="">Tous les Produits Finis</option>`+produits.map(p=>`<option ${p===ff?"selected":""}>${p}</option>`).join("");
 let list=recettes.filter(r=>(!filtreFamille||r.famille===filtreFamille)&&(!ff||r.produit===ff)&&(!ffo||r.format===ffo)&&(r.produit+" "+r.code+" REC-"+r.id).toLowerCase().includes(q));
 $("listRecettes").innerHTML=list.map(r=>{
-let cm=coutMat(r),ct=coutTotal(r),cpu=coutParUnite(r),marge=Number(r.prix||0)-cpu,totPct=r.lignes.reduce((s,l)=>s+Number(l.pct||0),0),qr=qteReelle(r);
+let cm=coutMat(r),ct=coutTotal(r),cpu=coutParUnite(r),marge=Number(r.prix||0)-cpu,totPct=(r.lignes||[]).reduce((s,l)=>s+Number(l.pct||0),0),qr=qteReelle(r);
 return `<div class="recette"><div class="r-head"><h3>${r.produit} <span class="badge">${r.version}</span> <span class="badge2">${r.statut}</span> <span class="badgeId">REC-${r.id}</span> <span class="badge">Famille: ${r.famille}</span></h3><div style="font-size:13px;color:#666;margin-top:4px">Code: ${r.code||"-"} - Date: ${r.date} - Format: ${r.format} - Qté: ${r.qteFab} ${r.uniteFab}</div><div class="btnRow"><button class="sm edit" onclick="editRecette(${r.id})">Modifier</button><button class="sm" style="background:#0f2a44;color:#fff" onclick="dupliquer(${r.id})">Dupliquer</button><button class="sm del" onclick="delRecette(${r.id})">Supprimer</button></div></div>
 <div class="props"><div><small>Coût Matières</small><b>${fmt(cm)}</b></div><div><small>Coût / 1 U réelle</small><b>${fmt(cpu)}</b></div><div><small>Total %</small><b>${totPct}%</b></div><div><small>Prix Vente</small><b>${fmt(r.prix)}</b></div></div>
 <div class="rendBox">Perte: <b>${r.perte||0}%</b> - Théorique: <b>${r.qteFab} ${r.uniteFab}</b> - Réelle: <b>${qr.toFixed(2)} ${r.uniteFab}</b></div>

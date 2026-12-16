@@ -21,7 +21,50 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
 .props{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.props div{background:#f8fafc;border-radius:12px;padding:10px;min-width:0}.props small{color:#666;font-size:12px}.props b{display:block;word-break:break-word}
 .btnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.voirBtn{background:#0f2a44;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;white-space:nowrap}.sm{border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;white-space:nowrap}.edit{background:#ffe9a8}.del{background:#ffd6d6;color:#900}
 .modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:60;overflow:auto}.modal.open{display:flex}.m-box{background:#fff;width:100%;max-width:680px;border-radius:18px;padding:16px;margin-top:16px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555}.
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555}.grid2 input,.grid2 select,.grid2 textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:4px}.full{grid-column:1/-1}
+.foot{display:flex;gap:10px;margin-top:14px}.foot button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer}.save{background:#178a50;color:#fff}.cancel{background:#eee}
+.sec{font-size:13px;font-weight:800;color:#0f2a44;margin:16px 0 6px;padding-top:12px;border-top:1px dashed #ddd}
+@media(max-width:600px){.cards,.props{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media print{header,aside,.noPrint{display:none!important}}
+</style></head>
+<body>
+<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Produits & Stock - Multi Dépôt</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Deconnexion</button></div></header>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<aside id="sidebar"><button class="close" onclick="toggleMenu()">X</button><h2>CHIMROND</h2><p>Gestion - Choisis un module</p><div class="menu">
+<a href="../../index.html">🏠 Dashboard</a>
+<a href="../ventes/ventes.html">🛒 1. Ventes</a>
+<a href="../achats/achats.html">🛍️ 2. Achats</a>
+<a href="../produits/produits-stocks.html" class="active">📦 3. Produits & Stock</a>
+<a href="../banque/banque.html">🏦 4. Banque & Caisse</a>
+<div style="margin-bottom:6px">
+<button onclick="toggleProdSub()" style="width:100%;display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;border:0;background:#f4f6f8;color:#111;font-weight:700;cursor:pointer;text-align:left">🏭 5. Production <span id="prodArrow" style="margin-left:auto">▼</span></button>
+<div id="prodSub" style="display:none;padding:6px 0 0 12px">
+<a href="../production/recettes.html" style="margin-bottom:4px">📖 Recettes</a>
+<a href="../production/ordre-de-fabrication.html" style="margin-bottom:4px">📋 OF</a>
+<a href="../production/production.html" style="margin-bottom:4px">🏭 Production</a>
+<a href="../production/archives.html">📜 Archives</a>
+</div>
+</div>
+<a href="../comptabilite/comptabilite.html">🧾 6. Comptabilité</a>
+<a href="../utilisateurs/utilisateurs.html">👤 7. Utilisateurs</a>
+<a href="../rh/rh.html">👥 8. RH</a>
+<a href="../paie/paie.html">💰 9. Paie</a>
+</div></aside>
+<div class="wrap">
+<div class="secTop"><div class="cards">
+<div class="card"><small>TOTAL PRODUITS (Filtré)</small><b id="tProd">0</b></div>
+<div class="card"><small>VALEUR STOCK</small><b id="tVal">0 DH</b></div>
+<div class="card"><small>ALERTE STOCK</small><b id="tAlert" style="color:#c0392b">0</b></div>
+<div class="card"><small>RUPTURE</small><b id="tRupt" style="color:#c0392b">0</b></div>
+</div></div>
+<div class="box noPrint" style="margin-top:12px">
+<h2 style="margin:0">Produits & Stock <span class="badge">Multi Dépôt</span></h2>
+<p style="font-size:13px;color:#666">هنا فين كتشوف شنو كاين في كل مخزن، و شنو قرب يسالي.</p>
+<button class="btn" onclick="openProd()">+ Nouveau Produit</button>
+<div class="filters"><input id="fSearch" placeholder="🔍 Rechercher : Nom / Famille / Code..." oninput="render()"><select id="fFam" onchange="render()"></select><select id="fStock" onchange="render()"><option value="">Tous Stock</option><option value="ok">Stock OK</option><option value="alerte">⚠️ Alerte - قرب يسالي</option><option value="rupture">🔴 Rupture - سالا</option></select><select id="fDepot" onchange="render()" class="fullF"><option value="">Tous Dépôts</option></select><div style="display:flex;gap:6px" class="fullF"><button onclick="addDepot()" style="flex:1;background:#0f2a44;color:#fff;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer">+ Ajouter Dépôt</button><button onclick="delDepot()" style="flex:1;background:#ffd6d6;color:#900;border:0;border-radius:10px;padding:11px;font-weight:700;cursor:pointer">Supprimer Dépôt</button></div></div>
+</div>
+<div id="listProd"></div>
+</div>
  <div class="modal" id="modalProd"><div class="m-box">
 <h3 id="modalTitleProd">Nouveau Produit</h3>
 <div class="grid2">

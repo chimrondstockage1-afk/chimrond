@@ -87,6 +87,20 @@ let recettes=[
 {id:2,famille:"Vaisselle",nom:"Vaisselle Citron",unite:"L",qte:100,perte:2,prix:22,ing:"Base | 2 | kg | 40",note:"",cout:120},
 ];
 let nextFam=7, nextRec=3, selFam="Toutes";
+  // --- RABT - localStorage ---
+function loadData(){
+try{
+let r=localStorage.getItem("chimrond_recettes");
+if(r) recettes=JSON.parse(r);
+let f=localStorage.getItem("chimrond_familles");
+if(f) familles=JSON.parse(f);
+}catch(e){}
+}
+function saveData(){
+localStorage.setItem("chimrond_recettes", JSON.stringify(recettes));
+localStorage.setItem("chimrond_familles", JSON.stringify(familles));
+}
+loadData();
 const $=id=>document.getElementById(id);
 function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("open")}
 function toggleProdSub(){let s=$("prodSub"),a=$("prodArrow");if(s.style.display==="none"||s.style.display===""){s.style.display="block";a.textContent="▲";}else{s.style.display="none";a.textContent="▼";}}
@@ -102,12 +116,12 @@ $("tRec").textContent=recettes.length;$("tProd").textContent=recettes.length;$("
 function openFam(){$("fNom").value="";$("fDesc").value="";$("fEmoji").value="";$("modalFam").classList.add("open")}
 function closeFam(){$("modalFam").classList.remove("open")}
 function saveFam(){if(!$("fNom").value)return alert("Nom Famille");familles.push({id:nextFam++,nom:$("fNom").value,desc:$("fDesc").value,emoji:$("fEmoji").value||"📦"});closeFam();render()}
-function delFam(id){if(!confirm("Supprimer Famille ?"))return;let f=familles.find(x=>x.id===id);familles=familles.filter(x=>x.id!==id);if(selFam===f.nom)selFam="Toutes";render()}
+function delFam(id){if(!confirm("Supprimer Famille ?"))return;let f=familles.find(x=>x.id===id);familles=familles.filter(x=>x.id!==id);if(selFam===f.nom)selFam="Toutes";saveData();render()}
 function openRec(){window._editRec=null;$("modalTitleRec").textContent="Nouvelle Recette";$("rFam").innerHTML=familles.map(f=>`<option>${f.nom}</option>`).join("");$("rNom").value="";$("rQte").value=100;$("rPerte").value=2;$("rPrix").value=0;$("rIng").value="";$("rNote").value="";$("modalRec").classList.add("open")}
 function closeRec(){$("modalRec").classList.remove("open")}
-function saveRec(){let c=calcCout($("rIng").value);let r={id:window._editRec||nextRec++,famille:$("rFam").value,nom:$("rNom").value,unite:$("rUnite").value,qte:parseFloat($("rQte").value)||0,perte:parseFloat($("rPerte").value)||0,prix:parseFloat($("rPrix").value)||0,ing:$("rIng").value,note:$("rNote").value,cout:c};if(window._editRec){let i=recettes.findIndex(x=>x.id===window._editRec);recettes[i]=r;window._editRec=null;}else recettes.unshift(r);closeRec();render()}
+function saveRec(){let c=calcCout($("rIng").value);let r={id:window._editRec||nextRec++,famille:$("rFam").value,nom:$("rNom").value,unite:$("rUnite").value,qte:parseFloat($("rQte").value)||0,perte:parseFloat($("rPerte").value)||0,prix:parseFloat($("rPrix").value)||0,ing:$("rIng").value,note:$("rNote").value,cout:c};if(window._editRec){let i=recettes.findIndex(x=>x.id===window._editRec);recettes[i]=r;window._editRec=null;}else recettes.unshift(r);saveData();closeRec();render()}
 function editRec(id){let r=recettes.find(x=>x.id===id);window._editRec=id;$("modalTitleRec").textContent="Modifier Recette";$("rFam").innerHTML=familles.map(f=>`<option ${f.nom===r.famille?"selected":""}>${f.nom}</option>`).join("");$("rNom").value=r.nom;$("rUnite").value=r.unite;$("rQte").value=r.qte;$("rPerte").value=r.perte;$("rPrix").value=r.prix;$("rIng").value=r.ing;$("rNote").value=r.note;$("modalRec").classList.add("open")}
 function dupliquerRec(id){let r=recettes.find(x=>x.id===id);let c=JSON.parse(JSON.stringify(r));c.id=nextRec++;c.nom=r.nom+" - Copie";recettes.unshift(c);render()}
-function delRec(id){if(confirm("Supprimer Recette ?")){recettes=recettes.filter(r=>r.id!==id);render()}}
+function delRec(id){if(confirm("Supprimer Recette ?")){recettes=recettes.filter(r=>r.id!==id);saveData();render()}}
 render();
 </script></body></html>

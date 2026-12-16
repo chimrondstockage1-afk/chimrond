@@ -18,7 +18,42 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
 .famGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.famCard{background:#fff;border-radius:14px;padding:14px;text-align:center;cursor:pointer;border:2px solid transparent}.famCard.sel{border-color:#178a50;background:#e6f7ee}.famCard b{display:block;margin-top:6px}.famCard small{color:#666}
 .recCard{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;background:#eef6ff;margin:2px}.badge2{background:#e6f7ee;color:#178a50}
 .sm{border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer}.edit{background:#ffe9a8}.del{background:#ffd6d6;color:#900}
-.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:60;overflow:auto}.modal.open{display:flex}.m-box{background:#fff;width:100%;max-width:680px;border-radius:18px;padding:16px;margin-top:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555}.grid2 input,.grid2 select,.grid2 textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:4px}.full{grid-column:1/-1}
+.foot{display:flex;gap:10px;margin-top:14px}.foot button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer}.save{background:#178a50;color:#fff}.cancel{background:#eee}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.famGrid{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Production - Recettes</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Deconnexion</button></div></header>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<aside id="sidebar"><button class="close" onclick="toggleMenu()">X</button><h2>CHIMROND</h2><p>Gestion - Choisis un module</p><div class="menu">
+<a href="../../index.html">🏠 Dashboard</a>
+<a href="../ventes/ventes.html">🛒 1. Ventes</a>
+<a href="../achats/achats.html">🛍️ 2. Achats</a>
+<a href="../produits/produits-stocks.html">📦 3. Produits & Stock</a>
+<a href="../banque/banque.html">🏦 4. Banque & Caisse</a>
+<div style="margin-bottom:6px">
+<button onclick="toggleProdSub()" style="width:100%;display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;border:0;background:#0f2a44;color:#fff;font-weight:700;cursor:pointer;text-align:left">🏭 5. Production <span id="prodArrow" style="margin-left:auto">▼</span></button>
+<div id="prodSub" style="display:none;padding:6px 0 0 12px">
+<a href="recettes.html" class="active" style="margin-bottom:4px">📖 Recettes</a>
+<a href="ordre-de-fabrication.html" style="margin-bottom:4px">📋 OF</a>
+<a href="production.html" style="margin-bottom:4px">🏭 Production</a>
+<a href="archives.html">📜 Archives</a>
+</div>
+</div>
+<a href="../comptabilite/comptabilite.html">🧾 6. Comptabilité</a>
+<a href="../utilisateurs/utilisateurs.html">👤 7. Utilisateurs</a>
+<a href="../rh/rh.html">👥 8. RH</a>
+<a href="../paie/paie.html">💰 9. Paie</a>
+<a href="../parametres/parametres.html">⚙️ 10. Paramètres</a>
+</div></aside>
+<div class="wrap">
+<div class="secTop"><div class="cards">
+<div class="card"><small>NOMBRE RECETTES</small><b id="tRec">0</b></div>
+<div class="card"><small>PRODUITS FINIS</small><b id="tProd">0</b></div>
+<div class="card"><small>FAMILLES</small><b id="tFam">0</b></div>
+<div class="card"><small>COÛT MOYEN / U</small><b id="tCout">0</b></div>
+</div></div>
        <div class="box" style="margin-top:12px">
 <h2 style="margin:0">Familles Produits <span class="badge">Playlist - Nettoyage</span></h2>
 <p style="font-size:13px;color:#666">باش تدخل ليها، تسنى و شوف الوصفات ديالها - Famille دابا.</p>

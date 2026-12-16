@@ -59,6 +59,15 @@ input.ligne{padding:8px;border:1px solid #ddd;border-radius:8px;width:100%;min-w
 <a href="../parametres/parametres.html">⚙️ 10. Paramètres</a>
 </div></aside>
 <div class="wrap">
+<div class="box" style="margin-bottom:12px">
+<h3 style="margin:0 0 8px 0">🔍 Filtre</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<input id="fDateDe" type="date" onchange="render()" style="padding:11px;border:1px solid #ddd;border-radius:10px">
+<input id="fDateA" type="date" onchange="render()" style="padding:11px;border:1px solid #ddd;border-radius:10px">
+<input id="fSearchTop" placeholder="🔍 Rechercher : Produit / Code / REC..." oninput="document.getElementById('fSearch').value=this.value;render()" style="padding:11px;border:1px solid #ddd;border-radius:10px;grid-column:1/-1">
+</div>
+<div style="display:flex;gap:8px;margin-top:8px"><button class="btn2" onclick="document.getElementById('fDateDe').value='';document.getElementById('fDateA').value='';document.getElementById('fSearchTop').value='';document.getElementById('fSearch').value='';render()" style="flex:1">↩ Réinitialiser</button></div>
+</div>
 <div class="secTop"><div class="cards">
 <div class="card"><small>NOMBRE RECETTES</small><b id="tRec">0</b></div>
 <div class="card"><small>PRODUITS FINIS</small><b id="tFini">0</b></div>
@@ -168,7 +177,7 @@ $("fFini").innerHTML=`<option value="">Tous les Produits Finis</option>`+produit
 let list=recettes.filter(r=>(!filtreFamille||r.famille===filtreFamille)&&(!ff||r.produit===ff)&&(!ffo||r.format===ffo)&&(r.produit+" "+r.code+" REC-"+r.id).toLowerCase().includes(q));
 $("listRecettes").innerHTML=list.map(r=>{
 let cm=coutMat(r),ct=coutTotal(r),cpu=coutParUnite(r),marge=Number(r.prix||0)-cpu,totPct=(r.lignes||[]).reduce((s,l)=>s+Number(l.pct||0),0),qr=qteReelle(r);
-return `<div class="recette"><div class="r-head"><h3>${r.produit} <span class="badge">${r.version}</span> <span class="badge2">${r.statut}</span> <span class="badgeId">REC-${r.id}</span> <span class="badge">Famille: ${r.famille}</span></h3><div style="font-size:13px;color:#666;margin-top:4px">Code: ${r.code||"-"} - Date: ${r.date} - Format: ${r.format} - Qté: ${r.qteFab} ${r.uniteFab}</div><div class="btnRow"><button class="sm edit" onclick="editRecette(${r.id})">Modifier</button><button class="sm" style="background:#0f2a44;color:#fff" onclick="dupliquer(${r.id})">Dupliquer</button><button class="sm del" onclick="delRecette(${r.id})">Supprimer</button></div></div>
+return `<div class="recette"><div class="r-head"><h3>${r.produit} <span class="badge">${r.version}</span> <span class="badge2">${r.statut}</span> <span class="badgeId">REC-${r.id}</span> <span class="badge">Famille: ${r.famille}</span></h3><div style="font-size:13px;color:#666;margin-top:4px">Code: ${r.code||"-"} - Date: ${r.date} - Format: ${r.format} - Qté: ${r.qteFab} ${r.uniteFab}</div><div class="btnRow"><button class="sm edit" onclick="editRecette(${r.id})">Modifier</button><button class="sm" style="background:#0f2a44;color:#fff" onclick="dupliquer(${r.id})">Dupliquer</button><button class="sm del" onclick="delRecette(${r.id})">Supprimer</button><button class="voirBtn" id="btnVoir-${r.id}" onclick="toggleMat(${r.id})" style="padding:9px 12px;border-radius:8px;font-size:13px">👁️ Voir</button></div></div>
 <div class="props"><div><small>Coût Matières</small><b>${fmt(cm)}</b></div><div><small>Coût / 1 U réelle</small><b>${fmt(cpu)}</b></div><div><small>Total %</small><b>${totPct}%</b></div><div><small>Prix Vente</small><b>${fmt(r.prix)}</b></div></div>
 <div class="rendBox">Perte: <b>${r.perte||0}%</b> - Théorique: <b>${r.qteFab} ${r.uniteFab}</b> - Réelle: <b>${qr.toFixed(2)} ${r.uniteFab}</b></div>
 <div class="etapesBox"><b>Mode Opératoire:</b><br>${(r.etapes||[]).map((e,i)=>`<div>${i+1}. ${e}</div>`).join("")}</div>

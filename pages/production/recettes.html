@@ -115,13 +115,13 @@ $("tRec").textContent=recettes.length;$("tProd").textContent=recettes.length;$("
 }
 function openFam(){$("fNom").value="";$("fDesc").value="";$("fEmoji").value="";$("modalFam").classList.add("open")}
 function closeFam(){$("modalFam").classList.remove("open")}
-function saveFam(){if(!$("fNom").value)return alert("Nom Famille");familles.push({id:nextFam++,nom:$("fNom").value,desc:$("fDesc").value,emoji:$("fEmoji").value||"📦"});closeFam();render()}
+function saveFam(){if(!$("fNom").value)return alert("Nom Famille");familles.push({id:nextFam++,nom:$("fNom").value,desc:$("fDesc").value,emoji:$("fEmoji").value||"📦"});saveData();closeFam();render()}
 function delFam(id){if(!confirm("Supprimer Famille ?"))return;let f=familles.find(x=>x.id===id);familles=familles.filter(x=>x.id!==id);if(selFam===f.nom)selFam="Toutes";saveData();render()}
 function openRec(){window._editRec=null;$("modalTitleRec").textContent="Nouvelle Recette";$("rFam").innerHTML=familles.map(f=>`<option>${f.nom}</option>`).join("");$("rNom").value="";$("rQte").value=100;$("rPerte").value=2;$("rPrix").value=0;$("rIng").value="";$("rNote").value="";$("modalRec").classList.add("open")}
 function closeRec(){$("modalRec").classList.remove("open")}
 function saveRec(){let c=calcCout($("rIng").value);let r={id:window._editRec||nextRec++,famille:$("rFam").value,nom:$("rNom").value,unite:$("rUnite").value,qte:parseFloat($("rQte").value)||0,perte:parseFloat($("rPerte").value)||0,prix:parseFloat($("rPrix").value)||0,ing:$("rIng").value,note:$("rNote").value,cout:c};if(window._editRec){let i=recettes.findIndex(x=>x.id===window._editRec);recettes[i]=r;window._editRec=null;}else recettes.unshift(r);saveData();closeRec();render()}
 function editRec(id){let r=recettes.find(x=>x.id===id);window._editRec=id;$("modalTitleRec").textContent="Modifier Recette";$("rFam").innerHTML=familles.map(f=>`<option ${f.nom===r.famille?"selected":""}>${f.nom}</option>`).join("");$("rNom").value=r.nom;$("rUnite").value=r.unite;$("rQte").value=r.qte;$("rPerte").value=r.perte;$("rPrix").value=r.prix;$("rIng").value=r.ing;$("rNote").value=r.note;$("modalRec").classList.add("open")}
-function dupliquerRec(id){let r=recettes.find(x=>x.id===id);let c=JSON.parse(JSON.stringify(r));c.id=nextRec++;c.nom=r.nom+" - Copie";recettes.unshift(c);render()}
+function dupliquerRec(id){let r=recettes.find(x=>x.id===id);let c=JSON.parse(JSON.stringify(r));c.id=nextRec++;c.nom=r.nom+" - Copie";recettes.unshift(c);saveData();render()}
 function delRec(id){if(confirm("Supprimer Recette ?")){recettes=recettes.filter(r=>r.id!==id);saveData();render()}}
 render();
 </script></body></html>

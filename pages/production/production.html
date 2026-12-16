@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Production</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#eef1f5;color:#111;overflow-x:hidden}
+header{background:#0f2a44;color:#fff;padding:12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+header h1{font-size:19px;margin:0}header small{display:block;font-weight:400;opacity:.8;font-size:12px}
+.burger{background:#fff;color:#0f2a44;border:0;width:42px;height:42px;border-radius:10px;font-size:22px;cursor:pointer;font-weight:900;flex-shrink:0}
+.h-right{margin-left:auto;display:flex;gap:8px}.h-right button{border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer;white-space:nowrap}.deco{background:#c0392b;color:#fff}
+.overlay{position:fixed;inset:0;background:#0006;display:none;z-index:30}.overlay.open{display:block}
+aside{position:fixed;top:0;left:-300px;width:280px;height:100%;background:#fff;z-index:40;transition:.25s;padding:16px;overflow:auto}
+aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;text-decoration:none;color:#111;font-weight:700;margin-bottom:6px;background:#f4f6f8}.menu a.active{background:#0f2a44;color:#fff}.close{float:right;border:0;background:#eee;border-radius:50%;width:32px;height:32px;cursor:pointer}
+.wrap{padding:12px;max-width:1100px;margin:auto}.secTop{background:#fff;border-radius:16px;padding:12px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.card{background:#fff;border-radius:14px;padding:12px;min-width:0}.card small{color:#666;font-weight:700;font-size:11px}.card b{font-size:20px;display:block;word-break:break-word}
+.box{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;overflow:hidden}
+.btn{background:#178a50;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%;white-space:normal}.btn2{background:#0f2a44;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.filters input,.filters select{padding:11px;border:1px solid #ddd;border-radius:10px;width:100%;min-width:0}.filters .fullF{grid-column:1/-1}
+.prodCard{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;overflow:hidden}
+.r-head h3{margin:0;line-height:1.4;word-break:break-word}.badge,.badge2,.badgeId,.badgeLot{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;margin:2px}.badge{background:#eef6ff}.badge2{background:#e6f7ee;color:#178a50}.badgeId{background:#0f2a44;color:#fff}.badgeLot{background:#fff0f0;color:#c0392b}
+.props{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.props div{background:#f8fafc;border-radius:12px;padding:10px;min-width:0}.props small{color:#666;font-size:12px}.props b{display:block;word-break:break-word}
+.btnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.voirBtn{background:#0f2a44;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;white-space:nowrap}.sm{border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;white-space:nowrap}.edit{background:#ffe9a8}.del{background:#ffd6d6;color:#900}
+.matHidden{display:none}.cost,.ecartBox,.qcBox{background:#fff7e6;border:1px solid #f0d9a0;border-radius:12px;padding:10px;margin-top:10px;font-size:14px;line-height:1.5;word-break:break-word}.ecartBox{background:#eef6ff;border-color:#bcd7ff}.qcBox{background:#f0fff4;border-color:#a8e6b8}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:60;overflow:auto}.modal.open{display:flex}.m-box{background:#fff;width:100%;max-width:680px;border-radius:18px;padding:16px;margin-top:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555}.grid2 input,.grid2 select,.grid2 textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:4px}.full{grid-column:1/-1}
+.foot{display:flex;gap:10px;margin-top:14px}.foot button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer}.save{background:#178a50;color:#fff}.cancel{background:#eee}
+.sec{font-size:13px;font-weight:800;color:#0f2a44;margin:16px 0 6px;padding-top:12px;border-top:1px dashed #ddd}
+@media(max-width:600px){.cards,.props{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media print{header,aside,.noPrint{display:none!important}}
+</style></head>
+<body>
+<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Production - Production</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Deconnexion</button></div></header>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<aside id="sidebar"><button class="close" onclick="toggleMenu()">X</button><h2>CHIMROND</h2><p>Gestion - Choisis un module</p><div class="menu">
+<a href="../../index.html">🏠 Dashboard</a>
+<a href="../ventes/ventes.html">🛒 1. Ventes</a>
+<a href="../achats/achats.html">🛍️ 2. Achats</a>
+<a href="../produits/produits-stocks.html">📦 3. Produits & Stock</a>
+<a href="../banque/banque.html">🏦 4. Banque & Caisse</a>
+<a href="production.html" class="active">🏭 5. Production</a>
+<a href="../comptabilite/comptabilite.html">🧾 6. Comptabilité</a>
+<a href="../utilisateurs/utilisateurs.html">👤 7. Utilisateurs</a>
+<a href="../rh/rh.html">👥 8. RH</a>
+<a href="../paie/paie.html">💰 9. Paie</a>
+</div></aside>
+<div class="wrap">
+<div class="secTop"><div class="cards">
+<div class="card"><small>TOTAL PRODUCTION</small><b id="tProd">0</b></div>
+<div class="card"><small>EN COURS</small><b id="tCours">0</b></div>
+<div class="card"><small>TERMINÉES</small><b id="tTerm">0</b></div>
+<div class="card"><small>Qté RÉELLE TOTALE</small><b id="tQte">0</b></div>
+</div></div>
+<div class="box" style="margin-top:12px">
+<h2 style="margin:0">Production <span class="badge">Étape 3</span></h2>
+<p style="font-size:13px;color:#666">Production كتبنى على OF. كتختار OF، و كتدخل الإنتاج الحقيقي.</p>
+<button class="btn" onclick="openProd()">+ Nouvelle Production</button>
+<div class="filters"><input id="fSearch" placeholder="🔍 Rechercher : LOT / OF / Produit..." oninput="render()"><select id="fStatut" onchange="render()"><option value="">Tous Statuts</option><option>En cours</option><option>Terminé</option><option>Annulé</option></select><select id="fFam" class="fullF" onchange="render()"></select></div>
+</div>
+<div id="listProd"></div>
+</div>
+<div class="modal" id="modalProd"><div class="m-box">
+<h3 id="modalTitleProd">Nouvelle Production</h3>
+<div class="grid2">
+<label class="full">OF *<select id="pOF" onchange="onOFChange()"></select></label>
+<label>Famille<input id="pFam" readonly style="background:#eee"></label>
+<label>Produit<input id="pProduit" readonly style="background:#eee"></label>
+<label>Date Production<input id="pDate" type="date"></label>
+<label>Responsable / Atelier<input id="pResp" placeholder="Yassine - Atelier 1"></label>
+<label>Statut<select id="pStatut"><option>En cours</option><option>Terminé</option><option>Annulé</option></select></label>
+</div>
+<div class="sec">Lot - التتبع</div>
+<div class="grid2">
+<label>N° Lot<input id="pLot" placeholder="LOT-001"></label>
+<label>Date Fabrication<input id="pFab" type="date"></label>
+<label>Date Expiration<input id="pExp" type="date"></label>
+<label>Temps Production<input id="pTemps" placeholder="Ex: 2h 30min"></label>
+</div>
+<div class="sec">Production Réelle - الحقيقي</div>
+<div class="grid2">
+<label>Qté Théorique (OF)<input id="pQteTheo" readonly style="background:#eee"></label>
+<label>Qté Produite - Réelle<input id="pQteProd" type="number" value="0" oninput="calcProd()"></label>
+<label>% Perte<input id="pPerte" type="number" value="2" oninput="calcProd()"></label>
+<label>Qté Réelle - Entrée Stock<input id="pQteReelle" readonly style="background:#eee"></label>
+</div>
+<div class="ecartBox" id="ecartBox"></div>
+<div class="sec">Contrôle Qualité Final</div>
+<div class="grid2">
+<label>pH<input id="pPH" placeholder="7.5"></label>
+<label>Densité<input id="pDensite" placeholder="1.02"></label>
+<label>Couleur<input id="pCouleur" placeholder="Transparent"></label>
+<label>Résultat<select id="pQC"><option>Accepté</option><option>Refusé</option><option>En attente</option></select></label>
+<label class="full">Note / Problème<textarea id="pNote" placeholder="Note..."></textarea></label>
+</div>
+<div class="foot"><button class="save" onclick="saveProd()">Enregistrer Production</button><button class="cancel" onclick="closeProd()">Annuler</button></div>
+</div></div>
+<script>
+let ofs=[
+{id:1,famille:"Vaisselle",produit:"Vaisselle RL RamCln",recetteId:1,qte:500,unite:"L",statut:"En cours",coutTheo:18150},
+{id:2,famille:"Lessive",produit:"Lessive 5L",recetteId:3,qte:85,unite:"L",statut:"En attente",coutTheo:1207}
+];
+let prods=[
+{id:1,ofId:1,famille:"Vaisselle",produit:"Vaisselle RL RamCln",lot:"LOT-001",date:"2026-12-16",fab:"2026-12-16",exp:"2027-12-16",resp:"Yassine - Atelier 1",statut:"En cours",qteTheo:500,qteProd:480,perte:2,qteReelle:470.4,temps:"2h 30min",ph:"7.5",densite:"1.02",couleur:"Transparent",qc:"Accepté",note:"Exemple",coutTheo:18150,coutReel:17500}
+];
+let nextProd=2;
+const $=id=>document.getElementById(id);
+function fmt(n){let v=Number(n||0);let s=v.toFixed(2);if(s.endsWith("00"))s=String(Math.round(v));else if(s.endsWith("0"))s=s.slice(0,-1);return s.replace(".",",")+" DH"}
+function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("open")}
+function onOFChange(){let o=ofs.find(x=>x.id===Number($("pOF").value));if(!o)return;$("pFam").value=o.famille;$("pProduit").value=o.produit;$("pQteTheo").value=o.qte;calcProd();}
+function calcProd(){
+let theo=parseFloat($("pQteTheo").value)||0,prod=parseFloat($("pQteProd").value)||0,perte=parseFloat($("pPerte").value)||0;
+let reelle=prod*(1-perte/100);$("pQteReelle").value=reelle.toFixed(2);
+let ecart=reelle-theo,ecartPct=theo?ecart/theo*100:0;
+$("ecartBox").innerHTML=`Qté Théorique: <b>${theo}</b> - Qté Produite: <b>${prod}</b> - Perte: <b>${perte}%</b> - <b>Qté Réelle: ${reelle.toFixed(2)}</b><br>Écart: <b>${ecart.toFixed(2)} (${ecartPct.toFixed(1)}%)</b> ${ecart<0?"<span style='color:red'>- نقص</span>":"<span style='color:green'>+ زيادة</span>"}`;
+}
+</script>
+<script>
+function render(){
+let q=($("fSearch").value||"").toLowerCase(),fs=$("fStatut").value,ff=$("fFam").value;
+let fams=[...new Set(ofs.map(o=>o.famille))];
+$("fFam").innerHTML=`<option value="">Toutes Familles</option>`+fams.map(f=>`<option ${f===ff?"selected":""}>${f}</option>`).join("");
+let list=prods.filter(p=>(!fs||p.statut===fs)&&(!ff||p.famille===ff)&&("LOT "+p.lot+" OF-"+p.ofId+" "+p.produit).toLowerCase().includes(q));
+$("listProd").innerHTML=list.map(p=>{
+let ecart=p.qteReelle-p.qteTheo;
+return `<div class="prodCard"><div class="r-head"><h3>${p.produit} <span class="badge">${p.statut}</span> <span class="badgeId">OF-${String(p.ofId).padStart(3,"0")}</span> <span class="badgeLot">${p.lot}</span></h3><div style="font-size:13px;color:#666;margin-top:4px">Famille: ${p.famille} - Date: ${p.date} - Resp: ${p.resp} - Temps: ${p.temps||"-"} - Fab: ${p.fab||"-"} - Exp: ${p.exp||"-"}</div>
+<div class="btnRow"><button class="sm edit" onclick="editProd(${p.id})">Modifier</button><button class="sm" style="background:#0f2a44;color:#fff" onclick="dupliquerProd(${p.id})">Dupliquer</button><button class="sm" style="background:#eef6ff" onclick="printProd(${p.id})">🖨️ Imprimer</button><button class="voirBtn" onclick="toggleMat(${p.id})">👁️ Voir</button><button class="sm del" onclick="delProd(${p.id})">Supprimer</button></div></div>
+<div class="props"><div><small>Qté Théorique</small><b>${p.qteTheo}</b></div><div><small>Qté Produite</small><b>${p.qteProd}</b></div><div><small>Qté Réelle Stock</small><b>${p.qteReelle.toFixed(2)}</b></div><div><small>Perte</small><b>${p.perte}%</b></div></div>
+<div class="ecartBox">Écart: <b>${ecart.toFixed(2)}</b> - Coût Théo: <b>${fmt(p.coutTheo)}</b> - Coût Réel: <b>${fmt(p.coutReel)}</b></div>
+<div class="qcBox">QC: <b>${p.qc}</b> - pH: ${p.ph||"-"} - Densité: ${p.densite||"-"} - Couleur: ${p.couleur||"-"}</div>
+<div id="mat-${p.id}" class="matHidden"><div class="cost">Note: ${p.note||"-"}</div></div></div>`;
+}).join("")||`<div class="box">Aucune Production - برك + Nouvelle Production</div>`;
+$("tProd").textContent=prods.length;$("tCours").textContent=prods.filter(p=>p.statut==="En cours").length;$("tTerm").textContent=prods.filter(p=>p.statut==="Terminé").length;$("tQte").textContent=prods.reduce((s,p)=>s+Number(p.qteReelle||0),0).toFixed(2);
+}
+function toggleMat(id){document.getElementById("mat-"+id).classList.toggle("matHidden");}
+function openProd(){let nextLot="LOT-"+String(nextProd).padStart(3,"0");$("modalTitleProd").textContent="Nouvelle Production";$("pOF").innerHTML=ofs.map(o=>`<option value="${o.id}">OF-${String(o.id).padStart(3,"0")} - ${o.produit} - ${o.qte} ${o.unite}</option>`).join("");$("pDate").value=new Date().toISOString().slice(0,10);$("pFab").value=new Date().toISOString().slice(0,10);let exp=new Date();exp.setFullYear(exp.getFullYear()+1);$("pExp").value=exp.toISOString().slice(0,10);$("pLot").value=nextLot;$("pQteProd").value=0;$("pPerte").value=2;$("pStatut").value="En cours";$("pQC").value="Accepté";["pResp","pTemps","pPH","pDensite","pCouleur","pNote"].forEach(i=>$(i).value="");onOFChange();$("modalProd").classList.add("open")}
+function closeProd(){$("modalProd").classList.remove("open")}
+function saveProd(){
+let theo=parseFloat($("pQteTheo").value)||0,prod=parseFloat($("pQteProd").value)||0,perte=parseFloat($("pPerte").value)||0,reelle=prod*(1-perte/100);
+let p={id:nextProd++,ofId:Number($("pOF").value),famille:$("pFam").value,produit:$("pProduit").value,lot:$("pLot").value,date:$("pDate").value,fab:$("pFab").value,exp:$("pExp").value,resp:$("pResp").value,statut:$("pStatut").value,qteTheo:theo,qteProd:prod,perte:perte,qteReelle:reelle,temps:$("pTemps").value,ph:$("pPH").value,densite:$("pDensite").value,couleur:$("pCouleur").value,qc:$("pQC").value,note:$("pNote").value,coutTheo:0,coutReel:0};
+// إلا كان تعديل، نحافظو على id
+let existing=prods.find(x=>x.lot===$("pLot").value && x.ofId===p.ofId);
+if(window._editProdId){let i=prods.findIndex(x=>x.id===window._editProdId);p.id=window._editProdId;prods[i]=p;window._editProdId=null;} else prods.unshift(p);
+closeProd();render();}
+function editProd(id){let p=prods.find(x=>x.id===id);window._editProdId=id;$("modalTitleProd").textContent="Modifier Production - "+p.lot;$("pOF").innerHTML=ofs.map(o=>`<option value="${o.id}" ${o.id===p.ofId?"selected":""}>OF-${o.id} - ${o.produit}</option>`).join("");$("pFam").value=p.famille;$("pProduit").value=p.produit;$("pLot").value=p.lot;$("pDate").value=p.date;$("pFab").value=p.fab;$("pExp").value=p.exp;$("pResp").value=p.resp;$("pStatut").value=p.statut;$("pQteTheo").value=p.qteTheo;$("pQteProd").value=p.qteProd;$("pPerte").value=p.perte;$("pTemps").value=p.temps;$("pPH").value=p.ph;$("pDensite").value=p.densite;$("pCouleur").value=p.couleur;$("pQC").value=p.qc;$("pNote").value=p.note;calcProd();$("modalProd").classList.add("open")}
+function dupliquerProd(id){let p=prods.find(x=>x.id===id);let c=JSON.parse(JSON.stringify(p));c.id=nextProd++;c.lot="LOT-"+String(nextProd-1).padStart(3,"0");c.statut="En cours";prods.unshift(c);render()}
+function delProd(id){if(confirm("Supprimer Production "+id+" ?")){prods=prods.filter(p=>p.id!==id);render()}}
+function printProd(id){let p=prods.find(x=>x.id===id);let w=window.open("","_blank");w.document.write(`<h2>Production ${p.lot} - ${p.produit}</h2><p>OF-${p.ofId} - Date: ${p.date} - Resp: ${p.resp}</p><p>Théorique: ${p.qteTheo} - Produite: ${p.qteProd} - Réelle: ${p.qteReelle}</p><p>QC: ${p.qc} - pH: ${p.ph} - Note: ${p.note}</p><button onclick="window.print()">Imprimer</button>`);}
+render();
+</script></body></html>

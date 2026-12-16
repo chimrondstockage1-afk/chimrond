@@ -171,10 +171,10 @@ function showAllFamilles(){filtreFamille="";$("titreFam").textContent="Toutes le
 function openFamille(){$("fNom").value="";$("fIcon").value="";$("fDesc").value="";$("modalFam").classList.add("open");} 
 function saveFamille(){let nom=$("fNom").value.trim();if(!nom){alert("كتب اسم Famille");return;}familles.push({id:nextFamId++,nom,icon:$("fIcon").value||"📦",desc:$("fDesc").value});saveData();$("modalFam").classList.remove("open");renderFamilles();}
 function render(){
-let q=($("fSearch").value||"").toLowerCase(),ff=$("fFini").value,ffo=$("fFormat").value;
+let q=($("fSearch").value||"").toLowerCase(),ff=$("fFini").value,ffo=$("fFormat").value;let dDe=$("fDateDe")?$("fDateDe").value:"",dA=$("fDateA")?$("fDateA").value:"";
 let produits=[...new Set(recettes.map(r=>r.produit))];
 $("fFini").innerHTML=`<option value="">Tous les Produits Finis</option>`+produits.map(p=>`<option ${p===ff?"selected":""}>${p}</option>`).join("");
-let list=recettes.filter(r=>(!filtreFamille||r.famille===filtreFamille)&&(!ff||r.produit===ff)&&(!ffo||r.format===ffo)&&(r.produit+" "+r.code+" REC-"+r.id).toLowerCase().includes(q));
+let list=recettes.filter(r=>(!filtreFamille||r.famille===filtreFamille)&&(!dDe||(r.date||"")>=dDe)&&(!dA||(r.date||"")<=dA)&&(!ff||r.produit===ff)&&(!ffo||r.format===ffo)&&(r.produit+" "+r.code+" REC-"+r.id).toLowerCase().includes(q));
 $("listRecettes").innerHTML=list.map(r=>{
 let cm=coutMat(r),ct=coutTotal(r),cpu=coutParUnite(r),marge=Number(r.prix||0)-cpu,totPct=(r.lignes||[]).reduce((s,l)=>s+Number(l.pct||0),0),qr=qteReelle(r);
 return `<div class="recette"><div class="r-head"><h3>${r.produit} <span class="badge">${r.version}</span> <span class="badge2">${r.statut}</span> <span class="badgeId">REC-${r.id}</span> <span class="badge">Famille: ${r.famille}</span></h3><div style="font-size:13px;color:#666;margin-top:4px">Code: ${r.code||"-"} - Date: ${r.date} - Format: ${r.format} - Qté: ${r.qteFab} ${r.uniteFab}</div><div class="btnRow"><button class="sm edit" onclick="editRecette(${r.id})">Modifier</button><button class="sm" style="background:#0f2a44;color:#fff" onclick="dupliquer(${r.id})">Dupliquer</button><button class="sm del" onclick="delRecette(${r.id})">Supprimer</button><button class="voirBtn" id="btnVoir-${r.id}" onclick="toggleMat(${r.id})" style="padding:9px 12px;border-radius:8px;font-size:13px">👁️ Voir</button></div></div>
@@ -186,9 +186,9 @@ return `<div class="recette"><div class="r-head"><h3>${r.produit} <span class="b
 <div id="mat-${r.id}" class="matHidden"><div style="overflow:auto;margin-top:10px"><table style="width:100%;font-size:13px"><thead><tr><th>Matière</th><th>%</th><th>Qté</th><th>Unité</th><th>Prix</th><th>Coût</th></tr></thead><tbody>${(r.lignes||[]).map(l=>`<tr><td>${l.mat||"Ligne libre"}</td><td>${l.pct||0}%</td><td>${l.qte}</td><td>${l.unite}</td><td>${fmt(prixLigne(l))}</td><td><b>${fmt(l.qte*prixLigne(l))}</b></td></tr>`).join("")}</tbody></table></div>
 <div class="cost">Total: <b>${fmt(ct)}</b> - Coût / 1 U: <b>${fmt(cpu)}</b></div></div></div>`;
 }).join("")||`<div class="box">Aucune recette dans cette Famille - برك + Nouvelle Recette</div>`;
-$("tRec").textContent=recettes.length;$("tFini").textContent=produits.length;$("tMoy").textContent=fmt(recettes.length?recettes.reduce((s,r)=>s+coutParUnite(r),0)/recettes.length:0);
-}
-function onMatChange(){let m=matieres.find(x=>x.nom===$("lMat").value);if(m){$("lUnite").value=m.unite;$("lPrix").value=m.cump;}pctToQte();}
+$("tRec").textContent=list.length;$("tFini").textContent=[...new Set(list.map(r=>r.produit))].length;$("tMoy").textContent=fmt(list.length?list.reduce((s,r)=>s+coutParUnite(r),0)/list.length:0);}
+function onMatChange(){let m=matieres.find(x=>x.nom===$("lMat").value);if(m){$("lUnite").value=m.unite;$("lPrix").value=m.cump;}pctToQte();
+                      }
 function pctToQte(){let qf=parseFloat($("rQteFab").value)||100;$("lQte").value=((parseFloat($("lPct").value)||0)/100*qf).toFixed(3);}
 function qteToPct(){let qf=parseFloat($("rQteFab").value)||100;let q=parseFloat($("lQte").value)||0;$("lPct").value=((q/qf)*100).toFixed(2);}
 function addLigne(){lignesModal.push({mat:$("lMat").value,qte:parseFloat($("lQte").value)||0,pct:parseFloat($("lPct").value)||0,unite:$("lUnite").value||"kg",prix:parseFloat($("lPrix").value)||0});renderModalLignes();calcModal();}

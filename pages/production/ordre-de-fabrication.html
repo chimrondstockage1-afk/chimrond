@@ -13,13 +13,79 @@ aside{position:fixed;top:0;left:-300px;width:280px;height:100%;background:#fff;z
 aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;text-decoration:none;color:#111;font-weight:700;margin-bottom:6px;background:#f4f6f8}.menu a.active{background:#0f2a44;color:#fff}.close{float:right;border:0;background:#eee;border-radius:50%;width:32px;height:32px;cursor:pointer}
 .wrap{padding:12px;max-width:1100px;margin:auto}.secTop{background:#fff;border-radius:16px;padding:12px}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.card{background:#fff;border-radius:14px;padding:12px;min-width:0}.card small{color:#666;font-weight:700;font-size:11px}.card b{font-size:20px;display:block;word-break:break-word}
-.box{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;overflow:hidden}
-.btn{background:#178a50;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%}.btn2{background:#0f2a44;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%}
+  .box{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;overflow:hidden}
+.btn{background:#178a50;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.filters input,.filters select{padding:11px;border:1px solid #ddd;border-radius:10px;width:100%}.filters .fullF{grid-column:1/-1}
 .ofCard{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;overflow:hidden}.badge,.badge2{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;margin:2px}.badge{background:#eef6ff}.badge2{background:#e6f7ee;color:#178a50}
 .props{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.props div{background:#f8fafc;border-radius:12px;padding:10px}.props small{color:#666;font-size:12px}.props b{display:block;word-break:break-word}
-.btnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.sm{border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;white-space:nowrap}.edit{background:#ffe9a8}.del{background:#ffd6d6;color:#900}.voirBtn{background:#
-                                                                                                                                                                                                  <script>
+.btnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.sm{border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;white-space:nowrap}.edit{background:#ffe9a8}.del{background:#ffd6d6;color:#900}.voirBtn{background:#0f2a44;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer}
+.matHidden{display:none}.cost{background:#fff7e6;border:1px solid #f0d9a0;border-radius:12px;padding:10px;margin-top:10px;font-size:14px;line-height:1.5}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:60;overflow:auto}.modal.open{display:flex}.m-box{background:#fff;width:100%;max-width:680px;border-radius:18px;padding:16px;margin-top:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555}.grid2 input,.grid2 select,.grid2 textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:4px}.full{grid-column:1/-1}
+.foot{display:flex;gap:10px;margin-top:14px}.foot button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer}.save{background:#178a50;color:#fff}.cancel{background:#eee}
+.sec{font-size:13px;font-weight:800;color:#0f2a44;margin:16px 0 6px;padding-top:12px;border-top:1px dashed #ddd}
+@media(max-width:600px){.cards,.props{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media print{header,aside,.noPrint{display:none!important}}
+</style></head>
+<body>
+<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Production - OF</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Deconnexion</button></div></header>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<aside id="sidebar"><button class="close" onclick="toggleMenu()">X</button><h2>CHIMROND</h2><p>Gestion - Choisis un module</p><div class="menu">
+<a href="../../index.html">🏠 Dashboard</a>
+<a href="../ventes/ventes.html">🛒 1. Ventes</a>
+<a href="../achats/achats.html">🛍️ 2. Achats</a>
+<a href="../produits/produits-stocks.html">📦 3. Produits & Stock</a>
+<a href="../banque/banque.html">🏦 4. Banque & Caisse</a>
+<div style="margin-bottom:6px">
+<button onclick="toggleProdSub()" style="width:100%;display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;border:0;background:#0f2a44;color:#fff;font-weight:700;cursor:pointer;text-align:left">🏭 5. Production <span id="prodArrow" style="margin-left:auto">▼</span></button>
+<div id="prodSub" style="display:none;padding:6px 0 0 12px">
+<a href="recettes.html" style="margin-bottom:4px">📖 Recettes</a>
+<a href="ordre-de-fabrication.html" class="active" style="margin-bottom:4px">📋 OF</a>
+<a href="production.html" style="margin-bottom:4px">🏭 Production</a>
+<a href="archives.html">📜 Archives</a>
+</div>
+</div>
+<a href="../comptabilite/comptabilite.html">🧾 6. Comptabilité</a>
+<a href="../utilisateurs/utilisateurs.html">👤 7. Utilisateurs</a>
+<a href="../rh/rh.html">👥 8. RH</a>
+<a href="../paie/paie.html">💰 9. Paie</a>
+</div></aside>
+<div class="wrap">
+<div class="secTop"><div class="cards">
+<div class="card"><small>TOTAL OF</small><b id="tOF">0</b></div>
+<div class="card"><small>EN COURS</small><b id="tCours">0</b></div>
+<div class="card"><small>TERMINÉS</small><b id="tTerm">0</b></div>
+<div class="card"><small>COÛT TOTAL OF</small><b id="tCout">0</b></div>
+</div></div>
+<div class="box noPrint" style="margin-top:12px">
+<h2 style="margin:0">Ordre de Fabrication <span class="badge">Étape 2</span></h2>
+<p style="font-size:13px;color:#666">OF كتولد من Recette. كتختار Recette، و كتدخل القمية اللي بغيتي تنتج.</p>
+<button class="btn" onclick="openOF()">+ Nouvel OF</button>
+<div class="filters"><input id="fSearch" placeholder="🔍 Rechercher : OF / Produit..." oninput="render()"><select id="fStatut" onchange="render()"><option value="">Tous Statuts</option><option>En attente</option><option>En cours</option><option>Terminé</option><option>Annulé</option></select><select id="fFam" class="fullF" onchange="render()"></select></div>
+</div>
+<div id="listOF"></div>
+</div>
+<div class="modal" id="modalOF"><div class="m-box">
+<h3 id="modalTitleOF">Nouvel OF</h3>
+<div class="grid2">
+<label class="full">Recette *<select id="oRecette" onchange="onRecetteChange()"></select></label>
+<label>Famille<input id="oFam" readonly style="background:#eee"></label>
+<label>Produit<input id="oProduit" readonly style="background:#eee"></label>
+<label>Date OF<input id="oDate" type="date"></label>
+<label>Date Souhaitée<input id="oSouhaite" type="date"></label>
+<label>Priorité<select id="oPrio"><option>Normale</option><option>Urgent</option><option>Basse</option></select></label>
+<label>Statut<select id="oStatut"><option>En attente</option><option>En cours</option><option>Terminé</option><option>Annulé</option></select></label>
+<label class="full">Qté à Produire<input id="oQte" type="number" value="100" oninput="calcOF()"></label>
+<label>Unité<input id="oUnite" readonly style="background:#eee"></label>
+<label>Responsable<input id="oResp" placeholder="Yassine"></label>
+</div>
+<div class="sec">Besoins Matières - الحساب</div>
+<div id="besoinsBox" style="background:#f8fafc;border-radius:12px;padding:10px;font-size:13px;line-height:1.6"></div>
+<div class="sec">Coût</div>
+<div id="coutBox" style="background:#fff7e6;border-radius:12px;padding:10px;font-size:14px"></div>
+<div class="foot"><button class="save" onclick="saveOF()">Enregistrer OF</button><button class="cancel" onclick="closeOF()">Annuler</button></div>
+</div></div>
+<script>
 let recettes=[];
 try{let r=localStorage.getItem("chimrond_recettes");if(r) recettes=JSON.parse(r);}catch(e){}
 if(!recettes.length) recettes=[
@@ -75,4 +141,4 @@ function delOF(id){if(confirm("Supprimer OF "+id+" ?")){ofs=ofs.filter(o=>o.id!=
 function lancerProd(id){location.href="production.html?of="+id;}
 function printOF(id){let o=ofs.find(x=>x.id===id);let w=window.open("","_blank");w.document.write(`<h2>OF-${o.id} - ${o.produit}</h2><p>Qté: ${o.qte} ${o.unite} - Date: ${o.date} - Resp: ${o.resp}</p><p>Coût: ${fmt(o.coutTheo)}</p><button onclick="window.print()">Imprimer</button>`);}
 render();
-</script></body></html>                                 
+</script></body></html>

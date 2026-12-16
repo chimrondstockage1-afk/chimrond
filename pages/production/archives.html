@@ -14,7 +14,7 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
 .wrap{padding:12px;max-width:1100px;margin:auto}.secTop{background:#fff;border-radius:16px;padding:12px}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.card{background:#fff;border-radius:14px;padding:12px;min-width:0}.card small{color:#666;font-weight:700;font-size:11px}.card b{font-size:20px;display:block;word-break:break-word}
 .box{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;overflow:hidden}
-.btn{background:#178a50;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%;white-space:normal}.btn2{background:#0f2a44;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%}.btnR{background:#c0392b;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%}
+.btn{background:#178a50;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%}.btn2{background:#0f2a44;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;width:100%}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.filters input,.filters select{padding:11px;border:1px solid #ddd;border-radius:10px;width:100%;min-width:0}.filters .fullF{grid-column:1/-1}
 .archCard{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;overflow:hidden;border-left:5px solid #0f2a44}.archCard.del{border-left-color:#c0392b}.archCard.edit{border-left-color:#f39c12}.archCard.add{border-left-color:#178a50}
 .badge,.badge2{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;margin:2px}.badge{background:#eef6ff}.badge2{background:#e6f7ee;color:#178a50}
@@ -31,7 +31,15 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
 <a href="../achats/achats.html">🛍️ 2. Achats</a>
 <a href="../produits/produits-stocks.html">📦 3. Produits & Stock</a>
 <a href="../banque/banque.html">🏦 4. Banque & Caisse</a>
-<a href="production.html" class="active">🏭 5. Production</a>
+<div style="margin-bottom:6px">
+<button onclick="toggleProdSub()" style="width:100%;display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;border:0;background:#0f2a44;color:#fff;font-weight:700;cursor:pointer;text-align:left">🏭 5. Production <span id="prodArrow" style="margin-left:auto">▼</span></button>
+<div id="prodSub" style="display:none;padding:6px 0 0 12px">
+<a href="recettes.html" style="margin-bottom:4px">📖 Recettes</a>
+<a href="ordre-de-fabrication.html" style="margin-bottom:4px">📋 OF</a>
+<a href="production.html" style="margin-bottom:4px">🏭 Production</a>
+<a href="archives.html" class="active">📜 Archives</a>
+</div>
+</div>
 <a href="../comptabilite/comptabilite.html">🧾 6. Comptabilité</a>
 <a href="../utilisateurs/utilisateurs.html">👤 7. Utilisateurs</a>
 <a href="../rh/rh.html">👥 8. RH</a>
@@ -52,7 +60,6 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
 </div>
 <div id="listArch"></div>
 </div>
-
 <script>
 let archives=[
 {id:1,date:"2026-12-16",heure:"01:45",user:"Yassine",type:"Recette",action:"Ajout",ref:"REC-1",titre:"Vaisselle RL RamCln",avant:"-",apres:"Recette créée - 100 L - Coût 181.50 DH / L"},
@@ -65,6 +72,7 @@ let archives=[
 ];
 const $=id=>document.getElementById(id);
 function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("open")}
+function toggleProdSub(){let s=$("prodSub"),a=$("prodArrow");if(s.style.display==="none"||s.style.display===""){s.style.display="block";a.textContent="▲";}else{s.style.display="none";a.textContent="▼";}}
 function iconFor(a){if(a==="Ajout")return"✅";if(a==="Modification")return"✏️";if(a==="Suppression")return"🗑️";return"📌";}
 function classFor(a){if(a==="Ajout")return"add";if(a==="Modification")return"edit";if(a==="Suppression")return"del";return"";}
 </script>
@@ -103,7 +111,5 @@ let now=new Date();
 archives.unshift({id:Date.now(),date:now.toISOString().slice(0,10),heure:now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),user,type,action,ref,titre,avant,apres});
 render();
 }
-// مثال : ملي تزيد Recette من صفحة Recettes، عيط لهاد الفونكسيون :
-// addArchive("Yassine","Recette","Ajout","REC-2","Nouveau Produit","-","Recette créée");
 render();
 </script></body></html>

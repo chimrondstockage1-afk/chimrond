@@ -164,150 +164,6 @@ function closePhoto(){$('photoModal').classList.remove('open');$('photoBig').src
 function resetDates(){$('dateDe').value='';$('dateAu').value='';show()}
 
 
-
-++++++++++++++++++++++
-
-
-
-
-
-
-
-
-                                  
-<!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHIMROND FUSION - Ventes & Achats PRO</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#0f172a;padding-bottom:40px}
-.top{background:linear-gradient(135deg,#0f3b5e,#0ea5e9);color:#fff;padding:18px 16px 22px;border-radius:0 0 24px 24px;position:sticky;top:0;z-index:20}
-.top h1{margin:0;font-size:22px}.top p{margin:4px 0 0;opacity:.85;font-size:13px}
-.topRow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.pill{background:rgba(255,255,255,.18);padding:6px 12px;border-radius:20px;font-size:12px}
-.tabs{display:flex;gap:8px;margin:14px 12px 0}
-.tab{flex:1;padding:13px;border-radius:14px;border:0;font-weight:800;font-size:15px;cursor:pointer;background:#fff;color:#0b2a4a;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.tab.active{background:#0b2a4a;color:#fff}.tab small{display:block;font-weight:400;font-size:11px;opacity:.7}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
-.kpi{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);border-top:4px solid #0f3b5e}
-.kpi label{font-size:12px;color:#64748b}.kpi b{font-size:20px;display:block;margin-top:4px}
-.kpi.green b{color:#16a34a}.kpi.red b{color:#dc2626}.kpi.orange b{color:#ea580c}
-.card{background:#fff;margin:12px;border-radius:18px;padding:14px;box-shadow:0 2px 14px rgba(0,0,0,.06)}
-.searchRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.searchRow input,.searchRow select{flex:1;min-width:140px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;background:#f8fafc}
-.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:800;cursor:pointer;font-size:14px}
-.btnP{background:#0f3b5e;color:#fff}.btnG{background:#0a7a42;color:#fff}.btnR{background:#b91c1c;color:#fff}.btn2{background:#eef2f7;color:#0b2a4a}.btnO{background:#b45309;color:#fff}
-.btnBig{width:100%;padding:15px;font-size:16px;border-radius:14px}
-.doc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin-top:10px}
-.docTop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.badge{padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800;color:#fff}
-.b-paye{background:#0a7a42}.b-part{background:#0f3b5e}.b-att{background:#e67e22}.b-ann{background:#64748b}
-.lines{margin-top:10px;font-size:13px;color:#334155}.lines div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e2e8f0}
-.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1;min-width:70px;padding:10px;border-radius:10px;border:0;font-weight:700;cursor:pointer;font-size:12px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:99;overflow:auto;padding:12px}.modal.open{display:block}
-.modalBox{background:#fff;margin:12px auto;max-width:720px;border-radius:20px;padding:16px;position:relative}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid label{font-size:12px;color:#64748b;display:block;margin-bottom:4px}
-.grid input,.grid select{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;background:#f8fafc}
-.grid .full{grid-column:1/-1}
-.tbl{width:100%;border-collapse:collapse;margin-top:10px}.tbl th{font-size:11px;color:#64748b;text-align:left;padding:6px}.tbl td{padding:6px;border-top:1px solid #eef2f7}
-.tbl input{width:100%;padding:9px;border:1px solid #e2e8f0;border-radius:10px;font-size:13px}
-.totBox{background:#0f3b5e;color:#fff;border-radius:14px;padding:14px;margin-top:12px}
-.totBox div{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}
-.totBox .big{font-size:20px;font-weight:900;border-top:1px solid rgba(255,255,255,.25);margin-top:6px;padding-top:8px}
-.totBox input{background:#fff;color:#000;border:0;border-radius:8px;padding:8px;width:110px;text-align:right;font-weight:800}
-@media print{body *{visibility:hidden}#printModal,#printModal *{visibility:visible}#printModal{position:absolute;inset:0;background:#fff;display:block}}
-@media(max-width:600px){.grid{grid-template-columns:1fr}}
-</style></head><body>
-<div class="top"><div class="topRow"><div><h1>CHIMROND FUSION</h1><p>Ventes • Achats • Stock • Bénéfice • Dettes - V4</p></div><div class="pill" id="netStatus">Hors connexion</div></div>
-<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="pill" id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span><span class="pill" id="syncStatus">Mode local</span><button class="pill" style="border:0;cursor:pointer" onclick="syncPending()">🔄 Sync</button></div></div>
-<div class="tabs"><button class="tab active" id="tabV" onclick="switchMode('vente')">🛒 VENTES<small>Vendre aux clients</small></button><button class="tab" id="tabA" onclick="switchMode('achat')">📦 ACHATS<small>Acheter aux fournisseurs</small></button></div>
-<div class="kpis">
-<div class="kpi"><label id="k1L">Total Ventes (Ce mois)</label><b id="k1">0.00 DH</b><span id="k1S">Ce mois</span></div>
-<div class="kpi green"><label>Bénéfice ce mois</label><b id="k2">0.00 DH</b><span>Ventes - Achats</span></div>
-<div class="kpi orange"><label>À recevoir (Clients)</label><b id="k3">0.00 DH</b><span>En attente + Partiel</span></div>
-<div class="kpi red"><label>À payer (Fournisseurs)</label><b id="k4">0.00 DH</b><span>Achats non payés</span></div>
-</div>
-<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h2 id="listTitle">Ventes</h2><p style="color:#666;font-size:13px">Factures • Devis • BL • WhatsApp • Photo • Lignes produits</p></div><button class="btn btnG" onclick="openForm()">+ Nouvelle <span id="btnNewTxt">Vente</span></button></div>
-<div class="searchRow"><input id="rech" placeholder="🔍 Rechercher client / N° / produit..." oninput="show()"><input id="dateDe" type="date" onchange="show()"><input id="dateAu" type="date" onchange="show()"></div>
-<div class="searchRow"><select id="fType" onchange="show()"><option value="tout">Tous types</option><option value="Facture">Facture</option><option value="Devis">Devis</option><option value="Bon de livraison">Bon de livraison</option></select><select id="fStatut" onchange="show()"><option value="tout">Tous statuts</option><option value="Paye">Paye</option><option value="Partiel">Partiel</option><option value="En attente">En attente</option><option value="Annule">Annule</option></select><select id="fMethode" onchange="show()"><option value="tout">Toutes methodes</option><option value="Especes">Especes</option><option value="Cheque">Cheque</option><option value="Virement">Virement</option><option value="TPE">TPE / Carte</option><option value="Autre">Autre</option></select></div>
-<div id="liste"></div>
-<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn btn2" onclick="showJournal()">🗑️ Supprimés (historique)</button><button class="btn btn2" onclick="resetDates()">Effacer dates</button></div><div id="journalCard" style="display:none;margin-top:12px"></div></div>
-
-
-
-
-
-  <div class="modal" id="formModal"><div class="modalBox">
-<button onclick="closeForm()" style="position:absolute;top:10px;right:12px;background:#eef2f7;border:0;border-radius:8px;padding:6px 10px;cursor:pointer">X</button>
-<h3 id="formTitle">Nouvelle Vente</h3>
-<div class="grid">
-<div><label>Client / Fournisseur *</label><select id="cliSelect"></select></div>
-<div><label>Nom *</label><input id="cliNom" placeholder="Nom client / fournisseur *"></div>
-<div><label>Type *</label><select id="typeDoc"><option>Facture</option><option>Devis</option><option>Bon de livraison</option></select></div>
-<div><label>N° Facture</label><input id="numero" placeholder="Ex: FAC-001"></div>
-<div><label>Date *</label><input id="dateDoc" type="date"></div>
-<div><label>Méthode *</label><select id="methode"><option>Especes</option><option>Cheque</option><option>Virement</option><option>TPE</option><option>Autre</option></select></div>
-<div><label>Échéance (si crédit)</label><input id="echeance" type="date"></div>
-<div class="full"><label>Note</label><input id="noteDoc" placeholder="Note..."></div>
-</div>
-
-<h4 style="margin:16px 0 6px">Produits / Lignes</h4>
-<table class="tbl"><thead><tr><th style="width:32%">Produit *</th><th>Qté</th><th>Prix U.</th><th>Remise</th><th>Total</th><th></th></tr></thead><tbody id="linesBody"></tbody></table>
-<button class="btn btn2" onclick="addLine()" style="margin-top:8px">+ Ajouter ligne</button>
-
-<div class="totBox">
-<div><span>Sous-total</span><b id="totSous">0.00 DH</b></div>
-<div><span>Remise globale (DH)</span><input id="remiseG" type="number" value="0" oninput="calcTotals()"></div>
-<div><span>TVA %</span><input id="tvaP" type="number" value="0" oninput="calcTotals()"></div>
-<div><span>TVA (DH)</span><b id="totTva">0.00 DH</b></div>
-<div class="big"><span>TOTAL TTC</span><span id="totTTC">0.00 DH</span></div>
-<div><span>Montant payé</span><input id="montantPaye" type="number" value="0" oninput="calcTotals()"></div>
-<div><span>Reste à payer</span><b id="totReste" style="color:#fde68a">0.00 DH</b></div>
-<div><span>Bénéfice estimé</span><b id="totBenef" style="color:#86efac">0.00 DH</b></div>
-</div>
-
-<div class="grid" style="margin-top:12px">
-<div class="full"><label>Photo / Justificatif</label><input id="photoInput" type="file" accept="image/*" capture="environment"><img id="photoPreview" style="display:none;width:100%;max-height:170px;object-fit:cover;border-radius:8px;margin-top:8px"><small id="photoInfo" style="color:#666"></small></div>
-</div>
-
-<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
-<button class="btn btnG btnBig" id="btnSave" onclick="saveDoc()" style="flex:2">💾 Enregistrer</button>
-<button class="btn btn2" onclick="closeFor
-  m()">Fermer</button>
-<button class="btn btnR" id="btnDel" onclick="delFromForm()" style="display:none">Supprimer</button>
-<button class="btn btn2" id="btnDelPhoto" onclick="delPhoto()" style="display:none">Supprimer photo</button>
-</div>
-</div></div>
-
-<div class="modal" id="photoModal" onclick="closePhoto()"><div class="modalBox" style="text-align:center"><img id="photoBig" style="width:100%;border-radius:12px"><br><button class="btn btn2" onclick="closePhoto()" style="margin-top:10px">Fermer</button></div></div>
-<div class="modal" id="printModal"><div class="modalBox"><div id="printArea"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn btnP" onclick="window.print()">🖨️ Imprimer / PDF</button><button class="btn btn2" onclick="closePrint()">Fermer</button></div></div></div>
-<div class="modal" id="payModal"><div class="modalBox"><h3>Paiement</h3><p id="payInfo" style="color:#64748b"></p><div class="grid"><div><label>Montant total payé</label><input id="payMontant" type="number" placeholder="0"></div><div><label>Mode</label><select id="payMethode"><option>Especes</option><option>Cheque</option><option>Virement</option><option>TPE</option></select></div></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn btnG" onclick="doPay()" style="flex:1">Valider</button><button class="btn btn2" onclick="closePay()">Annuler</button></div></div></div>
-
-
-
-
-
-
-  <script>
-const SUPABASE_URL="https://sybjnoddoxxlufingmkc.supabase.co";
-const SUPABASE_KEY="sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
-let supa=null;try{if(window.supabase)supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
-var docs=[],clients=[],curLines=[],mode='vente',editId=null,oldPhoto="",photoData="",payId=null,busy={},_syncing=false;
-function $(id){return document.getElementById(id)}
-function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function monthStr(d){d=d||todayStr();return String(d).slice(0,7)}
-function fmt(n){return Number(n||0).toFixed(2)+' DH'}
-function isTemp(id){return String(id||'').indexOf('TEMP_')===0}
-function getPending(){try{return JSON.parse(localStorage.getItem('chimrond_fusion_pending')||'[]')}catch(e){return[]}}
-function setPending(p){try{localStorage.setItem('chimrond_fusion_pending',JSON.stringify(p))}catch(e){}refreshSyncBar()}
-function refreshSyncBar(){var p=getPending();if(!$('syncBar'))return;$('syncBar').style.display=p.length?'':'none';if($('syncCount'))$('syncCount').textContent=p.length;if($('syncStatus'))$('syncStatus').textContent=p.length?(' '+p.length+' en attente'):'Connecte'}
-function saveCache(){try{localStorage.setItem('chimrond_fusion_cache',JSON.stringify(docs.map(c=>{var n={};for(var k in c)if(k!=='photo')n[k]=c[k];return n})))}catch(e){}}
-function loadCache(){try{var s=localStorage.getItem('chimrond_fusion_cache');if(!s)return false;docs=JSON.parse(s);show();return true}catch(e){return false}}
-function nom(d){if(d.client_id){var f=clients.find(x=>String(x.id)===String(d.client_id));if(f&&f.nom)return f.nom}return d.client||d.client_nom||"Sans nom"}
-function telOf(d){var t=d.telephone||d.whatsapp||d.tel||'';if(t)return String(t);if(d.client_id){var f=clients.find(x=>String(x.id)===String(d.client_id));if(f)return String(f.telephone||f.whatsapp||f.tel||'')}if(d.client){var f2=clients.find(x=>(x.nom||'').toLowerCase().trim()===(d.client||'').toLowerCase().trim());if(f2)return String(f2.telephone||f2.whatsapp||f2.tel||'')}return''}
 function telNorm(t){t=String(t||'').replace(/[^0-9+]/g,'');if(!t)return'';if(t.charAt(0)==='+')t=t.slice(1);if(t.charAt(0)==='0')t='212'+t.slice(1);return t}
 function statutOf(d){var tot=Number(d.montant||d.total||0),pay=Number(d.montant_paye||d.paye||0);if(d.statut==='Annule')return'Annule';if(pay>=tot&&tot>0)return'Paye';if(pay>0&&pay<tot)return'Partiel';if(d.statut)return d.statut;return'En attente'}
 function statutBadge(s){if(s==='Paye')return'<span class="badge b-paye">Paye</span>';if(s==='Partiel')return'<span class="badge b-part">Partiel</span>';if(s==='Annule')return'<span class="badge b-ann">Annule</span>';return'<span class="badge b-att">En attente</span>'}
@@ -338,3 +194,13 @@ function show(){var q=($('rech').value||'').toLowerCase(),L=$('liste'),cm=monthS
 function openPhoto(id){var d=docs.find(x=>String(x.id)===String(id));if(!d||!d.photo)return;$('photoBig').src=d.photo;$('photoModal').classList.add('open')}
 function closePhoto(){$('photoModal').classList.remove('open');$('photoBig').src=''}
 function resetDates(){$('dateDe').value='';$('dateAu').value='';show()}
+
+
+
+
+
+
+
+
+
+    

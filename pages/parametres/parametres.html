@@ -72,7 +72,14 @@ input{padding:11px;border:1px solid #ddd;border-radius:10px;width:100%}
 <div class="wrap">
 <div class="syncBar"><span>● <b id="netStatus">...</b> • <b id="lastContact" style="color:#0a7a42">-</b></span><button onclick="load()">↻</button></div>
 <div class="box"><h2 style="margin:0">⚙️ Paramètres</h2><p style="color:#666;font-size:13px">هنا فين كتزيد و تمسح كاع الحويجات لي كيتبدلو. أي حاجة تزيدها هنا، كتبان ليك في Produits / Ventes / Achats / Production، في جميع الأجهزة.</p></div>
-<div class="box"><h3 style="margin:0">🏬 Dépôts - المخازن</h3><div id="list_depots"></div><div class="addRow"><input id="in_depots" placeholder="Ex: Rabat"><button onclick="addItem('depots')">+ Ajouter</button></div></div>
+<div class="box"><h3 style="margin:0">🏬 Dépôts - المخازن</h3><div id="list_depots"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
+<input id="in_depots" placeholder="Nom du dépôt - Ex: Rabat">
+<input id="in_depots_resp" placeholder="Responsable - المسؤول">
+<input id="in_depots_tel" placeholder="Téléphone" inputmode="tel">
+<input id="in_depots_adr" placeholder="Adresse - العنوان">
+</div>
+<div class="addRow"><button id="btnDepot" onclick="saveDepot()" style="flex:1">+ Ajouter le dépôt</button><button id="btnDepotCancel" onclick="cancelDepot()" style="display:none;background:#eee;color:#111">Annuler</button></div></div>
 <div class="box"><h3 style="margin:0">🌸 Parfums - الريحة</h3><div id="list_parfums"></div><div class="addRow"><input id="in_parfums" placeholder="Ex: Menthe"><button onclick="addItem('parfums')">+ Ajouter</button></div></div>
 <div class="box"><h3 style="margin:0">📂 Familles - العائلات</h3><div id="list_familles"></div><div class="addRow"><input id="in_familles" placeholder="Ex: Désinfectant"><button onclick="addItem('familles')">+ Ajouter</button></div></div>
 <div class="box"><h3 style="margin:0">📏 Unités - الوحدات</h3><div id="list_unites"></div><div class="addRow"><input id="in_unites" placeholder="Ex: Carton"><button onclick="addItem('unites')">+ Ajouter</button></div></div>
@@ -106,6 +113,10 @@ async function load(){
 }
 function render(){
  TYPES.forEach(k=>{
+  if(k==="depots"){
+   $("list_depots").innerHTML=data.depots.map(r=>`<div class="chip"><span><b>${esc(r.valeur)}</b>${r.responsable?`<br><small>👤 ${esc(r.responsable)}${r.telephone?" • 📞 "+esc(r.telephone):""}</small>`:""}${r.adresse?`<br><small>📍 ${esc(r.adresse)}</small>`:""}</span><span style="display:flex;gap:6px"><button style="background:#ffe9a8;color:#7a5b00" onclick="editDepot(${r.id})">Modifier</button><button onclick="delItem(${r.id},'${esc(r.valeur).replace(/'/g,"\\'")}')">Supprimer</button></span></div>`).join("")||`<div style="padding:10px;color:#666">Aucun - ما كاين والو</div>`;
+   return;
+  }
   $("list_"+k).innerHTML=data[k].map(r=>`<div class="chip"><span><b>${esc(r.valeur)}</b></span><button onclick="delItem(${r.id},'${esc(r.valeur).replace(/'/g,"\\'")}')">Supprimer</button></div>`).join("")||`<div style="padding:10px;color:#666">Aucun - ما كاين والو</div>`;
  });
 }
@@ -122,6 +133,21 @@ async function delItem(id,valeur){
  if(error){toast("خطأ: "+error.message,true);return}
  await load();toast(valeur+" تمسح ✓");
 }
-TYPES.forEach(k=>$("in_"+k).addEventListener("keydown",e=>{if(e.key==="Enter")addItem(k)}));
+
+let editDepotId=null;
+function editDepot(id){let r=data.depots.find(x=>x.id===id);if(!r)return;editDepotId=id;
+ $("in_depots").value=r.valeur||"";$("in_depots_resp").value=r.responsable||"";$("in_depots_tel").value=r.telephone||"";$("in_depots_adr").value=r.adresse||"";
+ $("btnDepot").textContent="✓ Enregistrer";$("btnDepotCancel").style.display="";$("in_depots").focus();}
+function cancelDepot(){editDepotId=null;["in_depots","in_depots_resp","in_depots_tel","in_depots_adr"].forEach(i=>$(i).value="");
+ $("btnDepot").textContent="+ Ajouter le dépôt";$("btnDepotCancel").style.display="none";}
+async function saveDepot(){
+ let v=$("in_depots").value.trim();if(!v){toast("دخل اسم المخزن",true);return}
+ if(data.depots.some(r=>r.id!==editDepotId&&r.valeur.toLowerCase()===v.toLowerCase())){toast("كاين داجا",true);return}
+ let row={type:"depots",valeur:v,responsable:$("in_depots_resp").value.trim(),telephone:$("in_depots_tel").value.trim(),adresse:$("in_depots_adr").value.trim()};
+ let {error}=editDepotId?await supa.from("parametres").update(row).eq("id",editDepotId):await supa.from("parametres").insert(row);
+ if(error){toast("خطأ: "+error.message,true);return}
+ cancelDepot();await load();toast(v+" تسجل ✓");
+}
+TYPES.filter(k=>k!=="depots").forEach(k=>$("in_"+k).addEventListener("keydown",e=>{if(e.key==="Enter")addItem(k)}));
 load();
 </script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

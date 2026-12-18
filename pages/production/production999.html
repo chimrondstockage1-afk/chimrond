@@ -57,7 +57,7 @@ input.ligne{padding:8px;border:1px solid #ddd;border-radius:8px;width:100%}
 @media(max-width:600px){.cards,.props,.famGrid{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.tabs button{font-size:12px}}
 </style></head><body>
 <header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small id="subTitle">Production - Recettes</small></h1></div>
-<div class="h-right"><button id="syncBtn" onclick="pull(true)">↻ <span id="syncTxt">...</span></button><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Déco</button></div></header>
+<div class="h-right"><button id="syncBtn" onclick="pull(true)">↻ <span id="syncTxt">...</span></button><button onclick="openSb()">⚙️</button><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Déco</button></div></header>
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 <aside id="sidebar"><button class="close" onclick="toggleMenu()">X</button><h2>CHIMROND</h2><div class="menu">
 <a href="../../index.html">🏠 Dashboard</a><a href="../ventes/ventes.html">🛒 1. Ventes</a><a href="../achats/achats.html">🛍️ 2. Achats</a>
@@ -165,6 +165,7 @@ input.ligne{padding:8px;border:1px solid #ddd;border-radius:8px;width:100%}
 <label>Coût / 1 U<input id="pCoutU" readonly style="background:#eee"></label></div>
 <div class="foot"><button class="save" onclick="saveProd()">Enregistrer Lot</button><button class="cancel" onclick="closeM('modalProd')">Annuler</button></div></div></div>
 
+<div class="modal" id="modalSb"><div class="m-box"><h3>Connexion Supabase</h3><p style="font-size:13px;color:#666">دخل نفس URL و KEY لي خدام بيهم في الهاتف الأول.</p><div class="grid2"><label class="full">URL<input id="sbUrl" placeholder="https://xxxx.supabase.co"></label><label class="full">KEY (anon)<textarea id="sbKey" rows="3" placeholder="eyJ..."></textarea></label></div><div class="foot"><button class="save" onclick="saveSb()">Enregistrer + Synchroniser</button><button class="cancel" onclick="closeM('modalSb')">Annuler</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
 let S={familles:[{id:1,nom:"Vaisselle",icon:"🍽️",desc:"Produits Vaisselle"},{id:2,nom:"Javel",icon:"🧴",desc:"Eau de Javel"},{id:3,nom:"Lessive",icon:"👕",desc:"Lessive"},{id:4,nom:"Sol",icon:"🧹",desc:"Nettoyant Sols"},{id:5,nom:"Vitre",icon:"🪟",desc:"Nettoyant Vitres"},{id:6,nom:"Flash",icon:"🍽️",desc:"AUTRES"}],
@@ -195,7 +196,14 @@ fixNext();}catch(e){}}
 function fixNext(){S.next=S.next||{rec:1,fam:7,of:1,prod:1};
 S.next.rec=Math.max(S.next.rec||1,...S.recettes.map(x=>x.id+1),1);S.next.fam=Math.max(S.next.fam||7,...S.familles.map(x=>x.id+1),7);
 S.next.of=Math.max(S.next.of||1,...S.ofs.map(x=>x.id+1),1);S.next.prod=Math.max(S.next.prod||1,...S.prods.map(x=>x.id+1),1);}
-function sb(){return{url:(localStorage.getItem("sb_url")||"").replace(/\/$/,""),key:localStorage.getItem("sb_key")||""}}
+function sb(){let url=localStorage.getItem("sb_url")||"",key=localStorage.getItem("sb_key")||"";
+if(!url||!key){for(let i=0;i<localStorage.length;i++){let v=localStorage.getItem(localStorage.key(i))||"";
+let m=v.match(/https:\/\/[a-z0-9]+\.supabase\.co/i);if(m&&!url)url=m[0];
+let k=v.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);if(k&&!key)key=k[0];}
+if(url&&key){localStorage.setItem("sb_url",url);localStorage.setItem("sb_key",key);}}
+return{url:url.replace(/\/$/,""),key}}
+function openSb(){let c=sb();$("sbUrl").value=c.url;$("sbKey").value=c.key;$("modalSb").classList.add("open")}
+async function saveSb(){localStorage.setItem("sb_url",$("sbUrl").value.trim().replace(/\/$/,""));localStorage.setItem("sb_key",$("sbKey").value.trim());closeM("modalSb");dirty=false;await pull(true);}
 function setSync(t,ok){$("syncTxt").textContent=t;$("syncBtn").style.background=ok?"#178a50":"#c0392b"}
 async function push(){saveLocal();let{url,key}=sb();if(!url||!key){setSync("Local",false);return}
 try{setSync("Envoi...",true);let r=await fetch(url+"/rest/v1/production_sync",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},

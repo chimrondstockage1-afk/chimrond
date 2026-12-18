@@ -1,26 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHIMROND SARL — Achats</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -128,6 +107,7 @@
 <div><label>Échéance (si crédit)</label><input id="echeance" type="date"></div>
 <div><label>Dépôt</label><select id="depot"><option>Dépôt principal</option><option>Ouislan</option><option>Sabaa Ayoun</option></select></div>
 <div><label>Commercial</label><select id="commercial"><option>Admin</option><option>Sellam</option></select></div>
+<div class="full"><label style="display:flex;align-items:center;gap:10px;background:#ecfdf5;border:1px solid #a7f3d0;padding:12px;border-radius:12px;cursor:pointer;font-size:14px;color:#065f46;font-weight:800"><input id="stockOn" type="checkbox" checked style="width:22px;height:22px;flex:none">📦 Marchandise reçue — Entrée en stock <small style="font-weight:400;color:#047857">(décocher si facture reçue sans marchandise)</small></label></div>
 <div class="full"><label>Note</label><input id="noteDoc" placeholder="Note..."></div>
 </div>
 <h4>Produits / Lignes</h4><div id="linesBody"></div>
@@ -229,7 +209,7 @@ function nextNumero(type){var pre=PREFIXES[type]||'DOC',yy=anneeDoc(),max=0;
  docs.forEach(d=>{if(typeOf(d)!==type)return;var m=String(d.numero||'').match(new RegExp('^'+pre+'-(\\d{2})-(\\d+)$'));if(m&&m[1]===yy)max=Math.max(max,parseInt(m[2],10))});
  queueGet().forEach(it=>{var p=it.payload;if(p&&p.type===type){var m=String(p.numero||'').match(new RegExp('^'+pre+'-(\\d{2})-(\\d+)$'));if(m&&m[1]===yy)max=Math.max(max,parseInt(m[2],10))}});
  return pre+'-'+yy+'-'+String(max+1).padStart(3,'0')}
-function typeChange(){if(editId)return;$('numero').value=nextNumero($('typeDoc').value);$('numeroLabel').textContent='N° interne (auto +1)'}
+function typeChange(){if(editId)return;$('stockOn').checked=($('typeDoc').value!=='Commande');$('numero').value=nextNumero($('typeDoc').value);$('numeroLabel').textContent='N° interne (auto +1)'}
 
 function tousClients(){var map={};
  clients.forEach(c=>{var n=c.nom||c.name||c.client;if(n)map[normaliser(n)]={id:c.id,nom:n,tel:c.whats||c.telephone||c.whatsapp||c.tel||'',code:c.code||'',ice:c.ice||c.ICE||'',adresse:c.adresse||''}});
@@ -320,7 +300,7 @@ function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;
  $('cliNom').value=nom(d);$('cliSelect').value=d.fournisseur_id||'';$('numeroFourn').value=d.numero_fournisseur||ex.numero_fournisseur||'';$('tel').value=ex.tel||'';
  $('typeDoc').value=typeOf(d);$('numero').value=d.numero||'';$('dateDoc').value=dateOf(d)||todayStr();
  $('methode').value=methodeOf(d);$('echeance').value=ex.echeance||'';$('noteDoc').value=ex.note||'';
- $('depot').value=ex.depot||'Dépôt principal';$('commercial').value=ex.commercial||'Admin';
+ $('depot').value=ex.depot||'Dépôt principal';$('commercial').value=ex.commercial||'Admin';$('stockOn').checked=(ex.stock_entree!==false);
  $('remiseG').value=valOuVide(ex.remise_globale);$('timbreOn').checked=(+ex.timbre||0)>0;
  $('tvaP').value=valOuVide(ex.tva_pourcent);$('montantPaye').value=valOuVide(d.montant_paye);
  setReadonly(true);calcTotals();$('formModal').classList.add('open')}
@@ -416,7 +396,7 @@ async function saveDoc(){
  var lignesPropres=curLines.filter(l=>l.produit.trim()).map(l=>({produit:l.produit,ref:l.ref||'',qte:+l.qte||0,prix:+l.prix||0,remise:+l.remise||0}));
  var ex={date_achat:$('dateDoc').value||todayStr(),tel:$('tel').value.trim(),ice:cliInfo.ice||'',adresse:cliInfo.adresse||'',echeance:$('echeance').value,
   note:$('noteDoc').value.trim(),depot:$('depot').value,commercial:$('commercial').value,
-  remise_globale:t.remG,timbre:t.timbre||0,tva_pourcent:t.tvaP,lignes:lignesPropres};
+  stock_entree:$('stockOn').checked,remise_globale:t.remG,timbre:t.timbre||0,tva_pourcent:t.tvaP,lignes:lignesPropres};
  var clientId=$('cliSelect').value||null;
  if(!isUuid(clientId))clientId=null;
  var payload={fournisseur:nm,fournisseur_id:clientId,fournisseur_code:cliInfo.code||'',numero_fournisseur:$('numeroFourn').value.trim(),echeance:$('echeance').value||null,type:$('typeDoc').value,numero:$('numero').value.trim(),
@@ -574,7 +554,7 @@ function signeStock(type){if(type==='Facture'||type==='Bon de réception')return
 async function appliquerStock(doc,sens){
  try{
  var signe=signeStock(doc.type)*sens;if(!signe)return;
- var ex=extraOf(doc),lignes=linesOf(doc),depot=ex.depot||'';
+ var ex=extraOf(doc);if(ex.stock_entree===false)return;var lignes=linesOf(doc),depot=ex.depot||'';
  var r=await supa.from('produits_fiches').select('*');if(r.error)return;
  var prods=r.data||[];
  for(var l of lignes){

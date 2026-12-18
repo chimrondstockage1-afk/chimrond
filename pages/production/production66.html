@@ -115,6 +115,7 @@ input.ligne{padding:8px;border:1px solid #ddd;border-radius:8px;width:100%}
 <div class="modal" id="modalRec"><div class="m-box"><h3 id="modalTitleRec">Nouvelle Recette</h3><div class="grid2">
 <label>Famille *<select id="rFamille"></select></label><label>Produit Fini *<input id="rProduit"></label>
 <label class="full">Produit Fini - Dépôt de produits finis (STOCK_ID)<select id="rStockId" onchange="let f=ficheById(this.value);if(f)$('rProduit').value=f.nom"><option value="">- بلا ربط -</option></select></label>
+<div class="full" id="depotInfo" style="font-size:12px;background:#fff7e6;border:1px solid #f0d9a0;border-radius:10px;padding:8px">Chargement dépôts...</div>
 <label>Code PF<input id="rCode"></label><label>Version<input id="rVersion" value="V1"></label>
 <label>Date<input id="rDate" type="date"></label><label>Statut<select id="rStatut"><option>Active</option><option>Brouillon</option><option>Archivée</option></select></label>
 <label>Format<select id="rFormat"><option>1 L</option><option>5 L</option><option>20 L</option></select></label>
@@ -249,7 +250,7 @@ function calcModal(){let cm=lignesModal.reduce((s,l)=>s+l.qte*l.prix,0),ct=cm+Nu
 let qr=(parseFloat($("rQteFab").value)||0)*(1-(parseFloat($("rPerte").value)||0)/100);
 $("coutModal").innerHTML=`Matières: <b>${fmt(cm)}</b> - Total: <b>${fmt(ct)}</b> - Réelle: <b>${qr.toFixed(2)}</b> - Coût/1U: <b>${fmt(ct/(qr||1))}</b>`}
 function fillRecModal(r){$("rFamille").innerHTML=S.familles.map(f=>`<option ${r&&f.nom===r.famille?"selected":""}>${esc(f.nom)}</option>`).join("");
-loadStockFiches().then(()=>{$("lMat").innerHTML=stockOptions("","mp");$("rStockId").innerHTML='<option value="">- بلا ربط -</option>'+stockOptions(r?r.stock_id:"","pf");onMatChange();renderModalLignes()});renderEtapes();calcModal();$("modalRec").classList.add("open")}
+loadStockFiches().then(()=>{$("lMat").innerHTML=stockOptions("","mp");$("rStockId").innerHTML='<option value="">- بلا ربط -</option>'+stockOptions(r?r.stock_id:"","pf");let c={};STOCK_FICHES.forEach(f=>{let d=f.depot||"(vide)";c[d]=(c[d]||0)+1});$("depotInfo").innerHTML="📦 Dépôts في Supabase: "+(Object.keys(c).length?Object.entries(c).map(([d,n])=>"<b>"+esc(d)+"</b> ("+n+")").join(" - "):"حتى منتوج ما تجاب، مشكل اتصال/صلاحيات");onMatChange();renderModalLignes()});renderEtapes();calcModal();$("modalRec").classList.add("open")}
 function openRecette(){editRec=-1;lignesModal=[{mat:"",qte:0,pct:0,unite:"kg",prix:0},{mat:"",qte:0,pct:0,unite:"kg",prix:0},{mat:"",qte:0,pct:0,unite:"kg",prix:0}];etapesModal=["Mélanger..."];
 $("modalTitleRec").textContent="Nouvelle Recette";$("rDate").value=new Date().toISOString().slice(0,10);
 ["rProduit","rCode"].forEach(i=>$(i).value="");$("rVersion").value="V1";$("rQteFab").value=100;$("rPerte").value=2;$("rMO").value=0;$("rFrais").value=0;$("rPrix").value=0;fillRecModal(null);
@@ -311,7 +312,7 @@ async function stockFetch(path,opt){opt=opt||{};let r=await fetch(STOCK_URL+"/re
  if(!r.ok)throw new Error(await r.text());let t=await r.text();return t?JSON.parse(t):[]}
 async function loadStockFiches(){try{STOCK_FICHES=await stockFetch("produits_fiches?select=*&order=nom")}catch(e){STOCK_FICHES=[]}return STOCK_FICHES}
 function depotNorm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
-function isDepotPF(f){return depotNorm(f.depot).includes("fini")}
+function isDepotPF(f){return depotNorm(f.depot).includes("produits finis")}
 function isDepotMP(f){return depotNorm(f.depot).includes("matier")}
 function stockOptions(selected,type){return STOCK_FICHES.filter(f=>f.suivi_stock!==false&&(!type||(type==="pf"?isDepotPF(f):isDepotMP(f)))).map(f=>`<option value="${f.id}" ${String(f.id)===String(selected)?"selected":""}>#${f.id} - ${esc(f.nom)}${f.depot?" ("+esc(f.depot)+")":""} - ${Number(f.qte||0).toFixed(2)} ${esc(f.unite||"")}</option>`).join("")}
 function ficheById(id){return STOCK_FICHES.find(f=>String(f.id)===String(id))}

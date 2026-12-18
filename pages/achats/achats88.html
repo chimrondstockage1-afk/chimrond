@@ -328,9 +328,11 @@ function closeForm(){$('formModal').classList.remove('open');editId=null;voirMod
 
 /* ===== SYNC SUPABASE : الإصلاح ===== */
 function cleanPayload(p){var o={};
- ['fournisseur','fournisseur_id','fournisseur_code','numero_fournisseur','echeance','type','numero','date_achat','methode','montant','montant_paye','produit','description','statut']
+ ['fournisseur','fournisseur_id','fournisseur_code','numero_fournisseur','echeance','type','numero','date','date_vente','methode','montant','montant_paye','produit','description','statut']
  .forEach(k=>{if(p[k]!==undefined)o[k]=p[k]});
  if(!isUuid(o.fournisseur_id))o.fournisseur_id=null;
+ if(!o.date&&p.date_achat)o.date=p.date_achat;
+ if(!o.date_vente&&o.date)o.date_vente=o.date;
  return o}
 function queueGet(){try{return JSON.parse(localStorage.getItem('achats_pending')||'[]')}catch(e){return[]}}
 function queueSet(q){localStorage.setItem('achats_pending',JSON.stringify(q));majPending()}
@@ -418,7 +420,7 @@ async function saveDoc(){
  var clientId=$('cliSelect').value||null;
  if(!isUuid(clientId))clientId=null;
  var payload={fournisseur:nm,fournisseur_id:clientId,fournisseur_code:cliInfo.code||'',numero_fournisseur:$('numeroFourn').value.trim(),echeance:$('echeance').value||null,type:$('typeDoc').value,numero:$('numero').value.trim(),
-  date_achat:$('dateDoc').value||todayStr(),methode:$('methode').value,montant:t.total,montant_paye:t.paye,
+  date:$('dateDoc').value||todayStr(),date_vente:$('dateDoc').value||todayStr(),methode:$('methode').value,montant:t.total,montant_paye:t.paye,
   produit:lignesPropres.map(l=>l.produit).join(', '),
   description:lignesPropres.map(l=>l.produit+' x'+l.qte+' = '+lineTotal(l).toFixed(2)).join(' | ')+' ||JSON||'+JSON.stringify(ex),
   statut:t.statut};
@@ -588,7 +590,7 @@ async function appliquerStock(doc,sens){
   var nq=(+cible.qte||0)+signe*(+l.qte);
   await supa.from('produits_fiches').update({qte:nq}).eq('id',cible.id);
   cible.qte=nq;
-  await supa.from('mouvements_stock').insert({date:doc.date_achat||todayStr(),produit:cible.nom,type:signe>0?'entree':'sortie',qte:Math.abs(+l.qte),motif:(doc.type||'')+' '+(doc.numero||'')+' - '+(doc.fournisseur||''),stock_apres:nq,depot:depot});
+  await supa.from('mouvements_stock').insert({date:dateOf(doc)||todayStr(),produit:cible.nom,type:signe>0?'entree':'sortie',qte:Math.abs(+l.qte),motif:(doc.type||'')+' '+(doc.numero||'')+' - '+(doc.fournisseur||''),stock_apres:nq,depot:depot});
  }
  }catch(e){}
 }
@@ -614,7 +616,7 @@ async function load(){
  try{
   if(!navigator.onLine)throw new Error('offline');
   var r=await supa.from('factures_fournisseurs').select('*').order('created_at',{ascending:false});
-  if(r.error)r=await supa.from('factures_fournisseurs').select('*').order('date_achat',{ascending:false});
+  if(r.error)r=await supa.from('factures_fournisseurs').select('*').order('date',{ascending:false});
   if(r.error)throw new Error(r.error.message);
   docs=r.data||[];
   /* الفاتورات اللي باقيين في الانتظار ما يختفيوش */

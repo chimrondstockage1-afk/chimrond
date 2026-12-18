@@ -249,11 +249,45 @@ function majPending(){var n=queueGet().length,el=$('pendingBadge');el.style.disp
 async function syncQueue(){if(!navigator.onLine||!await waitSupa())return;var q=queueGet(),reste=[];
  for(var it of q){try{var r;if(it.op==='delete')r=await supa.from('factures_fournisseurs').delete().eq('id',it.id);
   else if(it.editId)r=await supa.from('factures_fournisseurs').update(cleanPayload(it.payload)).eq('id',it.editId);
-  else r=await supa.from('factures_fournisseurs').insert([cleanPayload(it.payload)]);if(r.error)throw 0}catch(e){reste.push(it)}}
+  else r=await supa.from('factures_fournisseurs').insert([cleanPayload(it.payload)]);if(r.error)throw 0;
+  if(it.op==='delete'){if(it.doc)await appliquerStock(it.doc,-1)}else{if(it.oldDoc)await appliquerStock(it.oldDoc,-1);await appliquerStock(it.payload,1)}}catch(e){reste.push(it)}}
  queueSet(reste);if(reste.length<q.length)load()}
 function openSend(d){lastSavedDoc=d;$('sendTitle').textContent=typeOf(d)+' enregistré ✅';
  $('sendInfo').textContent=nom(d)+' • N° '+(d.numero||'-')+' • '+fmt(d.montant);$('sendModal').classList.add('open')}
 function closeSend(){$('sendModal').classList.remove('open')}
+
+/* ===== ربط الستوك ===== */
+function signeStock(type){if(type==='Facture'||type==='Bon de réception')return 1;if(type==="Bon d'avoir")return -1;return 0}
+async function appliquerStock(doc,sens){
+ var signe=signeStock(doc.type)*sens;if(!signe)return;
+ var ex=extraOf(doc),lignes=linesOf(doc),depot=ex.depot||'';
+ var r=await supa.from('produits_fiches').select('*');if(r.error)return;
+ var prods=r.data||[];
+ for(var l of lignes){
+  if(!l.produit||!l.produit.trim()||!(+l.qte))continue;
+  var memes=prods.filter(x=>normaliser(x.nom)===normaliser(l.produit));
+  if(!memes.length)continue;
+  if(memes[0].suivi_stock===false)continue;
+  var cible=memes.find(x=>(x.depot||'')===depot);
+  if(!cible){
+   var copie=Object.assign({},memes[0]);delete copie.id;delete copie.created_at;copie.depot=depot;copie.qte=0;
+   var ri=await supa.from('produits_fiches').insert(copie).select().single();
+   if(ri.error)continue;cible=ri.data;prods.push(cible);
+  }
+  var nq=(+cible.qte||0)+signe*(+l.qte);
+  await supa.from('produits_fiches').update({qte:nq}).eq('id',cible.id);
+  cible.qte=nq;
+  await supa.from('mouvements_stock').insert({date:doc.date_achat||todayStr(),produit:cible.nom,type:signe>0?'entree':'sortie',qte:Math.abs(+l.qte),motif:(doc.type||'')+' '+(doc.numero||'')+' - '+(doc.fournisseur||''),stock_apres:nq,depot:depot});
+ }
+}
+async function chargerDepots(){
+ try{var r=await supa.from('parametres').select('*').eq('type','depots').order('id');
+  if(r.error||!r.data||!r.data.length)return;
+  var cur=$('depot').value;
+  $('depot').innerHTML=r.data.map(x=>'<option>'+esc(x.valeur)+'</option>').join('');
+  if(cur&&r.data.some(x=>x.valeur===cur))$('depot').value=cur;
+ }catch(e){}
+}
 async function saveDoc(){var nm=$('cliNom').value.trim();if(!nm)return alert('Nom obligatoire');
  if(!curLines.some(l=>l.produit.trim()))return alert('Ajoutez un produit');
  var t=calcTotals();if(t.total<=0)return alert('Total > 0');
@@ -262,18 +296,19 @@ async function saveDoc(){var nm=$('cliNom').value.trim();if(!nm)return alert('No
  var lignesPropres=curLines.map(l=>({produit:l.produit,ref:l.ref||'',qte:+l.qte||0,prix:+l.prix||0,remise:+l.remise||0}));
  var ex={numero_fournisseur:$('numeroFourn').value.trim(),tel:$('tel').value.trim(),ice:cliInfo.ice||'',adresse:cliInfo.adresse||'',echeance:$('echeance').value,note:$('noteDoc').value.trim(),depot:$('depot').value,commercial:$('commercial').value,remise_globale:t.remG,tva_pourcent:t.tvaP,lignes:lignesPropres};
  var payload={fournisseur:nm,fournisseur_id:$('cliSelect').value||null,fournisseur_code:cliInfo.code||'',numero_fournisseur:$('numeroFourn').value.trim(),echeance:$('echeance').value||null,type:$('typeDoc').value,numero:$('numero').value.trim(),date_achat:$('dateDoc').value||todayStr(),methode:$('methode').value,montant:t.total,montant_paye:t.paye,produit:lignesPropres.map(l=>l.produit).join(', '),description:lignesPropres.map(l=>l.produit+' x'+l.qte+' = '+lineTotal(l).toFixed(2)).join(' | ')+' ||JSON||'+JSON.stringify(ex),statut:t.statut};
- var wasEdit=editId;
+ var wasEdit=editId;var oldDoc=editId?docs.find(d=>String(d.id)===String(editId)):null;
  try{if(!await waitSupa())throw new Error('Supabase ما تحملش');
   var r=editId?await supa.from('factures_fournisseurs').update(cleanPayload(payload)).eq('id',editId):await supa.from('factures_fournisseurs').insert([cleanPayload(payload)]);
   if(r.error)throw new Error(r.error.message);
+  if(oldDoc)await appliquerStock(oldDoc,-1);await appliquerStock(payload,1);
   payload.id=wasEdit||('tmp-'+Date.now());payload.created_at=new Date().toISOString();closeForm();load();openSend(payload)}
- catch(e){var q=queueGet();q.push({op:'save',editId,payload});queueSet(q);
+ catch(e){var q=queueGet();q.push({op:'save',editId,payload,oldDoc:oldDoc||null});queueSet(q);
   if(!editId){payload.id='local-'+Date.now();payload.created_at=new Date().toISOString();docs.unshift(payload)}
   else{var i=docs.findIndex(d=>String(d.id)===String(editId));if(i>=0)docs[i]=Object.assign({},docs[i],payload);payload.id=editId}
   localStorage.setItem('achats_cache',JSON.stringify(docs));closeForm();show();openSend(payload)}}
 async function delDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d||!confirm('Supprimer ? '+nom(d)))return;
- try{var r=await supa.from('factures_fournisseurs').delete().eq('id',id);if(r.error)throw 0;load()}
- catch(e){var q=queueGet();q.push({op:'delete',id});queueSet(q);docs=docs.filter(x=>String(x.id)!==String(id));show()}}
+ try{var r=await supa.from('factures_fournisseurs').delete().eq('id',id);if(r.error)throw 0;await appliquerStock(d,-1);load()}
+ catch(e){var q=queueGet();q.push({op:'delete',id,doc:d});queueSet(q);docs=docs.filter(x=>String(x.id)!==String(id));show()}}
 /* ===== Impression : même modèle que la facture envoyée ===== */
 function docHTML(d){var ex=extraOf(d);
  var lignes=linesOf(d),sous=0;
@@ -380,7 +415,7 @@ async function loadRefs(){if(!supa)return;
  try{var r=await supa.from('fournisseurs').select('*');if(!r.error)clients=r.data||[]}catch(e){}
  for(var table of ['produits','produit','articles']){try{var r2=await supa.from(table).select('*');if(!r2.error&&r2.data&&r2.data.length){produits=r2.data;break}}catch(e){}}
  $('cliSelect').innerHTML='<option value="">-- Choisir --</option>'+clients.map(c=>'<option value="'+c.id+'">'+esc((c.code?c.code+' — ':'')+(c.nom||c.name||''))+'</option>').join('')}
-async function load(){await waitSupa();$('netStatus').textContent=navigator.onLine?'En ligne':'Hors connexion';
+async function load(){chargerDepots();await waitSupa();$('netStatus').textContent=navigator.onLine?'En ligne':'Hors connexion';
  try{var r=await supa.from('factures_fournisseurs').select('*').order('created_at',{ascending:false});
   if(r.error)r=await supa.from('factures_fournisseurs').select('*').order('date_achat',{ascending:false});
   if(r.error)throw new Error(r.error.message);

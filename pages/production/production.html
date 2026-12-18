@@ -180,7 +180,7 @@ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"
 $("subTitle").textContent="Production - "+({recettes:"Recettes",of:"OF",production:"Production",archives:"Archives"}[p]);window.scrollTo(0,0);pull();}
 function log(type,action,ref,titre){let n=new Date();S.archives.unshift({id:Date.now()+Math.random(),date:n.toISOString().slice(0,10),heure:n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),user:localStorage.getItem("chimrond_user")||"Admin",type,action,ref,titre});}
 
-/* ===== local + Supabase sync (table production_sync, 1 ligne id=main) ===== */
+/* ===== local + Supabase sync (table production_tasks, 1 ligne id=main) ===== */
 function saveLocal(){try{localStorage.setItem("chimrond_production_all",JSON.stringify(S));
 localStorage.setItem("chimrond_recettes",JSON.stringify(S.recettes));localStorage.setItem("chimrond_familles_recettes",JSON.stringify(S.familles));
 localStorage.setItem("chimrond_ofs",JSON.stringify(S.ofs));localStorage.setItem("chimrond_prods",JSON.stringify(S.prods));localStorage.setItem("chimrond_archives",JSON.stringify(S.archives));}catch(e){}}
@@ -198,12 +198,12 @@ S.next.of=Math.max(S.next.of||1,...S.ofs.map(x=>x.id+1),1);S.next.prod=Math.max(
 function sb(){return{url:(localStorage.getItem("sb_url")||"").replace(/\/$/,""),key:localStorage.getItem("sb_key")||""}}
 function setSync(t,ok){$("syncTxt").textContent=t;$("syncBtn").style.background=ok?"#178a50":"#c0392b"}
 async function push(){saveLocal();let{url,key}=sb();if(!url||!key){setSync("Local",false);return}
-try{setSync("Envoi...",true);let r=await fetch(url+"/rest/v1/production_sync",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
+try{setSync("Envoi...",true);let r=await fetch(url+"/rest/v1/production_tasks",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
 body:JSON.stringify({id:"main",data:S,updated_at:new Date().toISOString()})});
 if(!r.ok)throw 0;lastPush=Date.now();dirty=false;setSync("Synchronisé",true);}catch(e){dirty=true;setSync("Non envoyé",false)}}
 async function pull(manual){let{url,key}=sb();if(!url||!key){setSync("Local",false);return}
 if(document.querySelector(".modal.open")&&!manual)return;
-try{let r=await fetch(url+"/rest/v1/production_sync?id=eq.main&select=data,updated_at",{headers:{apikey:key,Authorization:"Bearer "+key}});
+try{let r=await fetch(url+"/rest/v1/production_tasks?id=eq.main&select=data,updated_at",{headers:{apikey:key,Authorization:"Bearer "+key}});
 if(!r.ok)throw 0;let rows=await r.json();
 if(rows.length&&rows[0].data){let remote=JSON.stringify(rows[0].data);
 if(remote!==JSON.stringify(S)&&!dirty){S=rows[0].data;fixNext();saveLocal();renderAll();}}

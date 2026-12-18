@@ -25,9 +25,9 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#eef1f5;color:#111;overflow-x:hidden}
 header{background:#0f2a44;color:#fff;padding:12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
-header h1{font-size:19px;margin:0}header small{display:block;font-weight:400;opacity:.8;font-size:12px}
+header h1{font-size:16px;margin:0}header small{display:block;font-weight:400;opacity:.8;font-size:12px}
 .burger{background:#fff;color:#0f2a44;border:0;width:42px;height:42px;border-radius:10px;font-size:22px;font-weight:900}
-.h-right{margin-left:auto;display:flex;gap:8px}.h-right button{border:0;border-radius:10px;padding:9px 12px;font-weight:700}.deco{background:#c0392b;color:#fff}
+.h-right{margin-left:auto;display:flex;gap:8px}.h-right button{border:0;border-radius:10px;padding:8px;font-weight:700;font-size:13px;white-space:nowrap}.deco{background:#c0392b;color:#fff}
 #syncBtn{background:#178a50;color:#fff}
 .overlay{position:fixed;inset:0;background:#0006;display:none;z-index:30}.overlay.open{display:block}
 aside{position:fixed;top:0;left:-300px;width:280px;height:100%;background:#fff;z-index:40;transition:.25s;padding:16px;overflow:auto}aside.open{left:0}
@@ -57,7 +57,7 @@ input.ligne{padding:8px;border:1px solid #ddd;border-radius:8px;width:100%}
 @media(max-width:600px){.cards,.props,.famGrid{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.tabs button{font-size:12px}}
 </style></head><body>
 <header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small id="subTitle">Production - Recettes</small></h1></div>
-<div class="h-right"><button id="syncBtn" onclick="pull(true)">↻ <span id="syncTxt">...</span></button><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Deconnexion</button></div></header>
+<div class="h-right"><button id="syncBtn" onclick="pull(true)">↻ <span id="syncTxt">...</span></button><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Déco</button></div></header>
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 <aside id="sidebar"><button class="close" onclick="toggleMenu()">X</button><h2>CHIMROND</h2><div class="menu">
 <a href="../../index.html">🏠 Dashboard</a><a href="../ventes/ventes.html">🛒 1. Ventes</a><a href="../achats/achats.html">🛍️ 2. Achats</a>
@@ -180,7 +180,7 @@ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"
 $("subTitle").textContent="Production - "+({recettes:"Recettes",of:"OF",production:"Production",archives:"Archives"}[p]);window.scrollTo(0,0);pull();}
 function log(type,action,ref,titre){let n=new Date();S.archives.unshift({id:Date.now()+Math.random(),date:n.toISOString().slice(0,10),heure:n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),user:localStorage.getItem("chimrond_user")||"Admin",type,action,ref,titre});}
 
-/* ===== local + Supabase sync (table production_tasks, 1 ligne id=main) ===== */
+/* ===== local + Supabase sync (table production_sync, 1 ligne id=main) ===== */
 function saveLocal(){try{localStorage.setItem("chimrond_production_all",JSON.stringify(S));
 localStorage.setItem("chimrond_recettes",JSON.stringify(S.recettes));localStorage.setItem("chimrond_familles_recettes",JSON.stringify(S.familles));
 localStorage.setItem("chimrond_ofs",JSON.stringify(S.ofs));localStorage.setItem("chimrond_prods",JSON.stringify(S.prods));localStorage.setItem("chimrond_archives",JSON.stringify(S.archives));}catch(e){}}
@@ -198,12 +198,12 @@ S.next.of=Math.max(S.next.of||1,...S.ofs.map(x=>x.id+1),1);S.next.prod=Math.max(
 function sb(){return{url:(localStorage.getItem("sb_url")||"").replace(/\/$/,""),key:localStorage.getItem("sb_key")||""}}
 function setSync(t,ok){$("syncTxt").textContent=t;$("syncBtn").style.background=ok?"#178a50":"#c0392b"}
 async function push(){saveLocal();let{url,key}=sb();if(!url||!key){setSync("Local",false);return}
-try{setSync("Envoi...",true);let r=await fetch(url+"/rest/v1/production_tasks",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
+try{setSync("Envoi...",true);let r=await fetch(url+"/rest/v1/production_sync",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
 body:JSON.stringify({id:"main",data:S,updated_at:new Date().toISOString()})});
 if(!r.ok)throw 0;lastPush=Date.now();dirty=false;setSync("Synchronisé",true);}catch(e){dirty=true;setSync("Non envoyé",false)}}
 async function pull(manual){let{url,key}=sb();if(!url||!key){setSync("Local",false);return}
 if(document.querySelector(".modal.open")&&!manual)return;
-try{let r=await fetch(url+"/rest/v1/production_tasks?id=eq.main&select=data,updated_at",{headers:{apikey:key,Authorization:"Bearer "+key}});
+try{let r=await fetch(url+"/rest/v1/production_sync?id=eq.main&select=data,updated_at",{headers:{apikey:key,Authorization:"Bearer "+key}});
 if(!r.ok)throw 0;let rows=await r.json();
 if(rows.length&&rows[0].data){let remote=JSON.stringify(rows[0].data);
 if(remote!==JSON.stringify(S)&&!dirty){S=rows[0].data;fixNext();saveLocal();renderAll();}}

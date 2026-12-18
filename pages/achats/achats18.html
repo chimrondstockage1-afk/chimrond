@@ -68,14 +68,13 @@
 .sendBox button:disabled{opacity:.55}
 @media(max-width:600px){.grid{grid-template-columns:1fr}}
 </style></head><body>
-<div class="stickyHead"><div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Achats</h1><p>Dashboard Vente • Commandes • Factures • Fournisseurs • Analyse</p></div></div></div>
+<div class="stickyHead"><div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Achats</h1><p>Dashboard Achat • Commandes • Factures • Fournisseurs • Analyse</p></div></div></div>
 <div class="topBar"><button onclick="history.back()">Retour</button><button onclick="location.href='../../index.html'">Sortie</button><button class="bImp" onclick="printList()">Imprimer</button><button onclick="exportCSV()">CSV</button><button onclick="load()">Sauver</button></div>
-<div class="syncBar"><span>● <span id="netStatus"></span> • Supabase : <b id="syncStatus">...</b> <span id="pendingBadge" style="display:none;background:#f59e0b;color:#fff;border-radius:20px;padding:2px 10px;font-weight:800"></span></span><button class="btn btn2" onclick="load()">↻</button></div></div>
+<div class="syncBar" style="margin:6px 10px 0;border-radius:20px;padding:4px 12px"><span>● <b id="netStatus"></b> • <b id="lastContact" style="color:#0a7a42">-</b> <span id="pendingBadge" style="display:none;background:#f59e0b;color:#fff;border-radius:20px;padding:2px 10px;font-weight:800"></span><span id="syncStatus" style="display:none"></span></span><button class="btn btn2" style="padding:4px 10px" onclick="load()">↻</button></div></div>
 <div class="drawer" id="drawer" onclick="if(event.target===this)closeMenu()"><div class="drawerBox"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Menu</h2><button style="width:auto;margin:0;padding:8px 14px" onclick="closeMenu()">X</button></div>
-<button class="act" onclick="closeMenu();window.scrollTo({top:0,behavior:'smooth'})">1. Dashboard Vente</button>
-<button onclick="closeMenu();filtreType('Commande')">2. Commandes</button><button onclick="closeMenu();filtreType('Bon de livraison')">3. Bons de livraison</button>
-<button onclick="closeMenu();filtreType('Facture')">4. Factures</button><button onclick="closeMenu();filtreType('Devis')">5. Devis</button>
-<button onclick="closeMenu();filtreType('Bon d\'avoir')">6. Bons d'avoir</button><button onclick="location.href='clients.html'">7. Clients</button>
+<button class="act" onclick="closeMenu();window.scrollTo({top:0,behavior:'smooth'})">1. Dashboard Achat</button>
+<button onclick="closeMenu();filtreType('Commande')">2. Commandes</button><button onclick="closeMenu();filtreType('Bon de réception')">3. Bons de réception</button>
+<button onclick="closeMenu();filtreType('Facture')">4. Factures</button><button onclick="closeMenu();filtreType('Bon d\'avoir')">5. Bons d'avoir</button><button onclick="location.href='fournisseurs.html'">6. Fournisseurs</button>
 <hr style="border-color:#374151;margin:20px 0"><button onclick="history.back()">Retour</button><button onclick="closeMenu()">Fermer</button><button class="red" onclick="deconnexion()">Deconnexion</button></div></div>
 <div class="btns5"><button class="bBL" onclick="openForm('Bon de réception','Nouveau BR')">BR</button><button class="bC" onclick="openForm('Commande','Nouvelle Commande')">Commande</button><button class="bA" onclick="openForm('Bon d\'avoir','Nouveau Bon d\'avoir')">B. Avoir</button><button class="bV" onclick="openForm('Facture','Nouvelle Facture')">Facture</button></div>
 <div class="kpis"><div class="kpi"><label>Total (filtre)</label><b id="kTotal">0,00 DH</b><span id="kCount"></span></div><div class="kpi green"><label>Payées (filtre)</label><b id="kPaye">0,00 DH</b><span>Montant payé</span></div><div class="kpi orange"><label>À payer (Fournisseurs)</label><b id="kReste">0,00 DH</b><span>En attente + Partiel</span></div><div class="kpi"><label>Fournisseur principal (filtre)</label><b id="kClient" style="font-size:16px">-</b><span id="kClientMt"></span></div></div>
@@ -385,7 +384,7 @@ async function load(){await waitSupa();$('netStatus').textContent=navigator.onLi
  try{var r=await supa.from('factures_fournisseurs').select('*').order('created_at',{ascending:false});
   if(r.error)r=await supa.from('factures_fournisseurs').select('*').order('date_achat',{ascending:false});
   if(r.error)throw new Error(r.error.message);
-  docs=r.data||[];sortDocs();localStorage.setItem('achats_cache',JSON.stringify(docs));$('syncStatus').textContent='Synchronisé'}
+  docs=r.data||[];sortDocs();localStorage.setItem('achats_cache',JSON.stringify(docs));$('syncStatus').textContent='Synchronisé';var _d=new Date();$('lastContact').textContent=String(_d.getDate()).padStart(2,'0')+'-'+String(_d.getMonth()+1).padStart(2,'0')+'-'+_d.getFullYear()+' '+String(_d.getHours()).padStart(2,'0')+':'+String(_d.getMinutes()).padStart(2,'0')}
  catch(e){try{docs=JSON.parse(localStorage.getItem('achats_cache')||'[]')}catch(x){}$('syncStatus').textContent='Offline'}
  show();loadRefs();majPending();syncQueue()}
 window.onload=load;window.addEventListener('online',load);setInterval(syncQueue,15000);

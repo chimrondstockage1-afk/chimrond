@@ -23,7 +23,8 @@
 </style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHIMROND SARL — Achats</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#0f172a;padding-bottom:40px}
 .stickyHead{position:sticky;top:0;z-index:60;background:#eef2f7;padding-bottom:8px;box-shadow:0 4px 14px rgba(0,0,0,.10)}
@@ -234,7 +235,7 @@ function openForm(type,titre){editId=null;curLines=[];$('formTitle').textContent
  $('methode').value='Especes';$('echeance').value='';$('noteDoc').value='';$('depot').value='Dépôt principal';$('commercial').value='Admin';
  $('remiseG').value='';$('tvaP').value='';$('montantPaye').value='';setReadonly(false);addLine();$('formModal').classList.add('open')}
 function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;var ex=extraOf(d);
- editId=d.id;window.editNumeroOrig=d.numero||'';window.editNumFournOrig=d.numero_fournisseur||extraOf(d).numero_fournisseur||'';curLines=linesOf(d);$('formTitle').textContent='Voir — '+nom(d);
+ editId=d.id;curLines=linesOf(d);$('formTitle').textContent='Voir — '+nom(d);
  $('cliNom').value=nom(d);$('cliSelect').value=d.fournisseur_id||'';$('numeroFourn').value=d.numero_fournisseur||ex.numero_fournisseur||'';$('tel').value=ex.tel||'';
  $('typeDoc').value=typeOf(d);$('numero').value=d.numero||'';$('dateDoc').value=dateOf(d)||todayStr();
  $('methode').value=methodeOf(d);$('echeance').value=ex.echeance||'';$('noteDoc').value=ex.note||'';
@@ -327,6 +328,8 @@ function printDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(d)printHT
 function printFromForm(){if(editId)printDoc(editId)}
 /* ===== PDF : la facture reste TOUJOURS hors écran, aucun flash ===== */
 async function genererPDFBlob(d){
+ if(typeof html2canvas==='undefined')await new Promise((res,rej)=>{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+ if(!window.jspdf)await new Promise((res,rej)=>{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
  var zone=$('pdfArea');
  zone.innerHTML=docHTML(d);
  zone.style.left='-9999px';zone.style.top='0';

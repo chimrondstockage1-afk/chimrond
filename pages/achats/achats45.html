@@ -70,7 +70,7 @@
 </style></head><body>
 <div class="stickyHead"><div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Achats</h1><p>Dashboard Vente • Commandes • Factures • Fournisseurs • Analyse</p></div></div></div>
 <div class="topBar"><button onclick="history.back()">Retour</button><button onclick="location.href='../../index.html'">Sortie</button><button class="bImp" onclick="printList()">Imprimer</button><button onclick="exportCSV()">CSV</button><button onclick="load()">Sauver</button></div>
-<div class="syncBar"><span>● <span id="netStatus"></span> • Supabase : <b id="syncStatus">...</b> <span id="pendingBadge" style="display:none;background:#f59e0b;color:#fff;border-radius:20px;padding:2px 10px;font-weight:800"></span></span><button class="btn btn2" onclick="load()">↻</button></div></div>
+<div class="syncBar"><span>● <span id="netStatus"></span> • Supabase : <b id="syncStatus">...</b> <span id="pendingBadge" onclick="var q=queueGet();alert(q.length?('En attente: '+q.length+'\n'+(q[0].erreur||'pas encore essayé')):'Rien en attente')" style="display:none;background:#f59e0b;color:#fff;border-radius:20px;padding:2px 10px;font-weight:800"></span></span><button class="btn btn2" onclick="load()">↻</button></div></div>
 <div class="drawer" id="drawer" onclick="if(event.target===this)closeMenu()"><div class="drawerBox"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Menu</h2><button style="width:auto;margin:0;padding:8px 14px" onclick="closeMenu()">X</button></div>
 <button class="act" onclick="closeMenu();window.scrollTo({top:0,behavior:'smooth'})">1. Dashboard Vente</button>
 <button onclick="closeMenu();filtreType('Commande')">2. Commandes</button><button onclick="closeMenu();filtreType('Bon de livraison')">3. Bons de livraison</button>
@@ -248,9 +248,13 @@ function queueGet(){try{return JSON.parse(localStorage.getItem('achats_pending')
 function queueSet(q){localStorage.setItem('achats_pending',JSON.stringify(q));majPending()}
 function majPending(){var n=queueGet().length,el=$('pendingBadge');el.style.display=n?'':'none';el.textContent=n+' en attente sync'}
 async function syncQueue(){if(!navigator.onLine||!await waitSupa())return;var q=queueGet(),reste=[];
- for(var it of q){try{var r;if(it.op==='delete')r=await supa.from('factures_fournisseurs').delete().eq('id',it.id);
-  else if(it.editId)r=await supa.from('factures_fournisseurs').update(cleanPayload(it.payload)).eq('id',it.editId);
-  else r=await supa.from('factures_fournisseurs').insert([cleanPayload(it.payload)]);if(r.error)throw 0}catch(e){reste.push(it)}}
+ for(var it of q){try{var r;
+  if(it.op==='delete'){if(String(it.id).startsWith('local-')||String(it.id).startsWith('tmp-'))continue;
+   r=await supa.from('factures_fournisseurs').delete().eq('id',it.id)}
+  else if(it.editId&&!String(it.editId).startsWith('local-')&&!String(it.editId).startsWith('tmp-'))
+   r=await supa.from('factures_fournisseurs').update(cleanPayload(it.payload)).eq('id',it.editId);
+  else r=await supa.from('factures_fournisseurs').insert([cleanPayload(it.payload)]);
+  if(r.error)throw new Error(r.error.message)}catch(e){it.erreur=e.message||String(e);reste.push(it)}}
  queueSet(reste);if(reste.length<q.length)load()}
 function openSend(d){lastSavedDoc=d;$('sendTitle').textContent=typeOf(d)+' enregistré ✅';
  $('sendInfo').textContent=nom(d)+' • N° '+(d.numero||'-')+' • '+fmt(d.montant);$('sendModal').classList.add('open')}

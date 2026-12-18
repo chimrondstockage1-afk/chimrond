@@ -23,7 +23,8 @@
 </style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHIMROND SARL — Achats</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#0f172a;padding-bottom:40px}
 .stickyHead{position:sticky;top:0;z-index:60;background:#eef2f7;padding-bottom:8px;box-shadow:0 4px 14px rgba(0,0,0,.10)}
@@ -92,7 +93,7 @@
 <div class="sugg"><label>Nom *</label><input id="cliNom" autocomplete="off" placeholder="Nom fournisseur *" oninput="suggClient(this.value)" onfocus="suggClient(this.value)"><div class="suggList" id="suggCli"></div></div>
 <div><label>Téléphone / WhatsApp</label><input id="tel" placeholder="0612345678"></div>
 <div><label>Type *</label><select id="typeDoc" onchange="typeChange()"><option>Facture</option><option>Bon de réception</option><option>Commande</option><option>Bon d'avoir</option></select></div>
-<div><label id="numeroLabel">N° interne (auto +1)</label><input id="numero" readonly></div><div><label>N° facture fournisseur</label><input id="numeroFourn" placeholder="Ex : F-2026/123"></div>
+<div><label id="numeroLabel">N° interne (+1, modifiable)</label><input id="numero" oninput="this.dataset.manuel=1"></div><div><label>N° facture fournisseur</label><input id="numeroFourn" placeholder="Ex : F-2026/123"></div>
 <div><label>Date *</label><input id="dateDoc" type="date" onchange="typeChange()"></div>
 <div><label>Méthode *</label><select id="methode"><option>Especes</option><option>Cheque</option><option>Virement</option><option>TPE</option><option>Autre</option></select></div>
 <div><label>Échéance (si crédit)</label><input id="echeance" type="date"></div>
@@ -138,7 +139,7 @@ function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth
 function fmt(n){return Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH'}
 function fmtN(n){return Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function nom(d){return d.fournisseur||d.client||'Sans nom'} function typeOf(d){return d.type||'Facture'}
-function methodeOf(d){return d.methode||'Especes'} function dateOf(d){return d.date_achat||''}
+function methodeOf(d){return d.methode||'Especes'} function dateOf(d){return d.date_vente||''}
 function dateFR(s){if(!s)return'';var p=String(s).slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s}
 function statutOf(d){var t=+d.montant||0,p=+d.montant_paye||0;if(d.statut==='Annule')return'Annule';if(p>=t&&t>0)return'Paye';if(p>0)return'Partiel';return'En attente'}
 function badge(s){return '<span class="badge '+(s==='Paye'?'b-paye':s==='Partiel'?'b-part':s==='Annule'?'b-ann':'b-att')+'">'+s+'</span>'}
@@ -166,7 +167,7 @@ function anneeDoc(){var v=$('dateDoc')&&$('dateDoc').value;return String(v?new D
 function nextNumero(type){var pre=PREFIXES[type]||'DOC',yy=anneeDoc(),max=0;
  docs.forEach(d=>{if(typeOf(d)!==type)return;var m=String(d.numero||'').match(new RegExp('^'+pre+'-(\\d{2})-(\\d+)$'));if(m&&m[1]===yy)max=Math.max(max,parseInt(m[2],10))});
  return pre+'-'+yy+'-'+String(max+1).padStart(3,'0')}
-function typeChange(){if(editId)return;$('numero').value=nextNumero($('typeDoc').value);$('numeroLabel').textContent='N° interne (auto +1)'}
+function typeChange(){if(editId)return;if(!$('numero').dataset.manuel)$('numero').value=nextNumero($('typeDoc').value);$('numeroLabel').textContent='N° interne (+1, modifiable)'}
 function tousClients(){var map={};
  clients.forEach(c=>{var n=c.nom||c.name||c.client;if(n)map[normaliser(n)]={id:c.id,nom:n,tel:c.whats||c.telephone||c.whatsapp||c.tel||'',code:c.code||'',ice:c.ice||c.ICE||'',adresse:c.adresse||''}});
  docs.forEach(d=>{var n=nom(d);if(n&&!map[normaliser(n)])map[normaliser(n)]={id:'',nom:n,tel:extraOf(d).tel||'',ice:extraOf(d).ice||'',adresse:extraOf(d).adresse||''}});
@@ -230,7 +231,7 @@ function setReadonly(ro){voirMode=ro;document.querySelectorAll('#formGrid input,
 function unlockForm(){setReadonly(false);$('formTitle').textContent='Modifier';calcTotals()}
 function openForm(type,titre){editId=null;curLines=[];$('formTitle').textContent=titre;
  $('cliNom').value='';$('cliSelect').value='';$('tel').value='';$('numeroFourn').value='';$('typeDoc').value=type;
- $('dateDoc').value=todayStr();$('numero').value=nextNumero(type);$('numeroLabel').textContent='N° interne (auto +1)';
+ $('dateDoc').value=todayStr();delete $('numero').dataset.manuel;$('numero').value=nextNumero(type);$('numeroLabel').textContent='N° interne (+1, modifiable)';
  $('methode').value='Especes';$('echeance').value='';$('noteDoc').value='';$('depot').value='Dépôt principal';$('commercial').value='Admin';
  $('remiseG').value='';$('tvaP').value='';$('montantPaye').value='';setReadonly(false);addLine();$('formModal').classList.add('open')}
 function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;var ex=extraOf(d);
@@ -242,7 +243,7 @@ function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;
  $('remiseG').value=valOuVide(ex.remise_globale);$('tvaP').value=valOuVide(ex.tva_pourcent);$('montantPaye').value=valOuVide(d.montant_paye);
  setReadonly(true);calcTotals();$('formModal').classList.add('open')}
 function closeForm(){$('formModal').classList.remove('open');editId=null;voirMode=false}
-function cleanPayload(p){var o={};['fournisseur','fournisseur_id','fournisseur_code','numero_fournisseur','echeance','type','numero','date_achat','methode','montant','montant_paye','produit','description','statut'].forEach(k=>{if(p[k]!==undefined)o[k]=p[k]});return o}
+function cleanPayload(p){if(p.date_achat&&!p.date_vente)p.date_vente=p.date_achat;var o={};['fournisseur','fournisseur_id','fournisseur_code','numero_fournisseur','echeance','type','numero','date_vente','methode','montant','montant_paye','produit','description','statut'].forEach(k=>{if(p[k]!==undefined)o[k]=p[k]});return o}
 function queueGet(){try{return JSON.parse(localStorage.getItem('achats_pending')||'[]')}catch(e){return[]}}
 function queueSet(q){localStorage.setItem('achats_pending',JSON.stringify(q));majPending()}
 function majPending(){var n=queueGet().length,el=$('pendingBadge');el.style.display=n?'':'none';el.textContent=n+' en attente sync'}
@@ -267,7 +268,7 @@ async function saveDoc(){var nm=$('cliNom').value.trim();if(!nm)return alert('No
  var cliInfo=tousClients().find(c=>normaliser(c.nom)===normaliser(nm))||{};
  var lignesPropres=curLines.map(l=>({produit:l.produit,ref:l.ref||'',qte:+l.qte||0,prix:+l.prix||0,remise:+l.remise||0}));
  var ex={numero_fournisseur:$('numeroFourn').value.trim(),tel:$('tel').value.trim(),ice:cliInfo.ice||'',adresse:cliInfo.adresse||'',echeance:$('echeance').value,note:$('noteDoc').value.trim(),depot:$('depot').value,commercial:$('commercial').value,remise_globale:t.remG,tva_pourcent:t.tvaP,lignes:lignesPropres};
- var payload={fournisseur:nm,fournisseur_id:$('cliSelect').value||null,fournisseur_code:cliInfo.code||'',numero_fournisseur:$('numeroFourn').value.trim(),echeance:$('echeance').value||null,type:$('typeDoc').value,numero:$('numero').value.trim(),date_achat:$('dateDoc').value||todayStr(),methode:$('methode').value,montant:t.total,montant_paye:t.paye,produit:lignesPropres.map(l=>l.produit).join(', '),description:lignesPropres.map(l=>l.produit+' x'+l.qte+' = '+lineTotal(l).toFixed(2)).join(' | ')+' ||JSON||'+JSON.stringify(ex),statut:t.statut};
+ var payload={fournisseur:nm,fournisseur_id:$('cliSelect').value||null,fournisseur_code:cliInfo.code||'',numero_fournisseur:$('numeroFourn').value.trim(),echeance:$('echeance').value||null,type:$('typeDoc').value,numero:$('numero').value.trim(),date_vente:$('dateDoc').value||todayStr(),methode:$('methode').value,montant:t.total,montant_paye:t.paye,produit:lignesPropres.map(l=>l.produit).join(', '),description:lignesPropres.map(l=>l.produit+' x'+l.qte+' = '+lineTotal(l).toFixed(2)).join(' | ')+' ||JSON||'+JSON.stringify(ex),statut:t.statut};
  var wasEdit=editId;
  try{if(!await waitSupa())throw new Error('Supabase ما تحملش');
   var r=editId?await supa.from('factures_fournisseurs').update(cleanPayload(payload)).eq('id',editId):await supa.from('factures_fournisseurs').insert([cleanPayload(payload)]);
@@ -306,10 +307,12 @@ function docHTML(d){var ex=extraOf(d);
  +(ex.tel?'<div style="font-size:13px;margin-top:4px">Tél : '+esc(ex.tel)+'</div>':'')+'</div></div>'
  +'<div style="text-align:center;font-size:26px;font-weight:900;letter-spacing:2px;margin:22px 0 14px">'+esc(titre)+'</div>'
  +'<table style="width:100%;border-collapse:collapse;font-size:14px"><tr>'
- +'<th style="background:#d9d9d9;border:1px solid #333;padding:7px;text-align:left">Numéro</th>'
+ +'<th style="background:#d9d9d9;border:1px solid #333;padding:7px;text-align:left">N° interne</th>'
+  +'<th style="background:#d9d9d9;border:1px solid #333;padding:7px;text-align:left">N° facture fournisseur</th>'
  +'<th style="background:#d9d9d9;border:1px solid #333;padding:7px;text-align:left">Date</th>'
- +'<th style="background:#d9d9d9;border:1px solid #333;padding:7px;text-align:left">ICE client</th></tr><tr>'
+ +'<th style="background:#d9d9d9;border:1px solid #333;padding:7px;text-align:left">ICE fournisseur</th></tr><tr>'
  +'<td style="border:1px solid #333;padding:7px">'+esc(d.numero||'')+'</td>'
+  +'<td style="border:1px solid #333;padding:7px">'+esc(d.numero_fournisseur||ex.numero_fournisseur||'-')+'</td>'
  +'<td style="border:1px solid #333;padding:7px">'+esc(dateFR(dateOf(d)))+'</td>'
  +'<td style="border:1px solid #333;padding:7px">'+esc(ice)+'</td></tr></table>'
  +'<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:18px"><tr>'
@@ -386,7 +389,7 @@ async function loadRefs(){if(!supa)return;
  $('cliSelect').innerHTML='<option value="">-- Choisir --</option>'+clients.map(c=>'<option value="'+c.id+'">'+esc((c.code?c.code+' — ':'')+(c.nom||c.name||''))+'</option>').join('')}
 async function load(){await waitSupa();$('netStatus').textContent=navigator.onLine?'En ligne':'Hors connexion';
  try{var r=await supa.from('factures_fournisseurs').select('*').order('created_at',{ascending:false});
-  if(r.error)r=await supa.from('factures_fournisseurs').select('*').order('date_achat',{ascending:false});
+  if(r.error)r=await supa.from('factures_fournisseurs').select('*').order('date_vente',{ascending:false});
   if(r.error)throw new Error(r.error.message);
   docs=r.data||[];sortDocs();localStorage.setItem('achats_cache',JSON.stringify(docs));$('syncStatus').textContent='Synchronisé'}
  catch(e){try{docs=JSON.parse(localStorage.getItem('achats_cache')||'[]')}catch(x){}$('syncStatus').textContent='Offline'}

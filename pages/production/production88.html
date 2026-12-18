@@ -311,7 +311,7 @@ async function stockFetch(path,opt){opt=opt||{};let r=await fetch(STOCK_URL+"/re
  if(!r.ok)throw new Error(await r.text());let t=await r.text();return t?JSON.parse(t):[]}
 async function loadStockFiches(){try{STOCK_FICHES=await stockFetch("produits_fiches?select=*&order=nom")}catch(e){STOCK_FICHES=[]}return STOCK_FICHES}
 function depotNorm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
-function isDepotPF(f){return depotNorm(f.depot).includes("produits finis")}
+function isDepotPF(f){return depotNorm(f.depot).includes("fini")}
 function isDepotMP(f){return depotNorm(f.depot).includes("matier")}
 function stockOptions(selected,type){return STOCK_FICHES.filter(f=>f.suivi_stock!==false&&(!type||(type==="pf"?isDepotPF(f):isDepotMP(f)))).map(f=>`<option value="${f.id}" ${String(f.id)===String(selected)?"selected":""}>#${f.id} - ${esc(f.nom)}${f.depot?" ("+esc(f.depot)+")":""} - ${Number(f.qte||0).toFixed(2)} ${esc(f.unite||"")}</option>`).join("")}
 function ficheById(id){return STOCK_FICHES.find(f=>String(f.id)===String(id))}

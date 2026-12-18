@@ -24,7 +24,6 @@
 <title>CHIMROND SARL — Ventes Pro</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#0f172a;padding-bottom:40px}
 .stickyHead{position:sticky;top:0;z-index:60;background:#eef2f7;padding-bottom:8px;box-shadow:0 4px 14px rgba(0,0,0,.10)}
@@ -328,62 +327,18 @@ function printDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(d)printHT
 function printFromForm(){if(editId)printDoc(editId)}
 /* ===== PDF : la facture reste TOUJOURS hors écran, aucun flash ===== */
 async function genererPDFBlob(d){
- /* PDF dessiné directement (pas de capture d'écran) : jamais de page blanche */
- var ex=extraOf(d),lignes=linesOf(d),sous=0;
- lignes.forEach(function(l){sous+=lineTotal(l)});
- var remG=+ex.remise_globale||0,tvaP=+ex.tva_pourcent||0;
- var base=Math.max(0,sous-remG),tva=base*tvaP/100,ttc=+d.montant||(base+tva);
- var cliInfo=tousClients().find(function(c){return normaliser(c.nom)===normaliser(nom(d))})||{};
- var ice=ex.ice||cliInfo.ice||'',adresse=ex.adresse||cliInfo.adresse||'';
- function n(x){return fmtN(x).replace(/[\u202f\u00a0]/g,' ')}
+ var zone=$('pdfArea');
+ zone.innerHTML=docHTML(d);
+ zone.style.left='-9999px';zone.style.top='0';
+ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ await new Promise(r=>setTimeout(r,300));
+ var canvas=await html2canvas(zone,{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:794,scrollX:0,scrollY:0,
+  onclone:function(doc){var z=doc.getElementById('pdfArea');z.style.left='0';z.style.top='0';z.style.position='static'}});
+ var img=canvas.toDataURL('image/jpeg',0.98);
  var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
- pdf.setTextColor(0,0,0);
- /* En-tête : entreprise / client */
- pdf.setLineWidth(0.4);pdf.rect(12,12,91,26);pdf.rect(107,12,91,26);
- pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.text('CHIMROND SARL',16,20);
- pdf.setFont('helvetica','normal');pdf.setFontSize(10);
- pdf.text(pdf.splitTextToSize('Production et vente de produits chimiques',83),16,26);
- pdf.setFont('helvetica','bold');pdf.setFontSize(14);
- pdf.text(pdf.splitTextToSize(nom(d),83),111,20);
- pdf.setFont('helvetica','normal');pdf.setFontSize(10);var y=26;
- if(adresse){var ad=pdf.splitTextToSize(adresse,83);pdf.text(ad,111,y);y+=ad.length*4.5}
- if(ex.tel)pdf.text('Tél : '+ex.tel,111,y);
- /* Titre */
- pdf.setFont('helvetica','bold');pdf.setFontSize(20);
- pdf.text(typeOf(d).toUpperCase(),105,50,{align:'center'});
- /* Numéro / Date / ICE */
- var cols=[12,74,136],ws=[62,62,62],heads=['Numéro','Date','ICE client'],vals=[d.numero||'',dateFR(dateOf(d)),ice];
- pdf.setFillColor(217,217,217);pdf.setFontSize(10);
- for(var i=0;i<3;i++){pdf.rect(cols[i],56,ws[i],8,'FD');pdf.text(heads[i],cols[i]+3,61.5);
-  pdf.rect(cols[i],64,ws[i],8);pdf.setFont('helvetica','normal');pdf.text(String(vals[i]),cols[i]+3,69.5);pdf.setFont('helvetica','bold')}
- /* Lignes */
- var x=[12,42,112,132,162,176],w=[30,70,20,30,14,22],th=['Référence','Désignation','Qté','Px unitaire HT','Remise','Montant HT'];
- y=78;pdf.setFillColor(217,217,217);
- for(var i=0;i<6;i++){pdf.rect(x[i],y,w[i],8,'FD');pdf.text(th[i],x[i]+2,y+5.5)}
- y+=8;pdf.setFont('helvetica','normal');
- var nb=Math.max(lignes.length,8);
- for(var r=0;r<nb;r++){var l=lignes[r];var h=8;
-  var des=l?pdf.splitTextToSize(String(l.produit||''),66):[];h=Math.max(8,des.length*4.5+3);
-  for(var i=0;i<6;i++)pdf.rect(x[i],y,w[i],h);
-  if(l){pdf.text(String(l.ref||''),x[0]+2,y+5.5);pdf.text(des,x[1]+2,y+5.5);
-   pdf.text(n(l.qte),x[2]+w[2]-2,y+5.5,{align:'right'});
-   pdf.text(n(l.prix),x[3]+w[3]-2,y+5.5,{align:'right'});
-   if(+l.remise)pdf.text(n(l.remise),x[4]+w[4]-2,y+5.5,{align:'right'});
-   pdf.text(n(lineTotal(l)),x[5]+w[5]-2,y+5.5,{align:'right'})}
-  y+=h}
- /* Totaux */
- y+=6;var tx=122,tw=76,rowsT=[['Total HT',n(sous)]];
- if(remG)rowsT.push(['Remise globale','-'+n(remG)]);
- if(tvaP)rowsT.push(['TVA '+tvaP+' %',n(tva)]);
- rowsT.push(['NET A PAYER',n(ttc)]);
- rowsT.forEach(function(row,idx){var last=idx===rowsT.length-1;
-  if(last){pdf.setFillColor(217,217,217);pdf.rect(tx,y,38,9,'FD');pdf.rect(tx+38,y,38,9,'FD');pdf.setFont('helvetica','bold')}
-  else{pdf.rect(tx,y,38,9);pdf.rect(tx+38,y,38,9);pdf.setFont('helvetica','normal')}
-  pdf.text(row[0],tx+3,y+6);pdf.text(row[1],tx+tw-3,y+6,{align:'right'});y+=9});
- if(ex.note){pdf.setFont('helvetica','normal');pdf.setFontSize(10);
-  pdf.text(pdf.splitTextToSize('Note : '+ex.note,100),12,y-18)}
- pdf.setFont('helvetica','bold');pdf.setFontSize(11);
- pdf.text('Signature',105,Math.min(y+28,275),{align:'center'});
+ var w=210,h=canvas.height*210/canvas.width;
+ if(h>297){h=297;w=canvas.width*297/canvas.height}
+ pdf.addImage(img,'JPEG',(210-w)/2,0,w,h);
  return pdf.output('blob');
 }
 function pdfEnCours(on){$('btnPartager').disabled=on;$('btnTelecharger').disabled=on;
@@ -420,9 +375,9 @@ function waDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;va
  if(tel[0]==='0')tel='212'+tel.slice(1);if(!tel)return alert('Pas de téléphone');
  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent('Bonjour '+nom(d)+', '+typeOf(d)+' N: '+(d.numero||'-')+' Total: '+(+d.montant||0).toFixed(2)+' DH - Merci CHIMROND'),'_blank')}
 async function loadRefs(){if(!supa)return;
- try{var r=await supa.from('clients_fiches').select('*').eq('stat','Actif').order('intitule');if(!r.error){clients=(r.data||[]).map(c=>({id:c.code,code:c.code,nom:c.intitule,intitule:c.intitule,whats:c.whats,tel:c.tel,adr:c.adr,ville:c.ville,ice:c.ice}));localStorage.setItem('clients_fiches_cache',JSON.stringify(clients))}else throw r.error}catch(e){try{clients=JSON.parse(localStorage.getItem('clients_fiches_cache')||'[]')}catch(x){}}
+ try{var r=await supa.from('clients').select('*');if(!r.error)clients=r.data||[]}catch(e){}
  for(var table of ['produits','produit','articles']){try{var r2=await supa.from(table).select('*');if(!r2.error&&r2.data&&r2.data.length){produits=r2.data;break}}catch(e){}}
- $('cliSelect').innerHTML='<option value="">-- Choisir --</option>'+clients.map(c=>'<option value="'+c.id+'">'+esc((c.code?c.code+' - ':'')+(c.nom||c.intitule||c.name||''))+'</option>').join('')}
+ $('cliSelect').innerHTML='<option value="">-- Choisir --</option>'+clients.map(c=>'<option value="'+c.id+'">'+esc(c.nom||c.name||'')+'</option>').join('')}
 async function load(){await waitSupa();$('netStatus').textContent=navigator.onLine?'En ligne':'Hors connexion';
  try{var r=await supa.from('ventes').select('*').order('created_at',{ascending:false});
   if(r.error)r=await supa.from('ventes').select('*').order('date_vente',{ascending:false});

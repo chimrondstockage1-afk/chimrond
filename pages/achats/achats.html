@@ -105,7 +105,7 @@
 <div><span>Remise globale (DH)</span><input id="remiseG" type="number" inputmode="decimal" placeholder="0" onfocus="this.select()" oninput="calcTotals()"></div>
 <div><span>TVA %</span><input id="tvaP" type="number" inputmode="decimal" placeholder="0" onfocus="this.select()" oninput="calcTotals()"></div>
 <div><span>TVA (DH)</span><b id="totTva">0,00 DH</b></div>
-<div><span><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input id="timbreOn" type="checkbox" checked onchange="calcTotals()" style="width:20px;height:20px">Droit de timbre (0,25%)</label></span><b id="totTimbre">0,00 DH</b></div>
+<div><span><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input id="timbreOn" type="checkbox" onchange="calcTotals()" style="width:20px;height:20px">Droit de timbre (0,25%)</label></span><b id="totTimbre">0,00 DH</b></div>
 <div class="big"><span>TOTAL TTC</span><span id="totTTC">0,00 DH</span></div>
 <div><span>Montant payé</span><input id="montantPaye" type="number" inputmode="decimal" placeholder="0" onfocus="this.select()" oninput="calcTotals()"></div>
 <div><span>Reste à payer</span><b id="totReste" style="color:#fde68a">0,00 DH</b></div>
@@ -246,7 +246,7 @@ function openForm(type,titre){editId=null;curLines=[];$('formTitle').textContent
  $('cliNom').value='';$('cliSelect').value='';$('tel').value='';$('numeroFourn').value='';$('typeDoc').value=type;
  $('dateDoc').value=todayStr();$('numero').value=nextNumero(type);$('numeroLabel').textContent='N° interne (auto +1)';
  $('methode').value='Especes';$('echeance').value='';$('noteDoc').value='';$('depot').value='Dépôt principal';$('commercial').value='Admin';
- $('remiseG').value='';if($('timbreOn'))$('timbreOn').checked=true;$('tvaP').value='';$('montantPaye').value='';setReadonly(false);addLine();$('formModal').classList.add('open')}
+ $('remiseG').value='';if($('timbreOn'))$('timbreOn').checked=false;$('tvaP').value='';$('montantPaye').value='';setReadonly(false);addLine();$('formModal').classList.add('open')}
 function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;var ex=extraOf(d);
  editId=d.id;curLines=linesOf(d);$('formTitle').textContent='Voir — '+nom(d);
  $('cliNom').value=nom(d);$('cliSelect').value=d.fournisseur_id||'';$('numeroFourn').value=d.numero_fournisseur||ex.numero_fournisseur||'';$('tel').value=ex.tel||'';

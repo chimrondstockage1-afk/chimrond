@@ -1,10 +1,332 @@
-create table if not exists public.production_sync (
-  id text primary key,
-  data jsonb not null,
-  updated_at timestamptz default now()
-);
-alter table public.production_sync enable row level security;
-drop policy if exists "allow all" on public.production_sync;
-create policy "allow all" on public.production_sync
-  for all using (true) with check (true);
-grant all on public.production_sync to anon, authenticated, service_role;
+<!DOCTYPE html>
+<html lang="fr"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Production</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#eef1f5;color:#111;overflow-x:hidden}
+header{background:#0f2a44;color:#fff;padding:12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+header h1{font-size:19px;margin:0}header small{display:block;font-weight:400;opacity:.8;font-size:12px}
+.burger{background:#fff;color:#0f2a44;border:0;width:42px;height:42px;border-radius:10px;font-size:22px;font-weight:900}
+.h-right{margin-left:auto;display:flex;gap:8px}.h-right button{border:0;border-radius:10px;padding:9px 12px;font-weight:700}.deco{background:#c0392b;color:#fff}
+#syncBtn{background:#178a50;color:#fff}
+.overlay{position:fixed;inset:0;background:#0006;display:none;z-index:30}.overlay.open{display:block}
+aside{position:fixed;top:0;left:-300px;width:280px;height:100%;background:#fff;z-index:40;transition:.25s;padding:16px;overflow:auto}aside.open{left:0}
+.menu a{display:block;padding:12px;border-radius:12px;text-decoration:none;color:#111;font-weight:700;margin-bottom:6px;background:#f4f6f8}.menu a.active{background:#0f2a44;color:#fff}
+.close{float:right;border:0;background:#eee;border-radius:50%;width:32px;height:32px}
+.wrap{padding:12px;max-width:1100px;margin:auto}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.tabs button{border:0;border-radius:12px;padding:13px 4px;font-weight:800;background:#fff;color:#0f2a44;font-size:14px}
+.tabs button.active{background:#0f2a44;color:#fff}
+.page{display:none}.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.card{background:#fff;border-radius:14px;padding:12px}.card small{color:#666;font-weight:700;font-size:11px}.card b{font-size:20px;display:block}
+.box{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+.btn{background:#178a50;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;width:100%}
+.btn2{background:#0f2a44;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;width:100%}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.filters input,.filters select{padding:11px;border:1px solid #ddd;border-radius:10px;width:100%}
+.famGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.famCard{background:#fff;border-radius:16px;padding:16px;border:2px solid #e2e8f0;text-align:center}.famCard.active{border-color:#178a50;background:#f0fff4}.famCard b{font-size:19px;display:block}
+.item{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;background:#eef6ff;margin:2px}.badge2{background:#e6f7ee;color:#178a50}
+.props{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.props div{background:#f8fafc;border-radius:12px;padding:10px}.props small{color:#666;font-size:12px}.props b{display:block}
+.btnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.sm{border:0;border-radius:8px;padding:9px 12px;font-weight:700}.edit{background:#ffe9a8}.del{background:#ffd6d6;color:#900}.voirBtn{background:#0f2a44;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800}
+.hidden{display:none}.cost{background:#fff7e6;border:1px solid #f0d9a0;border-radius:12px;padding:10px;margin-top:10px;font-size:14px;line-height:1.6}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:60;overflow:auto}.modal.open{display:flex}.m-box{background:#fff;width:100%;max-width:680px;border-radius:18px;padding:16px;margin-top:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 label{font-size:13px;color:#555}.grid2 input,.grid2 select,.grid2 textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:4px}.full{grid-column:1/-1}
+.foot{display:flex;gap:10px;margin-top:14px}.foot button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:800}.save{background:#178a50;color:#fff}.cancel{background:#eee}
+.sec{font-size:13px;font-weight:800;color:#0f2a44;margin:16px 0 6px;padding-top:12px;border-top:1px dashed #ddd}
+input.ligne{padding:8px;border:1px solid #ddd;border-radius:8px;width:100%}
+.arch{border-left:5px solid #0f2a44}
+@media(max-width:600px){.cards,.props,.famGrid{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.tabs button{font-size:12px}}
+</style></head><body>
+<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small id="subTitle">Production - Recettes</small></h1></div>
+<div class="h-right"><button id="syncBtn" onclick="pull(true)">↻ <span id="syncTxt">...</span></button><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Deconnexion</button></div></header>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<aside id="sidebar"><button class="close" onclick="toggleMenu()">X</button><h2>CHIMROND</h2><div class="menu">
+<a href="../../index.html">🏠 Dashboard</a><a href="../ventes/ventes.html">🛒 1. Ventes</a><a href="../achats/achats.html">🛍️ 2. Achats</a>
+<a href="../produits/produits-stocks.html">📦 3. Produits & Stock</a><a href="../banque/banque.html">🏦 4. Banque & Caisse</a>
+<a class="active" href="production.html">🏭 5. Production</a><a href="../comptabilite/comptabilite.html">🧾 6. Comptabilité</a>
+<a href="../utilisateurs/utilisateurs.html">👤 7. Utilisateurs</a><a href="../rh/rh.html">👥 8. RH</a><a href="../paie/paie.html">💰 9. Paie</a>
+<a href="../parametres/parametres.html">⚙️ 10. Paramètres</a></div></aside>
+
+<div class="wrap">
+<div class="tabs">
+<button id="tab-recettes" class="active" onclick="showPage('recettes')">📖 Recettes</button>
+<button id="tab-of" onclick="showPage('of')">📋 OF</button>
+<button id="tab-production" onclick="showPage('production')">🏭 Production</button>
+<button id="tab-archives" onclick="showPage('archives')">📜 Archives</button>
+</div>
+
+<!-- RECETTES -->
+<div class="page active" id="page-recettes">
+<div class="cards"><div class="card"><small>NOMBRE RECETTES</small><b id="tRec">0</b></div><div class="card"><small>PRODUITS FINIS</small><b id="tFini">0</b></div><div class="card"><small>FAMILLES</small><b id="tFam">0</b></div><div class="card"><small>COÛT MOYEN / 1 U</small><b id="tMoy">0 DH</b></div></div>
+<div class="box"><h2 style="margin:0">Familles Produits</h2><p style="font-size:13px;color:#666">ورك على Famille باش تدخل ليها و تشوف الوصفات ديالها.</p>
+<div style="display:flex;gap:8px"><button class="btn" onclick="openFamille()">+ Nouvelle Famille</button><button class="btn2" onclick="filtreFamille='';renderAll()">Toutes les Familles</button></div>
+<div class="famGrid" id="famGrid"></div></div>
+<div class="box"><h2 id="titreFam" style="margin:0">Toutes les Recettes</h2><button class="btn" style="margin-top:10px" onclick="openRecette()">+ Nouvelle Recette</button>
+<div class="filters"><input id="fSearch" placeholder="🔍 Produit / Code / REC..." oninput="renderRecettes()"><select id="fFormat" onchange="renderRecettes()"><option value="">Tous Formats</option><option>1 L</option><option>5 L</option><option>20 L</option></select></div></div>
+<div id="listRecettes"></div></div>
+
+<!-- OF -->
+<div class="page" id="page-of">
+<div class="cards"><div class="card"><small>TOTAL OF</small><b id="tOF">0</b></div><div class="card"><small>EN COURS</small><b id="tCours">0</b></div><div class="card"><small>TERMINÉS</small><b id="tTerm">0</b></div><div class="card"><small>COÛT TOTAL OF</small><b id="tCoutOF">0</b></div></div>
+<div class="box"><h2 style="margin:0">Ordre de Fabrication</h2><p style="font-size:13px;color:#666">OF كتولد من Recette وكتحسب الاحتياجات من lignes ديالها مباشرة.</p>
+<button class="btn" onclick="openOF()">+ Nouvel OF</button>
+<div class="filters"><input id="fSearchOF" placeholder="🔍 OF / Produit..." oninput="renderOF()"><select id="fStatutOF" onchange="renderOF()"><option value="">Tous Statuts</option><option>En attente</option><option>En cours</option><option>Terminé</option><option>Annulé</option></select></div></div>
+<div id="listOF"></div></div>
+
+<!-- PRODUCTION -->
+<div class="page" id="page-production">
+<div class="cards"><div class="card"><small>TOTAL LOTS</small><b id="tLots">0</b></div><div class="card"><small>EN COURS</small><b id="tProdCours">0</b></div><div class="card"><small>TERMINÉS</small><b id="tProdTerm">0</b></div><div class="card"><small>COÛT TOTAL</small><b id="tCoutProd">0</b></div></div>
+<div class="box"><h2 style="margin:0">Production</h2><p style="font-size:13px;color:#666">كتنطلق من OF بزر Lancer Production، أو زيد Lot يدوياً.</p>
+<button class="btn" onclick="openProd()">+ Nouveau Lot</button>
+<div class="filters"><input id="fSearchProd" placeholder="🔍 LOT / Produit..." oninput="renderProd()"></div></div>
+<div id="listProd"></div></div>
+
+<!-- ARCHIVES -->
+<div class="page" id="page-archives">
+<div class="cards"><div class="card"><small>TOTAL ACTIONS</small><b id="tArch">0</b></div><div class="card"><small>AJOUTS</small><b id="tAdd">0</b></div><div class="card"><small>MODIFICATIONS</small><b id="tEditA">0</b></div><div class="card"><small>SUPPRESSIONS</small><b id="tDelA">0</b></div></div>
+<div class="box"><h2 style="margin:0">Archives - Historique</h2><p style="font-size:13px;color:#666">كل حركة في Recettes / OF / Production كتسجل هنا بوحدها.</p>
+<button class="btn2" onclick="exportCSV()">📥 Exporter Excel / CSV</button>
+<div class="filters"><input id="fSearchArch" placeholder="🔍 Action / Réf..." oninput="renderArch()"><select id="fTypeArch" onchange="renderArch()"><option value="">Tous Types</option><option>Recette</option><option>OF</option><option>Production</option><option>Famille</option></select></div></div>
+<div id="listArch"></div></div>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="modalFam"><div class="m-box"><h3>Nouvelle Famille</h3><div class="grid2">
+<label class="full">Nom Famille *<input id="fNom"></label><label class="full">Icône<input id="fIcon" placeholder="🧴"></label>
+<label class="full">Description<textarea id="fDesc"></textarea></label></div>
+<div class="foot"><button class="save" onclick="saveFamille()">Enregistrer</button><button class="cancel" onclick="closeM('modalFam')">Annuler</button></div></div></div>
+
+<div class="modal" id="modalRec"><div class="m-box"><h3 id="modalTitleRec">Nouvelle Recette</h3><div class="grid2">
+<label>Famille *<select id="rFamille"></select></label><label>Produit Fini *<input id="rProduit"></label>
+<label>Code PF<input id="rCode"></label><label>Version<input id="rVersion" value="V1"></label>
+<label>Date<input id="rDate" type="date"></label><label>Statut<select id="rStatut"><option>Active</option><option>Brouillon</option><option>Archivée</option></select></label>
+<label>Format<select id="rFormat"><option>1 L</option><option>5 L</option><option>20 L</option></select></label>
+<label>Qté Fabriquée<input id="rQteFab" type="number" value="100" oninput="calcModal()"></label>
+<label>Unité Fab.<select id="rUniteFab"><option>L</option><option>Kg</option><option>pce</option></select></label>
+<label>% Perte<input id="rPerte" type="number" value="2" oninput="calcModal()"></label>
+<label>Main d'Oeuvre (DH)<input id="rMO" type="number" value="0" oninput="calcModal()"></label>
+<label>Frais (DH)<input id="rFrais" type="number" value="0" oninput="calcModal()"></label>
+<label>Prix Vente / 1 U<input id="rPrix" type="number" value="0" oninput="calcModal()"></label>
+<label>QC<select id="rQC"><option>Accepté</option><option>Refusé</option><option>En attente</option></select></label></div>
+<div class="sec">Ajouter Matière</div><div class="grid2">
+<label>Matière<select id="lMat" onchange="onMatChange()"></select></label>
+<label>%<input id="lPct" type="number" value="0" oninput="pctToQte()"></label>
+<label>Qté<input id="lQte" type="number" oninput="qteToPct()"></label>
+<label>Unité<input id="lUnite"></label><label>Prix<input id="lPrix" type="number"></label>
+<label><button class="btn" onclick="addLigne()">+ Ajouter Ligne</button></label></div>
+<div class="sec">Lignes</div><div style="overflow:auto"><table style="width:100%;font-size:13px"><thead><tr><th>Matière</th><th>%</th><th>Qté</th><th>Unité</th><th>Prix</th><th>Coût</th><th></th></tr></thead><tbody id="tbodyModal"></tbody></table></div>
+<div class="cost" id="coutModal"></div>
+<div class="sec">Mode Opératoire</div><div id="etapes"></div>
+<button onclick="etapesModal.push('');renderEtapes()" style="margin-top:8px;padding:8px;border-radius:8px;border:1px dashed #178a50;background:#fff;color:#178a50;font-weight:800;width:100%">+ Ajouter Étape</button>
+<div class="foot"><button class="save" onclick="saveRecette()">Enregistrer Recette</button><button class="cancel" onclick="closeM('modalRec')">Annuler</button></div></div></div>
+
+<div class="modal" id="modalOF"><div class="m-box"><h3 id="modalTitleOF">Nouvel OF</h3><div class="grid2">
+<label class="full">Recette *<select id="oRecette" onchange="onRecetteChange()"></select></label>
+<label>Famille<input id="oFam" readonly style="background:#eee"></label><label>Produit<input id="oProduit" readonly style="background:#eee"></label>
+<label>Date OF<input id="oDate" type="date"></label><label>Date Souhaitée<input id="oSouhaite" type="date"></label>
+<label>Priorité<select id="oPrio"><option>Normale</option><option>Urgent</option><option>Basse</option></select></label>
+<label>Statut<select id="oStatut"><option>En attente</option><option>En cours</option><option>Terminé</option><option>Annulé</option></select></label>
+<label>Qté à Produire<input id="oQte" type="number" value="100" oninput="calcOF()"></label>
+<label>Unité<input id="oUnite" readonly style="background:#eee"></label>
+<label class="full">Responsable<input id="oResp"></label></div>
+<div class="sec">Besoins Matières</div><div class="cost" id="besoinsBox" style="background:#f8fafc"></div>
+<div class="cost" id="coutBoxOF"></div>
+<div class="foot"><button class="save" onclick="saveOF()">Enregistrer OF</button><button class="cancel" onclick="closeM('modalOF')">Annuler</button></div></div></div>
+
+<div class="modal" id="modalProd"><div class="m-box"><h3 id="modalTitleProd">Nouveau Lot</h3><div class="grid2">
+<label>OF<select id="pOF" onchange="onOFChange()"></select></label><label>Produit<input id="pProduit"></label>
+<label>Date<input id="pDate" type="date"></label><label>Responsable (Id_Salarié / Nom)<input id="pResp"></label>
+<label>Qté Théorique<input id="pQteTheo" type="number" oninput="calcProd()"></label>
+<label>Qté Produite<input id="pQteProd" type="number" oninput="calcProd()"></label>
+<label>% Perte<input id="pPerte" type="number" value="2" oninput="calcProd()"></label>
+<label>Qté Réelle<input id="pQteReelle" readonly style="background:#eee"></label>
+<label>Statut<select id="pStatut"><option>En cours</option><option>Terminé</option><option>Annulé</option></select></label>
+<label>QC<select id="pQC"><option>Accepté</option><option>Refusé</option><option>En attente</option></select></label>
+<label>Coût Total (DH)<input id="pCout" type="number" oninput="calcProd()"></label>
+<label>Coût / 1 U<input id="pCoutU" readonly style="background:#eee"></label></div>
+<div class="foot"><button class="save" onclick="saveProd()">Enregistrer Lot</button><button class="cancel" onclick="closeM('modalProd')">Annuler</button></div></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let S={familles:[{id:1,nom:"Vaisselle",icon:"🍽️",desc:"Produits Vaisselle"},{id:2,nom:"Javel",icon:"🧴",desc:"Eau de Javel"},{id:3,nom:"Lessive",icon:"👕",desc:"Lessive"},{id:4,nom:"Sol",icon:"🧹",desc:"Nettoyant Sols"},{id:5,nom:"Vitre",icon:"🪟",desc:"Nettoyant Vitres"},{id:6,nom:"Flash",icon:"🍽️",desc:"AUTRES"}],
+matieres:[{nom:"CUMP 2kg",cump:45,unite:"kg"},{nom:"CUMP 1kg",cump:28,unite:"kg"},{nom:"Emballage",cump:3.5,unite:"pce"},{nom:"Étiquette",cump:0.8,unite:"pce"},{nom:"Matière X",cump:12,unite:"kg"}],
+recettes:[],ofs:[],prods:[],archives:[],next:{rec:1,fam:7,of:1,prod:1}};
+let filtreFamille="",editRec=-1,editOF=null,editProd=null,lignesModal=[],etapesModal=[],lastPush=0,dirty=false;
+function fmt(n){let v=Number(n||0),s=v.toFixed(2);if(s.endsWith("00"))s=String(Math.round(v));else if(s.endsWith("0"))s=s.slice(0,-1);return s.replace(".",",")+" DH"}
+function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("open")}
+function closeM(id){$(id).classList.remove("open")}
+function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$("page-"+p).classList.add("active");
+document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));$("tab-"+p).classList.add("active");
+$("subTitle").textContent="Production - "+({recettes:"Recettes",of:"OF",production:"Production",archives:"Archives"}[p]);window.scrollTo(0,0);pull();}
+function log(type,action,ref,titre){let n=new Date();S.archives.unshift({id:Date.now()+Math.random(),date:n.toISOString().slice(0,10),heure:n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),user:localStorage.getItem("chimrond_user")||"Admin",type,action,ref,titre});}
+
+/* ===== local + Supabase sync (table production_sync, 1 ligne id=main) ===== */
+function saveLocal(){try{localStorage.setItem("chimrond_production_all",JSON.stringify(S));
+localStorage.setItem("chimrond_recettes",JSON.stringify(S.recettes));localStorage.setItem("chimrond_familles_recettes",JSON.stringify(S.familles));
+localStorage.setItem("chimrond_ofs",JSON.stringify(S.ofs));localStorage.setItem("chimrond_prods",JSON.stringify(S.prods));localStorage.setItem("chimrond_archives",JSON.stringify(S.archives));}catch(e){}}
+function loadLocal(){try{let d=JSON.parse(localStorage.getItem("chimrond_production_all")||"null");
+if(d&&d.recettes){S=d;return}
+let r=JSON.parse(localStorage.getItem("chimrond_recettes")||"[]");if(Array.isArray(r))S.recettes=r.filter(x=>x&&x.produit);
+let f=JSON.parse(localStorage.getItem("chimrond_familles_recettes")||"null");if(Array.isArray(f)&&f.length)S.familles=f;
+let o=JSON.parse(localStorage.getItem("chimrond_ofs")||"[]");if(Array.isArray(o))S.ofs=o;
+let p=JSON.parse(localStorage.getItem("chimrond_prods")||"[]");if(Array.isArray(p))S.prods=p;
+let a=JSON.parse(localStorage.getItem("chimrond_archives")||"[]");if(Array.isArray(a))S.archives=a;
+fixNext();}catch(e){}}
+function fixNext(){S.next=S.next||{rec:1,fam:7,of:1,prod:1};
+S.next.rec=Math.max(S.next.rec||1,...S.recettes.map(x=>x.id+1),1);S.next.fam=Math.max(S.next.fam||7,...S.familles.map(x=>x.id+1),7);
+S.next.of=Math.max(S.next.of||1,...S.ofs.map(x=>x.id+1),1);S.next.prod=Math.max(S.next.prod||1,...S.prods.map(x=>x.id+1),1);}
+function sb(){return{url:(localStorage.getItem("sb_url")||"").replace(/\/$/,""),key:localStorage.getItem("sb_key")||""}}
+function setSync(t,ok){$("syncTxt").textContent=t;$("syncBtn").style.background=ok?"#178a50":"#c0392b"}
+async function push(){saveLocal();let{url,key}=sb();if(!url||!key){setSync("Local",false);return}
+try{setSync("Envoi...",true);let r=await fetch(url+"/rest/v1/production_sync",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
+body:JSON.stringify({id:"main",data:S,updated_at:new Date().toISOString()})});
+if(!r.ok)throw 0;lastPush=Date.now();dirty=false;setSync("Synchronisé",true);}catch(e){dirty=true;setSync("Non envoyé",false)}}
+async function pull(manual){let{url,key}=sb();if(!url||!key){setSync("Local",false);return}
+if(document.querySelector(".modal.open")&&!manual)return;
+try{let r=await fetch(url+"/rest/v1/production_sync?id=eq.main&select=data,updated_at",{headers:{apikey:key,Authorization:"Bearer "+key}});
+if(!r.ok)throw 0;let rows=await r.json();
+if(rows.length&&rows[0].data){let remote=JSON.stringify(rows[0].data);
+if(remote!==JSON.stringify(S)&&!dirty){S=rows[0].data;fixNext();saveLocal();renderAll();}}
+else if(!rows.length){await push();return}
+setSync("Synchronisé",true);}catch(e){setSync("Hors ligne",false)}}
+setInterval(()=>{if(dirty)push();else pull();},5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull();});
+
+/* ===== Recettes ===== */
+function coutMat(r){return(r.lignes||[]).reduce((s,l)=>s+(Number(l.qte)||0)*(Number(l.prix)||0),0)}
+function coutTotal(r){return coutMat(r)+Number(r.mo||0)+Number(r.frais||0)}
+function qteReelle(r){return Number(r.qteFab||0)*(1-Number(r.perte||0)/100)}
+function coutU(r){return coutTotal(r)/(qteReelle(r)||1)}
+function renderFamilles(){$("famGrid").innerHTML=S.familles.map(f=>`<div class="famCard ${filtreFamille===f.nom?"active":""}" onclick="filtreFamille='${esc(f.nom)}';renderAll()"><div style="font-size:32px">${f.icon||"📦"}</div><b>${esc(f.nom)}</b><span>${esc(f.desc||"")}</span><br><span style="color:#178a50;font-weight:800">${S.recettes.filter(r=>r.famille===f.nom).length} Recette(s)</span></div>`).join("");$("tFam").textContent=S.familles.length;}
+function openFamille(){$("fNom").value="";$("fIcon").value="";$("fDesc").value="";$("modalFam").classList.add("open")}
+function saveFamille(){let nom=$("fNom").value.trim();if(!nom)return alert("كتب اسم Famille");
+S.familles.push({id:S.next.fam++,nom,icon:$("fIcon").value||"📦",desc:$("fDesc").value});log("Famille","Ajout",nom,nom);closeM("modalFam");push();renderAll();}
+function renderRecettes(){let q=($("fSearch").value||"").toLowerCase(),ff=$("fFormat").value;
+$("titreFam").textContent=filtreFamille?"Famille : "+filtreFamille:"Toutes les Recettes";
+let list=S.recettes.filter(r=>(!filtreFamille||r.famille===filtreFamille)&&(!ff||r.format===ff)&&(r.produit+" "+(r.code||"")+" REC-"+r.id).toLowerCase().includes(q));
+$("listRecettes").innerHTML=list.map(r=>`<div class="item"><h3 style="margin:0">${esc(r.produit)} <span class="badge">${esc(r.version||"V1")}</span><span class="badge badge2">${esc(r.statut||"Active")}</span><span class="badge">REC-${r.id}</span><span class="badge">${esc(r.famille)}</span></h3>
+<div style="font-size:13px;color:#666">Code: ${esc(r.code||"-")} - ${esc(r.date||"")} - ${esc(r.format||"")} - Qté: ${r.qteFab} ${esc(r.uniteFab||"L")}</div>
+<div class="btnRow"><button class="sm edit" onclick="editRecette(${r.id})">Modifier</button><button class="sm" style="background:#0f2a44;color:#fff" onclick="dupRecette(${r.id})">Dupliquer</button><button class="voirBtn" onclick="document.getElementById('mat-${r.id}').classList.toggle('hidden')">👁️ Voir</button><button class="sm del" onclick="delRecette(${r.id})">Supprimer</button></div>
+<div class="props"><div><small>Coût Matières</small><b>${fmt(coutMat(r))}</b></div><div><small>Coût / 1 U réelle</small><b>${fmt(coutU(r))}</b></div><div><small>Perte</small><b>${r.perte||0}% - Réelle ${qteReelle(r).toFixed(2)}</b></div><div><small>Prix Vente / Marge</small><b>${fmt(r.prix)} / ${fmt(Number(r.prix||0)-coutU(r))}</b></div></div>
+<div id="mat-${r.id}" class="hidden"><div class="cost">${(r.lignes||[]).map(l=>`${esc(l.mat)} : ${l.pct||0}% - ${l.qte} ${esc(l.unite)} × ${fmt(l.prix)} = <b>${fmt(l.qte*l.prix)}</b>`).join("<br>")||"Aucune ligne"}<br><b>Total: ${fmt(coutTotal(r))}</b></div>
+<div class="cost" style="background:#f0fff4">${(r.etapes||[]).map((e,i)=>`${i+1}. ${esc(e)}`).join("<br>")}</div></div></div>`).join("")||`<div class="box">Aucune recette - برك + Nouvelle Recette</div>`;
+$("tRec").textContent=list.length;$("tFini").textContent=new Set(list.map(r=>r.produit)).size;$("tMoy").textContent=fmt(list.length?list.reduce((s,r)=>s+coutU(r),0)/list.length:0);}
+function onMatChange(){let m=S.matieres.find(x=>x.nom===$("lMat").value);if(m){$("lUnite").value=m.unite;$("lPrix").value=m.cump}pctToQte()}
+function pctToQte(){$("lQte").value=((parseFloat($("lPct").value)||0)/100*(parseFloat($("rQteFab").value)||100)).toFixed(3)}
+function qteToPct(){$("lPct").value=((parseFloat($("lQte").value)||0)/(parseFloat($("rQteFab").value)||100)*100).toFixed(2)}
+function addLigne(){lignesModal.push({mat:$("lMat").value,qte:parseFloat($("lQte").value)||0,pct:parseFloat($("lPct").value)||0,unite:$("lUnite").value||"kg",prix:parseFloat($("lPrix").value)||0});renderModalLignes();calcModal()}
+function renderModalLignes(){$("tbodyModal").innerHTML=lignesModal.map((l,i)=>`<tr><td><input class="ligne" value="${esc(l.mat)}" onchange="lignesModal[${i}].mat=this.value"></td>
+<td><input class="ligne" type="number" value="${l.pct||0}" onchange="lignesModal[${i}].pct=+this.value||0;lignesModal[${i}].qte=lignesModal[${i}].pct/100*(+$('rQteFab').value||100);renderModalLignes();calcModal()"></td>
+<td><input class="ligne" type="number" value="${l.qte||0}" onchange="lignesModal[${i}].qte=+this.value||0;lignesModal[${i}].pct=lignesModal[${i}].qte/(+$('rQteFab').value||100)*100;renderModalLignes();calcModal()"></td>
+<td>${esc(l.unite)}</td><td><input class="ligne" type="number" value="${l.prix||0}" onchange="lignesModal[${i}].prix=+this.value||0;calcModal()"></td>
+<td>${fmt(l.qte*l.prix)}</td><td><button class="sm del" onclick="lignesModal.splice(${i},1);renderModalLignes();calcModal()">X</button></td></tr>`).join("")}
+function renderEtapes(){$("etapes").innerHTML=etapesModal.map((e,i)=>`<div style="display:flex;gap:6px;margin-top:6px"><b>${i+1}.</b><input class="ligne" value="${esc(e)}" onchange="etapesModal[${i}]=this.value"><button class="sm del" onclick="etapesModal.splice(${i},1);renderEtapes()">X</button></div>`).join("")}
+function calcModal(){let cm=lignesModal.reduce((s,l)=>s+l.qte*l.prix,0),ct=cm+Number($("rMO").value||0)+Number($("rFrais").value||0);
+let qr=(parseFloat($("rQteFab").value)||0)*(1-(parseFloat($("rPerte").value)||0)/100);
+$("coutModal").innerHTML=`Matières: <b>${fmt(cm)}</b> - Total: <b>${fmt(ct)}</b> - Réelle: <b>${qr.toFixed(2)}</b> - Coût/1U: <b>${fmt(ct/(qr||1))}</b>`}
+function fillRecModal(r){$("rFamille").innerHTML=S.familles.map(f=>`<option ${r&&f.nom===r.famille?"selected":""}>${esc(f.nom)}</option>`).join("");
+$("lMat").innerHTML=S.matieres.map(m=>`<option>${esc(m.nom)}</option>`).join("");onMatChange();renderModalLignes();renderEtapes();calcModal();$("modalRec").classList.add("open")}
+function openRecette(){editRec=-1;lignesModal=[{mat:"",qte:0,pct:0,unite:"kg",prix:0},{mat:"",qte:0,pct:0,unite:"kg",prix:0},{mat:"",qte:0,pct:0,unite:"kg",prix:0}];etapesModal=["Mélanger..."];
+$("modalTitleRec").textContent="Nouvelle Recette";$("rDate").value=new Date().toISOString().slice(0,10);
+["rProduit","rCode"].forEach(i=>$(i).value="");$("rVersion").value="V1";$("rQteFab").value=100;$("rPerte").value=2;$("rMO").value=0;$("rFrais").value=0;$("rPrix").value=0;fillRecModal(null);
+if(filtreFamille)$("rFamille").value=filtreFamille;}
+function editRecette(id){let r=S.recettes.find(x=>x.id===id);editRec=id;lignesModal=JSON.parse(JSON.stringify(r.lignes||[]));etapesModal=[...(r.etapes||[])];
+$("modalTitleRec").textContent="Modifier REC-"+id;$("rProduit").value=r.produit;$("rCode").value=r.code||"";$("rVersion").value=r.version||"V1";$("rDate").value=r.date||"";
+$("rStatut").value=r.statut||"Active";$("rFormat").value=r.format||"1 L";$("rQteFab").value=r.qteFab||100;$("rUniteFab").value=r.uniteFab||"L";
+$("rPerte").value=r.perte||0;$("rMO").value=r.mo||0;$("rFrais").value=r.frais||0;$("rPrix").value=r.prix||0;$("rQC").value=r.qc||"Accepté";fillRecModal(r);}
+function saveRecette(){if(!$("rProduit").value.trim())return alert("كتب Produit Fini");
+let r={id:editRec>0?editRec:S.next.rec++,famille:$("rFamille").value,produit:$("rProduit").value.trim(),code:$("rCode").value,version:$("rVersion").value,date:$("rDate").value,statut:$("rStatut").value,format:$("rFormat").value,qteFab:+$("rQteFab").value||0,uniteFab:$("rUniteFab").value,perte:+$("rPerte").value||0,mo:+$("rMO").value||0,frais:+$("rFrais").value||0,prix:+$("rPrix").value||0,qc:$("rQC").value,etapes:[...etapesModal],lignes:lignesModal.filter(l=>l.mat||l.qte)};
+if(editRec>0){S.recettes[S.recettes.findIndex(x=>x.id===editRec)]=r;log("Recette","Modification","REC-"+r.id,r.produit)}else{S.recettes.unshift(r);log("Recette","Ajout","REC-"+r.id,r.produit)}
+closeM("modalRec");push();renderAll();}
+function dupRecette(id){let c=JSON.parse(JSON.stringify(S.recettes.find(x=>x.id===id)));c.id=S.next.rec++;c.version=(c.version||"V1")+" - Copie";c.statut="Brouillon";S.recettes.unshift(c);log("Recette","Ajout","REC-"+c.id,c.produit);push();renderAll()}
+function delRecette(id){if(confirm("Supprimer REC-"+id+" ?")){let r=S.recettes.find(x=>x.id===id);S.recettes=S.recettes.filter(x=>x.id!==id);log("Recette","Suppression","REC-"+id,r?r.produit:"");push();renderAll()}}
+
+/* ===== OF (يقرا lignes مباشرة) ===== */
+function besoinsOF(r,qte){let ratio=qte/(Number(r.qteFab)||100);return(r.lignes||[]).map(l=>({mat:l.mat,besoin:(Number(l.qte)||0)*ratio,unite:l.unite,prix:Number(l.prix)||0,cout:(Number(l.qte)||0)*ratio*(Number(l.prix)||0)}))}
+function onRecetteChange(){let r=S.recettes.find(x=>x.id===Number($("oRecette").value));if(!r)return;$("oFam").value=r.famille;$("oProduit").value=r.produit;$("oUnite").value=r.uniteFab||"L";calcOF()}
+function calcOF(){let r=S.recettes.find(x=>x.id===Number($("oRecette").value));if(!r){$("besoinsBox").innerHTML="زيد Recette أولاً";return 0}
+let qte=parseFloat($("oQte").value)||0,b=besoinsOF(r,qte),cout=b.reduce((s,x)=>s+x.cout,0)+(Number(r.mo||0)+Number(r.frais||0))*(qte/(Number(r.qteFab)||100));
+$("besoinsBox").innerHTML=b.map(x=>`${esc(x.mat)} : <b>${x.besoin.toFixed(2)} ${esc(x.unite)}</b> - ${fmt(x.cout)}`).join("<br>")||"Aucune ligne في Recette";
+$("coutBoxOF").innerHTML=`Coût Total OF: <b>${fmt(cout)}</b> - Coût/${esc(r.uniteFab||"L")}: <b>${fmt(qte?cout/qte:0)}</b>`;return cout}
+function renderOF(){let q=($("fSearchOF").value||"").toLowerCase(),fs=$("fStatutOF").value;
+let list=S.ofs.filter(o=>(!fs||o.statut===fs)&&("OF-"+o.id+" "+o.produit).toLowerCase().includes(q));
+$("listOF").innerHTML=list.map(o=>{let r=S.recettes.find(x=>x.id===o.recetteId);
+return`<div class="item"><h3 style="margin:0">OF-${String(o.id).padStart(3,"0")} - ${esc(o.produit)} <span class="badge">${esc(o.statut)}</span><span class="badge badge2">${esc(o.prio)}</span></h3>
+<div style="font-size:13px;color:#666">${esc(o.famille)} - ${esc(o.date)} - Souhaitée: ${esc(o.souhaite||"")} - Resp: ${esc(o.resp||"")}</div>
+<div class="btnRow"><button class="sm edit" onclick="editOFf(${o.id})">Modifier</button><button class="voirBtn" onclick="document.getElementById('ofmat-${o.id}').classList.toggle('hidden')">👁️ Voir</button>
+<button class="sm" style="background:#e6f7ee" onclick="lancerProd(${o.id})">▶️ Lancer Production</button><button class="sm del" onclick="delOF(${o.id})">Supprimer</button></div>
+<div class="props"><div><small>Qté à Produire</small><b>${o.qte} ${esc(o.unite)}</b></div><div><small>Coût Théorique</small><b>${fmt(o.coutTheo)}</b></div></div>
+<div id="ofmat-${o.id}" class="hidden"><div class="cost">${r?besoinsOF(r,o.qte).map(x=>`${esc(x.mat)} : ${x.besoin.toFixed(2)} ${esc(x.unite)}`).join("<br>"):"Recette محذوفة"}</div></div></div>`}).join("")||`<div class="box">Aucun OF</div>`;
+$("tOF").textContent=S.ofs.length;$("tCours").textContent=S.ofs.filter(o=>o.statut==="En cours").length;$("tTerm").textContent=S.ofs.filter(o=>o.statut==="Terminé").length;$("tCoutOF").textContent=fmt(S.ofs.reduce((s,o)=>s+Number(o.coutTheo||0),0));}
+function openOF(){if(!S.recettes.length)return alert("زيد Recette أولاً");editOF=null;$("modalTitleOF").textContent="Nouvel OF";
+$("oRecette").innerHTML=S.recettes.map(r=>`<option value="${r.id}">${esc(r.produit)} - ${r.qteFab} ${esc(r.uniteFab||"L")}</option>`).join("");
+$("oDate").value=$("oSouhaite").value=new Date().toISOString().slice(0,10);$("oQte").value=100;$("oResp").value="";onRecetteChange();$("modalOF").classList.add("open")}
+function editOFf(id){let o=S.ofs.find(x=>x.id===id);editOF=id;$("modalTitleOF").textContent="Modifier OF-"+id;
+$("oRecette").innerHTML=S.recettes.map(r=>`<option value="${r.id}" ${r.id===o.recetteId?"selected":""}>${esc(r.produit)}</option>`).join("");
+$("oFam").value=o.famille;$("oProduit").value=o.produit;$("oDate").value=o.date;$("oSouhaite").value=o.souhaite||"";$("oPrio").value=o.prio;$("oStatut").value=o.statut;$("oQte").value=o.qte;$("oUnite").value=o.unite;$("oResp").value=o.resp||"";calcOF();$("modalOF").classList.add("open")}
+function saveOF(){let o={id:editOF||S.next.of++,recetteId:Number($("oRecette").value),famille:$("oFam").value,produit:$("oProduit").value,qte:parseFloat($("oQte").value)||0,unite:$("oUnite").value,date:$("oDate").value,souhaite:$("oSouhaite").value,prio:$("oPrio").value,statut:$("oStatut").value,resp:$("oResp").value,coutTheo:calcOF()};
+if(editOF){S.ofs[S.ofs.findIndex(x=>x.id===editOF)]=o;log("OF","Modification","OF-"+o.id,o.produit)}else{S.ofs.unshift(o);log("OF","Ajout","OF-"+o.id,o.produit+" - "+o.qte+" "+o.unite)}
+closeM("modalOF");push();renderAll();}
+function delOF(id){if(confirm("Supprimer OF "+id+" ?")){S.ofs=S.ofs.filter(o=>o.id!==id);log("OF","Suppression","OF-"+id,"");push();renderAll()}}
+
+/* ===== Production ===== */
+function lancerProd(ofId){let o=S.ofs.find(x=>x.id===ofId);o.statut="En cours";showPage("production");openProd(o);push();renderAll()}
+function onOFChange(){let o=S.ofs.find(x=>x.id===Number($("pOF").value));if(!o)return;$("pProduit").value=o.produit;$("pQteTheo").value=o.qte;$("pQteProd").value=o.qte;$("pCout").value=Math.round(o.coutTheo||0);calcProd()}
+function calcProd(){let qr=(parseFloat($("pQteProd").value)||0)*(1-(parseFloat($("pPerte").value)||0)/100);$("pQteReelle").value=qr.toFixed(2);
+$("pCoutU").value=fmt((parseFloat($("pCout").value)||0)/(qr||1))}
+function openProd(ofObj){editProd=null;$("modalTitleProd").textContent="Nouveau Lot";
+$("pOF").innerHTML=`<option value="">- Sans OF -</option>`+S.ofs.map(o=>`<option value="${o.id}" ${ofObj&&o.id===ofObj.id?"selected":""}>OF-${String(o.id).padStart(3,"0")} - ${esc(o.produit)}</option>`).join("");
+$("pDate").value=new Date().toISOString().slice(0,10);$("pResp").value="";$("pPerte").value=2;$("pStatut").value="En cours";
+if(ofObj)onOFChange();else{$("pProduit").value="";$("pQteTheo").value="";$("pQteProd").value="";$("pCout").value=0;calcProd()}
+$("modalProd").classList.add("open")}
+function editProdf(id){let p=S.prods.find(x=>x.id===id);editProd=id;openProd(null);editProd=id;$("modalTitleProd").textContent="Modifier "+(p.lot||"LOT-"+id);
+$("pOF").value=p.ofId||"";$("pProduit").value=p.produit;$("pDate").value=p.date;$("pResp").value=p.resp||"";$("pQteTheo").value=p.qteTheo;$("pQteProd").value=p.qteProd;$("pPerte").value=p.perte||0;$("pStatut").value=p.statut||"En cours";$("pQC").value=p.qc||"Accepté";$("pCout").value=p.cout||0;calcProd()}
+function saveProd(){let id=editProd||S.next.prod++;
+let p={id,lot:"LOT-"+String(id).padStart(3,"0"),ofId:Number($("pOF").value)||null,produit:$("pProduit").value,date:$("pDate").value,resp:$("pResp").value,qteTheo:+$("pQteTheo").value||0,qteProd:+$("pQteProd").value||0,perte:+$("pPerte").value||0,qteReelle:+$("pQteReelle").value||0,statut:$("pStatut").value,qc:$("pQC").value,cout:+$("pCout").value||0};
+if(editProd){S.prods[S.prods.findIndex(x=>x.id===editProd)]=p;log("Production","Modification",p.lot,p.produit)}else{S.prods.unshift(p);log("Production","Ajout",p.lot,p.produit+" - "+p.qteProd)}
+if(p.statut==="Terminé"&&p.ofId){let o=S.ofs.find(x=>x.id===p.ofId);if(o)o.statut="Terminé"}
+closeM("modalProd");push();renderAll();}
+function delProd(id){if(confirm("Supprimer ce lot ?")){S.prods=S.prods.filter(p=>p.id!==id);log("Production","Suppression","LOT-"+id,"");push();renderAll()}}
+function renderProd(){let q=($("fSearchProd").value||"").toLowerCase();
+let list=S.prods.filter(p=>((p.lot||"")+" "+p.produit).toLowerCase().includes(q));
+$("listProd").innerHTML=list.map(p=>`<div class="item"><h3 style="margin:0">${esc(p.lot||"LOT-"+p.id)} - ${esc(p.produit)} <span class="badge">${esc(p.statut||"En cours")}</span><span class="badge badge2">QC ${esc(p.qc||"")}</span></h3>
+<div style="font-size:13px;color:#666">${esc(p.date||"")} - OF-${p.ofId||"-"} - Resp: ${esc(p.resp||"")}</div>
+<div class="btnRow"><button class="sm edit" onclick="editProdf(${p.id})">Modifier</button><button class="sm del" onclick="delProd(${p.id})">Supprimer</button></div>
+<div class="props"><div><small>Théorique / Produite</small><b>${p.qteTheo} / ${p.qteProd}</b></div><div><small>Réelle (perte ${p.perte||0}%)</small><b>${p.qteReelle}</b></div>
+<div><small>Coût Total</small><b>${fmt(p.cout)}</b></div><div><small>Coût / 1 U (CUMP)</small><b>${fmt(Number(p.cout||0)/(Number(p.qteReelle)||1))}</b></div></div></div>`).join("")||`<div class="box">Aucun lot - انطلق من OF</div>`;
+$("tLots").textContent=S.prods.length;$("tProdCours").textContent=S.prods.filter(p=>p.statut==="En cours").length;
+$("tProdTerm").textContent=S.prods.filter(p=>p.statut==="Terminé").length;$("tCoutProd").textContent=fmt(S.prods.reduce((s,p)=>s+Number(p.cout||0),0));}
+
+/* ===== Archives ===== */
+function renderArch(){let q=($("fSearchArch").value||"").toLowerCase(),ft=$("fTypeArch").value;
+let list=S.archives.filter(a=>(!ft||a.type===ft)&&((a.titre||"")+" "+a.ref+" "+a.action).toLowerCase().includes(q));
+$("listArch").innerHTML=list.map(a=>`<div class="item arch"><b>${a.action==="Ajout"?"✅":a.action==="Suppression"?"🗑️":"✏️"} ${esc(a.action)} - ${esc(a.ref)} - ${esc(a.titre||"")}</b>
+<div style="font-size:12px;color:#666">${esc(a.date)} ${esc(a.heure||"")} <span class="badge">${esc(a.type)}</span><span class="badge badge2">${esc(a.user||"")}</span></div></div>`).join("")||`<div class="box">Aucune archive</div>`;
+$("tArch").textContent=S.archives.length;$("tAdd").textContent=S.archives.filter(a=>a.action==="Ajout").length;
+$("tEditA").textContent=S.archives.filter(a=>a.action==="Modification").length;$("tDelA").textContent=S.archives.filter(a=>a.action==="Suppression").length;}
+function exportCSV(){let csv="Date;Heure;Utilisateur;Type;Action;Ref;Titre\n"+S.archives.map(a=>[a.date,a.heure,a.user,a.type,a.action,a.ref,a.titre].join(";")).join("\n");
+let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv"}));a.download="archives-chimrond.csv";a.click()}
+
+function renderAll(){renderFamilles();renderRecettes();renderOF();renderProd();renderArch()}
+loadLocal();renderAll();pull();
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

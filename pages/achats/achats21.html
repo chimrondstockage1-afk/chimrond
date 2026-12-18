@@ -105,6 +105,7 @@
 <div><span>Remise globale (DH)</span><input id="remiseG" type="number" inputmode="decimal" placeholder="0" onfocus="this.select()" oninput="calcTotals()"></div>
 <div><span>TVA %</span><input id="tvaP" type="number" inputmode="decimal" placeholder="0" onfocus="this.select()" oninput="calcTotals()"></div>
 <div><span>TVA (DH)</span><b id="totTva">0,00 DH</b></div>
+<div><span><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input id="timbreOn" type="checkbox" checked onchange="calcTotals()" style="width:20px;height:20px">Droit de timbre (0,25%)</label></span><b id="totTimbre">0,00 DH</b></div>
 <div class="big"><span>TOTAL TTC</span><span id="totTTC">0,00 DH</span></div>
 <div><span>Montant payé</span><input id="montantPaye" type="number" inputmode="decimal" placeholder="0" onfocus="this.select()" oninput="calcTotals()"></div>
 <div><span>Reste à payer</span><b id="totReste" style="color:#fde68a">0,00 DH</b></div>
@@ -213,20 +214,31 @@ function renderLines(){$('linesBody').innerHTML=curLines.map((l,i)=>{var dis=voi
  return '<div class="lineCard"><div style="display:flex;gap:8px"><div class="sugg" style="flex:1"><label>Produit *</label><input '+dis+' value="'+esc(l.produit)+'" placeholder="Produit" autocomplete="off" oninput="updL('+i+',\'produit\',this.value);suggProduit('+i+',this.value)" onfocus="suggProduit('+i+',this.value)"><div class="suggList" id="suggP'+i+'"></div>'+(l.dernierPrix?'<div class="lastPrice">'+esc(l.dernierPrix)+'</div>':'')+'</div>'
  +(voirMode?'':'<button class="btn2" style="border:0;border-radius:10px;padding:0 14px" onclick="delLine('+i+')">X</button>')+'</div>'
  +'<div class="lineGrid"><div><label>Qté</label><input '+dis+' type="number" inputmode="decimal" placeholder="0" onfocus="this.select()" value="'+valOuVide(l.qte)+'" oninput="updL('+i+',\'qte\',this.value)"></div>'
- +'<div><label>Prix U.</label><input '+dis+' type="number" inputmode="decimal" placeholder="0" onfocus="this.select()" value="'+valOuVide(l.prix)+'" oninput="updL('+i+',\'prix\',this.value)"></div>'
+ +'<div><label>Prix U.</label><input id="lp'+i+'" '+dis+' type="number" inputmode="decimal" placeholder="0" onfocus="this.select()" value="'+valOuVide(l.prix)+'" oninput="updL('+i+',\'prix\',this.value)"></div>'
  +'<div><label>Remise</label><input '+dis+' type="number" inputmode="decimal" placeholder="0" onfocus="this.select()" value="'+valOuVide(l.remise)+'" oninput="updL('+i+',\'remise\',this.value)"></div>'
  +'<div><label>Total</label><div class="lineTot" id="lt'+i+'">'+lineTotal(l).toFixed(2)+'</div></div></div></div>'}).join('')}
 function addLine(){curLines.push({produit:'',ref:'',qte:1,prix:0,remise:0});renderLines();calcTotals()}
 function delLine(i){curLines.splice(i,1);renderLines();calcTotals()}
 function updL(i,f,v){curLines[i][f]=f==='produit'?v:(v===''?0:parseFloat(v||0));calcTotals()}
-function calcTotals(){var sous=0;curLines.forEach((l,i)=>{var t=lineTotal(l);sous+=t;var el=$('lt'+i);if(el)el.textContent=t.toFixed(2)});
+function calcTotals(){
+ /* Droit de timbre: qte 1, prix = 0,25% du TTC des autres lignes */
+ var remG0=parseFloat($('remiseG').value)||0,tvaP0=parseFloat($('tvaP').value)||0;
+ var sousAutres=0;curLines.forEach(l=>{if(!normaliser(l.produit).includes('timbre'))sousAutres+=lineTotal(l)});
+ var ttcAutres=Math.max(0,sousAutres-remG0)*(1+tvaP0/100);
+ curLines.forEach((l,i)=>{if(normaliser(l.produit).includes('timbre')){l.qte=1;l.remise=0;l.prix=Math.round(ttcAutres*0.0025*100)/100;
+  var eq=$('lq'+i),ep=$('lp'+i);if(eq&&document.activeElement!==eq)eq.value=1;if(ep&&document.activeElement!==ep)ep.value=l.prix}});
+ var sous=0;curLines.forEach((l,i)=>{var t=lineTotal(l);sous+=t;var el=$('lt'+i);if(el)el.textContent=t.toFixed(2)});
  var remG=parseFloat($('remiseG').value)||0,tvaP=parseFloat($('tvaP').value)||0,pay=parseFloat($('montantPaye').value)||0;
  var base=Math.max(0,sous-remG),tva=base*tvaP/100,ttc=base+tva;
+ var aLigneTimbre=curLines.some(l=>normaliser(l.produit).includes('timbre'));
+ var timbre=($('timbreOn')&&$('timbreOn').checked&&!aLigneTimbre)?Math.round(ttc*0.0025*100)/100:0;
+ ttc=Math.round((ttc+timbre)*100)/100;
+ if($('totTimbre'))$('totTimbre').textContent=fmt(timbre);
  $('totSous').textContent=fmt(sous);$('totTva').textContent=fmt(tva);$('totTTC').textContent=fmt(ttc);
  $('totReste').textContent=fmt(Math.max(0,ttc-pay));$('totBenef').textContent=fmt(sous*0.2);
  var s=pay>=ttc&&ttc>0?'Paye':pay>0?'Partiel':'En attente';
  $('statutAuto').textContent=s;$('statutAuto').className='badge '+(s==='Paye'?'b-paye':s==='Partiel'?'b-part':'b-att');
- return{sous,remG,tvaP,tva,total:ttc,paye:pay,statut:s}}
+ return{sous,remG,tvaP,tva,timbre,total:ttc,paye:pay,statut:s}}
 function setReadonly(ro){voirMode=ro;document.querySelectorAll('#formGrid input,#formGrid select,.totBox input').forEach(el=>el.disabled=ro);
  $('btnAddLine').style.display=ro?'none':'';$('btnModifier').style.display=ro?'':'none';$('btnPrint').style.display=ro?'':'none';$('btnSave').disabled=ro;renderLines()}
 function unlockForm(){setReadonly(false);$('formTitle').textContent='Modifier';calcTotals()}
@@ -234,14 +246,14 @@ function openForm(type,titre){editId=null;curLines=[];$('formTitle').textContent
  $('cliNom').value='';$('cliSelect').value='';$('tel').value='';$('numeroFourn').value='';$('typeDoc').value=type;
  $('dateDoc').value=todayStr();$('numero').value=nextNumero(type);$('numeroLabel').textContent='N° interne (auto +1)';
  $('methode').value='Especes';$('echeance').value='';$('noteDoc').value='';$('depot').value='Dépôt principal';$('commercial').value='Admin';
- $('remiseG').value='';$('tvaP').value='';$('montantPaye').value='';setReadonly(false);addLine();$('formModal').classList.add('open')}
+ $('remiseG').value='';if($('timbreOn'))$('timbreOn').checked=true;$('tvaP').value='';$('montantPaye').value='';setReadonly(false);addLine();$('formModal').classList.add('open')}
 function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;var ex=extraOf(d);
  editId=d.id;curLines=linesOf(d);$('formTitle').textContent='Voir — '+nom(d);
  $('cliNom').value=nom(d);$('cliSelect').value=d.fournisseur_id||'';$('numeroFourn').value=d.numero_fournisseur||ex.numero_fournisseur||'';$('tel').value=ex.tel||'';
  $('typeDoc').value=typeOf(d);$('numero').value=d.numero||'';$('dateDoc').value=dateOf(d)||todayStr();
  $('methode').value=methodeOf(d);$('echeance').value=ex.echeance||'';$('noteDoc').value=ex.note||'';
  $('depot').value=ex.depot||'Dépôt principal';$('commercial').value=ex.commercial||'Admin';
- $('remiseG').value=valOuVide(ex.remise_globale);$('tvaP').value=valOuVide(ex.tva_pourcent);$('montantPaye').value=valOuVide(d.montant_paye);
+ $('remiseG').value=valOuVide(ex.remise_globale);if($('timbreOn'))$('timbreOn').checked=(+ex.timbre||0)>0;$('tvaP').value=valOuVide(ex.tva_pourcent);$('montantPaye').value=valOuVide(d.montant_paye);
  setReadonly(true);calcTotals();$('formModal').classList.add('open')}
 function closeForm(){$('formModal').classList.remove('open');editId=null;voirMode=false}
 function cleanPayload(p){var o={};['fournisseur','fournisseur_id','fournisseur_code','numero_fournisseur','echeance','type','numero','date_achat','methode','montant','montant_paye','produit','description','statut'].forEach(k=>{if(p[k]!==undefined)o[k]=p[k]});return o}
@@ -296,7 +308,7 @@ async function saveDoc(){var nm=$('cliNom').value.trim();if(!nm)return alert('No
  if(!editId)$('numero').value=$('numero').value.trim()||nextNumero($('typeDoc').value);
  var cliInfo=tousClients().find(c=>normaliser(c.nom)===normaliser(nm))||{};
  var lignesPropres=curLines.map(l=>({produit:l.produit,ref:l.ref||'',qte:+l.qte||0,prix:+l.prix||0,remise:+l.remise||0}));
- var ex={numero_fournisseur:$('numeroFourn').value.trim(),tel:$('tel').value.trim(),ice:cliInfo.ice||'',adresse:cliInfo.adresse||'',echeance:$('echeance').value,note:$('noteDoc').value.trim(),depot:$('depot').value,commercial:$('commercial').value,remise_globale:t.remG,tva_pourcent:t.tvaP,lignes:lignesPropres};
+ var ex={numero_fournisseur:$('numeroFourn').value.trim(),tel:$('tel').value.trim(),ice:cliInfo.ice||'',adresse:cliInfo.adresse||'',echeance:$('echeance').value,note:$('noteDoc').value.trim(),depot:$('depot').value,commercial:$('commercial').value,remise_globale:t.remG,tva_pourcent:t.tvaP,timbre:t.timbre||0,lignes:lignesPropres};
  var payload={fournisseur:nm,fournisseur_id:$('cliSelect').value||null,fournisseur_code:cliInfo.code||'',numero_fournisseur:$('numeroFourn').value.trim(),echeance:$('echeance').value||null,type:$('typeDoc').value,numero:$('numero').value.trim(),date_achat:$('dateDoc').value||todayStr(),methode:$('methode').value,montant:t.total,montant_paye:t.paye,produit:lignesPropres.map(l=>l.produit).join(', '),description:lignesPropres.map(l=>l.produit+' x'+l.qte+' = '+lineTotal(l).toFixed(2)).join(' | ')+' ||JSON||'+JSON.stringify(ex),statut:t.statut};
  var wasEdit=editId;var oldDoc=editId?docs.find(d=>String(d.id)===String(editId)):null;
  try{if(!await waitSupa())throw new Error('Supabase ما تحملش');
@@ -355,6 +367,7 @@ function docHTML(d){var ex=extraOf(d);
  +(remG?'<tr><td style="border:1px solid #333;padding:7px">Remise globale</td><td style="border:1px solid #333;padding:7px;text-align:right">'+fmtN(remG)+'</td></tr>':'')
  +'<tr><td style="border:1px solid #333;padding:7px">Total HT</td><td style="border:1px solid #333;padding:7px;text-align:right">'+fmtN(base)+'</td></tr>'
  +'<tr><td style="border:1px solid #333;padding:7px">Total TVA '+fmtN(tvaP)+' %</td><td style="border:1px solid #333;padding:7px;text-align:right">'+fmtN(tva)+'</td></tr>'
+ +((+ex.timbre||0)>0?'<tr><td style="border:1px solid #333;padding:7px">Droit de timbre (0,25%)</td><td style="border:1px solid #333;padding:7px;text-align:right">'+fmtN(+ex.timbre)+'</td></tr>':'')
  +'<tr><td style="background:#d9d9d9;border:1px solid #333;padding:8px;font-weight:900">NET A PAYER</td><td style="background:#d9d9d9;border:1px solid #333;padding:8px;text-align:right;font-weight:900">'+fmtN(ttc)+'</td></tr>'
  +'</table></div>'
  +'<div style="text-align:center;margin-top:70px;font-size:14px"><b>Signature</b></div>'

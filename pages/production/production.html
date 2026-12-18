@@ -117,7 +117,7 @@ input.ligne{padding:8px;border:1px solid #ddd;border-radius:8px;width:100%}
 
 <div class="modal" id="modalRec"><div class="m-box"><h3 id="modalTitleRec">Nouvelle Recette</h3><div class="grid2">
 <label>Famille *<select id="rFamille"></select></label><label>Produit Fini *<input id="rProduit"></label>
-<label class="full">Produit Fini في الستوك (STOCK_ID)<select id="rStockId"><option value="">- بلا ربط -</option></select></label>
+<label class="full">Produit Fini في الستوك (STOCK_ID)<select id="rStockId" onchange="let f=ficheById(this.value);if(f)$('rProduit').value=f.nom"><option value="">- بلا ربط -</option></select></label>
 <label>Code PF<input id="rCode"></label><label>Version<input id="rVersion" value="V1"></label>
 <label>Date<input id="rDate" type="date"></label><label>Statut<select id="rStatut"><option>Active</option><option>Brouillon</option><option>Archivée</option></select></label>
 <label>Format<select id="rFormat"><option>1 L</option><option>5 L</option><option>20 L</option></select></label>
@@ -148,14 +148,15 @@ input.ligne{padding:8px;border:1px solid #ddd;border-radius:8px;width:100%}
 <label>Statut<select id="oStatut"><option>En attente</option><option>En cours</option><option>Terminé</option><option>Annulé</option></select></label>
 <label>Qté à Produire<input id="oQte" type="number" value="100" oninput="calcOF()"></label>
 <label>Unité<input id="oUnite" readonly style="background:#eee"></label>
-<label class="full">Responsable<input id="oResp"></label></div>
+<label class="full">Responsable (Salarié)<select id="oResp"><option value="">- Chargement salariés... -</option></select></label></div>
 <div class="sec">Besoins Matières</div><div class="cost" id="besoinsBox" style="background:#f8fafc"></div>
 <div class="cost" id="coutBoxOF"></div>
 <div class="foot"><button class="save" onclick="saveOF()">Enregistrer OF</button><button class="cancel" onclick="closeM('modalOF')">Annuler</button></div></div></div>
 
 <div class="modal" id="modalProd"><div class="m-box"><h3 id="modalTitleProd">Nouveau Lot</h3><div class="grid2">
 <label>OF<select id="pOF" onchange="onOFChange()"></select></label><label>Produit<input id="pProduit"></label>
-<label>Date<input id="pDate" type="date"></label><label>Responsable (Id_Salarié / Nom)<input id="pResp"></label>
+<label>Date<input id="pDate" type="date"></label><label>Responsable (Salarié)<select id="pResp"><option value="">- Chargement salariés... -</option></select></label>
+<label>Dépôt<select id="pDepot" onchange="loadStockFiches().then(()=>{let d=this.value;$('eStockId').innerHTML=STOCK_FICHES.filter(f=>f.suivi_stock!==false&&(!d||f.depot===d)).map(f=>`<option value="${f.id}">#${f.id} - ${esc(f.nom)} (${esc(f.depot||'')}) - ${f.qte} ${esc(f.unite||'')}</option>`).join('')})"><option value="">- Chargement dépôts... -</option></select></label>
 <label>Qté Théorique<input id="pQteTheo" type="number" oninput="calcProd()"></label>
 <label>Qté Produite<input id="pQteProd" type="number" oninput="calcProd()"></label>
 <label>% Perte<input id="pPerte" type="number" value="2" oninput="calcProd()"></label>
@@ -288,11 +289,11 @@ return`<div class="item"><h3 style="margin:0">OF-${String(o.id).padStart(3,"0")}
 $("tOF").textContent=S.ofs.length;$("tCours").textContent=S.ofs.filter(o=>o.statut==="En cours").length;$("tTerm").textContent=S.ofs.filter(o=>o.statut==="Terminé").length;$("tCoutOF").textContent=fmt(S.ofs.reduce((s,o)=>s+Number(o.coutTheo||0),0));}
 function openOF(){if(!S.recettes.length)return alert("زيد Recette أولاً");editOF=null;$("modalTitleOF").textContent="Nouvel OF";
 $("oRecette").innerHTML=S.recettes.map(r=>`<option value="${r.id}">${esc(r.produit)} - ${r.qteFab} ${esc(r.uniteFab||"L")}</option>`).join("");
-$("oDate").value=$("oSouhaite").value=new Date().toISOString().slice(0,10);$("oQte").value=100;$("oResp").value="";onRecetteChange();$("modalOF").classList.add("open")}
+$("oDate").value=$("oSouhaite").value=new Date().toISOString().slice(0,10);$("oQte").value=100;$("oResp").value="";onRecetteChange();fillSalaries();$("modalOF").classList.add("open")}
 function editOFf(id){let o=S.ofs.find(x=>x.id===id);editOF=id;$("modalTitleOF").textContent="Modifier OF-"+id;
 $("oRecette").innerHTML=S.recettes.map(r=>`<option value="${r.id}" ${r.id===o.recetteId?"selected":""}>${esc(r.produit)}</option>`).join("");
-$("oFam").value=o.famille;$("oProduit").value=o.produit;$("oDate").value=o.date;$("oSouhaite").value=o.souhaite||"";$("oPrio").value=o.prio;$("oStatut").value=o.statut;$("oQte").value=o.qte;$("oUnite").value=o.unite;$("oResp").value=o.resp||"";calcOF();$("modalOF").classList.add("open")}
-function saveOF(){let o={id:editOF||S.next.of++,recetteId:Number($("oRecette").value),famille:$("oFam").value,produit:$("oProduit").value,qte:parseFloat($("oQte").value)||0,unite:$("oUnite").value,date:$("oDate").value,souhaite:$("oSouhaite").value,prio:$("oPrio").value,statut:$("oStatut").value,resp:$("oResp").value,coutTheo:calcOF()};
+$("oFam").value=o.famille;$("oProduit").value=o.produit;$("oDate").value=o.date;$("oSouhaite").value=o.souhaite||"";$("oPrio").value=o.prio;$("oStatut").value=o.statut;$("oQte").value=o.qte;$("oUnite").value=o.unite;$("oResp").value=o.resp||"";calcOF();fillSalaries().then(()=>{$("oResp").value=o.resp||""});$("modalOF").classList.add("open")}
+function saveOF(){let o={id:editOF||S.next.of++,recetteId:Number($("oRecette").value),famille:$("oFam").value,produit:$("oProduit").value,qte:parseFloat($("oQte").value)||0,unite:$("oUnite").value,date:$("oDate").value,souhaite:$("oSouhaite").value,prio:$("oPrio").value,statut:$("oStatut").value,resp:$("oResp").value,resp_id:respIdOf("oResp"),coutTheo:calcOF()};
 if(editOF){S.ofs[S.ofs.findIndex(x=>x.id===editOF)]=o;log("OF","Modification","OF-"+o.id,o.produit)}else{S.ofs.unshift(o);log("OF","Ajout","OF-"+o.id,o.produit+" - "+o.qte+" "+o.unite)}
 closeM("modalOF");push();renderAll();}
 function delOF(id){if(confirm("Supprimer OF "+id+" ?")){S.ofs=S.ofs.filter(o=>o.id!==id);log("OF","Suppression","OF-"+id,"");push();renderAll()}}
@@ -306,9 +307,9 @@ function openProd(ofObj){editProd=null;$("modalTitleProd").textContent="Nouveau 
 $("pOF").innerHTML=`<option value="">- Sans OF -</option>`+S.ofs.map(o=>`<option value="${o.id}" ${ofObj&&o.id===ofObj.id?"selected":""}>OF-${String(o.id).padStart(3,"0")} - ${esc(o.produit)}</option>`).join("");
 $("pDate").value=new Date().toISOString().slice(0,10);$("pResp").value="";$("pPerte").value=2;$("pStatut").value="En cours";
 if(ofObj)onOFChange();else{$("pProduit").value="";$("pQteTheo").value="";$("pQteProd").value="";$("pCout").value=0;calcProd()}
-$("pStockInfo").textContent="الستوك كيتحرك ملي Statut = Terminé";endommageesModal=[];renderEndommagees();loadStockFiches().then(()=>{$("eStockId").innerHTML=stockOptions("")});$("modalProd").classList.add("open")}
+$("pStockInfo").textContent="الستوك كيتحرك ملي Statut = Terminé";endommageesModal=[];renderEndommagees();loadStockFiches().then(()=>{$("eStockId").innerHTML=stockOptions("")});fillSalaries();loadDepots();$("modalProd").classList.add("open")}
 function editProdf(id){let p=S.prods.find(x=>x.id===id);editProd=id;openProd(null);editProd=id;$("modalTitleProd").textContent="Modifier "+(p.lot||"LOT-"+id);
-$("pOF").value=p.ofId||"";$("pProduit").value=p.produit;$("pDate").value=p.date;$("pResp").value=p.resp||"";$("pQteTheo").value=p.qteTheo;$("pQteProd").value=p.qteProd;$("pPerte").value=p.perte||0;$("pStatut").value=p.statut||"En cours";$("pQC").value=p.qc||"Accepté";$("pCout").value=p.cout||0;calcProd();endommageesModal=JSON.parse(JSON.stringify(p.endommagees||[]));renderEndommagees();loadStockFiches().then(()=>{$("eStockId").innerHTML=stockOptions("")});$("pStockInfo").textContent=p.stockDone?("✅ Stock تحرك - "+(p.stockDepot||"")):"الستوك باقي ما تحركش"}
+$("pOF").value=p.ofId||"";$("pProduit").value=p.produit;$("pDate").value=p.date;$("pResp").value=p.resp||"";$("pQteTheo").value=p.qteTheo;$("pQteProd").value=p.qteProd;$("pPerte").value=p.perte||0;$("pStatut").value=p.statut||"En cours";$("pQC").value=p.qc||"Accepté";$("pCout").value=p.cout||0;calcProd();endommageesModal=JSON.parse(JSON.stringify(p.endommagees||[]));renderEndommagees();loadStockFiches().then(()=>{$("eStockId").innerHTML=stockOptions("")});fillSalaries().then(()=>{$("pResp").value=p.resp||""});loadDepots().then(()=>{if(p.depot)$("pDepot").value=p.depot});$("pStockInfo").textContent=p.stockDone?("✅ Stock تحرك - "+(p.stockDepot||"")):"الستوك باقي ما تحركش"}
 
 /* ===== Liaison Stock par STOCK_ID: produits_fiches.id ===== */
 const STOCK_URL="https://sybjnoddoxxlufingmkc.supabase.co";
@@ -323,6 +324,31 @@ function addEndommagee(){let id=$("eStockId").value,q=Number($("eQte").value)||0
  let f=ficheById(id);endommageesModal.push({stock_id:Number(id),nom:f?f.nom:"",qte:q,unite:f?f.unite:"",motif:$("eMotif").value.trim()});
  $("eQte").value=0;$("eMotif").value="";renderEndommagees()}
 function renderEndommagees(){$("listEndommagees").innerHTML=endommageesModal.map((e,i)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:8px;background:#fff0f0;border-radius:10px;margin-bottom:6px"><span>🗑️ #${e.stock_id} ${esc(e.nom)} : <b>${e.qte} ${esc(e.unite||"")}</b> ${e.motif?"- "+esc(e.motif):""}</span><button class="sm del" onclick="endommageesModal.splice(${i},1);renderEndommagees()">X</button></div>`).join("")||"ما كاينة حتى مادة تالفة في هاد Lot"}
+
+let SALARIES=[],DEPOTS=[],salariesTable="";
+async function loadSalaries(){
+ let candidates=["salaries","employes","rh_salaries","paie_salaries","salarie","personnel","workers","ouvriers"];
+ for(let t of candidates){try{let rows=await stockFetch(t+"?select=*&limit=500");
+   if(Array.isArray(rows)&&rows.length){SALARIES=rows;salariesTable=t;break}}catch(e){}}
+ return SALARIES;
+}
+function salarieLabel(r){let nom=[r.nom,r.prenom].filter(Boolean).join(" ")||r.name||r.nom_complet||("Salarié "+(r.id||""));
+ let mat=r.matricule||r.id_salarie||r.id||"";return (mat?"#"+mat+" - ":"")+nom}
+function salarieOptions(selected){let list=SALARIES.filter(r=>{let st=String(r.statut||r.status||"").toLowerCase();
+  return !st||st.includes("actif")||st==="active"});
+ if(!list.length)return '<option value="">⚠️ ما لقيت حتى salarié في Supabase</option>';
+ return '<option value="">- Choisir salarié -</option>'+list.map(r=>{let v=salarieLabel(r);
+  return `<option value="${esc(v)}" data-id="${esc(r.id||r.matricule||"")}" ${v===selected?"selected":""}>${esc(v)}</option>`}).join("")}
+async function fillSalaries(){await loadSalaries();
+ ["oResp","pResp"].forEach(id=>{let el=$(id);if(!el)return;let cur=el.value;el.innerHTML=salarieOptions(cur);if(cur)el.value=cur})}
+async function loadDepots(){try{let rows=await stockFetch("parametres?type=eq.depots&select=valeur&order=id");
+  DEPOTS=rows.map(r=>r.valeur).filter(Boolean)}catch(e){DEPOTS=[]}
+ let el=$("pDepot");if(el){let cur=el.value;
+  el.innerHTML='<option value="">- Tous dépôts -</option>'+DEPOTS.map(d=>`<option ${d===cur?"selected":""}>${esc(d)}</option>`).join("");
+  if(cur)el.value=cur}
+ return DEPOTS;
+}
+function respIdOf(id){let el=$(id);let o=el&&el.options[el.selectedIndex];return o?o.dataset.id||null:null}
 async function applyStock(p){
  let of=S.ofs.find(x=>x.id===p.ofId),rec=of?S.recettes.find(x=>x.id===of.recetteId):null;
  if(!rec){alert("هاد Lot ما مربوطش بـ OF فيه Recette");return false}
@@ -345,7 +371,8 @@ async function applyStock(p){
  let fini=null;
  if(p.qc==="Accepté"){
   if(!rec.stock_id)problems.push("❌ المنتوج الواجد ما مربوطش بـ STOCK_ID، دخل لـ Recette وربطو");
-  else{fini=byId(rec.stock_id);if(!fini)problems.push("❌ المنتوج الواجد #"+rec.stock_id+" ما بقاش في الستوك");}
+  else{fini=byId(rec.stock_id);if(!fini)problems.push("❌ المنتوج الواجد #"+rec.stock_id+" ما بقاش في الستوك");
+   else if(p.depot&&fini.depot&&fini.depot!==p.depot)problems.push("⚠️ المنتوج الواجد #"+fini.id+" في dépôt "+fini.depot+" ونتا اخترتي "+p.depot);}
  }
  if(problems.length){alert("الستوك ما تحركش، صلح هادشي أولاً:\n\n"+problems.join("\n"));return false}
  let resume=besoins.map(b=>"- #"+b.stock_id+" "+b.mat+" : "+b.besoin.toFixed(2)+" "+b.unite).join("\n");
@@ -367,7 +394,7 @@ async function applyStock(p){
 
 async function saveProd(){let id=editProd||S.next.prod++;
 let old=editProd?S.prods.find(x=>x.id===editProd):null;
-let p={id,lot:"LOT-"+String(id).padStart(3,"0"),ofId:Number($("pOF").value)||null,produit:$("pProduit").value,date:$("pDate").value,resp:$("pResp").value,qteTheo:+$("pQteTheo").value||0,qteProd:+$("pQteProd").value||0,perte:+$("pPerte").value||0,qteReelle:+$("pQteReelle").value||0,statut:$("pStatut").value,qc:$("pQC").value,cout:+$("pCout").value||0,stockDone:!!(old&&old.stockDone),stockDepot:old?old.stockDepot:"",stockDate:old?old.stockDate:"",endommagees:JSON.parse(JSON.stringify(endommageesModal))};
+let p={id,lot:"LOT-"+String(id).padStart(3,"0"),ofId:Number($("pOF").value)||null,produit:$("pProduit").value,date:$("pDate").value,resp:$("pResp").value,resp_id:respIdOf("pResp"),depot:$("pDepot")?$("pDepot").value:"",qteTheo:+$("pQteTheo").value||0,qteProd:+$("pQteProd").value||0,perte:+$("pPerte").value||0,qteReelle:+$("pQteReelle").value||0,statut:$("pStatut").value,qc:$("pQC").value,cout:+$("pCout").value||0,stockDone:!!(old&&old.stockDone),stockDepot:old?old.stockDepot:"",stockDate:old?old.stockDate:"",endommagees:JSON.parse(JSON.stringify(endommageesModal))};
 if(p.statut==="Terminé"&&!p.stockDone){
  try{if(!await applyStock(p))return}catch(e){alert("خطأ في الستوك، Lot ما تسجلش:\n"+e.message);return}
 }else if(p.stockDone&&old&&(old.qteReelle!==p.qteReelle||old.qteProd!==p.qteProd)){

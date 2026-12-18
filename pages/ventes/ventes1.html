@@ -192,6 +192,7 @@ function linesOf(d){var ex=extraOf(d);return ex.lignes&&ex.lignes.length?JSON.pa
 function lineTotal(l){return Math.max(0,(+l.qte||0)*(+l.prix||0)-(+l.remise||0))}
 function sortDocs(){docs.sort(function(a,b){var ka=(a.created_at||dateOf(a)+'T23:59:59')+'|'+a.id,kb=(b.created_at||dateOf(b)+'T23:59:59')+'|'+b.id;return kb.localeCompare(ka)})}
 function isLocalId(id){return String(id||'').startsWith('local-')||String(id||'').startsWith('tmp-')}
+function isUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||''))}
 
 function filtered(){var q=normaliser($('rech').value),de=$('dateDe').value,au=$('dateAu').value;
  return docs.filter(d=>{
@@ -330,7 +331,7 @@ function closeForm(){$('formModal').classList.remove('open');editId=null;voirMod
 function cleanPayload(p){var o={};
  ['client','client_id','type','numero','date_vente','methode','montant','montant_paye','produit','description','statut']
  .forEach(k=>{if(p[k]!==undefined)o[k]=p[k]});
- if(o.client_id===''||o.client_id===undefined)o.client_id=null;
+ if(!isUuid(o.client_id))o.client_id=null;
  return o}
 function queueGet(){try{return JSON.parse(localStorage.getItem('ventes_pending')||'[]')}catch(e){return[]}}
 function queueSet(q){localStorage.setItem('ventes_pending',JSON.stringify(q));majPending()}
@@ -351,12 +352,11 @@ async function syncQueue(manuel){
  for(var it of q){
   try{
    var r,payload=cleanPayload(it.payload||{});
-   if(payload.client_id && clients.length && !clients.some(c=>String(c.id)===String(payload.client_id)))
-     payload.client_id=null;
+   if(!isUuid(payload.client_id))payload.client_id=null;
    if(it.op==='delete'){
      if(isLocalId(it.id))continue;
      r=await supa.from('ventes').delete().eq('id',it.id);
-   }else if(it.editId && !isLocalId(it.editId)){
+   }else if(it.editId && isUuid(it.editId)){
      r=await supa.from('ventes').update(payload).eq('id',it.editId).select();
      if(!r.error && (!r.data||r.data.length===0))
        r=await supa.from('ventes').insert([payload]);
@@ -394,7 +394,7 @@ async function saveDoc(){
   note:$('noteDoc').value.trim(),depot:$('depot').value,commercial:$('commercial').value,
   remise_globale:t.remG,timbre:t.timbre||0,tva_pourcent:t.tvaP,lignes:lignesPropres};
  var clientId=$('cliSelect').value||null;
- if(clientId && clients.length && !clients.some(c=>String(c.id)===String(clientId)))clientId=null;
+ if(!isUuid(clientId))clientId=null;
  var payload={client:nm,client_id:clientId,type:$('typeDoc').value,numero:$('numero').value.trim(),
   date_vente:$('dateDoc').value||todayStr(),methode:$('methode').value,montant:t.total,montant_paye:t.paye,
   produit:lignesPropres.map(l=>l.produit).join(', '),
@@ -405,7 +405,7 @@ async function saveDoc(){
   if(!navigator.onLine)throw new Error('offline');
   if(!await waitSupa())throw new Error('Supabase ما تحملش');
   var r;
-  if(wasEdit && !isLocalId(wasEdit)){
+  if(wasEdit && isUuid(wasEdit)){
     r=await supa.from('ventes').update(cleanPayload(payload)).eq('id',wasEdit).select();
     if(!r.error && (!r.data||r.data.length===0))r=await supa.from('ventes').insert([cleanPayload(payload)]).select();
   }else{
@@ -417,7 +417,7 @@ async function saveDoc(){
   closeForm();await load();openSend(payload);
  }catch(e){
   var q=queueGet();
-  q.push({op:'save',editId:isLocalId(wasEdit)?null:wasEdit,payload:payload,erreur:e.message});
+  q.push({op:'save',editId:isUuid(wasEdit)?wasEdit:null,payload:payload,erreur:e.message});
   queueSet(q);
   if(!wasEdit||isLocalId(wasEdit)){
     payload.id=isLocalId(wasEdit)?wasEdit:('local-'+Date.now());
@@ -437,7 +437,7 @@ async function saveDoc(){
 }
 
 async function delDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d||!confirm('Supprimer ? '+nom(d)))return;
- if(isLocalId(id)){
+ if(!isUuid(id)){
    queueSet(queueGet().filter(it=>!(it.payload&&it.payload.numero===d.numero&&it.payload.client===d.client)));
    docs=docs.filter(x=>String(x.id)!==String(id));show();return;
  }

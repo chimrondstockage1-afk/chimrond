@@ -59,7 +59,7 @@
 .drawerBox{background:#111827;color:#fff;width:82%;max-width:340px;height:100%;padding:18px;overflow:auto}
 .drawerBox button{display:block;width:100%;text-align:left;padding:16px;margin-top:10px;border:0;border-radius:14px;background:#1f2937;color:#fff;font-weight:800;cursor:pointer}
 .drawerBox button.act{background:#0369a1}.drawerBox button.red{background:#991b1b}
-.sugg{position:relative}.suggList{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:200;overflow:hidden;display:none}
+.sugg{position:relative}.suggList{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:500;overflow:hidden;display:none;max-height:320px;overflow-y:auto}
 .suggList div{padding:13px 14px;border-bottom:1px solid #eef2f7;cursor:pointer;font-size:15px}
 .suggList small{color:#64748b}.lastPrice{font-size:11px;color:#0369a1;font-weight:700;margin-top:4px}
 .sendBox{max-width:420px;margin:18vh auto;text-align:center}
@@ -80,7 +80,7 @@
 <div class="kpis"><div class="kpi"><label>Total (filtre)</label><b id="kTotal">0,00 DH</b><span id="kCount"></span></div><div class="kpi green"><label>Payées (filtre)</label><b id="kPaye">0,00 DH</b><span>Montant payé</span></div><div class="kpi orange"><label>À recevoir (Clients)</label><b id="kReste">0,00 DH</b><span>En attente + Partiel</span></div><div class="kpi"><label>Client principal (filtre)</label><b id="kClient" style="font-size:16px">-</b><span id="kClientMt"></span></div></div>
 
 <div class="card"><h2 style="margin:0">Dernières ventes</h2>
-<div class="row"><input id="rech" placeholder="🔍 Rechercher client / N° / produit..." oninput="show()"><input id="dateDe" type="date" onchange="show()"><input id="dateAu" type="date" onchange="show()"></div>
+<div class="row"><div class="sugg" style="flex:1;min-width:200px"><input id="rech" style="width:100%" placeholder="🔍 Rechercher client / N° / produit..." autocomplete="off" oninput="show();suggRech(this.value)" onfocus="suggRech(this.value)"><div class="suggList" id="suggRech"></div></div><input id="dateDe" type="date" onchange="show()"><input id="dateAu" type="date" onchange="show()"></div>
 <div class="row"><select id="fType" onchange="show()"><option value="tout">Tous types</option><option>Facture</option><option>Bon de livraison</option><option>Commande</option><option>Devis</option><option>Bon d'avoir</option></select>
 <select id="fStatut" onchange="show()"><option value="tout">Tous statuts</option><option>Paye</option><option>Partiel</option><option>En attente</option><option>Annule</option></select>
 <select id="fMethode" onchange="show()"><option value="tout">Toutes méthodes</option><option>Especes</option><option>Cheque</option><option>Virement</option><option>TPE</option><option>Autre</option></select>
@@ -118,8 +118,7 @@
 <button class="btn btnG" id="btnSave" onclick="saveDoc()" style="flex:2">Enregistrer</button></div>
 </div></div>
 
-<!-- NOUVEAU : popup envoi PDF après enregistrement -->
-<div class="modal" id="sendModal" style="z-index:130"><div class="modalBox sendBox">
+<div class="modal" id="sendModal" style="z-index:130" onclick="if(event.target===this)closeSend()"><div class="modalBox sendBox">
 <div style="font-size:42px">✅</div>
 <h3 style="margin:6px 0" id="sendTitle">Document enregistré</h3>
 <p id="sendInfo" style="color:#64748b;margin:0 0 8px"></p>
@@ -136,6 +135,7 @@ function waitSupa(){return new Promise(r=>{if(supa||initSupa())return r(true);le
 var docs=[],clients=[],produits=[],curLines=[],editId=null,voirMode=false,lastSavedDoc=null;
 function $(id){return document.getElementById(id)}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function normaliser(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function fmt(n){return Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH'}
 function nom(d){return d.client||d.client_nom||'Sans nom'} function typeOf(d){return d.type||'Facture'}
@@ -146,8 +146,8 @@ function extraOf(d){try{var m=String(d.description||'').split('||JSON||');if(m[1
 function linesOf(d){var ex=extraOf(d);return ex.lignes&&ex.lignes.length?JSON.parse(JSON.stringify(ex.lignes)):[{produit:d.produit||'',qte:1,prix:+d.montant||0,remise:0}]}
 function lineTotal(l){return Math.max(0,(+l.qte||0)*(+l.prix||0)-(+l.remise||0))}
 function sortDocs(){docs.sort(function(a,b){var ka=(a.created_at||dateOf(a)+'T23:59:59')+'|'+a.id,kb=(b.created_at||dateOf(b)+'T23:59:59')+'|'+b.id;return kb.localeCompare(ka)})}
-function filtered(){var q=($('rech').value||'').toLowerCase(),de=$('dateDe').value,au=$('dateAu').value;
- return docs.filter(d=>{if(q&&(nom(d)+' '+(d.numero||'')+' '+(d.produit||'')).toLowerCase().indexOf(q)<0)return false;
+function filtered(){var q=normaliser($('rech').value),de=$('dateDe').value,au=$('dateAu').value;
+ return docs.filter(d=>{if(q&&normaliser(nom(d)+' '+(d.numero||'')+' '+(d.produit||'')).indexOf(q)<0)return false;
  if(de&&dateOf(d)<de)return false;if(au&&dateOf(d)>au)return false;
  if($('fType').value!=='tout'&&typeOf(d)!==$('fType').value)return false;
  if($('fStatut').value!=='tout'&&statutOf(d)!==$('fStatut').value)return false;
@@ -168,31 +168,39 @@ function nextNumero(type){var pre=PREFIXES[type]||'DOC',yy=anneeDoc(),max=0;
  return pre+'-'+yy+'-'+String(max+1).padStart(3,'0')}
 function typeChange(){if(editId)return;$('numero').value=nextNumero($('typeDoc').value);$('numeroLabel').textContent='N° '+$('typeDoc').value}
 function tousClients(){var map={};
- clients.forEach(c=>{if(c.nom)map[c.nom.toLowerCase()]={id:c.id,nom:c.nom,tel:c.telephone||c.whatsapp||c.tel||''}});
- docs.forEach(d=>{var n=nom(d);if(n&&!map[n.toLowerCase()])map[n.toLowerCase()]={id:'',nom:n,tel:extraOf(d).tel||''}});
+ clients.forEach(c=>{var n=c.nom||c.name||c.client;if(n)map[normaliser(n)]={id:c.id,nom:n,tel:c.telephone||c.whatsapp||c.tel||''}});
+ docs.forEach(d=>{var n=nom(d);if(n&&!map[normaliser(n)])map[normaliser(n)]={id:'',nom:n,tel:extraOf(d).tel||''}});
  return Object.values(map).sort((a,b)=>a.nom.localeCompare(b.nom))}
+function trierParDebut(liste,q,champ){return liste.sort((a,b)=>(normaliser(a[champ]).startsWith(q)?0:1)-(normaliser(b[champ]).startsWith(q)?0:1))}
 function suggClient(v){var box=$('suggCli');if(voirMode){box.style.display='none';return}
- var q=String(v||'').trim().toLowerCase();
- var res=tousClients().filter(c=>!q||c.nom.toLowerCase().includes(q)).slice(0,8);
+ var q=normaliser(v);
+ var res=trierParDebut(tousClients().filter(c=>!q||normaliser(c.nom).includes(q)),q,'nom').slice(0,8);
  if(!res.length){box.style.display='none';return}
  box.innerHTML=res.map(c=>'<div onclick="choisirClient(\''+esc(c.nom).replace(/'/g,"\\'")+'\')">'+esc(c.nom)+(c.tel?' <small>'+esc(c.tel)+'</small>':'')+'</div>').join('');
  box.style.display='block'}
+function suggRech(v){var box=$('suggRech');var q=normaliser(v);
+ if(!q){box.style.display='none';return}
+ var res=trierParDebut(tousClients().filter(c=>normaliser(c.nom).includes(q)),q,'nom').slice(0,8);
+ if(!res.length){box.style.display='none';return}
+ box.innerHTML=res.map(c=>'<div onclick="choisirRech(\''+esc(c.nom).replace(/'/g,"\\'")+'\')">'+esc(c.nom)+(c.tel?' <small>'+esc(c.tel)+'</small>':'')+'</div>').join('');
+ box.style.display='block'}
+function choisirRech(n){$('rech').value=n;$('suggRech').style.display='none';show()}
 function choisirClient(n){var c=tousClients().find(x=>x.nom===n);if(!c)return;
  $('cliNom').value=c.nom;$('cliSelect').value=c.id||'';if(c.tel)$('tel').value=c.tel;$('suggCli').style.display='none';refreshLastPrices()}
-function pickClient(){var f=clients.find(x=>String(x.id)===String($('cliSelect').value));if(f){$('cliNom').value=f.nom||'';$('tel').value=f.telephone||f.whatsapp||f.tel||'';refreshLastPrices()}}
+function pickClient(){var f=clients.find(x=>String(x.id)===String($('cliSelect').value));if(f){$('cliNom').value=f.nom||f.name||'';$('tel').value=f.telephone||f.whatsapp||f.tel||'';refreshLastPrices()}}
+function stockOf(p){var v=p.stock??p.stock_actuel??p.quantite_stock??p.qte_stock??p.quantite??p.qte??p.stock_disponible??p.disponible??null;return v}
 function tousProduits(){var map={};
  produits.forEach(p=>{var n=p.nom||p.designation||p.libelle||p.name;if(!n)return;
-  map[n.toLowerCase()]={nom:n,prix:+(p.prix_vente??p.prix??p.prix_unitaire??p.pv??0)||0}});
- docs.forEach(d=>linesOf(d).forEach(l=>{if(l.produit&&!map[l.produit.toLowerCase()])map[l.produit.toLowerCase()]={nom:l.produit,prix:+l.prix||0}}));
+  map[normaliser(n)]={nom:n,prix:+(p.prix_vente??p.prix??p.prix_unitaire??p.pv??0)||0,stock:stockOf(p)}});
+ docs.forEach(d=>linesOf(d).forEach(l=>{if(l.produit&&!map[normaliser(l.produit)])map[normaliser(l.produit)]={nom:l.produit,prix:+l.prix||0,stock:null}}));
  return Object.values(map).sort((a,b)=>a.nom.localeCompare(b.nom))}
-/* NOUVEAU : dernier prix de ce client pour ce produit (dernière facture) */
 function dernierPrixClient(produitNom){
- var cli=($('cliNom').value||'').trim().toLowerCase();if(!cli||!produitNom)return null;
+ var cli=normaliser($('cliNom').value);if(!cli||!produitNom)return null;
  sortDocs();
  for(var d of docs){
    if(editId&&String(d.id)===String(editId))continue;
-   if(nom(d).trim().toLowerCase()!==cli)continue;
-   var l=linesOf(d).find(x=>String(x.produit||'').trim().toLowerCase()===produitNom.trim().toLowerCase());
+   if(normaliser(nom(d))!==cli)continue;
+   var l=linesOf(d).find(x=>normaliser(x.produit)===normaliser(produitNom));
    if(l&&+l.prix>0)return{prix:+l.prix,date:dateOf(d),numero:d.numero||''};
  }
  return null}
@@ -204,15 +212,16 @@ function appliquerDernierPrix(i){
 }
 function refreshLastPrices(){if(voirMode)return;curLines.forEach((l,i)=>{if(l.produit)appliquerDernierPrix(i)});renderLines();calcTotals()}
 function suggProduit(i,v){var box=$('suggP'+i);if(!box||voirMode)return;
- var q=String(v||'').trim().toLowerCase();
- var res=tousProduits().filter(p=>!q||p.nom.toLowerCase().includes(q)).slice(0,8);
+ var q=normaliser(v);
+ var res=trierParDebut(tousProduits().filter(p=>!q||normaliser(p.nom).includes(q)),q,'nom').slice(0,8);
  if(!res.length){box.style.display='none';return}
  box.innerHTML=res.map(p=>{var dp=dernierPrixClient(p.nom);var prixAffiche=dp?dp.prix:p.prix;
-  return '<div onclick="choisirProduit('+i+',\''+esc(p.nom).replace(/'/g,"\\'")+'\')">'+esc(p.nom)+' <small>'+fmt(prixAffiche)+(dp?' • dernier prix':'')+'</small></div>'}).join('');
+  var stockTxt=(p.stock===null||p.stock===undefined)?'':' • <b style="color:'+(+p.stock>0?'#0a7a42':'#dc2626')+'">Stock: '+p.stock+'</b>';
+  return '<div onclick="choisirProduit('+i+',\''+esc(p.nom).replace(/'/g,"\\'")+'\')">'+esc(p.nom)+' <small>'+fmt(prixAffiche)+(dp?' • dernier prix':'')+stockTxt+'</small></div>'}).join('');
  box.style.display='block'}
 function choisirProduit(i,n){var p=tousProduits().find(x=>x.nom===n);if(!p)return;
  curLines[i].produit=p.nom;if(p.prix>0)curLines[i].prix=p.prix;
- appliquerDernierPrix(i); /* écrase par le prix de la dernière facture si existe */
+ appliquerDernierPrix(i);
  renderLines();calcTotals()}
 document.addEventListener('click',e=>{if(!e.target.closest('.sugg'))document.querySelectorAll('.suggList').forEach(b=>b.style.display='none')});
 function valOuVide(v){return (+v===0||v===''||v==null)?'':v}
@@ -288,7 +297,7 @@ async function delDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d||!
  catch(e){var q=queueGet();q.push({op:'delete',id});queueSet(q);docs=docs.filter(x=>String(x.id)!==String(id));show()}}
 function docHTML(d){var ex=extraOf(d),p=+d.montant_paye||0,r=Math.max(0,(+d.montant||0)-p);
  var rows=linesOf(d).map(l=>'<tr><td style="padding:8px;border:1px solid #ccc">'+esc(l.produit)+'</td><td style="padding:8px;border:1px solid #ccc;text-align:center">'+l.qte+'</td><td style="padding:8px;border:1px solid #ccc;text-align:right">'+(+l.prix||0).toFixed(2)+'</td><td style="padding:8px;border:1px solid #ccc;text-align:right">'+(+l.remise||0).toFixed(2)+'</td><td style="padding:8px;border:1px solid #ccc;text-align:right"><b>'+lineTotal(l).toFixed(2)+'</b></td></tr>').join('');
- return '<div style="font-family:Arial;color:#0f172a"><div style="text-align:center;border-bottom:3px solid #0f3b5e;padding-bottom:10px"><h1 style="margin:0;color:#0f3b5e">CHIMROND SARL</h1><p>Production et vente de produits chimiques</p><h2>'+esc(typeOf(d))+' N° '+esc(d.numero||'')+'</h2></div>'
+ return '<div style="font-family:Arial;color:#0f172a;background:#fff"><div style="text-align:center;border-bottom:3px solid #0f3b5e;padding-bottom:10px"><h1 style="margin:0;color:#0f3b5e">CHIMROND SARL</h1><p>Production et vente de produits chimiques</p><h2>'+esc(typeOf(d))+' N° '+esc(d.numero||'')+'</h2></div>'
  +'<div style="display:flex;justify-content:space-between;margin-top:16px"><div><b>Client :</b><br><span style="font-size:18px">'+esc(nom(d))+'</span>'+(ex.tel?'<br>Tél : '+esc(ex.tel):'')+'</div><div style="text-align:right">Date : <b>'+esc(dateOf(d))+'</b><br>Méthode : '+esc(methodeOf(d))+'</div></div>'
  +'<table style="width:100%;border-collapse:collapse;margin-top:16px"><tr><th style="padding:8px;background:#0f3b5e;color:#fff;text-align:left">Produit</th><th style="padding:8px;background:#0f3b5e;color:#fff">Qté</th><th style="padding:8px;background:#0f3b5e;color:#fff">Prix U.</th><th style="padding:8px;background:#0f3b5e;color:#fff">Remise</th><th style="padding:8px;background:#0f3b5e;color:#fff">Total</th></tr>'+rows+'</table>'
  +'<div style="text-align:right;margin-top:16px"><div style="font-size:22px;font-weight:900;color:#0f3b5e">TOTAL TTC : '+fmt(d.montant)+'</div><div>Payé : '+fmt(p)+'</div><div><b>Reste : '+fmt(r)+'</b></div></div>'
@@ -296,25 +305,32 @@ function docHTML(d){var ex=extraOf(d),p=+d.montant_paye||0,r=Math.max(0,(+d.mont
 function printHTML(d){$('printArea').innerHTML=docHTML(d);setTimeout(()=>window.print(),100)}
 function printDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(d)printHTML(d)}
 function printFromForm(){if(editId)printDoc(editId)}
-/* NOUVEAU : génération PDF + partage (WhatsApp via partage téléphone) */
 async function genererPDFBlob(d){
- $('pdfArea').innerHTML=docHTML(d);
- var opt={margin:10,filename:(d.numero||'facture')+'.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}};
- return await html2pdf().set(opt).from($('pdfArea')).outputPdf('blob')}
+ var zone=$('pdfArea');
+ zone.innerHTML=docHTML(d);
+ zone.style.left='0';zone.style.top='0';zone.style.zIndex='9998';zone.style.opacity='1';
+ await new Promise(r=>setTimeout(r,350));
+ try{
+  var opt={margin:10,filename:(d.numero||'facture')+'.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,windowWidth:794,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}};
+  return await html2pdf().set(opt).from(zone).outputPdf('blob');
+ }finally{
+  zone.style.left='-9999px';zone.style.zIndex='';
+ }
+}
 async function partagerPDF(){var d=lastSavedDoc;if(!d)return;
  try{var blob=await genererPDFBlob(d);
   var file=new File([blob],(d.numero||'facture')+'.pdf',{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     await navigator.share({files:[file],title:typeOf(d)+' '+(d.numero||''),text:'Bonjour '+nom(d)+', voici votre '+typeOf(d).toLowerCase()+' N° '+(d.numero||'')+' - CHIMROND'});
+    closeSend();
   }else{
-    /* PC / navigateur ما كيدعمش partage fichier : كنزلو PDF ونفتحو WhatsApp بالنص */
-    telechargerBlob(blob,d);waDocData(d);
+    telechargerBlob(blob,d);closeSend();waDocData(d);
     alert('PDF téléchargé. Joignez-le dans WhatsApp.');
   }
  }catch(e){if(e&&e.name!=='AbortError')alert('Erreur PDF: '+(e.message||e))}}
 function telechargerBlob(blob,d){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(d.numero||'facture')+'.pdf';a.click()}
 async function telechargerPDF(){var d=lastSavedDoc;if(!d)return;
- try{telechargerBlob(await genererPDFBlob(d),d)}catch(e){alert('Erreur PDF: '+(e.message||e))}}
+ try{telechargerBlob(await genererPDFBlob(d),d);closeSend()}catch(e){alert('Erreur PDF: '+(e.message||e))}}
 function waDocData(d){var tel=String(extraOf(d).tel||'').replace(/[^0-9]/g,'');
  if(tel[0]==='0')tel='212'+tel.slice(1);if(!tel)return;
  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent('Bonjour '+nom(d)+', '+typeOf(d)+' N: '+(d.numero||'-')+' Total: '+(+d.montant||0).toFixed(2)+' DH - Merci CHIMROND'),'_blank')}
@@ -334,9 +350,9 @@ function waDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;va
  if(tel[0]==='0')tel='212'+tel.slice(1);if(!tel)return alert('Pas de téléphone');
  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent('Bonjour '+nom(d)+', '+typeOf(d)+' N: '+(d.numero||'-')+' Total: '+(+d.montant||0).toFixed(2)+' DH - Merci CHIMROND'),'_blank')}
 async function loadRefs(){if(!supa)return;
- try{var r=await supa.from('clients').select('*').order('nom');if(!r.error)clients=r.data||[]}catch(e){}
+ try{var r=await supa.from('clients').select('*');if(!r.error)clients=r.data||[]}catch(e){}
  for(var table of ['produits','produit','articles']){try{var r2=await supa.from(table).select('*');if(!r2.error&&r2.data&&r2.data.length){produits=r2.data;break}}catch(e){}}
- $('cliSelect').innerHTML='<option value="">-- Choisir --</option>'+clients.map(c=>'<option value="'+c.id+'">'+esc(c.nom||'')+'</option>').join('')}
+ $('cliSelect').innerHTML='<option value="">-- Choisir --</option>'+clients.map(c=>'<option value="'+c.id+'">'+esc(c.nom||c.name||'')+'</option>').join('')}
 async function load(){await waitSupa();$('netStatus').textContent=navigator.onLine?'En ligne':'Hors connexion';
  try{var r=await supa.from('ventes').select('*').order('created_at',{ascending:false});
   if(r.error)r=await supa.from('ventes').select('*').order('date_vente',{ascending:false});

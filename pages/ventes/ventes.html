@@ -375,9 +375,9 @@ function waDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;va
  if(tel[0]==='0')tel='212'+tel.slice(1);if(!tel)return alert('Pas de téléphone');
  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent('Bonjour '+nom(d)+', '+typeOf(d)+' N: '+(d.numero||'-')+' Total: '+(+d.montant||0).toFixed(2)+' DH - Merci CHIMROND'),'_blank')}
 async function loadRefs(){if(!supa)return;
- try{var r=await supa.from('clients').select('*');if(!r.error)clients=r.data||[]}catch(e){}
+ try{var r=await supa.from('clients_fiches').select('*').eq('stat','Actif').order('intitule');if(!r.error){clients=(r.data||[]).map(c=>({id:c.code,code:c.code,nom:c.intitule,intitule:c.intitule,whats:c.whats,tel:c.tel,adr:c.adr,ville:c.ville,ice:c.ice}));localStorage.setItem('clients_fiches_cache',JSON.stringify(clients))}else throw r.error}catch(e){try{clients=JSON.parse(localStorage.getItem('clients_fiches_cache')||'[]')}catch(x){}}
  for(var table of ['produits','produit','articles']){try{var r2=await supa.from(table).select('*');if(!r2.error&&r2.data&&r2.data.length){produits=r2.data;break}}catch(e){}}
- $('cliSelect').innerHTML='<option value="">-- Choisir --</option>'+clients.map(c=>'<option value="'+c.id+'">'+esc(c.nom||c.name||'')+'</option>').join('')}
+ $('cliSelect').innerHTML='<option value="">-- Choisir --</option>'+clients.map(c=>'<option value="'+c.id+'">'+esc((c.code?c.code+' - ':'')+(c.nom||c.intitule||c.name||''))+'</option>').join('')}
 async function load(){await waitSupa();$('netStatus').textContent=navigator.onLine?'En ligne':'Hors connexion';
  try{var r=await supa.from('ventes').select('*').order('created_at',{ascending:false});
   if(r.error)r=await supa.from('ventes').select('*').order('date_vente',{ascending:false});

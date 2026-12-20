@@ -13,7 +13,7 @@ input{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:
 .eye{margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px;padding:10px;cursor:pointer}
 .remember{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px}.remember input{width:auto;margin:0}
 </style></head>
-<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Gestion - Connexion</div></header>
+<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Gestion - Connexion • V2</div></header>
 <div class="wrap"><div class="box"><h3 style="margin:0;text-align:center">Connexion</h3>
 <label>Nom d'utilisateur<input id="uName" autocomplete="username" placeholder="Ex : admin"></label>
 <label>Mot de passe</label>
@@ -68,7 +68,10 @@ function ouvrirSession(u){
     perms:defaultPerms(u)
   };
   sessionStorage.setItem('chimrond_session',JSON.stringify(session));
-  location.href='index.html';
+  var role=String(u.role||'').toLowerCase();
+  location.replace(role==='distributeur'
+    ? 'pages/distributeur/distributeur.html'
+    : 'index.html');
 }
 function loginLocal(n,p){
   try{

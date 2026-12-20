@@ -6,6 +6,9 @@
 try{
   var _s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');
   if(!_s){ location.replace('login.html'); }
+  else if(String(_s.role||'').toLowerCase()==='distributeur'){
+    location.replace('pages/distributeur/distributeur.html');
+  }
 }catch(e){ location.replace('login.html'); }
 </script>
 <style>
@@ -39,7 +42,7 @@ p{font-size:13px;color:#666;margin:0;line-height:1.45}
 }
 @media(max-width:360px){h2{font-size:12.5px}p{font-size:10px}}
 </style></head>
-<body><header><b>CHIMROND</b><div>Gestion - Choisis un module • V3</div><div id="whoName" style="margin-top:3px;font-size:13px;opacity:1"></div></header>
+<body><header><b>CHIMROND</b><div>Gestion - Choisis un module • V4</div><div id="whoName" style="margin-top:3px;font-size:13px;opacity:1"></div></header>
 <div class="topbar"><span></span><a href="#" class="logout" onclick="logout();return false">Déconnexion</a></div>
 <div class="wrap"><div class="cards">
 <div class="card" id="cardVentes" onclick="location.href='pages/ventes/ventes.html'"><div class="ico">🛒</div><h2>Ventes</h2><p>Clients, Factures, Devis, Bons de livraison, Chèques Clients</p><span class="go">Ouvrir →</span></div>
@@ -61,6 +64,9 @@ function show(id,ok){var el=document.getElementById(id);if(el)el.style.display=o
 function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='login.html';}
 (function(){
   var s=sess(); if(!s){location.href='login.html';return;}
+  if(String(s.role||'').toLowerCase()==='distributeur'){
+    location.replace('pages/distributeur/distributeur.html');return;
+  }
   var nameEl=document.getElementById('whoName');
   if(nameEl) nameEl.textContent="Connecté : "+(s.name||s.username||"")+(s.isAdmin?" (Admin)":"");
 

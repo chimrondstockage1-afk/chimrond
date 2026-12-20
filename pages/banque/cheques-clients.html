@@ -20,8 +20,30 @@ th,td{border:1px solid #e5e7eb;padding:7px 8px;white-space:nowrap;text-align:lef
 .modalBox{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:620px;position:relative}
 .modalGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modalGrid input,.modalGrid select{width:100%}
 #photoModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9999;align-items:center;justify-content:center;flex-direction:column;padding:12px}#photoModal.open{display:flex}#photoModal img{max-width:100%;max-height:88vh;border-radius:8px}
+.drawerOverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none}.drawerOverlay.open{display:block}
+.drawer{position:fixed;top:0;left:-290px;width:270px;max-width:85vw;height:100%;background:#fff;z-index:201;transition:left .25s ease;box-shadow:4px 0 18px #0003;display:flex;flex-direction:column}
+.drawer.open{left:0}
+.drawerHead{background:linear-gradient(135deg,#0f3b5e,#145a8a);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.drawerHead b{font-size:16px}.drawerHead small{display:block;opacity:.85;font-size:11px;margin-top:2px}
+.drawerClose{background:#ffffff22;color:#fff;width:36px;height:36px;border-radius:10px;font-size:16px}
+.drawer nav{padding:10px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.drawer a{display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;color:#111;text-decoration:none;font-weight:700;font-size:14px;background:#f8fafc;border:1px solid #eef2f7}
+.drawer a.active{background:#0f3b5e;color:#fff;border-color:#0f3b5e}
+.drawer a.logout{color:#b91c1c;margin-top:10px}
 </style></head><body>
-<header><div style="display:flex;gap:10px;align-items:center"><button onclick="history.back()" style="width:40px;height:40px;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div><h1>CHIMROND SARL — Cheques Clients</h1><p>Cheques Clients • Photo • WhatsApp • Statut • Imprimer — V8 Lien Distributeur</p></div></div>
+<div class="drawerOverlay" id="drawerOverlay" onclick="closeMenu()"></div>
+<aside class="drawer" id="drawer">
+<div class="drawerHead"><div><b>CHIMROND SARL</b><small>Banque &amp; Caisse</small></div><button class="drawerClose" onclick="closeMenu()">✕</button></div>
+<nav>
+<a href="../../index.html">🏠 Dashboard</a>
+<a href="banque-caisse.html">💰 Caisses</a>
+<a href="cheques-clients.html" class="active">🧾 Chèques Clients</a>
+<a href="cheques-fournisseurs.html">🧾 Chèques Fournisseurs</a>
+<a href="../distributeur/distributeur.html">🚚 Compte Distributeur</a>
+<a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
+</nav>
+</aside>
+<header><div style="display:flex;gap:10px;align-items:center"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div><h1>CHIMROND SARL — Cheques Clients</h1><p>Cheques Clients • Photo • WhatsApp • Statut • Imprimer — V9 Menu</p></div></div>
 <div style="display:flex;gap:6px;margin-top:10px"><button class="btn2" style="flex:1" onclick="location.href='../../index.html'">Retour</button><button class="btnG" style="flex:1" onclick="window.print()">Imprimer</button><button class="btn2" style="flex:1" onclick="syncPending()">Sync</button></div></header>
 <div style="margin:10px 14px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;font-size:11px"><span id="netStatus">Hors connexion</span> • Supabase : <b id="syncStatus">Mode local</b> • <span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div>
 <div class="top">
@@ -147,6 +169,10 @@ var _syncing=false;
 async function tryAutoSync(){if(_syncing||!navigator.onLine||!supa||!getPending().length)return;return syncPending(true)}
 async function syncPending(silent){if(_syncing)return;var pend=getPending();if(!pend.length){if(!silent)alert("Rien a envoyer");return}if(!navigator.onLine){if(!silent)alert("Pas de connexion");return}if(!supa){if(!silent)alert("Reconnectez-vous");return}_syncing=true;var rest=[],ok=0;for(var i=0;i<pend.length;i++){var op=pend[i];try{var r=null;if(op.type==='insert'){var d={};for(var k in op.data)if(k!=='id')d[k]=op.data[k];r=await supa.from('cheques_clients').insert([cleanPayload(d)])}else if(op.type==='update'){var d2={};for(var k2 in op.data)if(k2!=='id')d2[k2]=op.data[k2];r=await supa.from('cheques_clients').update(cleanPayload(d2)).eq('id',op.id)}else if(op.type==='statut')r=await supa.from('cheques_clients').update(op.data).eq('id',op.id);else if(op.type==='delete')r=await supa.from('cheques_clients').delete().eq('id',op.id);if(r&&r.error)throw new Error(r.error.message);ok++}catch(e){rest.push(op)}}setPending(rest);refreshSyncBar();_syncing=false;if(!rest.length){if(!silent)alert("Tout est envoye")}else{if(!silent)alert(ok+" envoye(s), "+rest.length+" a reessayer")}load()}
 function majNet(){var el=$('netStatus');if(el)el.textContent=(navigator.onLine?'En ligne':'Hors connexion')}
+
+function openMenu(){$('drawer').classList.add('open');$('drawerOverlay').classList.add('open')}
+function closeMenu(){$('drawer').classList.remove('open');$('drawerOverlay').classList.remove('open')}
+function logout(){try{sessionStorage.removeItem('chimrond_session')}catch(e){}try{localStorage.removeItem('chimrond_session')}catch(e){}location.href='../../login.html'}
 window.onload=function(){majNet();loadApporteursCache();renderApporteurs();if(supa){loadF();loadApporteurs();load();setTimeout(tryAutoSync,1500)}else{loadCache();$('syncStatus').textContent='Mode local — pas de Supabase'}refreshSyncBar();setInterval(tryAutoSync,15000)};
 window.addEventListener('online',function(){majNet();setTimeout(tryAutoSync,800)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){majNet();if(navigator.onLine&&supa){load();setTimeout(tryAutoSync,800)}}});

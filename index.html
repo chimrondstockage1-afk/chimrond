@@ -5,8 +5,8 @@
 <script>
 try{
   var _s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');
-  if(!_s){ location.replace('login1.html'); }
-}catch(e){ location.replace('login1.html'); }
+  if(!_s){ location.replace('login.html'); }
+}catch(e){ location.replace('login.html'); }
 </script>
 <style>
 *{box-sizing:border-box}
@@ -30,16 +30,16 @@ p{font-size:13px;color:#666;margin:0;line-height:1.45}
   header{padding:7px 8px 5px}header b{font-size:20px}header div{font-size:10px}
   .topbar{padding:4px 10px}.logout{padding:6px 10px;font-size:12px}
   .wrap{padding:4px 8px 6px;justify-content:flex-start}
-  .cards{grid-template-columns:1fr 1fr;gap:7px;height:100%;grid-template-rows:repeat(5,1fr)}
-  .card{padding:8px 9px;border-radius:12px;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
-  .card.wide{grid-column:1 / -1}.ico{font-size:22px;line-height:1}
-  h2{font-size:13.5px;margin:4px 0 2px;white-space:nowrap}
+  .cards{grid-template-columns:1fr 1fr;gap:6px;height:100%;grid-template-rows:repeat(6,1fr)}
+  .card{padding:6px 8px;border-radius:12px;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
+  .card.wide{grid-column:1 / -1}.ico{font-size:19px;line-height:1}
+  h2{font-size:13px;margin:3px 0 1px;white-space:nowrap}
   p{font-size:10.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .go{margin-top:5px;padding:5px 10px;font-size:11px;border-radius:6px}
+  .go{margin-top:4px;padding:4px 9px;font-size:11px;border-radius:6px}
 }
 @media(max-width:360px){h2{font-size:12.5px}p{font-size:10px}}
 </style></head>
-<body><header><b>CHIMROND</b><div>Gestion - Choisis un module</div><div id="whoName" style="margin-top:3px;font-size:13px;opacity:1"></div></header>
+<body><header><b>CHIMROND</b><div>Gestion - Choisis un module • V3</div><div id="whoName" style="margin-top:3px;font-size:13px;opacity:1"></div></header>
 <div class="topbar"><span></span><a href="#" class="logout" onclick="logout();return false">Déconnexion</a></div>
 <div class="wrap"><div class="cards">
 <div class="card" id="cardVentes" onclick="location.href='pages/ventes/ventes.html'"><div class="ico">🛒</div><h2>Ventes</h2><p>Clients, Factures, Devis, Bons de livraison, Chèques Clients</p><span class="go">Ouvrir →</span></div>
@@ -48,18 +48,19 @@ p{font-size:13px;color:#666;margin:0;line-height:1.45}
 <div class="card" id="cardBanque" onclick="location.href='pages/banque/banque-caisse.html'"><div class="ico">🏦</div><h2>Banque &amp; Caisse</h2><p>Banque, Caisse, Dépenses, Entrées / Sorties, Chèques</p><span class="go">Ouvrir →</span></div>
 <div class="card" id="cardProduction" onclick="location.href='pages/production/production.html'"><span class="badge">Coût + Recette</span><div class="ico">🏭</div><h2>Production</h2><p>Ordres de fabrication, Matières, Produits finis, Recette, Coût, Filtre Du / Au, Id_Salarié</p><span class="go">Ouvrir →</span></div>
 <div class="card" id="cardCompta" onclick="location.href='pages/comptabilite/comptabilite.html'"><div class="ico">🧾</div><h2>Comptabilité</h2><p>Exports Sage, Rapports, Totaux</p><span class="go">Ouvrir →</span></div>
-<div class="card" id="cardCompteDistributeur" onclick="alert('Compte Distributeur : page en préparation')"><span class="badge">Nouveau</span><div class="ico">📒</div><h2>Compte Distributeur</h2><p>Encours, Chargements, Retours, Chèques, Virements</p><span class="go">Ouvrir →</span></div>
-<div class="card" id="cardUsers" onclick="location.href='pages/systeme/utilisateurs1.html'"><div class="ico">👤</div><h2>Utilisateurs</h2><p>Ajouter utilisateur, Donner permissions</p><span class="go">Ouvrir →</span></div>
+<div class="card" id="cardCompteDistributeur" onclick="location.href='pages/distributeur/'+'distributeur.html'"><span class="badge">Nouveau</span><div class="ico">📒</div><h2>Compte Distributeur</h2><p>Encours, Chargements, Retours, Chèques, Virements</p><span class="go">Ouvrir →</span></div>
+<div class="card" id="cardUsers" onclick="location.href='pages/systeme/utilisateurs.html'"><div class="ico">👤</div><h2>Utilisateurs</h2><p>Ajouter utilisateur, Donner permissions</p><span class="go">Ouvrir →</span></div>
 <div class="card" id="cardRH" onclick="location.href='pages/rh/rh.html'"><div class="ico">👥</div><h2>RH</h2><p>Employés, Archives, Ancienneté</p><span class="go">Ouvrir →</span></div>
-<div class="card wide" id="cardPaie" onclick="location.href='pages/rh/paie.html'"><div class="ico">💰</div><h2>Paie</h2><p>Livre de paie, Salaires, CNSS / AMO, Primes, Mode de paiement, En Attente / Virement</p><span class="go">Ouvrir →</span></div>
+<div class="card" id="cardParametres" onclick="location.href='pages/parametres/parametres.html'"><div class="ico">⚙️</div><h2>Paramètres</h2><p>Banques, Dépôts / Magasins, Réglages</p><span class="go">Ouvrir →</span></div>
+<div class="card wide" id="cardPaie" onclick="location.href='pages/rh/paie1.html'"><div class="ico">💰</div><h2>Paie</h2><p>Livre de paie, Salaires, CNSS / AMO, Primes, Mode de paiement, En Attente / Virement</p><span class="go">Ouvrir →</span></div>
 </div></div>
 <script>
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 function can(mod,act){var s=sess();if(!s)return false;if(s.isAdmin)return true;var pr=(s.perms&&s.perms[mod])||{};return !!pr[act];}
 function show(id,ok){var el=document.getElementById(id);if(el)el.style.display=ok?'':'none';}
-function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='login1.html';}
+function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='login.html';}
 (function(){
-  var s=sess(); if(!s){location.href='login1.html';return;}
+  var s=sess(); if(!s){location.href='login.html';return;}
   var nameEl=document.getElementById('whoName');
   if(nameEl) nameEl.textContent="Connecté : "+(s.name||s.username||"")+(s.isAdmin?" (Admin)":"");
 
@@ -72,6 +73,7 @@ function logout(){sessionStorage.removeItem('chimrond_session');localStorage.rem
   show('cardCompteDistributeur', can('compte_distributeur','voir'));
   show('cardUsers', !!s.isAdmin);
   show('cardRH', can('hr','voir')||can('rh','voir'));
+  show('cardParametres', can('parametres','voir')||can('parametres','modifier'));
   show('cardPaie', can('paie','voir'));
 
   var n=0;

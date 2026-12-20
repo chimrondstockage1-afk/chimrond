@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CHIMROND - Compte Distributeur</title>
+<title>CHIMROND - Espace Distributeur</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f4f6;color:#111}
@@ -46,28 +46,40 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 .kpi.encours small{color:#fde68a;display:block;margin-top:2px;font-size:12px;font-weight:700}
 .detailDoc{display:none;margin-top:8px;border-top:1px dashed #cbd5e1;padding-top:8px}
 .detailDoc .ligne{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}
+.sectionTitre{margin:0 0 10px;font-size:17px}
+.actionsRapides{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actionBtn{padding:16px 10px;background:#f8fafc;border:1px solid #dbe4ee;color:#0f3b5e;font-size:15px;border-radius:13px}
+.actionBtn.principal{grid-column:1/-1;background:#0a7a42;border-color:#0a7a42;color:#fff;font-size:17px;padding:17px 12px}
+@media(min-width:700px){.actionsRapides{grid-template-columns:repeat(3,1fr)}.actionBtn.principal{grid-column:span 3}}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important}.pagePrint{page-break-after:always;break-after:page}.pagePrint:last-child{page-break-after:auto;break-after:auto}}
 @page{size:A4;margin:0}
 </style></head><body>
 <div class="drawerOverlay" id="drawerOverlay" onclick="closeMenu()"></div>
 <aside class="drawer" id="drawer">
-<div class="drawerHead"><div><b>CHIMROND SARL</b><small>Banque &amp; Caisse</small></div><button class="drawerClose" onclick="closeMenu()">✕</button></div>
+<div class="drawerHead"><div><b>CHIMROND SARL</b><small id="drawerSousTitre">Banque &amp; Caisse</small></div><button class="drawerClose" onclick="closeMenu()">✕</button></div>
 <nav>
-<a href="../../index.html">🏠 Dashboard</a>
-<a href="../banque/banque-caisse.html">💰 Caisses</a>
-<a href="../banque/cheques-clients.html">🧾 Chèques Clients</a>
-<a href="../banque/cheques-fournisseurs.html">🧾 Chèques Fournisseurs</a>
-<a href="distributeur.html" class="active">🚚 Compte Distributeur</a>
+<a href="../../index.html" class="entrepriseNav">🏠 Dashboard</a>
+<a href="../banque/banque-caisse.html" class="entrepriseNav">💰 Caisses</a>
+<a href="../banque/cheques-clients.html" class="entrepriseNav">🧾 Chèques Clients</a>
+<a href="../banque/cheques-fournisseurs.html" class="entrepriseNav">🧾 Chèques Fournisseurs</a>
+<a href="distributeur.html" class="active entrepriseNav">🚚 Compte Distributeur</a>
+<a href="#" class="espaceNav" style="display:none" onclick="allerTableauBord();closeMenu();return false">🏠 Mon tableau de bord</a>
+<a href="#" class="espaceNav" style="display:none" onclick="ouvrirFormulaireVersement();closeMenu();return false">➕ Déclarer un versement</a>
+<a href="#" class="espaceNav" style="display:none" onclick="allerOnglet('documents');closeMenu();return false">📄 Mes factures</a>
+<a href="#" class="espaceNav" style="display:none" onclick="allerOnglet('cheques');closeMenu();return false">🧾 Mes chèques</a>
+<a href="#" class="espaceNav" style="display:none" onclick="allerOnglet('reglements');closeMenu();return false">💸 Mes versements</a>
+<a href="#" class="espaceNav" style="display:none" onclick="allerOnglet('historique');closeMenu();return false">🕘 Historique</a>
+<a href="#" class="espaceNav" style="display:none" onclick="allerRapports();closeMenu();return false">🖨 Rapports</a>
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
 <header>
 <div style="display:flex;gap:10px;align-items:flex-start"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div>
-<h1>CHIMROND — Compte Distributeur</h1>
+<h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Tous modes de paiement • Validation • WhatsApp • Lien Chèques Clients — V9 Filtre + Impression</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V11 Espace Distributeur</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -83,18 +95,6 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 
 <div class="attenteBanner" id="attenteBanner"></div>
 
-<section class="card" id="filtreCard">
-<div class="grid">
-<div><label>Du</label><input id="fDateDe" type="date" onchange="appliquerFiltre()"></div>
-<div><label>Au</label><input id="fDateAu" type="date" onchange="appliquerFiltre()"></div>
-</div>
-<div class="actions">
-<button class="btn2" onclick="effacerFiltre()">Effacer le filtre</button>
-<button class="btn" onclick="imprimerPeriode()">🖨 Imprimer les factures de la période</button>
-</div>
-<p class="formule" id="filtreInfo" style="margin-top:8px">Toutes les dates : les cartes et les listes montrent tout le compte.</p>
-</section>
-
 <div class="kpis">
 <div class="kpi encours"><span id="kEncoursLabel">Encours actuel</span><b id="kEncours">0,00 DH</b><small id="kEncoursInfo"></small></div>
 <div class="kpi"><span>Factures</span><b id="kFactures">0,00 DH</b></div>
@@ -105,6 +105,34 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <div class="kpi"><span>Règlements validés déduits</span><b id="kReglements">0,00 DH</b></div>
 </div>
 
+<section class="card" id="actionsRapides">
+<h3 class="sectionTitre">Que voulez-vous faire ?</h3>
+<div class="actionsRapides">
+<button class="actionBtn principal" id="btnActionVersement" onclick="ouvrirFormulaireVersement()">➕ Déclarer un versement</button>
+<button class="actionBtn" id="btnActionFactures" onclick="allerOnglet('documents')">📄 Mes factures</button>
+<button class="actionBtn" id="btnActionCheques" onclick="allerOnglet('cheques')">🧾 Mes chèques</button>
+<button class="actionBtn" id="btnActionVersements" onclick="allerOnglet('reglements')">💸 Mes versements</button>
+<button class="actionBtn" onclick="allerOnglet('historique')">🕘 Historique</button>
+<button class="actionBtn" onclick="allerRapports()">🖨 Rapports</button>
+</div>
+</section>
+
+<section class="card" id="filtreCard">
+<h3 class="sectionTitre">Rapports et période</h3>
+<p class="formule" style="margin-bottom:10px">Choisissez une période, puis imprimez le rapport voulu. Les cartes et les listes suivent la même période.</p>
+<div class="grid">
+<div><label>Du</label><input id="fDateDe" type="date" onchange="appliquerFiltre()"></div>
+<div><label>Au</label><input id="fDateAu" type="date" onchange="appliquerFiltre()"></div>
+</div>
+<div class="actions">
+<button class="btn2" onclick="effacerFiltre()">Effacer le filtre</button>
+<button class="btn" onclick="imprimerPeriode()">🖨 Factures période</button>
+<button class="btn" onclick="imprimerChequesPeriode()">🖨 Chèques période</button>
+<button class="btn" onclick="imprimerVersementsPeriode()">🖨 Versements période</button>
+</div>
+<p class="formule" id="filtreInfo" style="margin-top:8px">Toutes les dates : les cartes et les listes montrent tout le compte.</p>
+</section>
+
 <section class="card">
 <p class="formule"><b>Calcul :</b> Encours = Factures − Retours / Avoirs − Chèques payés − Règlements validés encaissés (espèces, virement, versement bancaire...).<br>
 Les chèques et traites déclarés, même validés comme reçus, ne sont déduits qu’après encaissement, pour éviter de les compter deux fois.<br>Un chèque validé est créé automatiquement dans Chèques Clients, apporté par le distributeur.</p>
@@ -112,7 +140,7 @@ Les chèques et traites déclarés, même validés comme reçus, ne sont déduit
 </section>
 
 <section class="card" id="ajoutCard" style="display:none">
-<h3 id="ajoutTitre" style="margin-top:0">Ajouter un règlement reçu</h3>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 id="ajoutTitre" style="margin:0">Ajouter un règlement reçu</h3><button type="button" class="btn2" onclick="fermerFormulaireVersement()">Fermer</button></div>
 <p class="formule" id="ajoutInfo" style="margin-bottom:10px"></p>
 <div class="grid">
 <div><label>Mode de paiement</label><select id="rType" onchange="majFormulaireType()"><option value="especes">Espèces</option><option value="virement">Virement</option><option value="versement">Versement bancaire</option><option value="cheque">Chèque</option><option value="traite">Traite</option><option value="autre">Autre</option></select></div>
@@ -129,7 +157,8 @@ Les chèques et traites déclarés, même validés comme reçus, ne sont déduit
 <button class="btnG" id="btnAjoutReglement" style="width:100%;margin-top:12px" onclick="ajouterReglement()">Enregistrer le règlement</button>
 </section>
 
-<section class="card">
+<section class="card" id="listeCard">
+<h3 class="sectionTitre" id="listeTitre">Historique</h3>
 <div class="tabs">
 <button id="tabHistorique" class="actif" onclick="setTab('historique')">Historique</button>
 <button id="tabDocuments" onclick="setTab('documents')">Documents</button>
@@ -160,17 +189,28 @@ function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')
 function can(m,a){var s=sess();if(!s)return false;if(s.isAdmin)return true;var p=(s.perms&&s.perms[m])||{};return !!p[a]}
 function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login.html'}
 function appliquerVueDistributeur(){
-  var s=sess(); if(!s||s.isAdmin)return;
-  document.querySelectorAll('.drawer nav a').forEach(function(a){
-    var href=a.getAttribute('href')||'';
-    if(href!=='distributeur.html'&&!a.classList.contains('logout'))a.style.display='none';
-  });
+  var s=sess(); if(!s)return;
+  var admin=!!s.isAdmin;
+  document.querySelectorAll('.espaceNav').forEach(function(a){a.style.display=admin?'none':'flex'});
+  document.querySelectorAll('.entrepriseNav').forEach(function(a){a.style.display=admin?'flex':'none'});
+  if($('titrePage'))$('titrePage').textContent=admin?'CHIMROND — Compte Distributeur':'CHIMROND — Espace Distributeur';
+  if($('drawerSousTitre'))$('drawerSousTitre').textContent=admin?'Banque & Caisse':'Espace Distributeur';
+  if($('btnActionVersement'))$('btnActionVersement').textContent=admin?'➕ Ajouter un règlement':'➕ Déclarer un versement';
+  if($('btnActionFactures'))$('btnActionFactures').textContent=admin?'📄 Factures':'📄 Mes factures';
+  if($('btnActionCheques'))$('btnActionCheques').textContent=admin?'🧾 Chèques':'🧾 Mes chèques';
+  if($('btnActionVersements'))$('btnActionVersements').textContent=admin?'💸 Versements':'💸 Mes versements';
+  if(admin)return;
   document.querySelectorAll('.headBtns button').forEach(function(b){
     if((b.textContent||'').trim()==='Retour')b.style.display='none';
   });
-  var sub=document.querySelector('.drawerHead small'); if(sub)sub.textContent='Compte Distributeur';
   var choix=$('choixCard'); if(choix)choix.style.display='none';
 }
+function scrollVers(id){var el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function allerTableauBord(){window.scrollTo({top:0,behavior:'smooth'})}
+function allerOnglet(t){setTab(t);scrollVers('listeCard')}
+function allerRapports(){scrollVers('filtreCard')}
+function ouvrirFormulaireVersement(){preparerFormulaireReglement();$('ajoutCard').style.display='';scrollVers('ajoutCard');setTimeout(function(){var m=$('rMontant');if(m)m.focus()},400)}
+function fermerFormulaireVersement(){$('ajoutCard').style.display='none';scrollVers('actionsRapides')}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function fmt(n){return Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH'}
@@ -199,6 +239,137 @@ function docHTMLPrint(d){var ex=extraOf(d),lignes=linesOf(d),sous=0;lignes.forEa
 function imprimerDocs(liste){if(!liste.length)return alert('Aucune facture à imprimer.');document.getElementById('printArea').innerHTML=liste.map(function(d){return '<div class="pagePrint">'+docHTMLPrint(d)+'</div>'}).join('');setTimeout(function(){window.print()},100)}
 function imprimerDocument(id){var d=ventes.find(function(x){return String(x.id)===String(id)});if(d)imprimerDocs([d])}
 function imprimerPeriode(){var liste=ventes.filter(function(d){return d.type==='Facture'&&norm(d.statut)!=='annule'&&dansPeriode(d.date_vente)}).sort(function(a,b){return String(a.date_vente||'').localeCompare(String(b.date_vente||''))||String(a.numero||'').localeCompare(String(b.numero||''))});if(!liste.length)return alert('Aucune facture dans cette période.');var total=liste.reduce(function(s,d){return s+Number(d.montant||0)},0);var p=periodeFiltre();var txtPeriode=(p.de||p.au)?('du '+dateFR(p.de||liste[0].date_vente)+' au '+dateFR(p.au||liste[liste.length-1].date_vente)):'toutes les dates';if(!confirm('Imprimer '+liste.length+' facture(s) '+txtPeriode+' ?\nTotal : '+fmt(total)+'\nChaque facture sortira sur une page séparée.'))return;imprimerDocs(liste)}
+
+
+function textePeriodePrint(){var p=periodeFiltre();if(!p.de&&!p.au)return 'Toutes les dates';return (p.de?('Du '+dateFR(p.de)):'Depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'jusqu’à aujourd’hui')}
+function pagePrint(titre,sousTitre,contenu){return '<div style="font-family:Arial,sans-serif;color:#000;background:#fff;width:794px;min-height:1122px;padding:36px 40px;box-sizing:border-box">'
++'<div style="display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #333;padding-bottom:14px"><div><div style="font-size:22px;font-weight:900">CHIMROND SARL</div><div style="font-size:13px;margin-top:4px">Production et vente de produits chimiques</div></div><div style="text-align:right;font-size:13px;line-height:1.6"><div>Distributeur</div><b style="font-size:17px">'+esc(selectedName||'-')+'</b><div>Imprimé le '+esc(dateFR(todayStr()))+'</div></div></div>'
++'<div style="text-align:center;font-size:25px;font-weight:900;letter-spacing:1px;margin:24px 0 6px">'+esc(titre)+'</div>'
++(sousTitre?'<div style="text-align:center;font-size:14px;margin-bottom:20px">'+esc(sousTitre)+'</div>':'<div style="margin-bottom:20px"></div>')
++contenu+'</div>'}
+function lignePrint(label,valeur){if(valeur==null||valeur==='')return '';return '<tr><td style="border:1px solid #333;padding:8px;background:#f3f4f6;font-weight:700;width:235px">'+esc(label)+'</td><td style="border:1px solid #333;padding:8px">'+esc(valeur)+'</td></tr>'}
+function tableauInfosPrint(rows){return '<table style="width:100%;border-collapse:collapse;font-size:14px">'+rows+'</table>'}
+function montantPrint(label,montant){return '<div style="margin-top:18px;border:2px solid #333;padding:14px;text-align:right;font-size:16px">'+esc(label)+' : <b style="font-size:25px">'+fmt(montant)+'</b></div>'}
+function notePrint(texte){return '<p style="margin-top:16px;font-size:13px;line-height:1.55">'+esc(texte)+'</p>'}
+function signaturesPrint(){return '<div style="display:flex;gap:40px;margin-top:70px"><div style="flex:1;text-align:center"><b>Signature du distributeur</b></div><div style="flex:1;text-align:center"><b>Signature CHIMROND SARL</b></div></div>'}
+function photoPrint(photo,titre){if(!photo||!(String(photo).startsWith('data:image')||String(photo).startsWith('http')))return '';return '<div style="margin-top:24px"><b>'+esc(titre)+'</b><img src="'+esc(photo)+'" style="display:block;width:100%;max-height:520px;object-fit:contain;border:1px solid #999;margin-top:8px"></div>'}
+function imprimerHTMLPrint(html){$('printArea').innerHTML='<div class="pagePrint">'+html+'</div>';setTimeout(function(){window.print()},300)}
+function thPrint(texte,droite){return '<th style="background:#d9d9d9;border:1px solid #333;padding:7px;text-align:'+(droite?'right':'left')+'">'+esc(texte)+'</th>'}
+function tdPrint(texte,droite){return '<td style="border:1px solid #333;padding:7px;text-align:'+(droite?'right':'left')+'">'+esc(texte==null||texte===''?'':texte)+'</td>'}
+
+function chequeHTMLPrint(c){
+  var s=statutCheque(c);
+  var rows=lignePrint('Distributeur',selectedName)
+    +lignePrint('Client',c.client||'Sans nom')
+    +lignePrint('N° du chèque',c.numero_cheque||'-')
+    +lignePrint('Banque',c.banque||'-')
+    +lignePrint('Date d’échéance',dateFR(c.date_echeance))
+    +lignePrint('Date de dépôt',c.date_depot?dateFR(c.date_depot):'')
+    +lignePrint('Date d’encaissement',c.date_encaissement?dateFR(c.date_encaissement):'')
+    +lignePrint('Statut',s)
+    +lignePrint('Apporté par',c.apporte_par||selectedName);
+  var note=s==='Payé'?'Chèque encaissé : ce montant est déduit de l’encours du distributeur.'
+    :s==='Impayé'?'Chèque impayé : ce montant n’est pas déduit de l’encours du distributeur.'
+    :s==='Annulé'?'Chèque annulé : ce montant n’est pas déduit de l’encours du distributeur.'
+    :'Chèque en attente : ce montant ne sera déduit de l’encours du distributeur qu’après encaissement.';
+  return pagePrint('REÇU DE CHÈQUE','Chèque apporté par le distributeur',
+    tableauInfosPrint(rows)+montantPrint('Montant du chèque',c.montant)+notePrint(note)
+    +photoPrint(c.photo,'Photo du chèque')+signaturesPrint());
+}
+function imprimerCheque(id){var c=cheques.find(function(x){return String(x.id)===String(id)});if(c)imprimerHTMLPrint(chequeHTMLPrint(c))}
+function voirPhotoCheque(id){var c=cheques.find(function(x){return String(x.id)===String(id)});if(!c||!c.photo)return alert('Aucune photo pour ce chèque.');$('photoModalImg').src=c.photo;$('photoModal').style.display='flex'}
+function listeChequesHTMLPrint(liste){
+  var totaux={total:0,attente:0,paye:0,impaye:0};
+  var rows=liste.map(function(c){
+    var s=statutCheque(c),m=Number(c.montant||0);totaux.total+=m;
+    if(s==='Payé')totaux.paye+=m;else if(s==='Impayé')totaux.impaye+=m;else totaux.attente+=m;
+    return '<tr>'+tdPrint(dateFR(c.date_echeance))+tdPrint(c.client||'Sans nom')+tdPrint(c.numero_cheque||'')+tdPrint(c.banque||'')+tdPrint(s)+tdPrint(fmt(m),true)+'</tr>';
+  }).join('');
+  var table='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>'+thPrint('Échéance')+thPrint('Client')+thPrint('N° chèque')+thPrint('Banque')+thPrint('Statut')+thPrint('Montant',true)+'</tr>'+rows+'</table>';
+  var recap=tableauInfosPrint(
+    lignePrint('Nombre de chèques',String(liste.length))
+    +lignePrint('Total de la liste',fmt(totaux.total))
+    +lignePrint('En attente',fmt(totaux.attente))
+    +lignePrint('Payés / encaissés',fmt(totaux.paye))
+    +lignePrint('Impayés',fmt(totaux.impaye)));
+  return pagePrint('LISTE DES CHÈQUES',textePeriodePrint()+' • Distributeur : '+(selectedName||'-'),
+    table+'<div style="margin-top:20px">'+recap+'</div>'
+    +notePrint('Période calculée comme dans les cartes : chèques payés selon la date d’encaissement, autres chèques selon la date d’échéance. Les chèques annulés sont exclus. Seuls les chèques encaissés diminuent l’encours.')
+    +signaturesPrint());
+}
+function imprimerChequesPeriode(){
+  var liste=cheques.filter(function(c){return statutCheque(c)!=='Annulé'&&dansPeriode(dateChequeFiltre(c))})
+    .sort(function(a,b){return String(dateChequeFiltre(a)||'').localeCompare(String(dateChequeFiltre(b)||''))||String(a.numero_cheque||'').localeCompare(String(b.numero_cheque||''))});
+  if(!liste.length)return alert('Aucun chèque dans cette période.');
+  var total=liste.reduce(function(s,c){return s+Number(c.montant||0)},0);
+  if(!confirm('Imprimer la liste de '+liste.length+' chèque(s) ?\n'+textePeriodePrint()+'\nTotal : '+fmt(total)+'\nLes chèques annulés sont exclus.'))return;
+  imprimerHTMLPrint(listeChequesHTMLPrint(liste));
+}
+
+function reglementHTMLPrint(r,photo){
+  var differe=estDiffere(r),statut=statutReglement(r);
+  var titre=r.type==='cheque'?(r.statut==='valide'?'CHÈQUE REÇU':'DÉCLARATION DE CHÈQUE')
+    :r.type==='traite'?(r.statut==='valide'?'TRAITE REÇUE':'DÉCLARATION DE TRAITE')
+    :(r.statut==='valide'?'REÇU DE VERSEMENT':'DÉCLARATION DE VERSEMENT');
+  var rows=lignePrint('Distributeur',selectedName)
+    +lignePrint('Date',dateFR(r.date_reglement))
+    +lignePrint('Mode de paiement',labelReglement(r))
+    +lignePrint('Client',r.client||'')
+    +lignePrint(differe?'Numéro':'Référence',r.reference||'')
+    +lignePrint('Banque',r.banque||'')
+    +lignePrint('Date d’échéance',r.date_echeance?dateFR(r.date_echeance):'')
+    +lignePrint('Statut',statut)
+    +lignePrint('Déclaré par',r.declare_par||'')
+    +lignePrint('Montant déclaré',fmt(r.montant))
+    +(r.statut==='valide'?lignePrint('Montant validé',fmt(montantValide(r))):'')
+    +lignePrint('Date de validation',r.date_validation?dateFR(r.date_validation):'')
+    +lignePrint('Validé par',r.valide_par||'')
+    +lignePrint('Note',r.note||'')
+    +lignePrint('Motif du refus',r.motif_refus||'');
+  var montantAffiche=r.statut==='valide'?montantValide(r):Number(r.montant||0);
+  var labelMontant=differe?('Montant '+(r.type==='traite'?'de la traite':'du chèque')):(r.statut==='valide'?'Montant reçu':'Montant déclaré');
+  var note=estDeductible(r)?'Versement validé et déduit de l’encours du distributeur.'
+    :(differe&&r.statut==='valide')?'Reçu, mais non déduit de l’encours avant encaissement, pour éviter de le compter deux fois.'
+    :r.statut==='en_attente'?'En attente de validation par l’Admin : non déduit de l’encours pour le moment.'
+    :'Non déduit de l’encours du distributeur.';
+  return pagePrint(titre,'Distributeur : '+(selectedName||'-')+' • Statut : '+statut,
+    tableauInfosPrint(rows)+montantPrint(labelMontant,montantAffiche)+notePrint(note)
+    +photoPrint(photo,differe?'Photo du chèque / de la traite':'Photo du reçu')+signaturesPrint());
+}
+async function imprimerReglement(id){
+  var r=reglements.find(function(x){return String(x.id)===String(id)});if(!r)return;
+  var photo=r.photo_recu||'';
+  if(!photo&&r.has_photo&&supa){
+    try{var q=await supa.from('reglements_distributeur').select('photo_recu').eq('id',r.id).single();if(!q.error&&q.data)photo=q.data.photo_recu||'';}catch(e){}
+  }
+  imprimerHTMLPrint(reglementHTMLPrint(r,photo));
+}
+function listeVersementsHTMLPrint(liste){
+  var totalValide=0,totalAttente=0;
+  var rows=liste.map(function(r){
+    var m=r.statut==='valide'?montantValide(r):Number(r.montant||0);
+    if(estDeductible(r))totalValide+=m;else if(r.statut==='en_attente')totalAttente+=m;
+    return '<tr>'+tdPrint(dateFR(r.date_reglement))+tdPrint(labelReglement(r))+tdPrint(r.client||'')+tdPrint(r.reference||'')+tdPrint(statutReglement(r))+tdPrint(fmt(m),true)+'</tr>';
+  }).join('');
+  var table='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>'+thPrint('Date')+thPrint('Mode')+thPrint('Client')+thPrint('Référence')+thPrint('Statut')+thPrint('Montant',true)+'</tr>'+rows+'</table>';
+  var recap=tableauInfosPrint(
+    lignePrint('Nombre de versements',String(liste.length))
+    +lignePrint('Total validé et déduit de l’encours',fmt(totalValide))
+    +lignePrint('Total en attente de validation',fmt(totalAttente)));
+  return pagePrint('LISTE DES VERSEMENTS',textePeriodePrint()+' • Distributeur : '+(selectedName||'-'),
+    table+'<div style="margin-top:20px">'+recap+'</div>'
+    +notePrint('Espèces, virements et versements bancaires uniquement. Les chèques et traites sont imprimés séparément pour éviter le double comptage. Les versements refusés ou annulés sont exclus.')
+    +signaturesPrint());
+}
+function imprimerVersementsPeriode(){
+  var liste=reglements.filter(function(r){return !estDiffere(r)&&r.statut!=='annule'&&r.statut!=='refuse'&&dansPeriode(r.date_reglement)})
+    .sort(function(a,b){return String(a.date_reglement||'').localeCompare(String(b.date_reglement||''))||String(a.id).localeCompare(String(b.id))});
+  if(!liste.length)return alert('Aucun versement dans cette période.\nLes chèques et traites se trouvent dans la liste des chèques.');
+  var totalValide=liste.reduce(function(s,r){return s+(estDeductible(r)?montantValide(r):0)},0);
+  var totalAttente=liste.reduce(function(s,r){return s+(r.statut==='en_attente'?Number(r.montant||0):0)},0);
+  if(!confirm('Imprimer la liste de '+liste.length+' versement(s) ?\n'+textePeriodePrint()+'\nValidé et déduit : '+fmt(totalValide)+'\nEn attente : '+fmt(totalAttente)+'\nHors chèques et traites.'))return;
+  imprimerHTMLPrint(listeVersementsHTMLPrint(liste));
+}
 
 function mergeById(a,b){var map={};(a||[]).concat(b||[]).forEach(function(x){map[String(x.id)]=x});return Object.values(map)}
 function statutCheque(c){var s=norm(c.statut);if(s==='paye'||s==='encaisse')return 'Payé';if(s==='impaye')return 'Impayé';if(s==='annule')return 'Annulé';return 'En attente'}
@@ -352,7 +523,6 @@ function majFormulaireType(){
 }
 function preparerFormulaireReglement(){
   var s=sess();
-  $('ajoutCard').style.display='';
   if(s.isAdmin){
     $('ajoutTitre').textContent='Ajouter un règlement reçu';
     $('ajoutInfo').textContent='Admin : vous pouvez enregistrer un règlement déjà reçu et validé, ou le laisser en attente.';
@@ -367,7 +537,7 @@ function preparerFormulaireReglement(){
   }
   majFormulaireType();
 }
-function setTab(t){onglet=t;['Historique','Documents','Cheques','Reglements'].forEach(function(x){$('tab'+x).classList.toggle('actif',norm(x)===t)});afficher()}
+function setTab(t){onglet=t;['Historique','Documents','Cheques','Reglements'].forEach(function(x){$('tab'+x).classList.toggle('actif',norm(x)===t)});var titres={historique:'Historique',documents:'Factures et documents',cheques:'Chèques',reglements:'Versements et règlements'};if($('listeTitre'))$('listeTitre').textContent=titres[t]||'Historique';afficher()}
 async function chargerDistributeurs(){
   var s=sess();
   if(s.isAdmin){
@@ -404,6 +574,7 @@ function majSyncInfo(etat){
   el.textContent='● Auto-sync 15s'+(derniereSync?' • Dernière mise à jour '+heureSync(derniereSync):'')+(majRecue?' • Nouvelle mise à jour reçue':'');
 }
 function formulaireEnCours(){
+  if(!$('ajoutCard')||$('ajoutCard').style.display==='none')return false;
   var ids=['rMontant','rClient','rReference','rBanque','rEcheance','rNote'];
   for(var i=0;i<ids.length;i++){var el=$(ids[i]);if(el&&String(el.value||'').trim())return true;}
   if(photoRecuData)return true;
@@ -545,6 +716,7 @@ function itemHistorique(date,titre,detail,montant,classe,badge,actions){
 function actionsReglement(r){
   var s=sess(), actions='';
   if(r.has_photo||r.photo_recu)actions+='<button class="btn2" onclick="voirPhotoRecu('+r.id+')">Voir photo</button>';
+  actions+='<button class="btn" onclick="imprimerReglement(\''+esc(r.id)+'\')">🖨 Imprimer</button>';
   if(s.isAdmin&&r.statut==='en_attente')actions+='<button class="btnG" onclick="validerReglement('+r.id+')">Valider</button><button class="btnR" onclick="refuserReglement('+r.id+')">Refuser</button>';
   if(s.isAdmin&&r.statut==='valide')actions+='<button class="btnW" onclick="envoyerWhatsAppReglement('+r.id+')">WhatsApp</button>';
   if(s.isAdmin&&r.type==='cheque'&&r.statut==='valide'&&!chequeLieExiste(r))actions+='<button class="btn" onclick="lierChequeReglement('+r.id+')">Créer dans Chèques Clients</button>';
@@ -563,7 +735,7 @@ function afficher(){
     var liste=cheques.filter(function(c){return dansPeriode(dateChequeFiltre(c))}).sort(function(a,b){return String(a.date_echeance||'9999').localeCompare(String(b.date_echeance||'9999'))});
     html=liste.map(function(c){
       var s=statutCheque(c);
-      return '<div class="item"><div><b>'+esc(c.client||'Sans nom')+'</b><small>Chèque '+(c.numero_cheque?'N° '+esc(c.numero_cheque):'')+' • '+esc(c.banque||'')+'<br>Échéance : '+esc(dateFR(c.date_echeance))+' • Dépôt : '+esc(dateFR(c.date_depot))+' • Encaissement : '+esc(dateFR(c.date_encaissement))+'</small>'+badgeCheque(s)+'</div><div class="montant">'+fmt(c.montant)+'</div></div>';
+      return '<div class="item"><div style="flex:1"><b>'+esc(c.client||'Sans nom')+'</b><small>Chèque '+(c.numero_cheque?'N° '+esc(c.numero_cheque):'')+' • '+esc(c.banque||'')+'<br>Échéance : '+esc(dateFR(c.date_echeance))+' • Dépôt : '+esc(dateFR(c.date_depot))+' • Encaissement : '+esc(dateFR(c.date_encaissement))+'</small>'+badgeCheque(s)+'<div class="actions">'+(c.photo?'<button class="btn2" onclick="voirPhotoCheque(\''+esc(c.id)+'\')">Voir photo</button>':'')+'<button class="btn" onclick="imprimerCheque(\''+esc(c.id)+'\')">🖨 Imprimer</button></div></div><div class="montant">'+fmt(c.montant)+'</div></div>';
     }).join('');
   }else if(onglet==='reglements'){
     var s=sess();
@@ -590,7 +762,7 @@ function afficher(){
       var date=s==='Payé'?(c.date_encaissement||c.date_depot||c.date_echeance):c.date_echeance;
       var montant=s==='Payé'?'− '+fmt(c.montant):fmt(c.montant);
       var classe=s==='Payé'?'moins':'zero';
-      mouvements.push(itemHistorique(date,'Chèque '+(c.numero_cheque||''),c.client||'',montant,classe,badgeCheque(s)));
+      mouvements.push(itemHistorique(date,'Chèque '+(c.numero_cheque||''),c.client||'',montant,classe,badgeCheque(s),'<button class="btn" onclick="imprimerCheque(\''+esc(c.id)+'\')">🖨 Imprimer</button>'));
     });
     reglements.forEach(function(r){
       if(r.statut==='annule')return;
@@ -648,8 +820,10 @@ async function ajouterReglement(){
     if(!resCaisse2.ok)alert('Règlement enregistré, mais l’entrée Banque n’a pas été créée : '+resCaisse2.message);
   }
   $('rMontant').value='';$('rClient').value='';$('rReference').value='';$('rBanque').value='';$('rEcheance').value='';$('rNote').value='';retirerPhotoRecu();
+  $('ajoutCard').style.display='none';
   await chargerDonnees();
   setTab('reglements');
+  scrollVers('listeCard');
   if(!s.isAdmin){
     alert('Déclaration envoyée. Elle est En attente de validation par l’Admin.');
   }else if(statut==='valide'&&confirm((messageCheque?messageCheque+'\n':'')+'Règlement validé et encours mis à jour. Ouvrir WhatsApp pour envoyer la confirmation à '+selectedName+' ?')){
@@ -750,7 +924,7 @@ async function charger(){
     document.querySelector('main').innerHTML='<section class="card"><h3>Accès non autorisé</h3><p>Vous n’avez pas la permission de voir cette page.</p></section>';
     return;
   }
-  $('who').textContent='Connecté : '+(s.name||s.username||'')+(s.isAdmin?' (Admin)':'');
+  $('who').textContent=s.isAdmin?('Connecté : '+(s.name||s.username||'')+' (Admin)'):('Bienvenue '+(s.name||s.username||''));
   $('rDate').value=todayStr();
   brancherPhotoRecu();
   if(!supa){$('msg').textContent='Supabase non chargé. Vérifiez la connexion.';return;}

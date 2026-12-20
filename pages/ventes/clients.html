@@ -34,8 +34,8 @@
 .syncBar{margin:8px 10px 0;background:#fff;border-radius:12px;padding:7px 12px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
 .btns5{display:flex;gap:6px;padding:12px 12px 0}.btns5 button{flex:1;padding:12px 2px;border:0;border-radius:14px;font-weight:800;font-size:13px;cursor:pointer;color:#fff}
 .bV{background:#0a7a42}.bBL{background:#0f3b5e}.bC{background:#0369a1}.bD{background:#6b21a8}.bA{background:#b45309}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}.kpi{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);border-top:4px solid #0f3b5e}
-.kpi label{font-size:12px;color:#64748b}.kpi b{font-size:19px;display:block;margin-top:4px}.kpi.green b{color:#16a34a}.kpi.orange b{color:#ea580c}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding:9px 12px 2px}.kpi{background:#fff;border-radius:13px;padding:8px 10px;box-shadow:0 2px 12px rgba(0,0,0,.06);border-top:4px solid #0f3b5e}
+.kpi label{font-size:10px;white-space:nowrap;color:#64748b}.kpi b{font-size:17px;display:block;margin-top:2px}.kpi.green b{color:#16a34a}.kpi.orange b{color:#ea580c}
 .card{background:#fff;margin:0 12px 12px;border-radius:18px;padding:14px;box-shadow:0 2px 14px rgba(0,0,0,.06)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row input,.row select{flex:1;min-width:130px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;background:#f8fafc}
 .doc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin-top:10px}.docTop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -81,14 +81,14 @@ td button{padding:8px 10px;border:0;border-radius:9px;font-weight:700;cursor:poi
 <button onclick="location.href='ventes.html'">1. Dashboard Vente</button><button onclick="location.href='ventes.html'">2. Commandes</button><button onclick="location.href='ventes.html'">3. Bons de livraison</button><button onclick="location.href='ventes.html'">4. Factures</button><button onclick="location.href='ventes.html'">5. Devis</button><button onclick="location.href='ventes.html'">6. Bons d'avoir</button><button class="act" onclick="closeMenu()">7. Clients</button>
 <hr style="border-color:#374151;margin:20px 0"><button onclick="history.back()">Retour</button><button onclick="closeMenu()">Fermer</button><button class="red" onclick="deconnexion()">Deconnexion</button></div></div>
 <div class="kpis">
-<div class="kpi"><label>Clients actifs</label><b id="nA">0</b></div>
-<div class="kpi green"><label>Clients archivés</label><b id="nR">0</b></div>
-<div class="kpi orange"><label>Encours total (solde)</label><b id="nE">0,00</b></div>
+<div class="kpi"><label>Actifs</label><b id="nA">0</b></div>
+<div class="kpi green"><label>Archivés</label><b id="nR">0</b></div>
+<div class="kpi orange"><label>Encours</label><b id="nE">0,00</b></div>
 <div class="kpi" style="border-top-color:#7c3aed"><label>À surveiller</label><b id="nS">0</b></div>
 <div class="kpi" style="border-top-color:#0891b2"><label>Bloqués</label><b id="nB">0</b></div>
-<div class="kpi" style="border-top-color:#64748b"><label>Plafond total accordé</label><b id="nP">0,00</b></div></div>
+<div class="kpi" style="border-top-color:#64748b"><label>Plafond</label><b id="nP">0,00</b></div></div>
 <div class="card"><h2 style="margin:0;font-size:24px">Clients</h2>
-<p style="color:#475569;line-height:1.5">Cliquer sur Client nouveau pour ajouter un client. Code Sage 3421... — Recherche par Code ou par Nom.</p>
+<p style="color:#475569;margin:4px 0 10px;font-size:13px">Code Sage 3421... — Recherche par code ou par nom.</p>
 <button class="bigAdd" onclick="openNew()">+ Client nouveau</button>
 <div class="row"><input id="q" style="flex:1;min-width:220px" placeholder="Rechercher par Code 3421... / Nom / ICE / Téléphone" autocomplete="off" oninput="show()"></div>
 <select id="fSurv" class="filt" onchange="show()"><option value="">Tous les statuts Surveillance</option><option>Normal</option><option>Attention</option><option>Bloqué</option></select>

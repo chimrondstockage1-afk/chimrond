@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Connexion</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
+header{background:#111;color:#fff;text-align:center;padding:14px 10px}header b{font-size:26px;letter-spacing:2px}
+.wrap{max-width:400px;margin:30px auto;padding:0 12px}.box{background:#fff;border-radius:12px;padding:16px}
+input{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-top:6px}
+.btn{border:none;padding:11px;border-radius:8px;font-size:14px;cursor:pointer;color:#fff;width:100%;margin-top:10px}.green{background:#0f7a3d}
+.btn:disabled{opacity:.6}.btn-grey{background:#eef2f5;color:#333}
+#msg{font-size:13px;color:#c0392b;text-align:center;margin-top:8px;min-height:18px}
+.link{width:100%;background:none;border:none;color:#0b2a4a;text-decoration:underline;font-size:13px;cursor:pointer;margin-top:12px;padding:6px}
+.small{font-size:12px;color:#666;line-height:1.5}.row{display:flex;gap:8px;align-items:center}.row input{flex:1}
+.eye{margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px;padding:10px;cursor:pointer}
+.remember{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px}.remember input{width:auto;margin:0}
+</style></head>
+<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Gestion - Connexion</div></header>
+<div class="wrap"><div class="box"><h3 style="margin:0;text-align:center">Connexion</h3>
+<label>Nom d'utilisateur<input id="uName" autocomplete="username" placeholder="Ex : admin"></label>
+<label>Mot de passe</label>
+<div class="row"><input id="uPass" type="password" autocomplete="current-password" placeholder="Mot de passe">
+<button class="eye" type="button" id="eyeBtn" onclick="togglePass()">Afficher</button></div>
+<label class="remember"><input id="remember" type="checkbox" checked> Se souvenir du nom d'utilisateur</label>
+<button class="btn green" id="loginBtn" onclick="doLogin()">Entrer</button><div id="msg"></div>
+<button class="link" onclick="showForgot()">Mot de passe oublié ?</button>
+</div>
+<div class="box" id="forgotBox" style="display:none;margin-top:12px"><h3 style="margin:0;text-align:center">Mot de passe oublié</h3>
+<p class="small">Demande à l'Admin de réinitialiser ton mot de passe depuis la page Utilisateurs.</p>
+<button class="btn btn-grey" onclick="hideForgot()">Fermer</button>
+</div></div>
+<script>
+var SB_URL='COLLE_TON_URL_SUPABASE';
+var SB_KEY='COLLE_TA_CLE_PUBLISHABLE';
+var KEY='chimrond_users_v1';
+
+function togglePass(){
+  var p=document.getElementById('uPass');
+  var b=document.getElementById('eyeBtn');
+  if(p.type==='password'){p.type='text';b.textContent='Masquer';}
+  else{p.type='password';b.textContent='Afficher';}
+}
+function showForgot(){document.getElementById('forgotBox').style.display='block';}
+function hideForgot(){document.getElementById('forgotBox').style.display='none';}
+function setMsg(t){document.getElementById('msg').textContent=t||'';}
+
+function hashPass(code,pass){
+  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(code+':'+pass))
+  .then(function(buf){
+    return Array.from(new Uint8Array(buf)).map(function(b){
+      return b.toString(16).padStart(2,'0');
+    }).join('');
+  });
+}
+function defaultPerms(u){
+  if(u.perms && Object.keys(u.perms).length)return u.perms;
+  if(u.role==='distributeur')return {compte_distributeur:{voir:1,editer:0,supprimer:0}};
+  return {};
+}
+function ouvrirSession(u){
+  var session={
+    id:u.id||null,
+    code:u.code,
+    username:u.username,
+    name:u.nom,
+    role:u.role,
+    type_distributeur:u.type_distributeur||null,
+    telephone:u.telephone||'',
+    isAdmin:u.role==='admin',
+    perms:defaultPerms(u)
+  };
+  sessionStorage.setItem('chimrond_session',JSON.stringify(session));
+  location.href='index.html';
+}
+function loginLocal(n,p){
+  try{
+    var users=JSON.parse(localStorage.getItem(KEY)||'[]');
+    var u=users.find(function(x){
+      return x.name.toLowerCase()===n && x.pass===p;
+    });
+    if(!u)return false;
+    ouvrirSession({
+      code:u.isAdmin?'ADMIN':n.toUpperCase(),
+      username:n,
+      nom:u.name,
+      role:u.isAdmin?'admin':'employe',
+      type_distributeur:null,
+      perms:u.perms||{}
+    });
+    return true;
+  }catch(e){return false;}
+}
+
+async function doLogin(){
+  var n=document.getElementById('uName').value.trim().toLowerCase();
+  var p=document.getElementById('uPass').value;
+  var btn=document.getElementById('loginBtn');
+  setMsg('');
+  if(!n||!p){setMsg('Écris le nom d\'utilisateur et le mot de passe.');return;}
+
+  if(document.getElementById('remember').checked){
+    localStorage.setItem('chimrond_last_username',n);
+  }else{
+    localStorage.removeItem('chimrond_last_username');
+  }
+
+  if(SB_URL.indexOf('COLLE_')===0 || SB_KEY.indexOf('COLLE_')===0){
+    if(!loginLocal(n,p))setMsg('Configuration Supabase manquante dans cette page.');
+    return;
+  }
+
+  btn.disabled=true;btn.textContent='Connexion...';
+  try{
+    var url=SB_URL.replace(/\/$/,'')+
+      '/rest/v1/utilisateurs?username=eq.'+encodeURIComponent(n)+'&select=*';
+    var res=await fetch(url,{
+      headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}
+    });
+    if(!res.ok)throw new Error('Supabase '+res.status);
+    var rows=await res.json();
+
+    if(rows.length){
+      var u=rows[0];
+      if(!u.actif){setMsg('Ce compte est désactivé. Contacte l\'Admin.');return;}
+      var h=await hashPass(u.code,p);
+      if(h!==u.pass_hash){setMsg('Nom ou mot de passe incorrect.');return;}
+      ouvrirSession(u);
+      return;
+    }
+
+    if(!loginLocal(n,p))setMsg('Nom ou mot de passe incorrect.');
+  }catch(e){
+    if(!loginLocal(n,p))setMsg('Connexion à Supabase impossible. Vérifie Internet puis réessaie.');
+  }finally{
+    btn.disabled=false;btn.textContent='Entrer';
+  }
+}
+
+document.getElementById('uName').value=
+  localStorage.getItem('chimrond_last_username')||'';
+document.getElementById('uName').addEventListener('keydown',function(e){
+  if(e.key==='Enter')document.getElementById('uPass').focus();
+});
+document.getElementById('uPass').addEventListener('keydown',function(e){
+  if(e.key==='Enter')doLogin();
+});
+</script></body></html>

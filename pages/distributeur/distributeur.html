@@ -31,12 +31,13 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}
 #msg{font-size:13px;color:#b91c1c;min-height:18px}
 .vide{color:#666;text-align:center;padding:18px 8px}
+.attenteBanner{display:none;background:#fff7ed;border:1px solid #fdba74;border-radius:14px;padding:12px;margin-bottom:12px}.attenteBanner b{color:#9a3412}.attenteBanner .actions button{background:#111;color:#fff}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}.kpi.encours{grid-column:span 3}}
 </style></head><body>
 <header>
 <h1>CHIMROND — Compte Distributeur</h1>
 <p id="who">Chargement...</p>
-<p>Versements • Photo reçu • WhatsApp — V2</p>
+<p>Tous modes de paiement • Validation • WhatsApp — V3</p>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index1.html'">Retour</button>
 <button class="btn2" onclick="charger()">Actualiser</button>
@@ -49,6 +50,8 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <select id="distributeurSelect" onchange="changerDistributeur()"></select>
 </section>
 
+<div class="attenteBanner" id="attenteBanner"></div>
+
 <div class="kpis">
 <div class="kpi encours"><span>Encours actuel</span><b id="kEncours">0,00 DH</b></div>
 <div class="kpi"><span>Factures</span><b id="kFactures">0,00 DH</b></div>
@@ -56,12 +59,12 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <div class="kpi"><span>Chèques en attente</span><b id="kChqAtt">0,00 DH</b></div>
 <div class="kpi"><span>Chèques payés</span><b id="kChqPaye">0,00 DH</b></div>
 <div class="kpi"><span>Chèques impayés</span><b id="kChqImp">0,00 DH</b></div>
-<div class="kpi"><span>Espèces / Virements validés</span><b id="kReglements">0,00 DH</b></div>
+<div class="kpi"><span>Règlements validés déduits</span><b id="kReglements">0,00 DH</b></div>
 </div>
 
 <section class="card">
-<p class="formule"><b>Calcul :</b> Encours = Factures − Retours / Avoirs − Chèques payés − Espèces et virements validés.<br>
-Les chèques en attente et les chèques impayés sont affichés, mais ils ne sont pas déduits.</p>
+<p class="formule"><b>Calcul :</b> Encours = Factures − Retours / Avoirs − Chèques payés − Règlements validés encaissés (espèces, virement, versement bancaire...).<br>
+Les chèques et traites déclarés, même validés comme reçus, ne sont déduits qu’après encaissement, pour éviter de les compter deux fois.</p>
 <p id="msg"></p>
 </section>
 
@@ -69,12 +72,14 @@ Les chèques en attente et les chèques impayés sont affichés, mais ils ne son
 <h3 id="ajoutTitre" style="margin-top:0">Ajouter un règlement reçu</h3>
 <p class="formule" id="ajoutInfo" style="margin-bottom:10px"></p>
 <div class="grid">
-<div><label>Type</label><select id="rType"><option value="especes">Espèces</option><option value="virement">Virement</option></select></div>
+<div><label>Mode de paiement</label><select id="rType" onchange="majFormulaireType()"><option value="especes">Espèces</option><option value="virement">Virement</option><option value="versement">Versement bancaire</option><option value="cheque">Chèque</option><option value="traite">Traite</option><option value="autre">Autre</option></select></div>
 <div><label>Date</label><input id="rDate" type="date"></div>
 <div><label>Montant DH *</label><input id="rMontant" type="number" step="0.01" inputmode="decimal" placeholder="0,00"></div>
 <div id="statutWrap"><label>Statut</label><select id="rStatut"><option value="valide">Validé</option><option value="en_attente">En attente</option></select></div>
-<div><label>Client</label><input id="rClient" placeholder="Client (optionnel)"></div>
-<div><label>Référence / N° reçu</label><input id="rReference" placeholder="Référence (optionnel)"></div>
+<div><label id="rClientLabel">Client</label><input id="rClient" placeholder="Client (optionnel)"></div>
+<div><label id="rReferenceLabel">Référence / N° reçu</label><input id="rReference" placeholder="Référence (optionnel)"></div>
+<div id="banqueWrap" style="display:none"><label id="rBanqueLabel">Banque</label><input id="rBanque" placeholder="Banque"></div>
+<div id="echeanceWrap" style="display:none"><label>Date d’échéance *</label><input id="rEcheance" type="date"></div>
 <div class="full"><label>Note</label><input id="rNote" placeholder="Note (optionnel)"></div>
 <div class="full"><label>Photo du reçu (optionnel)</label><input id="rPhoto" type="file" accept="image/*" capture="environment"><img id="rPhotoPreview" class="photoPreview" alt="Photo du reçu"><p class="formule" id="rPhotoInfo"></p><button type="button" class="btn2" id="btnRetirerPhoto" style="display:none;margin-top:6px" onclick="retirerPhotoRecu()">Retirer la photo</button></div>
 </div>
@@ -103,7 +108,7 @@ const SUPABASE_URL="https://sybjnoddoxxlufingmkc.supabase.co";
 const SUPABASE_KEY="sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
 let supa=null;
 try{ if(window.supabase) supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
-var distributeurs=[], ventes=[], cheques=[], reglements=[];
+var distributeurs=[], ventes=[], cheques=[], reglements=[], attentesAdmin=[];
 var selectedCode="", selectedName="", onglet="historique", photoRecuData="";
 function $(id){return document.getElementById(id)}
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
@@ -119,14 +124,18 @@ function mergeById(a,b){var map={};(a||[]).concat(b||[]).forEach(function(x){map
 function statutCheque(c){var s=norm(c.statut);if(s==='paye'||s==='encaisse')return 'Payé';if(s==='impaye')return 'Impayé';if(s==='annule')return 'Annulé';return 'En attente'}
 function badgeCheque(s){var cl=s==='Payé'?'b-paye':s==='Impayé'?'b-imp':s==='Annulé'?'b-ann':'b-att';return '<span class="badge '+cl+'">'+esc(s)+'</span>'}
 function montantValide(r){return r.montant_valide!=null?Number(r.montant_valide||0):Number(r.montant||0)}
-function labelReglement(r){return r.type==='virement'?'Virement':r.type==='especes'?'Espèces':(r.type||'Règlement')}
+function labelReglement(r){var m={especes:'Espèces',virement:'Virement',versement:'Versement bancaire',cheque:'Chèque',traite:'Traite',autre:'Autre règlement'};return m[r.type]||(r.type||'Règlement')}
+function estDiffere(r){return r.type==='cheque'||r.type==='traite'}
+function estDeductible(r){return r.statut==='valide'&&!estDiffere(r)}
 function statutReglement(r){return r.statut==='valide'?'Validé':r.statut==='annule'?'Annulé':r.statut==='refuse'?'Refusé':'En attente'}
-function badgeReglement(r){var cl=r.statut==='valide'?'b-paye':r.statut==='refuse'?'b-imp':r.statut==='annule'?'b-ann':'b-att';return '<span class="badge '+cl+'">'+statutReglement(r)+'</span>'}
+function badgeReglement(r){var cl=r.statut==='valide'?(estDiffere(r)?'b-doc':'b-paye'):r.statut==='refuse'?'b-imp':r.statut==='annule'?'b-ann':'b-att';var txt=statutReglement(r)+(r.statut==='valide'&&estDiffere(r)?' • Non déduit':'');return '<span class="badge '+cl+'">'+txt+'</span>'}
 function telDistributeur(){var d=distributeurs.find(function(x){return x.code===selectedCode})||{};var t=d.telephone||d.whatsapp||d.tel||d.phone||d.mobile||d.numero_telephone||'';t=String(t).replace(/[^0-9+]/g,'');if(t.indexOf('+')===0)t=t.slice(1);if(t.indexOf('00')===0)t=t.slice(2);if(t.charAt(0)==='0')t='212'+t.slice(1);return t}
 function ouvrirWhatsAppConfirmation(r,encoursApres){
   var tel=telDistributeur();
   if(!tel){alert("Numéro WhatsApp du distributeur introuvable. Vérifiez le téléphone de "+selectedName+" dans Utilisateurs.");return false}
-  var lignes=['Bonjour '+selectedName+',','Nous confirmons la réception de votre versement de '+fmt(montantValide(r))+' ('+labelReglement(r)+') du '+dateFR(r.date_reglement)+'.'];
+  var lignes=['Bonjour '+selectedName+','];
+  if(estDiffere(r))lignes.push('Nous confirmons la réception de votre '+labelReglement(r).toLowerCase()+' de '+fmt(montantValide(r))+(r.reference?' N° '+r.reference:'')+(r.date_echeance?', échéance le '+dateFR(r.date_echeance):'')+'.','Il sera déduit de votre encours après encaissement.');
+  else lignes.push('Nous confirmons la réception de votre versement de '+fmt(montantValide(r))+' ('+labelReglement(r)+') du '+dateFR(r.date_reglement)+'.');
   if(Math.abs(Number(r.montant||0)-montantValide(r))>=0.005)lignes.push('Montant déclaré : '+fmt(r.montant)+' / Montant validé : '+fmt(montantValide(r))+'.');
   if(r.reference)lignes.push('Référence : '+r.reference+'.');
   lignes.push('Votre encours actuel est de '+fmt(encoursApres)+'.','Merci.','CHIMROND SARL');
@@ -169,6 +178,18 @@ function brancherPhotoRecu(){
     rd.readAsDataURL(f);
   });
 }
+function majFormulaireType(){
+  var t=$('rType').value, differe=(t==='cheque'||t==='traite');
+  $('banqueWrap').style.display=(t==='especes')?'none':'';
+  $('echeanceWrap').style.display=differe?'':'none';
+  $('rClientLabel').textContent=differe?'Client *':'Client';
+  $('rClient').placeholder=differe?'Nom du client (obligatoire)':'Client (optionnel)';
+  $('rReferenceLabel').textContent=t==='cheque'?'N° du chèque *':t==='traite'?'N° de la traite *':t==='virement'?'Référence du virement':t==='versement'?'N° du bordereau de versement':'Référence / N° reçu';
+  $('rReference').placeholder=differe?'Numéro obligatoire':'Référence (optionnel)';
+  $('rBanqueLabel').textContent=differe?'Banque *':'Banque';
+  $('rBanque').placeholder=differe?'Banque (obligatoire)':'Banque (optionnel)';
+  $('rNote').placeholder=t==='autre'?'Précisez le mode de paiement *':'Note (optionnel)';
+}
 function preparerFormulaireReglement(){
   var s=sess();
   $('ajoutCard').style.display='';
@@ -184,6 +205,7 @@ function preparerFormulaireReglement(){
     $('rStatut').value='en_attente';
     $('btnAjoutReglement').textContent='Envoyer la déclaration';
   }
+  majFormulaireType();
 }
 function setTab(t){onglet=t;['Historique','Documents','Cheques','Reglements'].forEach(function(x){$('tab'+x).classList.toggle('actif',norm(x)===t)});afficher()}
 async function chargerDistributeurs(){
@@ -218,7 +240,7 @@ async function chargerDonnees(){
       supa.from('ventes').select('*').ilike('description','%"commercial":"'+selectedName+'"%'),
       supa.from('cheques_clients').select('*').eq('distributeur_code',selectedCode),
       supa.from('cheques_clients').select('*').eq('apporte_par',selectedName),
-      supa.from('reglements_distributeur').select('id,distributeur_code,type,date_reglement,montant,montant_valide,client,reference,statut,note,has_photo,date_validation,valide_par,motif_refus,declare_par').eq('distributeur_code',selectedCode).order('date_reglement',{ascending:false})
+      supa.from('reglements_distributeur').select('id,distributeur_code,type,date_reglement,montant,montant_valide,client,reference,banque,date_echeance,statut,note,has_photo,date_validation,valide_par,motif_refus,declare_par').eq('distributeur_code',selectedCode).order('date_reglement',{ascending:false})
     ]);
     if(resultats[4].error){
       var secours=await supa.from('reglements_distributeur').select('*').eq('distributeur_code',selectedCode).order('date_reglement',{ascending:false});
@@ -228,11 +250,44 @@ async function chargerDonnees(){
     ventes=mergeById(resultats[0].data,resultats[1].data);
     cheques=mergeById(resultats[2].data,resultats[3].data);
     reglements=resultats[4].data||[];
-    calculer(); afficher();
+    attentesAdmin=[];
+    if(sess()&&sess().isAdmin){
+      var qa=await supa.from('reglements_distributeur').select('id,distributeur_code,type,montant,date_reglement').eq('statut','en_attente').order('date_reglement',{ascending:false});
+      if(!qa.error)attentesAdmin=qa.data||[];
+    }
+    calculer(); afficher(); afficherAttentes();
   }catch(e){
     $('msg').textContent='Erreur de chargement : '+(e.message||e);
     $('liste').innerHTML='<div class="vide">Impossible de charger les données.</div>';
   }
+}
+function afficherAttentes(){
+  var b=$('attenteBanner'), s=sess(); if(!b||!s)return;
+  if(s.isAdmin){
+    if(!attentesAdmin.length){b.style.display='none';b.innerHTML='';return;}
+    var parCode={};
+    attentesAdmin.forEach(function(r){if(!parCode[r.distributeur_code])parCode[r.distributeur_code]={n:0,total:0};parCode[r.distributeur_code].n++;parCode[r.distributeur_code].total+=Number(r.montant||0)});
+    var btns=Object.keys(parCode).map(function(code){
+      var d=distributeurs.find(function(x){return x.code===code});
+      var nom=d?d.nom:code;
+      return '<button onclick="allerAttentes(\''+esc(code)+'\')">'+esc(nom)+' : '+parCode[code].n+' en attente • '+fmt(parCode[code].total)+'</button>';
+    }).join('');
+    b.innerHTML='<b>'+attentesAdmin.length+' déclaration(s) en attente de validation</b><div class="actions">'+btns+'</div>';
+    b.style.display='block';
+  }else{
+    var n=reglements.filter(function(r){return r.statut==='en_attente'}).length;
+    if(!n){b.style.display='none';b.innerHTML='';return;}
+    b.innerHTML='<b>'+n+' déclaration(s) en attente de validation par l’Admin.</b>';
+    b.style.display='block';
+  }
+}
+function allerAttentes(code){
+  var d=distributeurs.find(function(x){return x.code===code});
+  selectedCode=code; selectedName=d?d.nom:code;
+  if($('distributeurSelect'))$('distributeurSelect').value=code;
+  onglet='reglements';
+  ['Historique','Documents','Cheques','Reglements'].forEach(function(x){$('tab'+x).classList.toggle('actif',x==='Reglements')});
+  chargerDonnees();
 }
 function totaux(){
   var t={factures:0,retours:0,chqAtt:0,chqPaye:0,chqImp:0,reglements:0,encours:0};
@@ -248,7 +303,7 @@ function totaux(){
     else if(s==='En attente')t.chqAtt+=m;
   });
   reglements.forEach(function(r){
-    if(r.statut==='valide')t.reglements+=montantValide(r);
+    if(estDeductible(r))t.reglements+=montantValide(r);
   });
   t.encours=t.factures-t.retours-t.chqPaye-t.reglements;
   return t;
@@ -263,8 +318,16 @@ function calculer(){
   $('kChqImp').textContent=fmt(t.chqImp);
   $('kReglements').textContent=fmt(t.reglements);
 }
-function itemHistorique(date,titre,detail,montant,classe,badge){
-  return {date:date||'',html:'<div class="item"><div><b>'+esc(titre)+'</b><small>'+esc(dateFR(date))+(detail?' • '+esc(detail):'')+'</small>'+(badge||'')+'</div><div class="montant '+classe+'">'+esc(montant)+'</div></div>'};
+function itemHistorique(date,titre,detail,montant,classe,badge,actions){
+  return {date:date||'',html:'<div class="item"><div><b>'+esc(titre)+'</b><small>'+esc(dateFR(date))+(detail?' • '+esc(detail):'')+'</small>'+(badge||'')+(actions?'<div class="actions">'+actions+'</div>':'')+'</div><div class="montant '+classe+'">'+esc(montant)+'</div></div>'};
+}
+function actionsReglement(r){
+  var s=sess(), actions='';
+  if(r.has_photo||r.photo_recu)actions+='<button class="btn2" onclick="voirPhotoRecu('+r.id+')">Voir photo</button>';
+  if(s.isAdmin&&r.statut==='en_attente')actions+='<button class="btnG" onclick="validerReglement('+r.id+')">Valider</button><button class="btnR" onclick="refuserReglement('+r.id+')">Refuser</button>';
+  if(s.isAdmin&&r.statut==='valide')actions+='<button class="btnW" onclick="envoyerWhatsAppReglement('+r.id+')">WhatsApp</button>';
+  if((s.isAdmin&&r.statut!=='annule'&&r.statut!=='refuse')||(!s.isAdmin&&r.statut==='en_attente'))actions+='<button class="btn2" onclick="annulerReglement('+r.id+')">'+(s.isAdmin?'Annuler':'Annuler ma déclaration')+'</button>';
+  return actions;
 }
 function afficher(){
   var html='';
@@ -283,18 +346,14 @@ function afficher(){
   }else if(onglet==='reglements'){
     var s=sess();
     html=reglements.map(function(r){
-      var details=dateFR(r.date_reglement)+(r.client?' • '+r.client:'')+(r.reference?' • Réf. '+r.reference:'')+(r.note?' • '+r.note:'');
-      if(r.declare_par)details+='<br>Déclaré par : '+r.declare_par;
+      var details=dateFR(r.date_reglement)+(r.client?' • '+esc(r.client):'')+(r.reference?' • '+(estDiffere(r)?'N° ':'Réf. ')+esc(r.reference):'')+(r.banque?' • '+esc(r.banque):'')+(r.date_echeance?' • Échéance '+dateFR(r.date_echeance):'')+(r.note?' • '+esc(r.note):'');
+      if(r.declare_par)details+='<br>Déclaré par : '+esc(r.declare_par);
       if(r.statut==='valide'&&Math.abs(Number(r.montant||0)-montantValide(r))>=0.005)details+='<br>Déclaré : '+fmt(r.montant)+' / Validé : '+fmt(montantValide(r));
       if(r.date_validation)details+='<br>Validation : '+dateFR(r.date_validation)+(r.valide_par?' par '+r.valide_par:'');
-      if(r.statut==='refuse'&&r.motif_refus)details+='<br>Motif du refus : '+r.motif_refus;
-      var actions='';
-      if(r.has_photo||r.photo_recu)actions+='<button class="btn2" onclick="voirPhotoRecu('+r.id+')">Voir photo</button>';
-      if(s.isAdmin&&r.statut==='en_attente')actions+='<button class="btnG" onclick="validerReglement('+r.id+')">Valider</button><button class="btnR" onclick="refuserReglement('+r.id+')">Refuser</button>';
-      if(s.isAdmin&&r.statut==='valide')actions+='<button class="btnW" onclick="envoyerWhatsAppReglement('+r.id+')">WhatsApp</button>';
-      if((s.isAdmin&&r.statut!=='annule'&&r.statut!=='refuse')||(!s.isAdmin&&r.statut==='en_attente'))actions+='<button class="btn2" onclick="annulerReglement('+r.id+')">'+(s.isAdmin?'Annuler':'Annuler ma déclaration')+'</button>';
-      var montantAffiche=r.statut==='valide'?'− '+fmt(montantValide(r)):fmt(r.montant);
-      var classe=r.statut==='valide'?'moins':'zero';
+      if(r.statut==='refuse'&&r.motif_refus)details+='<br>Motif du refus : '+esc(r.motif_refus);
+      var actions=actionsReglement(r);
+      var montantAffiche=estDeductible(r)?'− '+fmt(montantValide(r)):fmt(r.statut==='valide'?montantValide(r):r.montant);
+      var classe=estDeductible(r)?'moins':'zero';
       return '<div class="item"><div><b>'+esc(labelReglement(r))+'</b><small>'+details+'</small>'+badgeReglement(r)+(actions?'<div class="actions">'+actions+'</div>':'')+'</div><div class="montant '+classe+'">'+montantAffiche+'</div></div>';
     }).join('');
   }else{
@@ -313,8 +372,8 @@ function afficher(){
     });
     reglements.forEach(function(r){
       if(r.statut==='annule')return;
-      var detail=(r.client||'')+(r.reference?(r.client?' • ':'')+'Réf. '+r.reference:'');
-      mouvements.push(itemHistorique(r.date_reglement,labelReglement(r),detail,r.statut==='valide'?'− '+fmt(montantValide(r)):fmt(r.montant),r.statut==='valide'?'moins':'zero',badgeReglement(r)));
+      var detail=(r.client||'')+(r.reference?(r.client?' • ':'')+(estDiffere(r)?'N° ':'Réf. ')+r.reference:'')+(r.banque?' • '+r.banque:'')+(r.date_echeance?' • Échéance '+dateFR(r.date_echeance):'');
+      mouvements.push(itemHistorique(r.date_reglement,labelReglement(r),detail,estDeductible(r)?'− '+fmt(montantValide(r)):fmt(r.statut==='valide'?montantValide(r):r.montant),estDeductible(r)?'moins':'zero',badgeReglement(r),actionsReglement(r)));
     });
     mouvements.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
     html=mouvements.map(function(m){return m.html}).join('');
@@ -328,15 +387,23 @@ async function ajouterReglement(){
   if(!montant||montant<=0)return alert('Montant obligatoire');
   var dateReg=$('rDate').value||todayStr();
   if(dateReg>todayStr())return alert('La date du versement ne peut pas être dans le futur.');
+  var type=$('rType').value, differe=(type==='cheque'||type==='traite');
+  if(differe&&!$('rClient').value.trim())return alert('Client obligatoire pour un chèque / une traite.');
+  if(differe&&!$('rReference').value.trim())return alert(type==='cheque'?'Numéro du chèque obligatoire.':'Numéro de la traite obligatoire.');
+  if(differe&&!$('rBanque').value.trim())return alert('Banque obligatoire pour un chèque / une traite.');
+  if(differe&&!$('rEcheance').value)return alert('Date d’échéance obligatoire pour un chèque / une traite.');
+  if(type==='autre'&&!$('rNote').value.trim())return alert('Précisez le mode de paiement dans la note.');
   var statut=s.isAdmin?$('rStatut').value:'en_attente';
   var payload={
     distributeur_code:selectedCode,
-    type:$('rType').value,
+    type:type,
     date_reglement:dateReg,
     montant:montant,
     montant_valide:statut==='valide'?montant:null,
     client:$('rClient').value.trim()||null,
     reference:$('rReference').value.trim()||null,
+    banque:$('rBanque').value.trim()||null,
+    date_echeance:differe?$('rEcheance').value:null,
     statut:statut,
     note:$('rNote').value.trim()||null,
     declare_par:s.name||s.username||selectedName,
@@ -345,10 +412,10 @@ async function ajouterReglement(){
     photo_recu:photoRecuData||null,
     has_photo:!!photoRecuData
   };
-  var r=await supa.from('reglements_distributeur').insert([payload]).select('id,distributeur_code,type,date_reglement,montant,montant_valide,client,reference,statut,note,has_photo').single();
-  if(r.error)return alert('Erreur : '+r.error.message+'\nVérifiez que le SQL V2 a bien été exécuté dans Supabase.');
+  var r=await supa.from('reglements_distributeur').insert([payload]).select('id,distributeur_code,type,date_reglement,montant,montant_valide,client,reference,banque,date_echeance,statut,note,has_photo').single();
+  if(r.error)return alert('Erreur : '+r.error.message+'\nVérifiez que le SQL V3 a bien été exécuté dans Supabase.');
   var cree=r.data;
-  $('rMontant').value='';$('rClient').value='';$('rReference').value='';$('rNote').value='';retirerPhotoRecu();
+  $('rMontant').value='';$('rClient').value='';$('rReference').value='';$('rBanque').value='';$('rEcheance').value='';$('rNote').value='';retirerPhotoRecu();
   await chargerDonnees();
   setTab('reglements');
   if(!s.isAdmin){
@@ -361,17 +428,17 @@ async function validerReglement(id){
   var s=sess(); if(!s.isAdmin)return;
   var r=reglements.find(function(x){return String(x.id)===String(id)});
   if(!r)return;
-  var saisie=prompt('Montant réellement reçu (DH) :',String(Number(r.montant||0).toFixed(2)).replace('.',','));
+  var saisie=prompt(estDiffere(r)?'Montant du '+labelReglement(r).toLowerCase()+' reçu (DH) :':'Montant réellement reçu (DH) :',String(Number(r.montant||0).toFixed(2)).replace('.',','));
   if(saisie===null)return;
   var recu=parseFloat(String(saisie).replace(/\s/g,'').replace(',','.'));
   if(!recu||recu<=0)return alert('Montant reçu invalide.');
-  var encoursApres=totaux().encours-recu;
-  if(!confirm('Valider ce versement ?\nDéclaré : '+fmt(r.montant)+'\nReçu : '+fmt(recu)+'\nEncours après validation : '+fmt(encoursApres)))return;
+  var encoursApres=estDiffere(r)?totaux().encours:totaux().encours-recu;
+  var texteConfirm=estDiffere(r)?'Valider la réception de ce '+labelReglement(r).toLowerCase()+' ?\nDéclaré : '+fmt(r.montant)+'\nReçu : '+fmt(recu)+'\nEncours inchangé pour le moment : '+fmt(encoursApres)+'\nIl sera déduit après encaissement, pas maintenant.':'Valider ce versement ?\nDéclaré : '+fmt(r.montant)+'\nReçu : '+fmt(recu)+'\nEncours après validation : '+fmt(encoursApres);
+  if(!confirm(texteConfirm))return;
   var res=await supa.from('reglements_distributeur').update({statut:'valide',montant_valide:recu,date_validation:new Date().toISOString(),valide_par:s.name||s.username||'Admin',motif_refus:null}).eq('id',id);
   if(res.error)return alert('Erreur : '+res.error.message);
   r.statut='valide';r.montant_valide=recu;
   await chargerDonnees();
-  setTab('reglements');
   if(confirm('Versement validé. Ouvrir WhatsApp pour confirmer la réception à '+selectedName+' ?')){
     ouvrirWhatsAppConfirmation(r,totaux().encours);
   }
@@ -386,7 +453,6 @@ async function refuserReglement(id){
   var res=await supa.from('reglements_distributeur').update({statut:'refuse',motif_refus:motif,date_validation:new Date().toISOString(),valide_par:s.name||s.username||'Admin'}).eq('id',id);
   if(res.error)return alert('Erreur : '+res.error.message);
   await chargerDonnees();
-  setTab('reglements');
 }
 async function annulerReglement(id){
   var s=sess();
@@ -397,7 +463,6 @@ async function annulerReglement(id){
   var res=await supa.from('reglements_distributeur').update({statut:'annule'}).eq('id',id);
   if(res.error)return alert('Erreur : '+res.error.message);
   await chargerDonnees();
-  setTab('reglements');
 }
 async function charger(){
   var s=sess();

@@ -21,8 +21,8 @@ th,td{border:1px solid #e5e7eb;padding:7px 8px;white-space:nowrap;text-align:lef
 .modalGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modalGrid input,.modalGrid select{width:100%}
 #photoModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9999;align-items:center;justify-content:center;flex-direction:column;padding:12px}#photoModal.open{display:flex}#photoModal img{max-width:100%;max-height:88vh;border-radius:8px}
 </style></head><body>
-<header><div style="display:flex;gap:10px;align-items:center"><button onclick="history.back()" style="width:40px;height:40px;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div><h1>CHIMROND SARL — Cheques Clients</h1><p>Cheques Clients • Photo • WhatsApp • Statut • Imprimer — V7 Controle doublons</p></div></div>
-<div style="display:flex;gap:6px;margin-top:10px"><button class="btn2" style="flex:1" onclick="history.back()">Retour</button><button class="btnG" style="flex:1" onclick="window.print()">Imprimer</button><button class="btn2" style="flex:1" onclick="syncPending()">Sync</button></div></header>
+<header><div style="display:flex;gap:10px;align-items:center"><button onclick="history.back()" style="width:40px;height:40px;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div><h1>CHIMROND SARL — Cheques Clients</h1><p>Cheques Clients • Photo • WhatsApp • Statut • Imprimer — V8 Lien Distributeur</p></div></div>
+<div style="display:flex;gap:6px;margin-top:10px"><button class="btn2" style="flex:1" onclick="location.href='../../index.html'">Retour</button><button class="btnG" style="flex:1" onclick="window.print()">Imprimer</button><button class="btn2" style="flex:1" onclick="syncPending()">Sync</button></div></header>
 <div style="margin:10px 14px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;font-size:11px"><span id="netStatus">Hors connexion</span> • Supabase : <b id="syncStatus">Mode local</b> • <span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div>
 <div class="top">
 <div><span>En Attente</span><b id="tAtt">0,00</b></div>

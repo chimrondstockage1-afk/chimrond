@@ -280,7 +280,7 @@ async function saveProd(){
   if(suivi&&!old&&baseQte>0){if(await addMvt(label,"entree",baseQte,"Stock initial",baseQte,row.depot))erreursMvt++}
   if(suivi&&old&&old.suivi_stock!==false){
    let diff=baseQte-num(old.qte);
-   if(diff!==0&&await addMvt(label,"inventaire",Math.abs(diff),Correction de quantité "+(diff>0?"+":"")+fmtQte(diff),baseQte,row.depot))erreursMvt++;
+   if(diff!==0&&await addMvt(label,"inventaire",Math.abs(diff),"Correction de quantité "+(diff>0?"+":"")+fmtQte(diff),baseQte,row.depot))erreursMvt++;
   }
   if(mvtType&&await addMvt(label,mvtType,mvtQte,$("pMvtMotif").value.trim()||"Mouvement manuel",qte,row.depot))erreursMvt++;
   closeProd();await load();
@@ -345,8 +345,8 @@ async function transfertProd(id){
    await supa.from("produits_fiches").update({qte:num(p.qte)}).eq("id",p.id);
    toast("Le transfert a échoué. La quantité a été rétablie. Erreur : "+eDest.message,true);await load();return;
   }
-  let e1=await addMvt(produitLabel(p),"transfert",q,Transfert sortant "+p.depot+" -> "+dest,sourceApres,p.depot);
-  let e2=await addMvt(produitLabel(p),"transfert",q,Transfert entrant "+p.depot+" -> "+dest,destApres,dest);
+  let e1=await addMvt(produitLabel(p),"transfert",q,"Transfert sortant "+p.depot+" -> "+dest,sourceApres,p.depot);
+  let e2=await addMvt(produitLabel(p),"transfert",q,"Transfert entrant "+p.depot+" -> "+dest,destApres,dest);
   await load();
   alert(e1||e2?"Transfert effectué, mais l’historique contient une erreur ⚠️":"Transfert effectué ✅");
  }finally{busy=false}

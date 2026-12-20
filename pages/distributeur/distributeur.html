@@ -1,5 +1,26 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="fr"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CHIMROND - Compte Distributeur</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -38,7 +59,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1>CHIMROND — Compte Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Tous modes de paiement • Validation • WhatsApp — V5</p>
+<p>Tous modes de paiement • Validation • WhatsApp • Lien Chèques Clients — V6</p>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
 <button class="btn2" onclick="charger()">Actualiser</button>
@@ -65,7 +86,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 
 <section class="card">
 <p class="formule"><b>Calcul :</b> Encours = Factures − Retours / Avoirs − Chèques payés − Règlements validés encaissés (espèces, virement, versement bancaire...).<br>
-Les chèques et traites déclarés, même validés comme reçus, ne sont déduits qu’après encaissement, pour éviter de les compter deux fois.</p>
+Les chèques et traites déclarés, même validés comme reçus, ne sont déduits qu’après encaissement, pour éviter de les compter deux fois.<br>Un chèque validé est créé automatiquement dans Chèques Clients, apporté par le distributeur.</p>
 <p id="msg"></p>
 </section>
 
@@ -131,6 +152,86 @@ function estDiffere(r){return r.type==='cheque'||r.type==='traite'}
 function estDeductible(r){return r.statut==='valide'&&!estDiffere(r)}
 function statutReglement(r){return r.statut==='valide'?'Validé':r.statut==='annule'?'Annulé':r.statut==='refuse'?'Refusé':'En attente'}
 function badgeReglement(r){var cl=r.statut==='valide'?(estDiffere(r)?'b-doc':'b-paye'):r.statut==='refuse'?'b-imp':r.statut==='annule'?'b-ann':'b-att';var txt=statutReglement(r)+(r.statut==='valide'&&estDiffere(r)?' • Non déduit':'');return '<span class="badge '+cl+'">'+txt+'</span>'}
+
+function normEspace(s){return norm(s).replace(/\s+/g,' ')}
+function normNumero(s){return norm(s).replace(/\s/g,'')}
+function chequeCorrespond(c,r,montant){return statutCheque(c)!=='Annulé'&&normNumero(c.numero_cheque)===normNumero(r.reference)&&normEspace(c.banque)===normEspace(r.banque)&&Math.abs(Number(c.montant||0)-Number(montant||0))<0.005}
+function chequeLieExiste(r){return cheques.some(function(c){return chequeCorrespond(c,r,montantValide(r))})}
+async function resoudreClientCheque(nomClient){
+  var cible=normEspace(nomClient);
+  try{
+    var q=await supa.from('clients_fiches').select('id,code,intitule,stat');
+    if(!q.error&&q.data){
+      var actifs=q.data.filter(function(f){var st=norm(f.stat);return f.intitule&&st!=='archive'&&st!=='inactif'});
+      var mm=actifs.filter(function(f){return normEspace(f.intitule)===cible});
+      if(mm.length===1)return{id:mm[0].id,nom:mm[0].intitule,avertissement:''};
+      if(mm.length>1)return{id:null,nom:nomClient,avertissement:'Plusieurs clients portent ce nom : client non lié, à corriger dans Chèques Clients.'};
+    }
+  }catch(e){}
+  try{
+    var q2=await supa.from('clients').select('*');
+    if(!q2.error&&q2.data){
+      var liste=[],vus={};
+      q2.data.forEach(function(row){
+        var elems=[];
+        if(row&&Array.isArray(row.data))elems=row.data;
+        else if(row&&row.nom&&String(row.id)!=='all')elems=[row];
+        elems.forEach(function(elem){
+          var nom=elem&&(elem.intitule||elem.nom);if(!nom)return;
+          var st=norm(elem.stat);if(st==='archive'||st==='inactif')return;
+          var cle=String(elem.code||elem.id||normEspace(nom));if(vus[cle])return;vus[cle]=1;
+          liste.push({id:elem.id||elem.code||null,nom:nom});
+        });
+      });
+      var mm2=liste.filter(function(f){return normEspace(f.nom)===cible});
+      if(mm2.length===1&&mm2[0].id)return{id:mm2[0].id,nom:mm2[0].nom,avertissement:''};
+      if(mm2.length>1)return{id:null,nom:nomClient,avertissement:'Plusieurs clients portent ce nom : client non lié, à corriger dans Chèques Clients.'};
+    }
+  }catch(e2){}
+  return{id:null,nom:nomClient,avertissement:'Client introuvable dans les fiches : chèque créé avec le nom saisi, client non lié.'};
+}
+async function creerOuLierChequeClient(r,recu,photoFournie){
+  var tous=await supa.from('cheques_clients').select('id,client,client_id,numero_cheque,banque,montant,date_echeance,apporte_par,apporte_par_code,distributeur_code,statut');
+  if(tous.error)return{ok:false,message:'Erreur lecture Chèques Clients : '+tous.error.message};
+  var existants=(tous.data||[]).filter(function(c){return statutCheque(c)!=='Annulé'&&normNumero(c.numero_cheque)===normNumero(r.reference)&&normEspace(c.banque)===normEspace(r.banque)});
+  var exact=null,possible=null;
+  existants.forEach(function(c){
+    var memeClient=normEspace(c.client)===normEspace(r.client);
+    var memeMontant=Math.abs(Number(c.montant||0)-Number(recu||0))<0.005;
+    if(memeClient&&memeMontant&&!exact)exact=c;
+    else if(!possible)possible=c;
+  });
+  if(exact){
+    var dejaLie=String(exact.distributeur_code||'')===String(selectedCode)||String(exact.apporte_par_code||'')===String(selectedCode)||normEspace(exact.apporte_par)===normEspace(selectedName);
+    if(!dejaLie){
+      var apporteur=exact.apporte_par||exact.apporte_par_code||exact.distributeur_code||'non renseigné';
+      if(!confirm('Ce chèque existe déjà dans Chèques Clients, apporté par : '+apporteur+'.\nClient : '+(exact.client||'')+'\nN° '+(exact.numero_cheque||'')+' • '+fmt(exact.montant)+'\nStatut : '+statutCheque(exact)+'\n\nLe lier à '+selectedName+' sans créer de doublon ?'))return{ok:false,aborted:true,message:''};
+      var maj=await supa.from('cheques_clients').update({apporte_par:selectedName,apporte_par_code:selectedCode,distributeur_code:selectedCode}).eq('id',exact.id);
+      if(maj.error)return{ok:false,message:'Erreur liaison du chèque existant : '+maj.error.message};
+      return{ok:true,message:'Chèque déjà enregistré : lié à '+selectedName+', aucun doublon créé.'};
+    }
+    return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.'};
+  }
+  if(possible&&!confirm('Attention : un chèque avec le même numéro et la même banque existe déjà.\nClient : '+(possible.client||'')+'\nMontant : '+fmt(possible.montant)+'\nStatut : '+statutCheque(possible)+'\n\nCréer quand même ce chèque pour '+(r.client||'')+' ?'))return{ok:false,aborted:true,message:''};
+  var cli=await resoudreClientCheque(r.client);
+  var photo=photoFournie||null;
+  if(!photo&&r.id&&r.has_photo){
+    try{var qp=await supa.from('reglements_distributeur').select('photo_recu').eq('id',r.id).single();if(!qp.error&&qp.data)photo=qp.data.photo_recu||null;}catch(e){}
+  }
+  var payload={client:cli.nom||r.client,client_id:cli.id||null,numero_cheque:r.reference,banque:r.banque,montant:recu,date_echeance:r.date_echeance||null,date_depot:null,apporte_par:selectedName,apporte_par_code:selectedCode,distributeur_code:selectedCode,date_encaissement:null,statut:'En attente',photo:photo,note_impaye:null,date_statut:todayStr()};
+  var ins=await supa.from('cheques_clients').insert([payload]);
+  if(ins.error)return{ok:false,message:'Erreur création dans Chèques Clients : '+ins.error.message};
+  return{ok:true,message:'Chèque créé dans Chèques Clients (En attente), apporté par '+selectedName+'.'+(cli.avertissement?'\n'+cli.avertissement:'')};
+}
+async function lierChequeReglement(id){
+  var s=sess();if(!s.isAdmin)return;
+  var r=reglements.find(function(x){return String(x.id)===String(id)});
+  if(!r||r.type!=='cheque')return;
+  var res=await creerOuLierChequeClient(r,montantValide(r),null);
+  if(!res.ok){if(!res.aborted)alert(res.message);return;}
+  await chargerDonnees();
+  alert(res.message+'\nIl sera déduit de l’encours après encaissement (statut Paye dans Chèques Clients).');
+}
 function telDistributeur(){var d=distributeurs.find(function(x){return x.code===selectedCode})||{};var t=d.telephone||d.whatsapp||d.tel||d.phone||d.mobile||d.numero_telephone||'';t=String(t).replace(/[^0-9+]/g,'');if(t.indexOf('+')===0)t=t.slice(1);if(t.indexOf('00')===0)t=t.slice(2);if(t.charAt(0)==='0')t='212'+t.slice(1);return t}
 function ouvrirWhatsAppConfirmation(r,encoursApres){
   var tel=telDistributeur();
@@ -380,6 +481,7 @@ function actionsReglement(r){
   if(r.has_photo||r.photo_recu)actions+='<button class="btn2" onclick="voirPhotoRecu('+r.id+')">Voir photo</button>';
   if(s.isAdmin&&r.statut==='en_attente')actions+='<button class="btnG" onclick="validerReglement('+r.id+')">Valider</button><button class="btnR" onclick="refuserReglement('+r.id+')">Refuser</button>';
   if(s.isAdmin&&r.statut==='valide')actions+='<button class="btnW" onclick="envoyerWhatsAppReglement('+r.id+')">WhatsApp</button>';
+  if(s.isAdmin&&r.type==='cheque'&&r.statut==='valide'&&!chequeLieExiste(r))actions+='<button class="btn" onclick="lierChequeReglement('+r.id+')">Créer dans Chèques Clients</button>';
   if((s.isAdmin&&r.statut!=='annule'&&r.statut!=='refuse')||(!s.isAdmin&&r.statut==='en_attente'))actions+='<button class="btn2" onclick="annulerReglement('+r.id+')">'+(s.isAdmin?'Annuler':'Annuler ma déclaration')+'</button>';
   return actions;
 }
@@ -466,15 +568,21 @@ async function ajouterReglement(){
     photo_recu:photoRecuData||null,
     has_photo:!!photoRecuData
   };
+  var messageCheque='';
+  if(s.isAdmin&&statut==='valide'&&type==='cheque'){
+    var resCh=await creerOuLierChequeClient(payload,montant,photoRecuData||null);
+    if(!resCh.ok){if(!resCh.aborted)alert(resCh.message);return;}
+    messageCheque=resCh.message;
+  }
   var r=await supa.from('reglements_distributeur').insert([payload]).select('id,distributeur_code,type,date_reglement,montant,montant_valide,client,reference,banque,date_echeance,statut,note,has_photo').single();
-  if(r.error)return alert('Erreur : '+r.error.message+'\nVérifiez que le SQL V3 a bien été exécuté dans Supabase.');
+  if(r.error)return alert('Erreur : '+r.error.message+'\nVérifiez que le SQL V3 a bien été exécuté dans Supabase.'+(messageCheque?'\n'+messageCheque+'\nLe règlement distributeur n’a pas été enregistré : réessayez, le chèque ne sera pas créé en double.':''));
   var cree=r.data;
   $('rMontant').value='';$('rClient').value='';$('rReference').value='';$('rBanque').value='';$('rEcheance').value='';$('rNote').value='';retirerPhotoRecu();
   await chargerDonnees();
   setTab('reglements');
   if(!s.isAdmin){
     alert('Déclaration envoyée. Elle est En attente de validation par l’Admin.');
-  }else if(statut==='valide'&&confirm('Règlement validé et encours mis à jour. Ouvrir WhatsApp pour envoyer la confirmation à '+selectedName+' ?')){
+  }else if(statut==='valide'&&confirm((messageCheque?messageCheque+'\n':'')+'Règlement validé et encours mis à jour. Ouvrir WhatsApp pour envoyer la confirmation à '+selectedName+' ?')){
     ouvrirWhatsAppConfirmation(cree,totaux().encours);
   }
 }
@@ -487,13 +595,19 @@ async function validerReglement(id){
   var recu=parseFloat(String(saisie).replace(/\s/g,'').replace(',','.'));
   if(!recu||recu<=0)return alert('Montant reçu invalide.');
   var encoursApres=estDiffere(r)?totaux().encours:totaux().encours-recu;
-  var texteConfirm=estDiffere(r)?'Valider la réception de ce '+labelReglement(r).toLowerCase()+' ?\nDéclaré : '+fmt(r.montant)+'\nReçu : '+fmt(recu)+'\nEncours inchangé pour le moment : '+fmt(encoursApres)+'\nIl sera déduit après encaissement, pas maintenant.':'Valider ce versement ?\nDéclaré : '+fmt(r.montant)+'\nReçu : '+fmt(recu)+'\nEncours après validation : '+fmt(encoursApres);
+  var texteConfirm=estDiffere(r)?'Valider la réception de ce '+labelReglement(r).toLowerCase()+' ?\nDéclaré : '+fmt(r.montant)+'\nReçu : '+fmt(recu)+'\nEncours inchangé pour le moment : '+fmt(encoursApres)+'\nIl sera déduit après encaissement, pas maintenant.'+(r.type==='cheque'?'\nIl sera créé dans Chèques Clients (En attente), apporté par '+selectedName+'.':'\nAttention : la traite n’est pas encore reliée à une page Traites.'):'Valider ce versement ?\nDéclaré : '+fmt(r.montant)+'\nReçu : '+fmt(recu)+'\nEncours après validation : '+fmt(encoursApres);
   if(!confirm(texteConfirm))return;
+  var messageCheque='';
+  if(r.type==='cheque'){
+    var resCh=await creerOuLierChequeClient(r,recu,null);
+    if(!resCh.ok){if(!resCh.aborted)alert(resCh.message+'\nLa déclaration reste En attente.');return;}
+    messageCheque=resCh.message;
+  }
   var res=await supa.from('reglements_distributeur').update({statut:'valide',montant_valide:recu,date_validation:new Date().toISOString(),valide_par:s.name||s.username||'Admin',motif_refus:null}).eq('id',id);
-  if(res.error)return alert('Erreur : '+res.error.message);
+  if(res.error)return alert('Erreur : '+res.error.message+(messageCheque?'\n'+messageCheque+'\nRéessayez la validation : le chèque ne sera pas créé en double.':''));
   r.statut='valide';r.montant_valide=recu;
   await chargerDonnees();
-  if(confirm('Versement validé. Ouvrir WhatsApp pour confirmer la réception à '+selectedName+' ?')){
+  if(confirm((messageCheque?messageCheque+'\n':'')+'Versement validé. Ouvrir WhatsApp pour confirmer la réception à '+selectedName+' ?')){
     ouvrirWhatsAppConfirmation(r,totaux().encours);
   }
 }
@@ -513,7 +627,18 @@ async function annulerReglement(id){
   var r=reglements.find(function(x){return String(x.id)===String(id)});
   if(!r)return;
   if(!s.isAdmin&&r.statut!=='en_attente')return alert('Vous ne pouvez annuler que votre déclaration en attente.');
-  if(!confirm(s.isAdmin?'Annuler ce règlement ?':'Annuler votre déclaration ?'))return;
+  var chequeLie=null;
+  if(s.isAdmin&&r.type==='cheque'&&r.statut==='valide'){
+    chequeLie=cheques.find(function(c){return chequeCorrespond(c,r,montantValide(r))})||null;
+    if(chequeLie&&statutCheque(chequeLie)==='Payé')return alert('Ce chèque est déjà Paye dans Chèques Clients et déjà déduit de l’encours.\nChangez d’abord son statut dans Chèques Clients si l’encaissement est une erreur.');
+  }
+  var texte=s.isAdmin?'Annuler ce règlement ?':'Annuler votre déclaration ?';
+  if(chequeLie)texte+='\nLe chèque lié dans Chèques Clients ('+statutCheque(chequeLie)+') sera aussi Annule.';
+  if(!confirm(texte))return;
+  if(chequeLie){
+    var majCh=await supa.from('cheques_clients').update({statut:'Annule',date_statut:todayStr(),date_encaissement:null}).eq('id',chequeLie.id);
+    if(majCh.error)return alert('Erreur annulation du chèque lié : '+majCh.error.message);
+  }
   var res=await supa.from('reglements_distributeur').update({statut:'annule'}).eq('id',id);
   if(res.error)return alert('Erreur : '+res.error.message);
   await chargerDonnees();
@@ -534,4 +659,4 @@ async function charger(){
   demarrerAutoSync();
 }
 charger();
-</script></body></html>
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

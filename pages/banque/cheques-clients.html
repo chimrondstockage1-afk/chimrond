@@ -31,6 +31,21 @@ th,td{border:1px solid #e5e7eb;padding:7px 8px;white-space:nowrap;text-align:lef
 .drawer a.active{background:#0f3b5e;color:#fff;border-color:#0f3b5e}
 .drawer a.logout{color:#b91c1c;margin-top:10px}
 </style></head><body>
+<script>
+(function(){
+  try{
+    var s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');
+    if(!s){location.replace('../../login.html');return;}
+    if(s.isAdmin)return;
+    var p=s.perms||{};
+    function voir(m){
+      if(Array.isArray(p))return p.indexOf(m)>=0||p.indexOf(m+'.voir')>=0;
+      var x=p[m];return x===true||!!(x&&x.voir);
+    }
+    if(voir('compte_distributeur')){location.replace('../distributeur/distributeur.html');return;}
+  }catch(e){location.replace('../../login.html');}
+})();
+</script>
 <div class="drawerOverlay" id="drawerOverlay" onclick="closeMenu()"></div>
 <aside class="drawer" id="drawer">
 <div class="drawerHead"><div><b>CHIMROND SARL</b><small>Banque &amp; Caisse</small></div><button class="drawerClose" onclick="closeMenu()">✕</button></div>
@@ -43,7 +58,7 @@ th,td{border:1px solid #e5e7eb;padding:7px 8px;white-space:nowrap;text-align:lef
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header><div style="display:flex;gap:10px;align-items:center"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div><h1>CHIMROND SARL — Cheques Clients</h1><p>Cheques Clients • Photo • WhatsApp • Statut • Imprimer — V9 Menu</p></div></div>
+<header><div style="display:flex;gap:10px;align-items:center"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div><h1>CHIMROND SARL — Cheques Clients</h1><p>Cheques Clients • Photo • WhatsApp • Statut • Imprimer — V10 Sécurité</p></div></div>
 <div style="display:flex;gap:6px;margin-top:10px"><button class="btn2" style="flex:1" onclick="location.href='../../index.html'">Retour</button><button class="btnG" style="flex:1" onclick="window.print()">Imprimer</button><button class="btn2" style="flex:1" onclick="syncPending()">Sync</button></div></header>
 <div style="margin:10px 14px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;font-size:11px"><span id="netStatus">Hors connexion</span> • Supabase : <b id="syncStatus">Mode local</b> • <span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div>
 <div class="top">
@@ -81,8 +96,8 @@ let supa=null; try{ if(window.supabase) supa=window.supabase.createClient(SUPABA
 var cheques=[],clients=[],apporteurs=[],photoData="",editId=null,oldPhoto="",filtre="En attente",tri=false,busy={};
 function $(id){return document.getElementById(id)}
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
-function can(m,a){var s=sess();if(!s)return false;if(s.isAdmin)return true;var p=(s.perms&&s.perms[m])||{};return !!p[a]}
-function peutVoirChequesClients(){var s=sess();if(!s)return false;if(s.isAdmin)return true;return can('cheques_clients','voir')||can('cheque_client','voir')||can('chequesClients','voir')||can('banque','voir')}
+function can(m,a){var s=sess();if(!s)return false;if(s.isAdmin)return true;var p=s.perms||{};if(Array.isArray(p))return p.indexOf(m)>=0||p.indexOf(m+'.'+a)>=0;var x=p[m];if(x===true)return true;return !!(x&&x[a])}
+function peutVoirChequesClients(){var s=sess();if(!s)return false;if(s.isAdmin)return true;if(can('compte_distributeur','voir'))return false;return can('cheques_clients','voir')||can('cheque_client','voir')||can('chequesClients','voir')}
 function bloquerAccesCheques(){var s=sess();if(!s){location.href='../../login.html';return true}if(peutVoirChequesClients())return false;if(can('compte_distributeur','voir')){location.replace('../distributeur/distributeur.html');return true}var top=document.querySelector('.top');if(top)top.style.display='none';var main=document.querySelector('main');if(main)main.innerHTML='<section class="card"><h3>Accès non autorisé</h3><p>Vous n’avez pas la permission de voir cette page.</p></section>';return true}
 function clientByRef(ref){if(ref===null||ref===undefined||ref==='')return null;return clients.find(x=>String(x.id)===String(ref)||String(x.code||'')===String(ref))||null}
 function nom(c){if(c.client_id){var f=clientByRef(c.client_id);if(f&&f.nom)return f.nom}if(c.client){var f2=clients.find(x=>normTxt(x.nom)===normTxt(c.client));if(f2&&f2.nom)return f2.nom;return c.client}return"Sans nom"}

@@ -140,6 +140,18 @@ function $(id){return document.getElementById(id)}
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 function can(m,a){var s=sess();if(!s)return false;if(s.isAdmin)return true;var p=(s.perms&&s.perms[m])||{};return !!p[a]}
 function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login.html'}
+function appliquerVueDistributeur(){
+  var s=sess(); if(!s||s.isAdmin)return;
+  document.querySelectorAll('.drawer nav a').forEach(function(a){
+    var href=a.getAttribute('href')||'';
+    if(href!=='distributeur.html'&&!a.classList.contains('logout'))a.style.display='none';
+  });
+  document.querySelectorAll('.headBtns button').forEach(function(b){
+    if((b.textContent||'').trim()==='Retour')b.style.display='none';
+  });
+  var sub=document.querySelector('.drawerHead small'); if(sub)sub.textContent='Compte Distributeur';
+  var choix=$('choixCard'); if(choix)choix.style.display='none';
+}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function fmt(n){return Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH'}
@@ -335,6 +347,7 @@ async function chargerDistributeurs(){
   preparerFormulaireReglement();
 }
 function changerDistributeur(){
+  var s=sess(); if(!s||!s.isAdmin)return;
   selectedCode=$('distributeurSelect').value;
   var d=distributeurs.find(function(x){return x.code===selectedCode});
   selectedName=d?d.nom:selectedCode;
@@ -440,6 +453,7 @@ function afficherAttentes(){
   }
 }
 function allerAttentes(code){
+  var s=sess(); if(!s||!s.isAdmin)return;
   var d=distributeurs.find(function(x){return x.code===code});
   selectedCode=code; selectedName=d?d.nom:code;
   if($('distributeurSelect'))$('distributeurSelect').value=code;
@@ -682,6 +696,7 @@ async function annulerReglement(id){
 async function charger(){
   var s=sess();
   if(!s){location.href='../../login.html';return;}
+  appliquerVueDistributeur();
   if(!can('compte_distributeur','voir')){
     document.querySelector('main').innerHTML='<section class="card"><h3>Accès non autorisé</h3><p>Vous n’avez pas la permission de voir cette page.</p></section>';
     return;

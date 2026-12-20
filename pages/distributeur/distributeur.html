@@ -51,6 +51,12 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 .actionBtn{padding:16px 10px;background:#f8fafc;border:1px solid #dbe4ee;color:#0f3b5e;font-size:15px;border-radius:13px}
 .actionBtn.principal{grid-column:1/-1;background:#0a7a42;border-color:#0a7a42;color:#fff;font-size:17px;padding:17px 12px}
 @media(min-width:700px){.actionsRapides{grid-template-columns:repeat(3,1fr)}.actionBtn.principal{grid-column:span 3}}
+.navEspace{position:sticky;top:0;z-index:30;display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;background:#f3f4f6;scrollbar-width:none}
+.navEspace::-webkit-scrollbar{display:none}
+.navEspaceBtn{flex:0 0 auto;background:#fff;border:1px solid #dbe4ee;color:#0f3b5e;padding:9px 12px;border-radius:999px;font-size:13px}
+.navEspaceBtn.actif{background:#0f3b5e;color:#fff;border-color:#0f3b5e}
+.navEspaceBtn.principal{background:#0a7a42;border-color:#0a7a42;color:#fff}
+.navEspaceBtn.principal.actif{background:#065f31;border-color:#065f31}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important}.pagePrint{page-break-after:always;break-after:page}.pagePrint:last-child{page-break-after:auto;break-after:auto}}
 @page{size:A4;margin:0}
@@ -79,7 +85,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V11 Espace Distributeur</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V12 Sections séparées</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -88,6 +94,15 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 </div>
 </header>
 <main>
+<nav class="navEspace" id="navEspace">
+<button class="navEspaceBtn actif" data-vue="accueil" onclick="allerTableauBord()">🏠 Tableau de bord</button>
+<button class="navEspaceBtn principal" data-vue="versement" id="navBtnVersement" onclick="ouvrirFormulaireVersement()">➕ Déclarer un versement</button>
+<button class="navEspaceBtn" data-vue="documents" onclick="allerOnglet('documents')">📄 Factures</button>
+<button class="navEspaceBtn" data-vue="cheques" onclick="allerOnglet('cheques')">🧾 Chèques</button>
+<button class="navEspaceBtn" data-vue="reglements" onclick="allerOnglet('reglements')">💸 Versements</button>
+<button class="navEspaceBtn" data-vue="historique" onclick="allerOnglet('historique')">🕘 Historique</button>
+<button class="navEspaceBtn" data-vue="rapports" onclick="allerRapports()">🖨 Rapports</button>
+</nav>
 <section class="card" id="choixCard" style="display:none">
 <label>Distributeur</label>
 <select id="distributeurSelect" onchange="changerDistributeur()"></select>
@@ -95,7 +110,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 
 <div class="attenteBanner" id="attenteBanner"></div>
 
-<div class="kpis">
+<div class="kpis" id="kpisCard">
 <div class="kpi encours"><span id="kEncoursLabel">Encours actuel</span><b id="kEncours">0,00 DH</b><small id="kEncoursInfo"></small></div>
 <div class="kpi"><span>Factures</span><b id="kFactures">0,00 DH</b></div>
 <div class="kpi"><span>Retours / Avoirs</span><b id="kRetours">0,00 DH</b></div>
@@ -117,7 +132,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 </div>
 </section>
 
-<section class="card" id="filtreCard">
+<section class="card" id="filtreCard" style="display:none">
 <h3 class="sectionTitre">Rapports et période</h3>
 <p class="formule" style="margin-bottom:10px">Choisissez une période, puis imprimez le rapport voulu. Les cartes et les listes suivent la même période.</p>
 <div class="grid">
@@ -133,7 +148,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <p class="formule" id="filtreInfo" style="margin-top:8px">Toutes les dates : les cartes et les listes montrent tout le compte.</p>
 </section>
 
-<section class="card">
+<section class="card" id="calculCard">
 <p class="formule"><b>Calcul :</b> Encours = Factures − Retours / Avoirs − Chèques payés − Règlements validés encaissés (espèces, virement, versement bancaire...).<br>
 Les chèques et traites déclarés, même validés comme reçus, ne sont déduits qu’après encaissement, pour éviter de les compter deux fois.<br>Un chèque validé est créé automatiquement dans Chèques Clients, apporté par le distributeur.</p>
 <p id="msg"></p>
@@ -157,13 +172,14 @@ Les chèques et traites déclarés, même validés comme reçus, ne sont déduit
 <button class="btnG" id="btnAjoutReglement" style="width:100%;margin-top:12px" onclick="ajouterReglement()">Enregistrer le règlement</button>
 </section>
 
-<section class="card" id="listeCard">
+<section class="card" id="listeCard" style="display:none">
 <h3 class="sectionTitre" id="listeTitre">Historique</h3>
+<p class="formule" id="listePeriodeInfo" style="margin:-4px 0 10px">Toutes les dates</p>
 <div class="tabs">
-<button id="tabHistorique" class="actif" onclick="setTab('historique')">Historique</button>
-<button id="tabDocuments" onclick="setTab('documents')">Documents</button>
-<button id="tabCheques" onclick="setTab('cheques')">Chèques</button>
-<button id="tabReglements" onclick="setTab('reglements')">Règlements</button>
+<button id="tabHistorique" class="actif" onclick="allerOnglet('historique')">Historique</button>
+<button id="tabDocuments" onclick="allerOnglet('documents')">Documents</button>
+<button id="tabCheques" onclick="allerOnglet('cheques')">Chèques</button>
+<button id="tabReglements" onclick="allerOnglet('reglements')">Règlements</button>
 </div>
 <div id="liste"><div class="vide">Chargement...</div></div>
 </section>
@@ -182,7 +198,7 @@ const SUPABASE_KEY="sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
 let supa=null;
 try{ if(window.supabase) supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
 var distributeurs=[], ventes=[], cheques=[], reglements=[], attentesAdmin=[];
-var selectedCode="", selectedName="", onglet="historique", photoRecuData="";
+var selectedCode="", selectedName="", onglet="historique", photoRecuData="", vueActuelle="accueil";
 var chargementEnCours=false, autoSyncTimer=null, autoSyncDemarre=false, derniereSync=null, signatureReglementsPrecedente=null, majRecue=false;
 function $(id){return document.getElementById(id)}
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
@@ -196,6 +212,7 @@ function appliquerVueDistributeur(){
   if($('titrePage'))$('titrePage').textContent=admin?'CHIMROND — Compte Distributeur':'CHIMROND — Espace Distributeur';
   if($('drawerSousTitre'))$('drawerSousTitre').textContent=admin?'Banque & Caisse':'Espace Distributeur';
   if($('btnActionVersement'))$('btnActionVersement').textContent=admin?'➕ Ajouter un règlement':'➕ Déclarer un versement';
+  if($('navBtnVersement'))$('navBtnVersement').textContent=admin?'➕ Ajouter un règlement':'➕ Déclarer un versement';
   if($('btnActionFactures'))$('btnActionFactures').textContent=admin?'📄 Factures':'📄 Mes factures';
   if($('btnActionCheques'))$('btnActionCheques').textContent=admin?'🧾 Chèques':'🧾 Mes chèques';
   if($('btnActionVersements'))$('btnActionVersements').textContent=admin?'💸 Versements':'💸 Mes versements';
@@ -206,11 +223,25 @@ function appliquerVueDistributeur(){
   var choix=$('choixCard'); if(choix)choix.style.display='none';
 }
 function scrollVers(id){var el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
-function allerTableauBord(){window.scrollTo({top:0,behavior:'smooth'})}
-function allerOnglet(t){setTab(t);scrollVers('listeCard')}
-function allerRapports(){scrollVers('filtreCard')}
-function ouvrirFormulaireVersement(){preparerFormulaireReglement();$('ajoutCard').style.display='';scrollVers('ajoutCard');setTimeout(function(){var m=$('rMontant');if(m)m.focus()},400)}
-function fermerFormulaireVersement(){$('ajoutCard').style.display='none';scrollVers('actionsRapides')}
+function afficherVue(vue){
+  vueActuelle=vue;
+  var vuesListe=['historique','documents','cheques','reglements'];
+  var estListe=vuesListe.indexOf(vue)>=0;
+  if(estListe)setTab(vue);
+  if($('kpisCard'))$('kpisCard').style.display=vue==='accueil'?'':'none';
+  if($('actionsRapides'))$('actionsRapides').style.display=vue==='accueil'?'':'none';
+  if($('calculCard'))$('calculCard').style.display=vue==='accueil'?'':'none';
+  if($('filtreCard'))$('filtreCard').style.display=vue==='rapports'?'':'none';
+  if($('ajoutCard'))$('ajoutCard').style.display=vue==='versement'?'':'none';
+  if($('listeCard'))$('listeCard').style.display=estListe?'':'none';
+  document.querySelectorAll('.navEspaceBtn').forEach(function(b){b.classList.toggle('actif',!!(b.dataset&&b.dataset.vue===vue))});
+  window.scrollTo(0,0);
+}
+function allerTableauBord(){afficherVue('accueil')}
+function allerOnglet(t){afficherVue(t)}
+function allerRapports(){afficherVue('rapports')}
+function ouvrirFormulaireVersement(){preparerFormulaireReglement();afficherVue('versement');setTimeout(function(){var m=$('rMontant');if(m)m.focus()},400)}
+function fermerFormulaireVersement(){afficherVue('accueil')}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function fmt(n){return Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH'}
@@ -665,14 +696,14 @@ function afficherAttentes(){
     b.style.display='block';
   }
 }
-function allerAttentes(code){
+async function allerAttentes(code){
   var s=sess(); if(!s||!s.isAdmin)return;
   var d=distributeurs.find(function(x){return x.code===code});
   selectedCode=code; selectedName=d?d.nom:code;
   if($('distributeurSelect'))$('distributeurSelect').value=code;
   onglet='reglements';
-  ['Historique','Documents','Cheques','Reglements'].forEach(function(x){$('tab'+x).classList.toggle('actif',x==='Reglements')});
-  chargerDonnees();
+  await chargerDonnees();
+  afficherVue('reglements');
 }
 function totaux(){
   var t={factures:0,retours:0,chqAtt:0,chqPaye:0,chqImp:0,reglements:0,encours:0,encoursTotal:0};
@@ -709,6 +740,8 @@ function calculer(){
   $('kReglements').textContent=fmt(t.reglements);
   var info=$('filtreInfo');
   if(info)info.textContent=actif?('Période : '+(p.de?('du '+dateFR(p.de)):'depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'jusqu’à aujourd’hui')+' — les cartes et les listes suivent cette période.'):'Toutes les dates : les cartes et les listes montrent tout le compte.';
+  var infoListe=$('listePeriodeInfo');
+  if(infoListe)infoListe.textContent=actif?('Période : '+(p.de?('du '+dateFR(p.de)):'depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'jusqu’à aujourd’hui')+' — modifiable dans Rapports.'):'Toutes les dates';
 }
 function itemHistorique(date,titre,detail,montant,classe,badge,actions){
   return {date:date||'',html:'<div class="item"><div><b>'+esc(titre)+'</b><small>'+esc(dateFR(date))+(detail?' • '+esc(detail):'')+'</small>'+(badge||'')+(actions?'<div class="actions">'+actions+'</div>':'')+'</div><div class="montant '+classe+'">'+esc(montant)+'</div></div>'};
@@ -820,10 +853,9 @@ async function ajouterReglement(){
     if(!resCaisse2.ok)alert('Règlement enregistré, mais l’entrée Banque n’a pas été créée : '+resCaisse2.message);
   }
   $('rMontant').value='';$('rClient').value='';$('rReference').value='';$('rBanque').value='';$('rEcheance').value='';$('rNote').value='';retirerPhotoRecu();
-  $('ajoutCard').style.display='none';
+  onglet='reglements';
   await chargerDonnees();
-  setTab('reglements');
-  scrollVers('listeCard');
+  afficherVue('reglements');
   if(!s.isAdmin){
     alert('Déclaration envoyée. Elle est En attente de validation par l’Admin.');
   }else if(statut==='valide'&&confirm((messageCheque?messageCheque+'\n':'')+'Règlement validé et encours mis à jour. Ouvrir WhatsApp pour envoyer la confirmation à '+selectedName+' ?')){
@@ -920,6 +952,7 @@ async function charger(){
   var s=sess();
   if(!s){location.href='../../login.html';return;}
   appliquerVueDistributeur();
+  afficherVue('accueil');
   if(!can('compte_distributeur','voir')){
     document.querySelector('main').innerHTML='<section class="card"><h3>Accès non autorisé</h3><p>Vous n’avez pas la permission de voir cette page.</p></section>';
     return;

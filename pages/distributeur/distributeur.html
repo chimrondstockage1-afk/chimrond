@@ -32,6 +32,16 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 #msg{font-size:13px;color:#b91c1c;min-height:18px}
 .vide{color:#666;text-align:center;padding:18px 8px}
 .attenteBanner{display:none;background:#fff7ed;border:1px solid #fdba74;border-radius:14px;padding:12px;margin-bottom:12px}.attenteBanner b{color:#9a3412}.attenteBanner .actions button{background:#111;color:#fff}
+.periodeRapide{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.periodeBtn{background:#eef2f7;color:#0f3b5e;border:1px solid #dbe4ee;padding:8px 11px;border-radius:999px;font-size:13px}
+.periodeBtn.actif{background:#0f3b5e;color:#fff;border-color:#0f3b5e}
+.rechercheWrap{display:flex;gap:6px;margin-bottom:10px}
+.rechercheWrap input{flex:1}
+.rechercheWrap button{flex:0 0 auto}
+.alertesCard{display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:12px;margin-bottom:12px}
+.alertesCard h3{margin:0 0 8px;color:#991b1b;font-size:16px}
+.alerteItem{background:#fff;border:1px solid #fee2e2;border-radius:10px;padding:9px;margin-bottom:7px;display:flex;justify-content:space-between;gap:10px}
+.alerteItem small{color:#666;display:block;margin-top:2px;line-height:1.4}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}.kpi.encours{grid-column:span 3}}
 .drawerOverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none}.drawerOverlay.open{display:block}
 .drawer{position:fixed;top:0;left:-290px;width:270px;max-width:85vw;height:100%;background:#fff;z-index:201;transition:left .25s ease;box-shadow:4px 0 18px #0003;display:flex;flex-direction:column}
@@ -85,7 +95,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V13.1 Relevé lisible</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V14 Période Recherche Alertes</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -109,6 +119,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 </section>
 
 <div class="attenteBanner" id="attenteBanner"></div>
+<section class="alertesCard" id="alertesCard"></section>
 
 <div class="kpis" id="kpisCard">
 <div class="kpi encours"><span id="kEncoursLabel">Encours actuel</span><b id="kEncours">0,00 DH</b><small id="kEncoursInfo"></small></div>
@@ -135,6 +146,13 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <section class="card" id="filtreCard" style="display:none">
 <h3 class="sectionTitre">Rapports et période</h3>
 <p class="formule" style="margin-bottom:10px">Choisissez une période, puis imprimez le rapport voulu. Les cartes et les listes suivent la même période.</p>
+<div class="periodeRapide">
+<button class="periodeBtn" data-periode="aujourdhui" onclick="appliquerPeriodeRapide('aujourdhui')">Aujourd’hui</button>
+<button class="periodeBtn" data-periode="semaine" onclick="appliquerPeriodeRapide('semaine')">Cette semaine</button>
+<button class="periodeBtn" data-periode="mois" onclick="appliquerPeriodeRapide('mois')">Ce mois</button>
+<button class="periodeBtn" data-periode="mois_passe" onclick="appliquerPeriodeRapide('mois_passe')">Mois passé</button>
+<button class="periodeBtn" data-periode="tout" onclick="appliquerPeriodeRapide('tout')">Tout</button>
+</div>
 <div class="grid">
 <div><label>Du</label><input id="fDateDe" type="date" onchange="appliquerFiltre()"></div>
 <div><label>Au</label><input id="fDateAu" type="date" onchange="appliquerFiltre()"></div>
@@ -181,6 +199,10 @@ Les chèques et traites déclarés, même validés comme reçus, ne sont déduit
 <button id="tabDocuments" onclick="allerOnglet('documents')">Documents</button>
 <button id="tabCheques" onclick="allerOnglet('cheques')">Chèques</button>
 <button id="tabReglements" onclick="allerOnglet('reglements')">Règlements</button>
+</div>
+<div class="rechercheWrap">
+<input id="rechercheListe" type="search" placeholder="🔎 Rechercher : N° facture, N° chèque, client, référence..." oninput="afficher()">
+<button class="btn2" onclick="effacerRecherche()">Effacer</button>
 </div>
 <div id="liste"><div class="vide">Chargement...</div></div>
 </section>
@@ -229,6 +251,7 @@ function afficherVue(vue){
   var vuesListe=['historique','documents','cheques','reglements'];
   var estListe=vuesListe.indexOf(vue)>=0;
   if(estListe)setTab(vue);
+  if($('alertesCard'))$('alertesCard').style.display=(vue==='accueil'&&$('alertesCard').dataset.actif==='1')?'block':'none';
   if($('kpisCard'))$('kpisCard').style.display=vue==='accueil'?'':'none';
   if($('actionsRapides'))$('actionsRapides').style.display=vue==='accueil'?'':'none';
   if($('calculCard'))$('calculCard').style.display=vue==='accueil'?'':'none';
@@ -259,6 +282,74 @@ function dansPeriode(date){var p=periodeFiltre();if(!p.de&&!p.au)return true;if(
 function dateChequeFiltre(c){var s=statutCheque(c);if(s==='Payé')return c.date_encaissement||c.date_depot||c.date_echeance;return c.date_echeance||c.date_depot||c.date_encaissement}
 function appliquerFiltre(){calculer();afficher()}
 function effacerFiltre(){document.getElementById('fDateDe').value='';document.getElementById('fDateAu').value='';appliquerFiltre()}
+function dateInputStr(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function bornesPeriode(type){
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  if(type==='aujourdhui')return{de:todayStr(),au:todayStr()};
+  if(type==='semaine'){var jour=(now.getDay()+6)%7;return{de:dateInputStr(new Date(y,m,now.getDate()-jour)),au:dateInputStr(new Date(y,m,now.getDate()-jour+6))}}
+  if(type==='mois')return{de:dateInputStr(new Date(y,m,1)),au:dateInputStr(new Date(y,m+1,0))};
+  if(type==='mois_passe')return{de:dateInputStr(new Date(y,m-1,1)),au:dateInputStr(new Date(y,m,0))};
+  return{de:'',au:''};
+}
+function appliquerPeriodeRapide(type){var b=bornesPeriode(type);$('fDateDe').value=b.de;$('fDateAu').value=b.au;appliquerFiltre()}
+function majBoutonsPeriode(){
+  var p=periodeFiltre();
+  document.querySelectorAll('.periodeBtn').forEach(function(btn){
+    var b=bornesPeriode(btn.dataset.periode);
+    btn.classList.toggle('actif',p.de===b.de&&p.au===b.au);
+  });
+}
+function texteRecherche(){var el=$('rechercheListe');return norm(el?el.value:'').replace(/\s+/g,' ')}
+function correspondRecherche(parts){
+  var q=texteRecherche();if(!q)return true;
+  var texte=norm((parts||[]).join(' ')).replace(/\s+/g,' ');
+  var texteCompact=texte.replace(/[\s\-\/]/g,''),qCompact=q.replace(/[\s\-\/]/g,'');
+  return texte.indexOf(q)>=0||(!!qCompact&&texteCompact.indexOf(qCompact)>=0);
+}
+function effacerRecherche(){if($('rechercheListe'))$('rechercheListe').value='';afficher()}
+function joursJusqua(date){
+  if(!date)return null;
+  var a=new Date(todayStr()+'T00:00:00'),b=new Date(String(date).slice(0,10)+'T00:00:00');
+  return Math.round((b-a)/86400000);
+}
+function alertesCheques(){
+  return cheques.filter(function(c){
+    var s=statutCheque(c);
+    if(s==='Impayé')return true;
+    if(s!=='En attente')return false;
+    var j=joursJusqua(c.date_echeance);
+    return j!==null&&j<=3;
+  }).sort(function(a,b){
+    var sa=statutCheque(a)==='Impayé'?0:1,sb=statutCheque(b)==='Impayé'?0:1;
+    return sa-sb||String(a.date_echeance||'9999').localeCompare(String(b.date_echeance||'9999'));
+  });
+}
+function afficherAlertes(){
+  var card=$('alertesCard');if(!card)return;
+  var liste=alertesCheques(),s=sess();
+  if(!liste.length){card.dataset.actif='0';card.innerHTML='';card.style.display='none';return}
+  card.dataset.actif='1';
+  var items=liste.slice(0,6).map(function(c){
+    var st=statutCheque(c),j=joursJusqua(c.date_echeance);
+    var etat=st==='Impayé'?'Impayé':j<0?'Échéance dépassée de '+Math.abs(j)+' j':j===0?'Échéance aujourd’hui':j===1?'Échéance demain':'Échéance dans '+j+' j';
+    return '<div class="alerteItem"><div><b>'+esc(c.client||'Sans nom')+'</b><small>Chèque '+(c.numero_cheque?'N° '+esc(c.numero_cheque):'')+(c.banque?' • '+esc(c.banque):'')+'<br>Échéance : '+esc(dateFR(c.date_echeance))+' • '+esc(etat)+'</small></div><div class="montant">'+fmt(c.montant)+'</div></div>';
+  }).join('');
+  var reste=liste.length>6?'<p class="formule">+ '+(liste.length-6)+' autre(s) alerte(s) dans Chèques.</p>':'';
+  var actions='<div class="actions"><button class="btn" onclick="allerOnglet(\'cheques\')">Voir les chèques</button>'+(s&&s.isAdmin?'<button class="btnW" onclick="envoyerWhatsAppAlertes()">WhatsApp relance</button>':'')+'</div>';
+  card.innerHTML='<h3>⚠️ Alertes chèques ('+liste.length+')</h3>'+items+reste+actions;
+  card.style.display=vueActuelle==='accueil'?'block':'none';
+}
+function envoyerWhatsAppAlertes(){
+  var tel=telDistributeur();
+  if(!tel)return alert("Numéro WhatsApp du distributeur introuvable. Vérifiez le téléphone de "+selectedName+" dans Utilisateurs.");
+  var liste=alertesCheques();if(!liste.length)return;
+  var lignes=['Bonjour '+selectedName+',','Petit rappel concernant ces chèques :'];
+  liste.forEach(function(c){
+    lignes.push('- '+(c.client||'Sans nom')+(c.numero_cheque?' • Chèque N° '+c.numero_cheque:'')+' • '+fmt(c.montant)+' • Échéance '+dateFR(c.date_echeance)+(statutCheque(c)==='Impayé'?' • IMPAYÉ':''));
+  });
+  lignes.push('Merci de vérifier avec les clients.','CHIMROND SARL');
+  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(lignes.join('\n')),'_blank');
+}
 function voirDetailDocument(id){var box=document.getElementById('detailDoc-'+id);if(!box)return;if(box.style.display==='block'){box.style.display='none';return}var d=ventes.find(function(x){return String(x.id)===String(id)});if(!d)return;box.innerHTML=linesOf(d).map(function(l){return '<div class="ligne"><span>'+esc(l.produit||'')+' x '+esc(l.qte)+'</span><b>'+fmt(lineTotal(l))+'</b></div>'}).join('')+'<div class="ligne" style="border-top:1px solid #e5e7eb;margin-top:4px;padding-top:6px"><span>Total</span><b>'+fmt(d.montant)+'</b></div>';box.style.display='block'}
 function docHTMLPrint(d){var ex=extraOf(d),lignes=linesOf(d),sous=0;lignes.forEach(function(l){sous+=lineTotal(l)});var remG=Number(ex.remise_globale||0),tvaP=Number(ex.tva_pourcent||0);var base=Math.max(0,sous-remG),tva=base*tvaP/100,ttc=Number(d.montant||0)||(base+tva);var rows=lignes.map(function(l){return '<tr><td style="border:1px solid #333;padding:6px 8px">'+esc(l.ref||'')+'</td><td style="border:1px solid #333;padding:6px 8px">'+esc(l.produit||'')+'</td><td style="border:1px solid #333;padding:6px 8px;text-align:right">'+fmtN(l.qte)+'</td><td style="border:1px solid #333;padding:6px 8px;text-align:right">'+fmtN(l.prix)+'</td><td style="border:1px solid #333;padding:6px 8px;text-align:right">'+(Number(l.remise)?fmtN(l.remise):'')+'</td><td style="border:1px solid #333;padding:6px 8px;text-align:right">'+fmtN(lineTotal(l))+'</td></tr>'}).join('');var vide='';for(var i=lignes.length;i<8;i++)vide+='<tr><td style="border:1px solid #333;padding:14px 8px"></td><td style="border:1px solid #333"></td><td style="border:1px solid #333"></td><td style="border:1px solid #333"></td><td style="border:1px solid #333"></td><td style="border:1px solid #333"></td></tr>';return '<div style="font-family:Arial,sans-serif;color:#000;background:#fff;width:794px;min-height:1122px;padding:36px 40px;box-sizing:border-box">'
 +'<div style="display:flex;gap:14px"><div style="flex:1;border:1.5px solid #333;padding:12px 14px;min-height:92px"><div style="font-size:19px;font-weight:900">CHIMROND SARL</div><div style="font-size:13px;margin-top:6px;line-height:1.5">Production et vente de produits chimiques</div></div>'
@@ -813,9 +904,11 @@ function calculer(){
   if(info)info.textContent=actif?('Période : '+(p.de?('du '+dateFR(p.de)):'depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'jusqu’à aujourd’hui')+' — les cartes et les listes suivent cette période.'):'Toutes les dates : les cartes et les listes montrent tout le compte.';
   var infoListe=$('listePeriodeInfo');
   if(infoListe)infoListe.textContent=actif?('Période : '+(p.de?('du '+dateFR(p.de)):'depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'jusqu’à aujourd’hui')+' — modifiable dans Rapports.'):'Toutes les dates';
+  majBoutonsPeriode();
+  afficherAlertes();
 }
-function itemHistorique(date,titre,detail,montant,classe,badge,actions){
-  return {date:date||'',html:'<div class="item"><div><b>'+esc(titre)+'</b><small>'+esc(dateFR(date))+(detail?' • '+esc(detail):'')+'</small>'+(badge||'')+(actions?'<div class="actions">'+actions+'</div>':'')+'</div><div class="montant '+classe+'">'+esc(montant)+'</div></div>'};
+function itemHistorique(date,titre,detail,montant,classe,badge,actions,recherche){
+  return {date:date||'',recherche:recherche||(titre+' '+detail+' '+montant),html:'<div class="item"><div><b>'+esc(titre)+'</b><small>'+esc(dateFR(date))+(detail?' • '+esc(detail):'')+'</small>'+(badge||'')+(actions?'<div class="actions">'+actions+'</div>':'')+'</div><div class="montant '+classe+'">'+esc(montant)+'</div></div>'};
 }
 function actionsReglement(r){
   var s=sess(), actions='';
@@ -830,20 +923,20 @@ function actionsReglement(r){
 function afficher(){
   var html='';
   if(onglet==='documents'){
-    var docs=ventes.filter(function(d){return dansPeriode(d.date_vente)}).sort(function(a,b){return String(b.date_vente||'').localeCompare(String(a.date_vente||''))});
+    var docs=ventes.filter(function(d){return dansPeriode(d.date_vente)&&correspondRecherche([d.type,d.numero,d.client,d.methode,d.statut,d.montant,dateFR(d.date_vente)])}).sort(function(a,b){return String(b.date_vente||'').localeCompare(String(a.date_vente||''))});
     html=docs.map(function(d){
       var compte=(d.type==='Facture'||d.type==="Bon d'avoir")&&norm(d.statut)!=='annule';
       return '<div class="item"><div style="flex:1"><b>'+esc(d.type||'Document')+' '+(d.numero?'N° '+esc(d.numero):'')+'</b><small>'+esc(dateFR(d.date_vente))+' • '+esc(d.client||'Sans nom')+' • '+esc(d.methode||'')+'</small><span class="badge b-doc">'+(compte?'Compté dans encours':'Non compté')+'</span><div class="actions"><button class="btn2" onclick="voirDetailDocument(\''+esc(d.id)+'\')">Voir détail</button><button class="btn" onclick="imprimerDocument(\''+esc(d.id)+'\')">🖨 Imprimer</button></div><div class="detailDoc" id="detailDoc-'+esc(d.id)+'"></div></div><div class="montant">'+fmt(d.montant)+'</div></div>';
     }).join('');
   }else if(onglet==='cheques'){
-    var liste=cheques.filter(function(c){return dansPeriode(dateChequeFiltre(c))}).sort(function(a,b){return String(a.date_echeance||'9999').localeCompare(String(b.date_echeance||'9999'))});
+    var liste=cheques.filter(function(c){return dansPeriode(dateChequeFiltre(c))&&correspondRecherche([c.client,c.numero_cheque,c.banque,statutCheque(c),c.montant,dateFR(c.date_echeance)])}).sort(function(a,b){return String(a.date_echeance||'9999').localeCompare(String(b.date_echeance||'9999'))});
     html=liste.map(function(c){
       var s=statutCheque(c);
       return '<div class="item"><div style="flex:1"><b>'+esc(c.client||'Sans nom')+'</b><small>Chèque '+(c.numero_cheque?'N° '+esc(c.numero_cheque):'')+' • '+esc(c.banque||'')+'<br>Échéance : '+esc(dateFR(c.date_echeance))+' • Dépôt : '+esc(dateFR(c.date_depot))+' • Encaissement : '+esc(dateFR(c.date_encaissement))+'</small>'+badgeCheque(s)+'<div class="actions">'+(c.photo?'<button class="btn2" onclick="voirPhotoCheque(\''+esc(c.id)+'\')">Voir photo</button>':'')+'<button class="btn" onclick="imprimerCheque(\''+esc(c.id)+'\')">🖨 Imprimer</button></div></div><div class="montant">'+fmt(c.montant)+'</div></div>';
     }).join('');
   }else if(onglet==='reglements'){
     var s=sess();
-    html=reglements.filter(function(r){return dansPeriode(r.date_reglement)}).map(function(r){
+    html=reglements.filter(function(r){return dansPeriode(r.date_reglement)&&correspondRecherche([labelReglement(r),r.client,r.reference,r.banque,statutReglement(r),r.montant,montantValide(r),r.note,dateFR(r.date_reglement)])}).map(function(r){
       var details=dateFR(r.date_reglement)+(r.client?' • '+esc(r.client):'')+(r.reference?' • '+(estDiffere(r)?'N° ':'Réf. ')+esc(r.reference):'')+(r.banque?' • '+esc(r.banque):'')+(r.date_echeance?' • Échéance '+dateFR(r.date_echeance):'')+(r.note?' • '+esc(r.note):'');
       if(r.declare_par)details+='<br>Déclaré par : '+esc(r.declare_par);
       if(r.statut==='valide'&&Math.abs(Number(r.montant||0)-montantValide(r))>=0.005)details+='<br>Déclaré : '+fmt(r.montant)+' / Validé : '+fmt(montantValide(r));
@@ -858,25 +951,25 @@ function afficher(){
     var mouvements=[];
     ventes.forEach(function(d){
       if(norm(d.statut)==='annule')return;
-      if(d.type==='Facture')mouvements.push(itemHistorique(d.date_vente,'Facture '+(d.numero||''),d.client||'', '+ '+fmt(d.montant),'plus',''));
-      if(d.type==="Bon d'avoir")mouvements.push(itemHistorique(d.date_vente,"Retour / Bon d'avoir "+(d.numero||''),d.client||'', '− '+fmt(d.montant),'moins',''));
+      if(d.type==='Facture')mouvements.push(itemHistorique(d.date_vente,'Facture '+(d.numero||''),d.client||'', '+ '+fmt(d.montant),'plus','','',[d.type,d.numero,d.client,d.montant].join(' ')));
+      if(d.type==="Bon d'avoir")mouvements.push(itemHistorique(d.date_vente,"Retour / Bon d'avoir "+(d.numero||''),d.client||'', '− '+fmt(d.montant),'moins','','',[d.type,d.numero,d.client,d.montant].join(' ')));
     });
     cheques.forEach(function(c){
       var s=statutCheque(c);
       var date=s==='Payé'?(c.date_encaissement||c.date_depot||c.date_echeance):c.date_echeance;
       var montant=s==='Payé'?'− '+fmt(c.montant):fmt(c.montant);
       var classe=s==='Payé'?'moins':'zero';
-      mouvements.push(itemHistorique(date,'Chèque '+(c.numero_cheque||''),c.client||'',montant,classe,badgeCheque(s),'<button class="btn" onclick="imprimerCheque(\''+esc(c.id)+'\')">🖨 Imprimer</button>'));
+      mouvements.push(itemHistorique(date,'Chèque '+(c.numero_cheque||''),c.client||'',montant,classe,badgeCheque(s),'<button class="btn" onclick="imprimerCheque(\''+esc(c.id)+'\')">🖨 Imprimer</button>',[c.client,c.numero_cheque,c.banque,s,c.montant].join(' ')));
     });
     reglements.forEach(function(r){
       if(r.statut==='annule')return;
       var detail=(r.client||'')+(r.reference?(r.client?' • ':'')+(estDiffere(r)?'N° ':'Réf. ')+r.reference:'')+(r.banque?' • '+r.banque:'')+(r.date_echeance?' • Échéance '+dateFR(r.date_echeance):'');
-      mouvements.push(itemHistorique(r.date_reglement,labelReglement(r),detail,estDeductible(r)?'− '+fmt(montantValide(r)):fmt(r.statut==='valide'?montantValide(r):r.montant),estDeductible(r)?'moins':'zero',badgeReglement(r),actionsReglement(r)));
+      mouvements.push(itemHistorique(r.date_reglement,labelReglement(r),detail,estDeductible(r)?'− '+fmt(montantValide(r)):fmt(r.statut==='valide'?montantValide(r):r.montant),estDeductible(r)?'moins':'zero',badgeReglement(r),actionsReglement(r),[labelReglement(r),r.client,r.reference,r.banque,statutReglement(r),r.montant].join(' ')));
     });
-    mouvements=mouvements.filter(function(m){return dansPeriode(m.date)});mouvements.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
+    mouvements=mouvements.filter(function(m){return dansPeriode(m.date)&&correspondRecherche([m.recherche])});mouvements.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
     html=mouvements.map(function(m){return m.html}).join('');
   }
-  $('liste').innerHTML=html||'<div class="vide">'+(filtreActif()?'Aucune donnée dans cette période.':'Aucune donnée pour ce distributeur.')+'</div>';
+  $('liste').innerHTML=html||'<div class="vide">'+(texteRecherche()?'Aucun résultat pour cette recherche.':filtreActif()?'Aucune donnée dans cette période.':'Aucune donnée pour ce distributeur.')+'</div>';
 }
 async function ajouterReglement(){
   var s=sess();

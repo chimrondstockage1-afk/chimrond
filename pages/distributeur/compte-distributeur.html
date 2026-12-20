@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CHIMROND - Compte Distributeur</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f4f6;color:#111}
+header{background:linear-gradient(135deg,#0f3b5e,#145a8a);color:#fff;padding:14px;border-radius:0 0 18px 18px}
+header h1{margin:0;font-size:21px}header p{margin:3px 0 0;opacity:.88;font-size:12px}
+.headBtns{display:flex;gap:6px;margin-top:10px}.headBtns button{flex:1}
+button{padding:9px 12px;border:0;border-radius:9px;cursor:pointer;font-weight:700}
+.btn{background:#0f3b5e;color:#fff}.btnG{background:#0a7a42;color:#fff}.btn2{background:#e5e7eb;color:#111}.btnR{background:#b91c1c;color:#fff}
+main{padding:12px 12px 40px;max-width:1000px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 4px #0001;margin-bottom:12px}
+label{font-size:12px;color:#555;display:block;margin-bottom:3px}
+input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;background:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 4px #0001;border-top:4px solid #0f3b5e}
+.kpi span{font-size:11px;text-transform:uppercase;font-weight:700;color:#666;display:block}
+.kpi b{font-size:20px;display:block;margin-top:3px}
+.kpi.encours{grid-column:1/-1;background:#111;color:#fff;border-top-color:#f39c12}
+.kpi.encours span{color:#fde68a}.kpi.encours b{font-size:30px}
+.formule{font-size:12px;color:#555;line-height:1.5;margin:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{background:#e5e7eb}.tabs button.actif{background:#111;color:#fff}
+.item{border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px}
+.item small{color:#666;display:block;margin-top:2px;line-height:1.4}
+.montant{text-align:right;font-weight:700;white-space:nowrap}
+.plus{color:#b91c1c}.moins{color:#0a7a42}.zero{color:#666}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;color:#fff;background:#64748b;margin-top:4px}
+.b-att{background:#e67e22}.b-paye{background:#0a7a42}.b-imp{background:#b91c1c}.b-ann{background:#64748b}.b-doc{background:#0f3b5e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}
+#msg{font-size:13px;color:#b91c1c;min-height:18px}
+.vide{color:#666;text-align:center;padding:18px 8px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}.kpi.encours{grid-column:span 3}}
+</style></head><body>
+<header>
+<h1>CHIMROND — Compte Distributeur</h1>
+<p id="who">Chargement...</p>
+<div class="headBtns">
+<button class="btn2" onclick="location.href='../../index1.html'">Retour</button>
+<button class="btn2" onclick="charger()">Actualiser</button>
+<button class="btnR" onclick="logout()">Déconnexion</button>
+</div>
+</header>
+<main>
+<section class="card" id="choixCard" style="display:none">
+<label>Distributeur</label>
+<select id="distributeurSelect" onchange="changerDistributeur()"></select>
+</section>
+
+<div class="kpis">
+<div class="kpi encours"><span>Encours actuel</span><b id="kEncours">0,00 DH</b></div>
+<div class="kpi"><span>Factures</span><b id="kFactures">0,00 DH</b></div>
+<div class="kpi"><span>Retours / Avoirs</span><b id="kRetours">0,00 DH</b></div>
+<div class="kpi"><span>Chèques en attente</span><b id="kChqAtt">0,00 DH</b></div>
+<div class="kpi"><span>Chèques payés</span><b id="kChqPaye">0,00 DH</b></div>
+<div class="kpi"><span>Chèques impayés</span><b id="kChqImp">0,00 DH</b></div>
+<div class="kpi"><span>Espèces / Virements validés</span><b id="kReglements">0,00 DH</b></div>
+</div>
+
+<section class="card">
+<p class="formule"><b>Calcul :</b> Encours = Factures − Retours / Avoirs − Chèques payés − Espèces et virements validés.<br>
+Les chèques en attente et les chèques impayés sont affichés, mais ils ne sont pas déduits.</p>
+<p id="msg"></p>
+</section>
+
+<section class="card" id="ajoutCard" style="display:none">
+<h3 style="margin-top:0">Ajouter un règlement reçu</h3>
+<div class="grid">
+<div><label>Type</label><select id="rType"><option value="especes">Espèces remises</option><option value="virement">Virement reçu</option></select></div>
+<div><label>Date</label><input id="rDate" type="date"></div>
+<div><label>Montant DH *</label><input id="rMontant" type="number" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+<div><label>Statut</label><select id="rStatut"><option value="valide">Validé</option><option value="en_attente">En attente</option></select></div>
+<div><label>Client</label><input id="rClient" placeholder="Client (optionnel)"></div>
+<div><label>Référence</label><input id="rReference" placeholder="Référence (optionnel)"></div>
+<div class="full"><label>Note</label><input id="rNote" placeholder="Note (optionnel)"></div>
+</div>
+<button class="btnG" style="width:100%;margin-top:12px" onclick="ajouterReglement()">Enregistrer le règlement</button>
+</section>
+
+<section class="card">
+<div class="tabs">
+<button id="tabHistorique" class="actif" onclick="setTab('historique')">Historique</button>
+<button id="tabDocuments" onclick="setTab('documents')">Documents</button>
+<button id="tabCheques" onclick="setTab('cheques')">Chèques</button>
+<button id="tabReglements" onclick="setTab('reglements')">Règlements</button>
+</div>
+<div id="liste"><div class="vide">Chargement...</div></div>
+</section>
+</main>
+<script>
+const SUPABASE_URL="https://sybjnoddoxxlufingmkc.supabase.co";
+const SUPABASE_KEY="sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
+let supa=null;
+try{ if(window.supabase) supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
+var distributeurs=[], ventes=[], cheques=[], reglements=[];
+var selectedCode="", selectedName="", onglet="historique";
+function $(id){return document.getElementById(id)}
+function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
+function can(m,a){var s=sess();if(!s)return false;if(s.isAdmin)return true;var p=(s.perms&&s.perms[m])||{};return !!p[a]}
+function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login1.html'}
+function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
+function fmt(n){return Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH'}
+function dateFR(s){if(!s)return '-';var p=String(s).slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function extraOf(d){try{var m=String(d.description||'').split('||JSON||');if(m[1])return JSON.parse(m[1])}catch(e){}return{}}
+function mergeById(a,b){var map={};(a||[]).concat(b||[]).forEach(function(x){map[String(x.id)]=x});return Object.values(map)}
+function statutCheque(c){var s=norm(c.statut);if(s==='paye'||s==='encaisse')return 'Payé';if(s==='impaye')return 'Impayé';if(s==='annule')return 'Annulé';return 'En attente'}
+function badgeCheque(s){var cl=s==='Payé'?'b-paye':s==='Impayé'?'b-imp':s==='Annulé'?'b-ann':'b-att';return '<span class="badge '+cl+'">'+esc(s)+'</span>'}
+function setTab(t){onglet=t;['Historique','Documents','Cheques','Reglements'].forEach(function(x){$('tab'+x).classList.toggle('actif',norm(x)===t)});afficher()}
+async function chargerDistributeurs(){
+  var s=sess();
+  if(s.isAdmin){
+    var r=await supa.from('utilisateurs').select('code,nom,role,type_distributeur,actif').eq('role','distributeur').order('code');
+    if(!r.error && r.data && r.data.length) distributeurs=r.data;
+    else distributeurs=[{code:'DIST-001',nom:'Sellam',type_distributeur:'interne',actif:true}];
+    $('choixCard').style.display='';
+    $('distributeurSelect').innerHTML=distributeurs.map(function(d){
+      return '<option value="'+esc(d.code)+'">'+esc(d.code)+' — '+esc(d.nom)+(d.actif===false?' (inactif)':'')+'</option>';
+    }).join('');
+    selectedCode=distributeurs[0].code; selectedName=distributeurs[0].nom;
+    $('ajoutCard').style.display='';
+  }else{
+    selectedCode=s.code||''; selectedName=s.name||s.username||'';
+    distributeurs=[{code:selectedCode,nom:selectedName}];
+  }
+}
+function changerDistributeur(){
+  selectedCode=$('distributeurSelect').value;
+  var d=distributeurs.find(function(x){return x.code===selectedCode});
+  selectedName=d?d.nom:selectedCode;
+  chargerDonnees();
+}
+async function chargerDonnees(){
+  $('msg').textContent='';
+  $('liste').innerHTML='<div class="vide">Chargement...</div>';
+  try{
+    var resultats=await Promise.all([
+      supa.from('ventes').select('*').eq('distributeur_code',selectedCode),
+      supa.from('ventes').select('*').ilike('description','%"commercial":"'+selectedName+'"%'),
+      supa.from('cheques_clients').select('*').eq('distributeur_code',selectedCode),
+      supa.from('cheques_clients').select('*').eq('apporte_par',selectedName),
+      supa.from('reglements_distributeur').select('*').eq('distributeur_code',selectedCode).order('date_reglement',{ascending:false})
+    ]);
+    for(var i=0;i<resultats.length;i++){ if(resultats[i].error) throw resultats[i].error; }
+    ventes=mergeById(resultats[0].data,resultats[1].data);
+    cheques=mergeById(resultats[2].data,resultats[3].data);
+    reglements=resultats[4].data||[];
+    calculer(); afficher();
+  }catch(e){
+    $('msg').textContent='Erreur de chargement : '+(e.message||e);
+    $('liste').innerHTML='<div class="vide">Impossible de charger les données.</div>';
+  }
+}
+function totaux(){
+  var t={factures:0,retours:0,chqAtt:0,chqPaye:0,chqImp:0,reglements:0,encours:0};
+  ventes.forEach(function(d){
+    if(norm(d.statut)==='annule')return;
+    if(d.type==='Facture')t.factures+=Number(d.montant||0);
+    if(d.type==="Bon d'avoir")t.retours+=Number(d.montant||0);
+  });
+  cheques.forEach(function(c){
+    var s=statutCheque(c),m=Number(c.montant||0);
+    if(s==='Payé')t.chqPaye+=m;
+    else if(s==='Impayé')t.chqImp+=m;
+    else if(s==='En attente')t.chqAtt+=m;
+  });
+  reglements.forEach(function(r){
+    if(r.statut==='valide')t.reglements+=Number(r.montant||0);
+  });
+  t.encours=t.factures-t.retours-t.chqPaye-t.reglements;
+  return t;
+}
+function calculer(){
+  var t=totaux();
+  $('kEncours').textContent=fmt(t.encours);
+  $('kFactures').textContent=fmt(t.factures);
+  $('kRetours').textContent=fmt(t.retours);
+  $('kChqAtt').textContent=fmt(t.chqAtt);
+  $('kChqPaye').textContent=fmt(t.chqPaye);
+  $('kChqImp').textContent=fmt(t.chqImp);
+  $('kReglements').textContent=fmt(t.reglements);
+}
+function itemHistorique(date,titre,detail,montant,classe,badge){
+  return {date:date||'',html:'<div class="item"><div><b>'+esc(titre)+'</b><small>'+esc(dateFR(date))+(detail?' • '+esc(detail):'')+'</small>'+(badge||'')+'</div><div class="montant '+classe+'">'+esc(montant)+'</div></div>'};
+}
+function afficher(){
+  var html='';
+  if(onglet==='documents'){
+    var docs=ventes.slice().sort(function(a,b){return String(b.date_vente||'').localeCompare(String(a.date_vente||''))});
+    html=docs.map(function(d){
+      var compte=(d.type==='Facture'||d.type==="Bon d'avoir")&&norm(d.statut)!=='annule';
+      return '<div class="item"><div><b>'+esc(d.type||'Document')+' '+(d.numero?'N° '+esc(d.numero):'')+'</b><small>'+esc(dateFR(d.date_vente))+' • '+esc(d.client||'Sans nom')+' • '+esc(d.methode||'')+'</small><span class="badge b-doc">'+(compte?'Compté dans encours':'Non compté')+'</span></div><div class="montant">'+fmt(d.montant)+'</div></div>';
+    }).join('');
+  }else if(onglet==='cheques'){
+    var liste=cheques.slice().sort(function(a,b){return String(a.date_echeance||'9999').localeCompare(String(b.date_echeance||'9999'))});
+    html=liste.map(function(c){
+      var s=statutCheque(c);
+      return '<div class="item"><div><b>'+esc(c.client||'Sans nom')+'</b><small>Chèque '+(c.numero_cheque?'N° '+esc(c.numero_cheque):'')+' • '+esc(c.banque||'')+'<br>Échéance : '+esc(dateFR(c.date_echeance))+' • Dépôt : '+esc(dateFR(c.date_depot))+' • Encaissement : '+esc(dateFR(c.date_encaissement))+'</small>'+badgeCheque(s)+'</div><div class="montant">'+fmt(c.montant)+'</div></div>';
+    }).join('');
+  }else if(onglet==='reglements'){
+    var s=sess();
+    html=reglements.map(function(r){
+      var label=r.type==='virement'?'Virement reçu':r.type==='especes'?'Espèces remises':r.type;
+      var statut=r.statut==='valide'?'Validé':r.statut==='annule'?'Annulé':'En attente';
+      var annuler=(s.isAdmin&&r.statut!=='annule')?'<br><button class="btn2" style="margin-top:6px;padding:6px 9px" onclick="annulerReglement('+r.id+')">Annuler</button>':'';
+      return '<div class="item"><div><b>'+esc(label)+'</b><small>'+esc(dateFR(r.date_reglement))+(r.client?' • '+esc(r.client):'')+(r.reference?' • Réf. '+esc(r.reference):'')+(r.note?' • '+esc(r.note):'')+'</small><span class="badge '+(r.statut==='valide'?'b-paye':r.statut==='annule'?'b-ann':'b-att')+'">'+statut+'</span>'+annuler+'</div><div class="montant moins">− '+fmt(r.montant)+'</div></div>';
+    }).join('');
+  }else{
+    var mouvements=[];
+    ventes.forEach(function(d){
+      if(norm(d.statut)==='annule')return;
+      if(d.type==='Facture')mouvements.push(itemHistorique(d.date_vente,'Facture '+(d.numero||''),d.client||'', '+ '+fmt(d.montant),'plus',''));
+      if(d.type==="Bon d'avoir")mouvements.push(itemHistorique(d.date_vente,"Retour / Bon d'avoir "+(d.numero||''),d.client||'', '− '+fmt(d.montant),'moins',''));
+    });
+    cheques.forEach(function(c){
+      var s=statutCheque(c);
+      var date=s==='Payé'?(c.date_encaissement||c.date_depot||c.date_echeance):c.date_echeance;
+      var montant=s==='Payé'?'− '+fmt(c.montant):fmt(c.montant);
+      var classe=s==='Payé'?'moins':'zero';
+      mouvements.push(itemHistorique(date,'Chèque '+(c.numero_cheque||''),c.client||'',montant,classe,badgeCheque(s)));
+    });
+    reglements.forEach(function(r){
+      if(r.statut==='annule')return;
+      var label=r.type==='virement'?'Virement reçu':'Espèces remises';
+      var badge=r.statut==='valide'?'<span class="badge b-paye">Validé</span>':'<span class="badge b-att">En attente</span>';
+      mouvements.push(itemHistorique(r.date_reglement,label,r.client||'',r.statut==='valide'?'− '+fmt(r.montant):fmt(r.montant),r.statut==='valide'?'moins':'zero',badge));
+    });
+    mouvements.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
+    html=mouvements.map(function(m){return m.html}).join('');
+  }
+  $('liste').innerHTML=html||'<div class="vide">Aucune donnée pour ce distributeur.</div>';
+}
+async function ajouterReglement(){
+  var s=sess(); if(!s.isAdmin)return;
+  var montant=parseFloat($('rMontant').value||0);
+  if(!montant||montant<=0)return alert('Montant obligatoire');
+  var payload={
+    distributeur_code:selectedCode,
+    type:$('rType').value,
+    date_reglement:$('rDate').value||todayStr(),
+    montant:montant,
+    client:$('rClient').value.trim()||null,
+    reference:$('rReference').value.trim()||null,
+    statut:$('rStatut').value,
+    note:$('rNote').value.trim()||null
+  };
+  var r=await supa.from('reglements_distributeur').insert([payload]);
+  if(r.error)return alert('Erreur : '+r.error.message);
+  $('rMontant').value='';$('rClient').value='';$('rReference').value='';$('rNote').value='';
+  chargerDonnees();
+}
+async function annulerReglement(id){
+  var s=sess(); if(!s.isAdmin)return;
+  if(!confirm('Annuler ce règlement ?'))return;
+  var r=await supa.from('reglements_distributeur').update({statut:'annule'}).eq('id',id);
+  if(r.error)return alert('Erreur : '+r.error.message);
+  chargerDonnees();
+}
+async function charger(){
+  var s=sess();
+  if(!s){location.href='../../login1.html';return;}
+  if(!can('compte_distributeur','voir')){
+    document.querySelector('main').innerHTML='<section class="card"><h3>Accès non autorisé</h3><p>Vous n’avez pas la permission de voir cette page.</p></section>';
+    return;
+  }
+  $('who').textContent='Connecté : '+(s.name||s.username||'')+(s.isAdmin?' (Admin)':'');
+  $('rDate').value=todayStr();
+  if(!supa){$('msg').textContent='Supabase non chargé. Vérifiez la connexion.';return;}
+  await chargerDistributeurs();
+  await chargerDonnees();
+}
+charger();
+</script></body></html>

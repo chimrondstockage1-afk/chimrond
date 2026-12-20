@@ -85,7 +85,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V12 Sections séparées</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V13 Relevé de compte</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -141,6 +141,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 </div>
 <div class="actions">
 <button class="btn2" onclick="effacerFiltre()">Effacer le filtre</button>
+<button class="btnG" onclick="imprimerReleve()">🖨 Relevé de compte</button>
 <button class="btn" onclick="imprimerPeriode()">🖨 Factures période</button>
 <button class="btn" onclick="imprimerChequesPeriode()">🖨 Chèques période</button>
 <button class="btn" onclick="imprimerVersementsPeriode()">🖨 Versements période</button>
@@ -400,6 +401,75 @@ function imprimerVersementsPeriode(){
   var totalAttente=liste.reduce(function(s,r){return s+(r.statut==='en_attente'?Number(r.montant||0):0)},0);
   if(!confirm('Imprimer la liste de '+liste.length+' versement(s) ?\n'+textePeriodePrint()+'\nValidé et déduit : '+fmt(totalValide)+'\nEn attente : '+fmt(totalAttente)+'\nHors chèques et traites.'))return;
   imprimerHTMLPrint(listeVersementsHTMLPrint(liste));
+}
+
+function mouvementsReleve(){
+  var mv=[];
+  ventes.forEach(function(d){
+    if(norm(d.statut)==='annule')return;
+    var m=Number(d.montant||0);
+    if(d.type==='Facture')mv.push({date:String(d.date_vente||'').slice(0,10),ordre:1,libelle:'Facture'+(d.numero?' N° '+d.numero:''),detail:d.client||'',debit:m,credit:0});
+    else if(d.type==="Bon d'avoir")mv.push({date:String(d.date_vente||'').slice(0,10),ordre:2,libelle:"Bon d'avoir"+(d.numero?' N° '+d.numero:''),detail:d.client||'',debit:0,credit:m});
+  });
+  cheques.forEach(function(c){
+    if(statutCheque(c)!=='Payé')return;
+    mv.push({date:String(dateChequeFiltre(c)||'').slice(0,10),ordre:3,libelle:'Chèque encaissé'+(c.numero_cheque?' N° '+c.numero_cheque:''),detail:[c.client,c.banque].filter(Boolean).join(' • '),debit:0,credit:Number(c.montant||0)});
+  });
+  reglements.forEach(function(r){
+    if(!estDeductible(r))return;
+    mv.push({date:String(r.date_reglement||'').slice(0,10),ordre:4,libelle:labelReglement(r)+(r.reference?' • Réf. '+r.reference:''),detail:r.client||'',debit:0,credit:montantValide(r)});
+  });
+  return mv.filter(function(m){return !!m.date}).sort(function(a,b){
+    return a.date.localeCompare(b.date)||a.ordre-b.ordre||a.libelle.localeCompare(b.libelle);
+  });
+}
+function releveDonnees(){
+  var p=periodeFiltre(),tous=mouvementsReleve();
+  var soldeOuverture=p.de?tous.filter(function(m){return m.date<p.de}).reduce(function(s,m){return s+m.debit-m.credit},0):0;
+  var liste=tous.filter(function(m){return dansPeriode(m.date)});
+  var totalDebit=liste.reduce(function(s,m){return s+m.debit},0);
+  var totalCredit=liste.reduce(function(s,m){return s+m.credit},0);
+  var chqNonDeduit=cheques.filter(function(c){
+    var s=statutCheque(c);
+    return (s==='En attente'||s==='Impayé')&&dansPeriode(dateChequeFiltre(c));
+  }).reduce(function(s,c){return s+Number(c.montant||0)},0);
+  var declarationsAttente=reglements.filter(function(r){
+    return r.statut==='en_attente'&&dansPeriode(r.date_reglement);
+  }).reduce(function(s,r){return s+Number(r.montant||0)},0);
+  return {periode:p,liste:liste,soldeOuverture:soldeOuverture,totalDebit:totalDebit,totalCredit:totalCredit,
+    soldeCloture:soldeOuverture+totalDebit-totalCredit,chqNonDeduit:chqNonDeduit,declarationsAttente:declarationsAttente};
+}
+function releveHTMLPrint(){
+  var d=releveDonnees(),solde=d.soldeOuverture,rows='';
+  if(d.periode.de){
+    rows+='<tr>'+tdPrint(dateFR(d.periode.de))+tdPrint('Solde d’ouverture')+tdPrint('',true)+tdPrint('',true)+tdPrint(fmt(solde),true)+'</tr>';
+  }
+  if(d.liste.length){
+    rows+=d.liste.map(function(m){
+      solde+=m.debit-m.credit;
+      return '<tr>'+tdPrint(dateFR(m.date))+tdPrint(m.libelle+(m.detail?' — '+m.detail:''))+tdPrint(m.debit?fmt(m.debit):'',true)+tdPrint(m.credit?fmt(m.credit):'',true)+tdPrint(fmt(solde),true)+'</tr>';
+    }).join('');
+  }else{
+    rows+='<tr>'+tdPrint('')+tdPrint('Aucune opération comptée dans cette période.')+tdPrint('',true)+tdPrint('',true)+tdPrint(fmt(solde),true)+'</tr>';
+  }
+  var table='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>'+thPrint('Date')+thPrint('Opération')+thPrint('Débit (+)',true)+thPrint('Crédit (−)',true)+thPrint('Solde',true)+'</tr>'+rows+'</table>';
+  var recap=tableauInfosPrint(
+    lignePrint('Solde d’ouverture',fmt(d.soldeOuverture))
+    +lignePrint('Total débit de la période',fmt(d.totalDebit))
+    +lignePrint('Total crédit de la période',fmt(d.totalCredit))
+    +lignePrint('Chèques en attente / impayés non déduits',fmt(d.chqNonDeduit))
+    +lignePrint('Déclarations en attente non déduites',fmt(d.declarationsAttente)));
+  return pagePrint('RELEVÉ DE COMPTE',textePeriodePrint()+' • Distributeur : '+(selectedName||'-'),
+    table+'<div style="margin-top:20px">'+recap+'</div>'
+    +montantPrint('Solde de clôture',d.soldeCloture)
+    +notePrint('Débit : augmente l’encours du distributeur (factures). Crédit : diminue l’encours (avoirs, chèques encaissés, versements validés). Les chèques en attente ou impayés et les déclarations non validées sont indiqués en bas du relevé, mais ne sont pas déduits du solde.')
+    +signaturesPrint());
+}
+function imprimerReleve(){
+  var d=releveDonnees();
+  if(!d.liste.length&&!d.soldeOuverture)return alert('Aucune opération dans cette période pour le relevé de compte.');
+  if(!confirm('Imprimer le relevé de compte ?\n'+textePeriodePrint()+'\nOpérations : '+d.liste.length+'\nSolde de clôture : '+fmt(d.soldeCloture)))return;
+  imprimerHTMLPrint(releveHTMLPrint());
 }
 
 function mergeById(a,b){var map={};(a||[]).concat(b||[]).forEach(function(x){map[String(x.id)]=x});return Object.values(map)}

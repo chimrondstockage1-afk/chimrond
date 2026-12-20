@@ -255,7 +255,7 @@ function tousProduits(){var map={};
   if(p.parfum&&!normaliser(n).includes(normaliser(p.parfum)))n=n+' 🌸 '+p.parfum;
   var k=normaliser(n),st=stockOf(p);
   if(map[k]){if(st!==null&&st!==undefined)map[k].stock=(+map[k].stock||0)+(+st||0);return}
-  map[k]={nom:n,ref:p.reference||p.ref||p.code||'',prix:+(p.prix??p.prix_vente??p.prix_unitaire??p.pv??0)||0,prix_gros:+p.prix_gros||0,prix_demi_gros:+p.prix_demi_gros||0,stock:st}});
+  map[k]={nom:n,famille:p.famille||'',ref:p.reference||p.ref||p.code||'',prix:+(p.prix??p.prix_vente??p.prix_unitaire??p.pv??0)||0,prix_gros:+p.prix_gros||0,prix_demi_gros:+p.prix_demi_gros||0,stock:st}});
  docs.forEach(d=>linesOf(d).forEach(l=>{if(l.produit&&!map[normaliser(l.produit)])map[normaliser(l.produit)]={nom:l.produit,ref:l.ref||'',prix:+l.prix||0,stock:null}}));
  return Object.values(map).sort((a,b)=>a.nom.localeCompare(b.nom))}
 function dernierPrixClient(produitNom){var cli=normaliser($('cliNom').value);if(!cli||!produitNom)return null;sortDocs();

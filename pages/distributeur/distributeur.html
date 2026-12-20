@@ -16,7 +16,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .kpi{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 4px #0001;border-top:4px solid #0f3b5e}
 .kpi span{font-size:11px;text-transform:uppercase;font-weight:700;color:#666;display:block}
-.kpi b{font-size:20px;display:block;margin-top:3px}
+.kpi b{font-size:20px;display:block;margin-top:3px}.kpi small{display:block;color:#666;font-size:11px;margin-top:3px;line-height:1.35}.kpi.encours small{color:#fde68a;font-size:12px}
 .kpi.encours{grid-column:1/-1;background:#111;color:#fff;border-top-color:#f39c12}
 .kpi.encours span{color:#fde68a}.kpi.encours b{font-size:30px}
 .formule{font-size:12px;color:#555;line-height:1.5;margin:0}
@@ -109,7 +109,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V15 Filtre Plafond Excel</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V17 Encours total CA limite</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -137,30 +137,35 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <section class="alertesCard" id="alertesCard"></section>
 
 <section class="card periodeCard" id="periodeCard">
-<div class="periodeHead"><h3>📅 Période</h3><span class="periodeBadge" id="periodeBadge">Toutes les dates</span></div>
-<p class="formule" style="margin-bottom:10px">Ce filtre contrôle les cartes ci-dessous, les listes et les rapports.</p>
+<div class="periodeHead"><h3>📅 Période</h3><span class="periodeBadge" id="periodeBadge">Ce mois</span></div>
+<p class="formule" style="margin-bottom:10px">Par défaut : le mois actuel, renouvelé automatiquement chaque mois. L’encours total reste toujours complet ; le chiffre d’affaires suit la période choisie, avec un maximum de 3 mois.</p>
 <div class="periodeRapide">
 <button class="periodeBtn" data-periode="aujourdhui" onclick="appliquerPeriodeRapide('aujourdhui')">Aujourd’hui</button>
-<button class="periodeBtn" data-periode="semaine" onclick="appliquerPeriodeRapide('semaine')">Cette semaine</button>
-<button class="periodeBtn" data-periode="mois" onclick="appliquerPeriodeRapide('mois')">Ce mois</button>
+<button class="periodeBtn" data-periode="15jours" onclick="appliquerPeriodeRapide('15jours')">15 derniers jours</button>
+<button class="periodeBtn actif" data-periode="mois" onclick="appliquerPeriodeRapide('mois')">Ce mois</button>
 <button class="periodeBtn" data-periode="mois_passe" onclick="appliquerPeriodeRapide('mois_passe')">Mois passé</button>
+<button class="periodeBtn" data-periode="3mois" onclick="appliquerPeriodeRapide('3mois')">3 derniers mois</button>
+<button class="periodeBtn" data-periode="annee" onclick="appliquerPeriodeRapide('annee')">Cette année</button>
+<button class="periodeBtn" data-periode="annee_passee" onclick="appliquerPeriodeRapide('annee_passee')">Année passée</button>
 <button class="periodeBtn" data-periode="tout" onclick="appliquerPeriodeRapide('tout')">Tout</button>
 </div>
 <div class="grid">
 <div><label>Du</label><input id="fDateDe" type="date" onchange="appliquerFiltre()"></div>
 <div><label>Au</label><input id="fDateAu" type="date" onchange="appliquerFiltre()"></div>
 </div>
-<p class="formule" id="filtreInfo" style="margin-top:8px">Toutes les dates : les cartes et les listes montrent tout le compte.</p>
+<p class="formule" id="filtreInfo" style="margin-top:8px">Mois actuel : les cartes et les listes montrent l’activité de ce mois.</p>
 </section>
 
 <div class="kpis" id="kpisCard">
-<div class="kpi encours"><span id="kEncoursLabel">Encours actuel</span><b id="kEncours">0,00 DH</b><small id="kEncoursInfo"></small></div>
-<div class="kpi"><span>Factures</span><b id="kFactures">0,00 DH</b></div>
+<div class="kpi encours"><span id="kEncoursLabel">Encours actuel total</span><b id="kEncours">0,00 DH</b><small id="kEncoursInfo">Montant total du compte — toutes dates</small></div>
+<div class="kpi"><span id="kCALabel">Chiffre d’affaires — Ce mois</span><b id="kFactures">0,00 DH</b><small id="kCAInfo">Factures du mois actuel</small></div>
+<div class="kpi"><span id="kSoldeLabel">Solde du mois actuel</span><b id="kSoldePeriode">0,00 DH</b><small>Factures − retours − chèques payés − règlements validés</small></div>
 <div class="kpi"><span>Retours / Avoirs</span><b id="kRetours">0,00 DH</b></div>
 <div class="kpi"><span>Chèques en attente</span><b id="kChqAtt">0,00 DH</b></div>
 <div class="kpi"><span>Chèques payés</span><b id="kChqPaye">0,00 DH</b></div>
 <div class="kpi"><span>Chèques impayés</span><b id="kChqImp">0,00 DH</b></div>
 <div class="kpi"><span>Règlements validés déduits</span><b id="kReglements">0,00 DH</b></div>
+<div class="kpi"><span>Déclarations en attente</span><b id="kDeclarationsAttente">0,00 DH</b><small>Non déduites de l’encours</small></div>
 </div>
 
 <section class="card plafondCard" id="plafondCard" style="display:none"></section>
@@ -247,6 +252,7 @@ var distributeurs=[], ventes=[], cheques=[], reglements=[], attentesAdmin=[];
 var selectedCode="", selectedName="", onglet="historique", photoRecuData="", vueActuelle="accueil";
 var chargementEnCours=false, autoSyncTimer=null, autoSyncDemarre=false, derniereSync=null, signatureReglementsPrecedente=null, majRecue=false;
 var idsAttentesPrecedentes=null, titrePageOriginal=document.title, toastTimer=null;
+var periodeMode='mois';
 function $(id){return document.getElementById(id)}
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 function can(m,a){var s=sess();if(!s)return false;if(s.isAdmin)return true;var p=(s.perms&&s.perms[m])||{};return !!p[a]}
@@ -306,18 +312,50 @@ function periodeFiltre(){var de=document.getElementById('fDateDe'),au=document.g
 function filtreActif(){var p=periodeFiltre();return !!(p.de||p.au)}
 function dansPeriode(date){var p=periodeFiltre();if(!p.de&&!p.au)return true;if(!date)return false;var d=String(date).slice(0,10);return(!p.de||d>=p.de)&&(!p.au||d<=p.au)}
 function dateChequeFiltre(c){var s=statutCheque(c);if(s==='Payé')return c.date_encaissement||c.date_depot||c.date_echeance;return c.date_echeance||c.date_depot||c.date_encaissement}
-function appliquerFiltre(){calculer();afficher()}
-function effacerFiltre(){document.getElementById('fDateDe').value='';document.getElementById('fDateAu').value='';appliquerFiltre()}
+function appliquerFiltre(){periodeMode='personnalisee';calculer();afficher()}
+function effacerFiltre(){appliquerPeriodeRapide('tout')}
 function dateInputStr(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function bornesPeriode(type){
   var now=new Date(),y=now.getFullYear(),m=now.getMonth();
   if(type==='aujourdhui')return{de:todayStr(),au:todayStr()};
+  if(type==='15jours')return{de:dateInputStr(new Date(y,m,now.getDate()-14)),au:todayStr()};
   if(type==='semaine'){var jour=(now.getDay()+6)%7;return{de:dateInputStr(new Date(y,m,now.getDate()-jour)),au:dateInputStr(new Date(y,m,now.getDate()-jour+6))}}
   if(type==='mois')return{de:dateInputStr(new Date(y,m,1)),au:dateInputStr(new Date(y,m+1,0))};
   if(type==='mois_passe')return{de:dateInputStr(new Date(y,m-1,1)),au:dateInputStr(new Date(y,m,0))};
+  if(type==='3mois')return{de:dateInputStr(new Date(y,m-2,1)),au:dateInputStr(new Date(y,m+1,0))};
+  if(type==='annee')return{de:y+'-01-01',au:y+'-12-31'};
+  if(type==='annee_passee')return{de:(y-1)+'-01-01',au:(y-1)+'-12-31'};
   return{de:'',au:''};
 }
-function appliquerPeriodeRapide(type){var b=bornesPeriode(type);$('fDateDe').value=b.de;$('fDateAu').value=b.au;appliquerFiltre()}
+function appliquerPeriodeRapide(type){
+  periodeMode=type;
+  var b=bornesPeriode(type);
+  $('fDateDe').value=b.de;$('fDateAu').value=b.au;
+  calculer();afficher();
+}
+function synchroniserPeriodeAuto(){
+  if(!periodeMode||periodeMode==='personnalisee'||periodeMode==='tout')return;
+  var b=bornesPeriode(periodeMode);
+  if($('fDateDe')&&$('fDateAu')&&($('fDateDe').value!==b.de||$('fDateAu').value!==b.au)){
+    $('fDateDe').value=b.de;$('fDateAu').value=b.au;
+  }
+}
+function initialiserPeriodeMoisActuel(){
+  periodeMode='mois';
+  var b=bornesPeriode('mois');
+  if($('fDateDe'))$('fDateDe').value=b.de;
+  if($('fDateAu'))$('fDateAu').value=b.au;
+}
+function afficherToutesDates(){
+  periodeMode='tout';
+  if($('fDateDe'))$('fDateDe').value='';
+  if($('fDateAu'))$('fDateAu').value='';
+}
+function voirAlertesCheques(){
+  afficherToutesDates();
+  calculer();
+  allerOnglet('cheques');
+}
 function majBoutonsPeriode(){
   var p=periodeFiltre();
   document.querySelectorAll('.periodeBtn').forEach(function(btn){
@@ -361,7 +399,7 @@ function afficherAlertes(){
     return '<div class="alerteItem"><div><b>'+esc(c.client||'Sans nom')+'</b><small>Chèque '+(c.numero_cheque?'N° '+esc(c.numero_cheque):'')+(c.banque?' • '+esc(c.banque):'')+'<br>Échéance : '+esc(dateFR(c.date_echeance))+' • '+esc(etat)+'</small></div><div class="montant">'+fmt(c.montant)+'</div></div>';
   }).join('');
   var reste=liste.length>6?'<p class="formule">+ '+(liste.length-6)+' autre(s) alerte(s) dans Chèques.</p>':'';
-  var actions='<div class="actions"><button class="btn" onclick="allerOnglet(\'cheques\')">Voir les chèques</button>'+(s&&s.isAdmin?'<button class="btnW" onclick="envoyerWhatsAppAlertes()">WhatsApp relance</button>':'')+'</div>';
+  var actions='<div class="actions"><button class="btn" onclick="voirAlertesCheques()">Voir les chèques</button>'+(s&&s.isAdmin?'<button class="btnW" onclick="envoyerWhatsAppAlertes()">WhatsApp relance</button>':'')+'</div>';
   card.innerHTML='<h3>⚠️ Alertes chèques ('+liste.length+') — toutes dates</h3>'+items+reste+actions;
   card.style.display=vueActuelle==='accueil'?'block':'none';
 }
@@ -695,19 +733,127 @@ function imprimerReleve(){
   imprimerHTMLPrint(releveHTMLPrint());
 }
 
-function xmlEsc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function celluleExcel(cell){
-  var v=cell&&typeof cell==='object'&&'v' in cell?cell.v:cell;
-  var style=cell&&typeof cell==='object'&&cell.s?' ss:StyleID="'+cell.s+'"':'';
-  if(typeof v==='number'&&isFinite(v))return '<Cell'+style+'><Data ss:Type="Number">'+v+'</Data></Cell>';
-  return '<Cell'+style+'><Data ss:Type="String">'+xmlEsc(v)+'</Data></Cell>';
-}
-function ligneExcel(cells){return '<Row>'+(cells||[]).map(celluleExcel).join('')+'</Row>'}
-function enteteExcel(labels){return ligneExcel(labels.map(function(x){return{v:x,s:'header'}}))}
+function xmlEsc(x){return String(x==null?'':x).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function ligneExcel(cells){return cells||[]}
+function enteteExcel(labels){return labels.map(function(x){return{v:x,s:'header'}})}
 function argentExcel(v){return{v:Number(v||0),s:'money'}}
-function feuilleExcel(nom,rows,widths){
-  var cols=(widths||[]).map(function(w){return '<Column ss:Width="'+w+'"/>'}).join('');
-  return '<Worksheet ss:Name="'+xmlEsc(nom)+'"><Table>'+cols+rows.join('')+'</Table></Worksheet>';
+function colonneExcel(n){var s='';n++;while(n>0){var r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s}
+function celluleXlsx(cell,row,col){
+  var v=cell&&typeof cell==='object'&&'v' in cell?cell.v:cell;
+  var styleNom=cell&&typeof cell==='object'?cell.s:'';
+  var style={title:1,header:2,money:3}[styleNom];
+  var ref=colonneExcel(col)+row;
+  var sAttr=style?' s="'+style+'"':'';
+  if(v===''||v===null||v===undefined)return style?'<c r="'+ref+'"'+sAttr+'/>':'';
+  if(typeof v==='number'&&isFinite(v))return '<c r="'+ref+'"'+sAttr+'><v>'+v+'</v></c>';
+  return '<c r="'+ref+'" t="inlineStr"'+sAttr+'><is><t xml:space="preserve">'+xmlEsc(v)+'</t></is></c>';
+}
+function feuilleXlsx(rows,widths,freezeRows){
+  var cols=(widths||[]).map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+Math.max(9,Math.round(w/7*10)/10)+'" customWidth="1"/>'}).join('');
+  var data=rows.map(function(cells,r){
+    var xml=(cells||[]).map(function(cell,c){return celluleXlsx(cell,r+1,c)}).join('');
+    return '<row r="'+(r+1)+'">'+xml+'</row>';
+  }).join('');
+  var vue=freezeRows?'<sheetViews><sheetView workbookViewId="0"><pane ySplit="'+freezeRows+'" topLeftCell="A'+(freezeRows+1)+'" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A'+(freezeRows+1)+'" sqref="A'+(freezeRows+1)+'"/></sheetView></sheetViews>':'<sheetViews><sheetView workbookViewId="0"/></sheetViews>';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+vue
+    +'<cols>'+cols+'</cols><sheetData>'+data+'</sheetData></worksheet>';
+}
+function octetsUtf8(str){
+  if(window.TextEncoder)return new TextEncoder().encode(str);
+  var bin=unescape(encodeURIComponent(str)),out=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+var tableCrc32=null;
+function crc32(bytes){
+  if(!tableCrc32){
+    tableCrc32=[];
+    for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);tableCrc32[n]=c>>>0;}
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++)crc=tableCrc32[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function zipStore(fichiers){
+  var morceaux=[],centrale=[],offset=0;
+  var now=new Date();
+  var dosTime=(now.getHours()<<11)|(now.getMinutes()<<5)|Math.floor(now.getSeconds()/2);
+  var dosDate=((Math.max(1980,now.getFullYear())-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+  function u16(v){return new Uint8Array([v&255,(v>>8)&255])}
+  function u32(v){return new Uint8Array([v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255])}
+  fichiers.forEach(function(f){
+    var nom=octetsUtf8(f.nom),data=typeof f.contenu==='string'?octetsUtf8(f.contenu):f.contenu,crc=crc32(data);
+    var local=[u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(dosTime),u16(dosDate),u32(crc),u32(data.length),u32(data.length),u16(nom.length),u16(0),nom,data];
+    local.forEach(function(x){morceaux.push(x)});
+    var central=[u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(dosTime),u16(dosDate),u32(crc),u32(data.length),u32(data.length),u16(nom.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),nom];
+    central.forEach(function(x){centrale.push(x)});
+    offset+=local.reduce(function(s,x){return s+x.length},0);
+  });
+  var tailleCentrale=centrale.reduce(function(s,x){return s+x.length},0);
+  var fin=[u32(0x06054b50),u16(0),u16(0),u16(fichiers.length),u16(fichiers.length),u32(tailleCentrale),u32(offset),u16(0)];
+  var tous=morceaux.concat(centrale,fin);
+  var total=tous.reduce(function(s,x){return s+x.length},0),out=new Uint8Array(total),pos=0;
+  tous.forEach(function(x){out.set(x,pos);pos+=x.length});
+  return out;
+}
+function creerXlsx(feuilles){
+  var noms=feuilles.map(function(f){return f.nom});
+  var contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    +'<Default Extension="xml" ContentType="application/xml"/>'
+    +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+    +'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+    +feuilles.map(function(f,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'}).join('')
+    +'<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
+    +'<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>'
+    +'</Types>';
+  var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+    +'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>'
+    +'<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>'
+    +'</Relationships>';
+  var workbook='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
+    +noms.map(function(n,i){return '<sheet name="'+xmlEsc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')
+    +'</sheets></workbook>';
+  var workbookRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +feuilles.map(function(f,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')
+    +'<Relationship Id="rId'+(feuilles.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+    +'</Relationships>';
+  var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    +'<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts>'
+    +'<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font>'
+    +'<font><b/><sz val="15"/><color rgb="FF0F3B5E"/><name val="Calibri"/></font>'
+    +'<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>'
+    +'<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+    +'<fill><patternFill patternType="solid"><fgColor rgb="FF0F3B5E"/><bgColor indexed="64"/></patternFill></fill></fills>'
+    +'<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+    +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    +'<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    +'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+    +'<xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+    +'<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>'
+    +'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  var core='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>CHIMROND SARL</dc:creator><dc:title>Relevé distributeur</dc:title></cp:coreProperties>';
+  var app='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>CHIMROND Gestion</Application></Properties>';
+  var fichiers=[
+    {nom:'[Content_Types].xml',contenu:contentTypes},
+    {nom:'_rels/.rels',contenu:rels},
+    {nom:'xl/workbook.xml',contenu:workbook},
+    {nom:'xl/_rels/workbook.xml.rels',contenu:workbookRels},
+    {nom:'xl/styles.xml',contenu:styles},
+    {nom:'docProps/core.xml',contenu:core},
+    {nom:'docProps/app.xml',contenu:app}
+  ];
+  feuilles.forEach(function(f,i){fichiers.push({nom:'xl/worksheets/sheet'+(i+1)+'.xml',contenu:feuilleXlsx(f.rows,f.widths,f.freeze)})});
+  return zipStore(fichiers);
 }
 function exporterExcel(){
   var d=releveDonnees(),t=totaux(),plafond=plafondDistributeur();
@@ -750,23 +896,16 @@ function exporterExcel(){
     rowsVersements.push(ligneExcel([dateFR(r.date_reglement),labelReglement(r),r.client||'',r.reference||'',r.banque||'',r.date_echeance?dateFR(r.date_echeance):'',statutReglement(r),argentExcel(r.montant),r.statut==='valide'?argentExcel(montantValide(r)):'',estDeductible(r)?'Oui':'Non',r.note||'']));
   });
 
-  var workbook='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n'
-    +'<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
-    +'<Styles>'
-    +'<Style ss:ID="Default" ss:Name="Normal"><Font ss:FontName="Arial" ss:Size="11"/></Style>'
-    +'<Style ss:ID="title"><Font ss:FontName="Arial" ss:Size="15" ss:Bold="1" ss:Color="#0F3B5E"/></Style>'
-    +'<Style ss:ID="header"><Font ss:FontName="Arial" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0F3B5E" ss:Pattern="Solid"/></Style>'
-    +'<Style ss:ID="money"><NumberFormat ss:Format="#,##0.00"/></Style>'
-    +'</Styles>'
-    +feuilleExcel('Relevé',rowsReleve,[85,190,170,95,95,105])
-    +feuilleExcel('Factures',rowsFactures,[85,100,110,190,100,100,105,130])
-    +feuilleExcel('Chèques',rowsCheques,[90,190,110,170,100,105,90,105,130])
-    +feuilleExcel('Versements',rowsVersements,[85,130,180,140,160,90,100,115,115,130,220])
-    +'</Workbook>';
-  var blob=new Blob(['\ufeff'+workbook],{type:'application/vnd.ms-excel;charset=utf-8'});
+  var xlsx=creerXlsx([
+    {nom:'Relevé',rows:rowsReleve,widths:[85,190,170,95,95,105],freeze:7},
+    {nom:'Factures',rows:rowsFactures,widths:[85,100,110,190,100,100,105,130],freeze:1},
+    {nom:'Chèques',rows:rowsCheques,widths:[90,190,110,170,100,105,90,105,130],freeze:1},
+    {nom:'Versements',rows:rowsVersements,widths:[85,130,180,140,160,90,100,115,115,130,220],freeze:1}
+  ]);
+  var blob=new Blob([xlsx],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a');
-  var nomFichier='distributeur-'+(norm(selectedName||selectedCode||'compte').replace(/[^a-z0-9]+/g,'-')||'compte')+'-'+todayStr()+'.xls';
+  var nomFichier='distributeur-'+(norm(selectedName||selectedCode||'compte').replace(/[^a-z0-9]+/g,'-')||'compte')+'-'+todayStr()+'.xlsx';
   a.href=url;a.download=nomFichier;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(url)},1000);
@@ -1045,6 +1184,7 @@ async function chargerDonnees(silencieux){
     var signature=reglements.map(function(r){return r.id+':'+r.statut+':'+(r.montant_valide||'')}).join('|')+'#'+attentesAdmin.length;
     if(silencieux&&signatureReglementsPrecedente!==null&&signature!==signatureReglementsPrecedente)majRecue=true;
     signatureReglementsPrecedente=signature;
+    synchroniserPeriodeAuto();
     calculer(); afficher(); afficherAttentes();
     derniereSync=new Date(); majSyncInfo();
     if(majRecue)setTimeout(function(){majRecue=false;majSyncInfo();},10000);
@@ -1086,11 +1226,12 @@ async function allerAttentes(code){
   selectedCode=code; selectedName=d?d.nom:code;
   if($('distributeurSelect'))$('distributeurSelect').value=code;
   onglet='reglements';
+  afficherToutesDates();
   await chargerDonnees();
   afficherVue('reglements');
 }
 function totaux(){
-  var t={factures:0,retours:0,chqAtt:0,chqPaye:0,chqImp:0,reglements:0,encours:0,encoursTotal:0};
+  var t={factures:0,retours:0,chqAtt:0,chqPaye:0,chqImp:0,reglements:0,declarationsAttente:0,encours:0,encoursTotal:0};
   var tot={factures:0,retours:0,chqPaye:0,reglements:0};
   ventes.forEach(function(d){
     if(norm(d.statut)==='annule')return;
@@ -1106,26 +1247,55 @@ function totaux(){
   });
   reglements.forEach(function(r){
     if(estDeductible(r)){var m=montantValide(r);tot.reglements+=m;if(dansPeriode(r.date_reglement))t.reglements+=m;}
+    if(r.statut==='en_attente'&&dansPeriode(r.date_reglement))t.declarationsAttente+=Number(r.montant||0);
   });
   t.encours=t.factures-t.retours-t.chqPaye-t.reglements;
   t.encoursTotal=tot.factures-tot.retours-tot.chqPaye-tot.reglements;
   return t;
 }
+function chiffreAffairesAffiche(){
+  var p=periodeFiltre(),bornes=p,label='',limite=false;
+  var labels={aujourdhui:'Aujourd’hui','15jours':'15 derniers jours',mois:'Ce mois',mois_passe:'Mois passé','3mois':'3 derniers mois'};
+  if(labels[periodeMode]){
+    label=labels[periodeMode];
+  }else if(periodeMode==='personnalisee'&&p.de&&p.au){
+    var jours=Math.round((new Date(p.au+'T00:00:00')-new Date(p.de+'T00:00:00'))/86400000)+1;
+    if(jours>0&&jours<=92){
+      label='Période choisie';
+    }else{
+      bornes=bornesPeriode('3mois');label='3 derniers mois';limite=true;
+    }
+  }else{
+    bornes=bornesPeriode('3mois');label='3 derniers mois';limite=true;
+  }
+  var montant=ventes.reduce(function(s,d){
+    if(d.type!=='Facture'||norm(d.statut)==='annule')return s;
+    var date=String(d.date_vente||'').slice(0,10);
+    return date>=bornes.de&&date<=bornes.au?s+Number(d.montant||0):s;
+  },0);
+  return {montant:montant,bornes:bornes,label:label,limite:limite};
+}
 function calculer(){
-  var t=totaux(),actif=filtreActif(),p=periodeFiltre();
-  $('kEncoursLabel').textContent=actif?'Solde de la période':'Encours actuel';
-  $('kEncours').textContent=fmt(t.encours);
-  $('kEncoursInfo').textContent=actif?('Encours actuel total : '+fmt(t.encoursTotal)):'';
-  $('kFactures').textContent=fmt(t.factures);
+  var t=totaux(),actif=filtreActif(),p=periodeFiltre(),ca=chiffreAffairesAffiche();
+  $('kEncoursLabel').textContent='Encours actuel total';
+  $('kEncours').textContent=fmt(t.encoursTotal);
+  $('kEncoursInfo').textContent=t.encoursTotal>0?'Montant total à régler par le distributeur — toutes dates':t.encoursTotal<0?'Montant total en faveur du distributeur — toutes dates':'Compte soldé — toutes dates';
+  $('kCALabel').textContent='Chiffre d’affaires — '+ca.label;
+  $('kFactures').textContent=fmt(ca.montant);
+  $('kCAInfo').textContent=ca.limite?'Limité à 3 mois maximum, même si le filtre montre une période plus longue.':('Factures du '+dateFR(ca.bornes.de)+' au '+dateFR(ca.bornes.au));
+  $('kSoldeLabel').textContent=periodeMode==='mois'?'Solde du mois actuel':actif?'Solde de la période':'Solde total';
+  $('kSoldePeriode').textContent=fmt(t.encours);
   $('kRetours').textContent=fmt(t.retours);
   $('kChqAtt').textContent=fmt(t.chqAtt);
   $('kChqPaye').textContent=fmt(t.chqPaye);
   $('kChqImp').textContent=fmt(t.chqImp);
   $('kReglements').textContent=fmt(t.reglements);
+  $('kDeclarationsAttente').textContent=fmt(t.declarationsAttente);
   var info=$('filtreInfo');
-  if(info)info.textContent=actif?('Période : '+(p.de?('du '+dateFR(p.de)):'depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'jusqu’à aujourd’hui')+' — les cartes et les listes suivent cette période.'):'Toutes les dates : les cartes et les listes montrent tout le compte.';
+  var libelleMode={mois:'Mois actuel',mois_passe:'Mois passé','15jours':'15 derniers jours','3mois':'3 derniers mois',annee:'Cette année',annee_passee:'Année passée',aujourdhui:'Aujourd’hui'}[periodeMode]||'';
+  if(info)info.textContent=actif?((libelleMode?libelleMode+' — ':'Période : ')+(p.de?('du '+dateFR(p.de)):'depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'jusqu’à aujourd’hui')+' — les listes et les cartes de période suivent ce filtre. L’encours total reste complet ; le chiffre d’affaires est limité à 3 mois maximum.'):'Toutes les dates pour les listes — l’encours total reste complet ; le chiffre d’affaires reste limité aux 3 derniers mois.';
   var badge=$('periodeBadge');
-  if(badge)badge.textContent=actif?((p.de?('Du '+dateFR(p.de)):'Depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'à aujourd’hui')):'Toutes les dates';
+  if(badge)badge.textContent=libelleMode||(actif?((p.de?('Du '+dateFR(p.de)):'Depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'à aujourd’hui')):'Toutes les dates');
   var infoListe=$('listePeriodeInfo');
   if(infoListe)infoListe.textContent=actif?('Période : '+(p.de?('du '+dateFR(p.de)):'depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'jusqu’à aujourd’hui')+' — modifiable dans le filtre ci-dessus.'):'Toutes les dates';
   majBoutonsPeriode();
@@ -1341,6 +1511,7 @@ async function charger(){
   var s=sess();
   if(!s){location.href='../../login.html';return;}
   appliquerVueDistributeur();
+  initialiserPeriodeMoisActuel();
   afficherVue('accueil');
   if(!can('compte_distributeur','voir')){
     document.querySelector('main').innerHTML='<section class="card"><h3>Accès non autorisé</h3><p>Vous n’avez pas la permission de voir cette page.</p></section>';

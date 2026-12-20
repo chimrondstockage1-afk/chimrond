@@ -37,9 +37,10 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <header>
 <h1>CHIMROND — Compte Distributeur</h1>
 <p id="who">Chargement...</p>
-<p>Tous modes de paiement • Validation • WhatsApp — V3</p>
+<p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
+<p>Tous modes de paiement • Validation • WhatsApp — V5</p>
 <div class="headBtns">
-<button class="btn2" onclick="location.href='../../index1.html'">Retour</button>
+<button class="btn2" onclick="location.href='../../index.html'">Retour</button>
 <button class="btn2" onclick="charger()">Actualiser</button>
 <button class="btnR" onclick="logout()">Déconnexion</button>
 </div>
@@ -110,10 +111,11 @@ let supa=null;
 try{ if(window.supabase) supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
 var distributeurs=[], ventes=[], cheques=[], reglements=[], attentesAdmin=[];
 var selectedCode="", selectedName="", onglet="historique", photoRecuData="";
+var chargementEnCours=false, autoSyncTimer=null, autoSyncDemarre=false, derniereSync=null, signatureReglementsPrecedente=null, majRecue=false;
 function $(id){return document.getElementById(id)}
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 function can(m,a){var s=sess();if(!s)return false;if(s.isAdmin)return true;var p=(s.perms&&s.perms[m])||{};return !!p[a]}
-function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login1.html'}
+function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login.html'}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function fmt(n){return Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH'}
@@ -218,7 +220,10 @@ async function chargerDistributeurs(){
     $('distributeurSelect').innerHTML=distributeurs.map(function(d){
       return '<option value="'+esc(d.code)+'">'+esc(d.code)+' — '+esc(d.nom)+(d.actif===false?' (inactif)':'')+'</option>';
     }).join('');
-    selectedCode=distributeurs[0].code; selectedName=distributeurs[0].nom;
+    var dAvant=distributeurs.find(function(x){return x.code===selectedCode});
+    selectedCode=dAvant?dAvant.code:distributeurs[0].code;
+    selectedName=dAvant?dAvant.nom:distributeurs[0].nom;
+    $('distributeurSelect').value=selectedCode;
   }else{
     selectedCode=s.code||''; selectedName=s.name||s.username||'';
     distributeurs=[{code:selectedCode,nom:selectedName,telephone:s.telephone||s.whatsapp||s.tel||''}];
@@ -231,9 +236,47 @@ function changerDistributeur(){
   selectedName=d?d.nom:selectedCode;
   chargerDonnees();
 }
-async function chargerDonnees(){
-  $('msg').textContent='';
-  $('liste').innerHTML='<div class="vide">Chargement...</div>';
+function heureSync(d){return d?('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2):''}
+function majSyncInfo(etat){
+  var el=$('syncInfo'); if(!el)return;
+  if(etat==='pause'){el.textContent='⏸ Auto-sync en pause : formulaire en cours';return;}
+  if(etat==='offline'){el.textContent='Hors ligne : auto-sync reprendra au retour de la connexion';return;}
+  if(etat==='erreur'){el.textContent='Auto-sync : erreur de connexion, nouvel essai dans 15s';return;}
+  el.textContent='● Auto-sync 15s'+(derniereSync?' • Dernière mise à jour '+heureSync(derniereSync):'')+(majRecue?' • Nouvelle mise à jour reçue':'');
+}
+function formulaireEnCours(){
+  var ids=['rMontant','rClient','rReference','rBanque','rEcheance','rNote'];
+  for(var i=0;i<ids.length;i++){var el=$(ids[i]);if(el&&String(el.value||'').trim())return true;}
+  if(photoRecuData)return true;
+  var a=document.activeElement;
+  if(a&&$('ajoutCard')&&$('ajoutCard').contains(a)&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return true;
+  return false;
+}
+function autoSyncTick(){
+  if(document.hidden||!supa||!selectedCode)return;
+  if(!navigator.onLine){majSyncInfo('offline');return;}
+  if($('photoModal')&&$('photoModal').style.display==='flex'){majSyncInfo('pause');return;}
+  if(formulaireEnCours()){majSyncInfo('pause');return;}
+  chargerDonnees(true);
+}
+function demarrerAutoSync(){
+  if(autoSyncTimer)clearInterval(autoSyncTimer);
+  autoSyncTimer=setInterval(autoSyncTick,15000);
+  if(!autoSyncDemarre){
+    autoSyncDemarre=true;
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)autoSyncTick();});
+    window.addEventListener('focus',autoSyncTick);
+    window.addEventListener('online',autoSyncTick);
+  }
+  majSyncInfo();
+}
+async function chargerDonnees(silencieux){
+  if(chargementEnCours)return;
+  chargementEnCours=true;
+  if(!silencieux){
+    $('msg').textContent='';
+    $('liste').innerHTML='<div class="vide">Chargement...</div>';
+  }
   try{
     var resultats=await Promise.all([
       supa.from('ventes').select('*').eq('distributeur_code',selectedCode),
@@ -255,10 +298,21 @@ async function chargerDonnees(){
       var qa=await supa.from('reglements_distributeur').select('id,distributeur_code,type,montant,date_reglement').eq('statut','en_attente').order('date_reglement',{ascending:false});
       if(!qa.error)attentesAdmin=qa.data||[];
     }
+    var signature=reglements.map(function(r){return r.id+':'+r.statut+':'+(r.montant_valide||'')}).join('|')+'#'+attentesAdmin.length;
+    if(silencieux&&signatureReglementsPrecedente!==null&&signature!==signatureReglementsPrecedente)majRecue=true;
+    signatureReglementsPrecedente=signature;
     calculer(); afficher(); afficherAttentes();
+    derniereSync=new Date(); majSyncInfo();
+    if(majRecue)setTimeout(function(){majRecue=false;majSyncInfo();},10000);
   }catch(e){
-    $('msg').textContent='Erreur de chargement : '+(e.message||e);
-    $('liste').innerHTML='<div class="vide">Impossible de charger les données.</div>';
+    if(silencieux){
+      majSyncInfo('erreur');
+    }else{
+      $('msg').textContent='Erreur de chargement : '+(e.message||e);
+      $('liste').innerHTML='<div class="vide">Impossible de charger les données.</div>';
+    }
+  }finally{
+    chargementEnCours=false;
   }
 }
 function afficherAttentes(){
@@ -466,7 +520,7 @@ async function annulerReglement(id){
 }
 async function charger(){
   var s=sess();
-  if(!s){location.href='../../login1.html';return;}
+  if(!s){location.href='../../login.html';return;}
   if(!can('compte_distributeur','voir')){
     document.querySelector('main').innerHTML='<section class="card"><h3>Accès non autorisé</h3><p>Vous n’avez pas la permission de voir cette page.</p></section>';
     return;
@@ -477,6 +531,7 @@ async function charger(){
   if(!supa){$('msg').textContent='Supabase non chargé. Vérifiez la connexion.';return;}
   await chargerDistributeurs();
   await chargerDonnees();
+  demarrerAutoSync();
 }
 charger();
 </script></body></html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Utilisateurs</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
+header{background:#111;color:#fff;text-align:center;padding:14px 10px}header b{font-size:26px;letter-spacing:2px}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px}nav a{text-decoration:none;background:#fff;color:#222;padding:9px 12px;border-radius:8px;font-size:14px;border:1px solid #ddd}nav a.active{background:#f39c12;color:#fff;border-color:#f39c12}
+.wrap{max-width:900px;margin:auto;padding:0 12px 30px}.card{background:#fff;border-radius:10px;padding:12px;margin-top:8px}
+input,select{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-top:4px;background:#fff}
+input:disabled{background:#f5f5f5;color:#777}
+.btn{border:none;padding:11px;border-radius:8px;font-size:14px;cursor:pointer;color:#fff;width:100%}.green{background:#0f7a3d}.red{background:#c0392b}.orange{background:#e67e22}.grey{background:#eef2f5;color:#333}
+.perm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.perm label{font-size:12px;background:#f9f9f9;border:1px solid #eee;border-radius:7px;padding:7px;display:flex;gap:6px;align-items:center}.perm input{width:auto;margin:0}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;overflow:auto}.modal>div{background:#fff;max-width:640px;margin:20px auto;border-radius:12px;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;background:#eef2f5;margin-right:4px}
+.badge.on{background:#e6f4ea;color:#0f7a3d}.badge.off{background:#fdecea;color:#c0392b}.small{font-size:12px;color:#666}
+@media(max-width:700px){.perm,.grid{grid-template-columns:1fr}}
+</style></head>
+<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Utilisateurs & Permissions - Admin seulement</div></header>
+<nav><a href="index.html">Accueil</a><a href="utilisateurs1.html" class="active">Utilisateurs</a><a href="#" onclick="logout();return false">Déconnexion</a></nav>
+<div class="wrap">
+<button class="btn green" onclick="openNew()">+ Nouvel Utilisateur</button>
+<input id="search" placeholder="Rechercher : nom, username, code..." oninput="render()">
+<div id="liste"><p style="text-align:center;color:#777">Chargement...</p></div>
+<p class="small" style="text-align:center">Un distributeur désactivé ne peut plus entrer, mais son historique reste conservé.</p>
+</div>
+
+<div class="modal" id="modal"><div><h3 style="margin:0" id="mTitle">Nouvel Utilisateur</h3>
+<div class="grid">
+<label>Code<input id="fCode" disabled></label>
+<label>Nom d'utilisateur *<input id="fUsername" placeholder="Ex : sellam"></label>
+<label>Nom affiché *<input id="fNom" placeholder="Ex : Sellam"></label>
+<label>Rôle<select id="fRole" onchange="onRoleChange()">
+<option value="distributeur">Distributeur</option>
+<option value="employe">Employé</option>
+<option value="admin">Admin</option></select></label>
+<label id="typeWrap">Type de distributeur<select id="fType">
+<option value="interne">Interne</option>
+<option value="externe">Externe</option></select></label>
+<label>Téléphone WhatsApp<input id="fTel" placeholder="Ex : 06..."></label>
+</div>
+<label>Mot de passe<input id="fPass" type="password" placeholder="Mot de passe">
+<span class="small" id="passHint"></span></label>
+<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px">
+<input id="fActif" type="checkbox" style="width:auto" checked> Compte actif</label>
+
+<div id="permSection">
+<h4 style="margin:14px 0 4px">Permissions</h4>
+<button class="btn grey" type="button" onclick="presetDistributeur()">Permissions distributeur : consultation seulement</button>
+<div id="permBox" style="margin-top:8px"></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+<button class="btn green" id="saveBtn" onclick="saveUser()">Enregistrer</button>
+<button class="btn red" onclick="closeModal()">Fermer</button></div>
+</div></div>
+
+<script>
+var SB_URL='COLLE_TON_URL_SUPABASE';
+var SB_KEY='COLLE_TA_CLE_PUBLISHABLE';
+var MODS=[
+ {k:'clients',l:'Clients'},{k:'ventes',l:'Ventes'},{k:'achats',l:'Achats'},
+ {k:'produits',l:'Produits / Stock'},{k:'production',l:'Production'},
+ {k:'cheques_clients',l:'Chèques Clients'},{k:'fournisseurs',l:'Fournisseurs'},
+ {k:'cheques_fournisseurs',l:'Chèques Fournisseurs'},{k:'caisse',l:'Caisse / Banque'},
+ {k:'compte_distributeur',l:'Compte Distributeur'},{k:'hr',l:'RH'},
+ {k:'parametres',l:'Paramètres'}
+];
+function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
+var s=sess();
+if(!s){location.href='login1.html';}
+if(s&&!s.isAdmin){alert('Seul Admin peut voir cette page');location.href='index.html';}
+
+var users=[];var editId=null;
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function headers(extra){
+ var h={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};
+ if(extra)Object.assign(h,extra);return h;
+}
+async function api(path,options){
+ var res=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/'+path,options||{headers:headers()});
+ var txt=await res.text();var data=null;
+ try{data=txt?JSON.parse(txt):null}catch(e){}
+ if(!res.ok)throw new Error((data&&(data.message||data.details))||txt||('Erreur '+res.status));
+ return data;
+}
+async function loadUsers(){
+ try{
+  users=await api('utilisateurs?select=*&order=created_at.asc');
+  render();
+ }catch(e){
+  document.getElementById('liste').innerHTML=
+   '<div class="card" style="color:#c0392b">Erreur Supabase : '+esc(e.message)+'</div>';
+ }
+}
+function nextCode(role){
+ var prefix=role==='distributeur'?'DIST':(role==='employe'?'EMP':'ADMIN');
+ var max=0;
+ users.forEach(function(u){
+  if(u.code&&u.code.indexOf(prefix+'-')===0){
+   var n=parseInt(u.code.split('-')[1],10);
+   if(!isNaN(n)&&n>max)max=n;
+  }
+ });
+ if(role==='admin'&&!users.some(function(u){return u.code==='ADMIN';}))return 'ADMIN';
+ return prefix+'-'+String(max+1).padStart(3,'0');
+}
+function permSummary(u){
+ if(u.role==='admin')return 'Admin - Tout';
+ var a=MODS.filter(function(m){return u.perms&&u.perms[m.k]&&u.perms[m.k].voir;})
+  .map(function(m){
+   var p=u.perms[m.k];var x=[];
+   if(p.editer)x.push('Ajouter/Modifier');
+   if(p.supprimer)x.push('Supprimer');
+   return m.l+(x.length?' ('+x.join(', ')+')':' (Voir)');
+  });
+ return a.length?a.join(' | '):'Aucune permission';
+}
+function render(){
+ var q=(document.getElementById('search').value||'').toLowerCase();
+ var list=users.filter(function(u){
+  return !q||(u.nom+' '+u.username+' '+u.code).toLowerCase().indexOf(q)>=0;
+ });
+ var el=document.getElementById('liste');
+ if(!list.length){el.innerHTML='<p style="text-align:center;color:#777">Aucun utilisateur</p>';return;}
+ el.innerHTML=list.map(function(u){
+  var type=u.role==='distributeur'?' - '+esc(u.type_distributeur||''):'';
+  return '<div class="card"><b>'+esc(u.nom)+'</b> '+
+   '<span class="badge">'+esc(u.code)+'</span>'+
+   '<span class="badge">'+esc(u.role)+type+'</span>'+
+   '<span class="badge '+(u.actif?'on':'off')+'">'+(u.actif?'Actif':'Inactif')+'</span>'+
+   '<div class="small" style="margin-top:5px">@'+esc(u.username)+
+   (u.telephone?' - '+esc(u.telephone):'')+'</div>'+
+   '<div class="small" style="margin-top:4px">'+esc(permSummary(u))+'</div>'+
+   '<div style="display:flex;gap:6px;margin-top:8px">'+
+   '<button class="btn orange" style="width:auto;padding:8px 14px" onclick="editU(\''+u.id+'\')">Modifier</button>'+
+   '<button class="btn '+(u.actif?'red':'green')+'" style="width:auto;padding:8px 14px" onclick="toggleActif(\''+u.id+'\')">'+
+   (u.actif?'Désactiver':'Activer')+'</button></div></div>';
+ }).join('');
+}
+function permHTML(perms){
+ return MODS.map(function(m){var p=(perms&&perms[m.k])||{};
+ return '<div style="border:1px solid #eee;border-radius:8px;padding:8px;margin-top:6px"><b style="font-size:13px">'+m.l+'</b><div class="perm">'+
+ '<label><input type="checkbox" data-m="'+m.k+'" data-p="voir" '+(p.voir?'checked':'')+'> Voir</label>'+
+ '<label><input type="checkbox" data-m="'+m.k+'" data-p="editer" '+(p.editer?'checked':'')+'> Ajouter / Modifier</label>'+
+ '<label><input type="checkbox" data-m="'+m.k+'" data-p="supprimer" '+(p.supprimer?'checked':'')+'> Supprimer</label>'+
+ '</div></div>';}).join('');
+}
+function collectPerms(){
+ var perms={};
+ document.querySelectorAll('#permBox input[type=checkbox][data-m]').forEach(function(c){
+  perms[c.dataset.m]=perms[c.dataset.m]||{};
+  perms[c.dataset.m][c.dataset.p]=c.checked?1:0;
+ });
+ return perms;
+}
+function presetDistributeur(){
+ document.querySelectorAll('#permBox input[type=checkbox][data-m]').forEach(function(c){
+  c.checked=(c.dataset.m==='compte_distributeur'&&c.dataset.p==='voir');
+ });
+}
+function onRoleChange(){
+ var role=document.getElementById('fRole').value;
+ document.getElementById('typeWrap').style.display=role==='distributeur'?'block':'none';
+ document.getElementById('permSection').style.display=role==='admin'?'none':'block';
+ if(!editId)document.getElementById('fCode').value=nextCode(role);
+}
+function openNew(){
+ editId=null;
+ document.getElementById('mTitle').textContent='Nouvel Utilisateur';
+ document.getElementById('fUsername').value='';
+ document.getElementById('fUsername').disabled=false;
+ document.getElementById('fNom').value='';
+ document.getElementById('fRole').value='distributeur';
+ document.getElementById('fType').value='interne';
+ document.getElementById('fTel').value='';
+ document.getElementById('fPass').value='';
+ document.getElementById('passHint').textContent='Obligatoire pour un nouvel utilisateur.';
+ document.getElementById('fActif').checked=true;
+ document.getElementById('permBox').innerHTML=permHTML({});
+ presetDistributeur();onRoleChange();
+ document.getElementById('modal').style.display='block';
+}
+function editU(id){
+ var u=users.find(function(x){return x.id===id;});if(!u)return;
+ editId=id;
+ document.getElementById('mTitle').textContent='Modifier Utilisateur';
+ document.getElementById('fCode').value=u.code;
+ document.getElementById('fUsername').value=u.username;
+ document.getElementById('fUsername').disabled=true;
+ document.getElementById('fNom').value=u.nom;
+ document.getElementById('fRole').value=u.role;
+ document.getElementById('fType').value=u.type_distributeur||'interne';
+ document.getElementById('fTel').value=u.telephone||'';
+ document.getElementById('fPass').value='';
+ document.getElementById('passHint').textContent='Laisser vide pour ne pas changer le mot de passe.';
+ document.getElementById('fActif').checked=!!u.actif;
+ document.getElementById('permBox').innerHTML=permHTML(u.perms||{});
+ onRoleChange();
+ document.getElementById('modal').style.display='block';
+}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function hashPass(code,pass){
+ return crypto.subtle.digest('SHA-256',new TextEncoder().encode(code+':'+pass))
+ .then(function(buf){return Array.from(new Uint8Array(buf)).map(function(b){
+  return b.toString(16).padStart(2,'0');}).join('');});
+}
+async function saveUser(){
+ var code=document.getElementById('fCode').value.trim();
+ var username=document.getElementById('fUsername').value.trim().toLowerCase();
+ var nom=document.getElementById('fNom').value.trim();
+ var role=document.getElementById('fRole').value;
+ var pass=document.getElementById('fPass').value;
+ if(!username||!nom){alert('Nom d\'utilisateur et nom affiché obligatoires.');return;}
+ if(!/^[a-z0-9._-]+$/.test(username)){
+  alert('Nom d\'utilisateur : lettres sans accent, chiffres, point, tiret ou _ seulement.');return;}
+ if(!editId&&pass.length<4){alert('Mot de passe : 4 caractères minimum.');return;}
+ if(editId&&pass&&pass.length<4){alert('Mot de passe : 4 caractères minimum.');return;}
+
+ var payload={
+  code:code,username:username,nom:nom,role:role,
+  type_distributeur:role==='distributeur'?document.getElementById('fType').value:null,
+  telephone:document.getElementById('fTel').value.trim()||null,
+  actif:document.getElementById('fActif').checked,
+  perms:role==='admin'?{}:collectPerms(),
+  updated_at:new Date().toISOString()
+ };
+ if(pass)payload.pass_hash=await hashPass(code,pass);
+
+ var btn=document.getElementById('saveBtn');
+ btn.disabled=true;btn.textContent='Enregistrement...';
+ try{
+  if(editId){
+   delete payload.code;delete payload.username;
+   await api('utilisateurs?id=eq.'+encodeURIComponent(editId),{
+    method:'PATCH',headers:headers({'Prefer':'return=representation'}),
+    body:JSON.stringify(payload)});
+  }else{
+   await api('utilisateurs',{
+    method:'POST',headers:headers({'Prefer':'return=representation'}),
+    body:JSON.stringify(payload)});
+  }
+  closeModal();await loadUsers();alert('Utilisateur enregistré.');
+ }catch(e){
+  alert(e.message.indexOf('duplicate')>=0||e.message.indexOf('unique')>=0
+   ?'Ce nom d\'utilisateur ou ce code existe déjà.':'Erreur : '+e.message);
+ }finally{btn.disabled=false;btn.textContent='Enregistrer';}
+}
+async function toggleActif(id){
+ var u=users.find(function(x){return x.id===id;});if(!u)return;
+ if(u.code==='ADMIN'&&u.actif){alert('Le compte Admin principal ne peut pas être désactivé ici.');return;}
+ if(!confirm((u.actif?'Désactiver':'Activer')+' '+u.nom+' ?'))return;
+ try{
+  await api('utilisateurs?id=eq.'+encodeURIComponent(id),{
+   method:'PATCH',headers:headers({'Prefer':'return=representation'}),
+   body:JSON.stringify({actif:!u.actif,updated_at:new Date().toISOString()})});
+  await loadUsers();
+ }catch(e){alert('Erreur : '+e.message);}
+}
+function logout(){sessionStorage.removeItem('chimrond_session');location.href='login1.html';}
+loadUsers();
+</script></body></html>

@@ -85,7 +85,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V13 Relevé de compte</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V13.1 Relevé lisible</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -281,13 +281,14 @@ function pagePrint(titre,sousTitre,contenu){return '<div style="font-family:Aria
 +contenu+'</div>'}
 function lignePrint(label,valeur){if(valeur==null||valeur==='')return '';return '<tr><td style="border:1px solid #333;padding:8px;background:#f3f4f6;font-weight:700;width:235px">'+esc(label)+'</td><td style="border:1px solid #333;padding:8px">'+esc(valeur)+'</td></tr>'}
 function tableauInfosPrint(rows){return '<table style="width:100%;border-collapse:collapse;font-size:14px">'+rows+'</table>'}
-function montantPrint(label,montant){return '<div style="margin-top:18px;border:2px solid #333;padding:14px;text-align:right;font-size:16px">'+esc(label)+' : <b style="font-size:25px">'+fmt(montant)+'</b></div>'}
+function montantPrint(label,montant){return '<div style="margin-top:18px;border:2px solid #333;padding:14px;text-align:right;font-size:16px">'+esc(label)+' : <b style="font-size:25px;white-space:nowrap">'+fmt(montant)+'</b></div>'}
 function notePrint(texte){return '<p style="margin-top:16px;font-size:13px;line-height:1.55">'+esc(texte)+'</p>'}
 function signaturesPrint(){return '<div style="display:flex;gap:40px;margin-top:70px"><div style="flex:1;text-align:center"><b>Signature du distributeur</b></div><div style="flex:1;text-align:center"><b>Signature CHIMROND SARL</b></div></div>'}
 function photoPrint(photo,titre){if(!photo||!(String(photo).startsWith('data:image')||String(photo).startsWith('http')))return '';return '<div style="margin-top:24px"><b>'+esc(titre)+'</b><img src="'+esc(photo)+'" style="display:block;width:100%;max-height:520px;object-fit:contain;border:1px solid #999;margin-top:8px"></div>'}
 function imprimerHTMLPrint(html){$('printArea').innerHTML='<div class="pagePrint">'+html+'</div>';setTimeout(function(){window.print()},300)}
 function thPrint(texte,droite){return '<th style="background:#d9d9d9;border:1px solid #333;padding:7px;text-align:'+(droite?'right':'left')+'">'+esc(texte)+'</th>'}
 function tdPrint(texte,droite){return '<td style="border:1px solid #333;padding:7px;text-align:'+(droite?'right':'left')+'">'+esc(texte==null||texte===''?'':texte)+'</td>'}
+function tdPrintMontant(texte){return '<td style="border:1px solid #333;padding:7px 6px;text-align:right;white-space:nowrap">'+esc(texte==null||texte===''?'':texte)+'</td>'}
 
 function chequeHTMLPrint(c){
   var s=statutCheque(c);
@@ -442,17 +443,17 @@ function releveDonnees(){
 function releveHTMLPrint(){
   var d=releveDonnees(),solde=d.soldeOuverture,rows='';
   if(d.periode.de){
-    rows+='<tr>'+tdPrint(dateFR(d.periode.de))+tdPrint('Solde d’ouverture')+tdPrint('',true)+tdPrint('',true)+tdPrint(fmt(solde),true)+'</tr>';
+    rows+='<tr>'+tdPrint(dateFR(d.periode.de))+tdPrint('Solde d’ouverture')+tdPrintMontant('')+tdPrintMontant('')+tdPrintMontant(fmt(solde))+'</tr>';
   }
   if(d.liste.length){
     rows+=d.liste.map(function(m){
       solde+=m.debit-m.credit;
-      return '<tr>'+tdPrint(dateFR(m.date))+tdPrint(m.libelle+(m.detail?' — '+m.detail:''))+tdPrint(m.debit?fmt(m.debit):'',true)+tdPrint(m.credit?fmt(m.credit):'',true)+tdPrint(fmt(solde),true)+'</tr>';
+      return '<tr>'+tdPrint(dateFR(m.date))+tdPrint(m.libelle+(m.detail?' — '+m.detail:''))+tdPrintMontant(m.debit?fmt(m.debit):'')+tdPrintMontant(m.credit?fmt(m.credit):'')+tdPrintMontant(fmt(solde))+'</tr>';
     }).join('');
   }else{
-    rows+='<tr>'+tdPrint('')+tdPrint('Aucune opération comptée dans cette période.')+tdPrint('',true)+tdPrint('',true)+tdPrint(fmt(solde),true)+'</tr>';
+    rows+='<tr>'+tdPrint('')+tdPrint('Aucune opération comptée dans cette période.')+tdPrintMontant('')+tdPrintMontant('')+tdPrintMontant(fmt(solde))+'</tr>';
   }
-  var table='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>'+thPrint('Date')+thPrint('Opération')+thPrint('Débit (+)',true)+thPrint('Crédit (−)',true)+thPrint('Solde',true)+'</tr>'+rows+'</table>';
+  var table='<table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed"><colgroup><col style="width:13%"><col style="width:39%"><col style="width:16%"><col style="width:16%"><col style="width:16%"></colgroup><tr>'+thPrint('Date')+thPrint('Opération')+thPrint('Débit (+)',true)+thPrint('Crédit (−)',true)+thPrint('Solde',true)+'</tr>'+rows+'</table>';
   var recap=tableauInfosPrint(
     lignePrint('Solde d’ouverture',fmt(d.soldeOuverture))
     +lignePrint('Total débit de la période',fmt(d.totalDebit))
@@ -461,7 +462,7 @@ function releveHTMLPrint(){
     +lignePrint('Déclarations en attente non déduites',fmt(d.declarationsAttente)));
   return pagePrint('RELEVÉ DE COMPTE',textePeriodePrint()+' • Distributeur : '+(selectedName||'-'),
     table+'<div style="margin-top:20px">'+recap+'</div>'
-    +montantPrint('Solde de clôture',d.soldeCloture)
+    +montantPrint(d.soldeCloture<0?'Solde de clôture en faveur du distributeur':d.soldeCloture>0?'Solde de clôture à régler par le distributeur':'Solde de clôture',d.soldeCloture)
     +notePrint('Débit : augmente l’encours du distributeur (factures). Crédit : diminue l’encours (avoirs, chèques encaissés, versements validés). Les chèques en attente ou impayés et les déclarations non validées sont indiqués en bas du relevé, mais ne sont pas déduits du solde.')
     +signaturesPrint());
 }

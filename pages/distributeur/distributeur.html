@@ -61,7 +61,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1>CHIMROND — Compte Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Tous modes de paiement • Validation • WhatsApp • Lien Chèques Clients — V7 Menu</p>
+<p>Tous modes de paiement • Validation • WhatsApp • Lien Chèques Clients — V8 Lien Caisse</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -580,6 +580,10 @@ async function ajouterReglement(){
   var r=await supa.from('reglements_distributeur').insert([payload]).select('id,distributeur_code,type,date_reglement,montant,montant_valide,client,reference,banque,date_echeance,statut,note,has_photo').single();
   if(r.error)return alert('Erreur : '+r.error.message+'\nVérifiez que le SQL V3 a bien été exécuté dans Supabase.'+(messageCheque?'\n'+messageCheque+'\nLe règlement distributeur n’a pas été enregistré : réessayez, le chèque ne sera pas créé en double.':''));
   var cree=r.data;
+  if(statut==='valide'){
+    var resCaisse2=await syncCaisseReglement(cree,montant);
+    if(!resCaisse2.ok)alert('Règlement enregistré, mais l’entrée Banque n’a pas été créée : '+resCaisse2.message);
+  }
   $('rMontant').value='';$('rClient').value='';$('rReference').value='';$('rBanque').value='';$('rEcheance').value='';$('rNote').value='';retirerPhotoRecu();
   await chargerDonnees();
   setTab('reglements');
@@ -588,6 +592,31 @@ async function ajouterReglement(){
   }else if(statut==='valide'&&confirm((messageCheque?messageCheque+'\n':'')+'Règlement validé et encours mis à jour. Ouvrir WhatsApp pour envoyer la confirmation à '+selectedName+' ?')){
     ouvrirWhatsAppConfirmation(cree,totaux().encours);
   }
+}
+
+async function syncCaisseReglement(r,montant){
+  if(!supa||!r||!r.id||estDiffere(r))return{ok:true,skip:true};
+  var ref='DIST-REG-'+r.id;
+  try{
+    var ex=await supa.from('caisse_mouvements').select('id').eq('reference',ref);
+    if(ex.error)throw new Error(ex.error.message);
+    if(ex.data&&ex.data.length)return{ok:true,deja:true};
+    var caisse='Banque',methode='Virement';
+    if(r.type==='especes'){caisse='Caisse Principale';methode='Especes';}
+    else if(r.type==='autre'){methode='Autre';}
+    var payload={type:'Entree',type_mvt:'Entree',methode:methode,methode_paiement:methode,caisse:caisse,date_mvt:r.date_reglement||todayStr(),libelle:'Règlement distributeur - '+labelReglement(r)+(r.client?' - '+r.client:''),tiers:selectedName,montant:Number(montant||r.montant_valide||r.montant||0),reference:ref,photo:null};
+    var ins=await supa.from('caisse_mouvements').insert([payload]);
+    if(ins.error)throw new Error(ins.error.message);
+    return{ok:true,caisse:caisse};
+  }catch(e){return{ok:false,message:e.message};}
+}
+async function retirerCaisseReglement(id){
+  if(!supa||!id)return{ok:true};
+  try{
+    var del=await supa.from('caisse_mouvements').delete().eq('reference','DIST-REG-'+id);
+    if(del.error)throw new Error(del.error.message);
+    return{ok:true};
+  }catch(e){return{ok:false,message:e.message};}
 }
 async function validerReglement(id){
   var s=sess(); if(!s.isAdmin)return;
@@ -609,6 +638,8 @@ async function validerReglement(id){
   var res=await supa.from('reglements_distributeur').update({statut:'valide',montant_valide:recu,date_validation:new Date().toISOString(),valide_par:s.name||s.username||'Admin',motif_refus:null}).eq('id',id);
   if(res.error)return alert('Erreur : '+res.error.message+(messageCheque?'\n'+messageCheque+'\nRéessayez la validation : le chèque ne sera pas créé en double.':''));
   r.statut='valide';r.montant_valide=recu;
+  var resCaisse=await syncCaisseReglement(r,recu);
+  if(!resCaisse.ok)alert('Règlement validé, mais l’entrée Banque n’a pas été créée : '+resCaisse.message);
   await chargerDonnees();
   if(confirm((messageCheque?messageCheque+'\n':'')+'Versement validé. Ouvrir WhatsApp pour confirmer la réception à '+selectedName+' ?')){
     ouvrirWhatsAppConfirmation(r,totaux().encours);
@@ -644,6 +675,8 @@ async function annulerReglement(id){
   }
   var res=await supa.from('reglements_distributeur').update({statut:'annule'}).eq('id',id);
   if(res.error)return alert('Erreur : '+res.error.message);
+  var resRetrait=await retirerCaisseReglement(id);
+  if(!resRetrait.ok)alert('Règlement annulé, mais l’entrée Banque n’a pas été retirée : '+resRetrait.message);
   await chargerDonnees();
 }
 async function charger(){

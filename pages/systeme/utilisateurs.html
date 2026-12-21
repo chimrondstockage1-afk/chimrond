@@ -14,13 +14,13 @@ input:disabled{background:#f5f5f5;color:#777}
 .badge.on{background:#e6f4ea;color:#0f7a3d}.badge.off{background:#fdecea;color:#c0392b}.small{font-size:12px;color:#666}
 @media(max-width:700px){.perm,.grid{grid-template-columns:1fr}}
 </style></head>
-<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Utilisateurs & Permissions - Admin seulement</div></header>
+<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Utilisateurs & Permissions - Admin seulement • V2 Client</div></header>
 <nav><a href="../../index.html">Accueil</a><a href="utilisateurs.html" class="active">Utilisateurs</a><a href="#" onclick="logout();return false">Déconnexion</a></nav>
 <div class="wrap">
 <button class="btn green" onclick="openNew()">+ Nouvel Utilisateur</button>
 <input id="search" placeholder="Rechercher : nom, username, code..." oninput="render()">
 <div id="liste"><p style="text-align:center;color:#777">Chargement...</p></div>
-<p class="small" style="text-align:center">Un distributeur désactivé ne peut plus entrer, mais son historique reste conservé.</p>
+<p class="small" style="text-align:center">Un compte désactivé ne peut plus entrer, mais son historique reste conservé. Un compte Client doit être lié à une fiche client avec code.</p>
 </div>
 
 <div class="modal" id="modal"><div><h3 style="margin:0" id="mTitle">Nouvel Utilisateur</h3>
@@ -30,8 +30,11 @@ input:disabled{background:#f5f5f5;color:#777}
 <label>Nom affiché *<input id="fNom" placeholder="Ex : Sellam"></label>
 <label>Rôle<select id="fRole" onchange="onRoleChange()">
 <option value="distributeur">Distributeur</option>
+<option value="client">Client</option>
 <option value="employe">Employé</option>
 <option value="admin">Admin</option></select></label>
+<label id="clientWrap" style="display:none">Client lié *<select id="fClientCode"><option value="">Chargement des clients...</option></select>
+<span class="small">Le compte verra seulement les données de ce client.</span></label>
 <label id="typeWrap">Type de distributeur<select id="fType">
 <option value="interne">Interne</option>
 <option value="externe">Externe</option></select></label>
@@ -61,15 +64,17 @@ var MODS=[
  {k:'produits',l:'Produits / Stock'},{k:'production',l:'Production'},
  {k:'cheques_clients',l:'Chèques Clients'},{k:'fournisseurs',l:'Fournisseurs'},
  {k:'cheques_fournisseurs',l:'Chèques Fournisseurs'},{k:'caisse',l:'Caisse / Banque'},
- {k:'compte_distributeur',l:'Compte Distributeur'},{k:'hr',l:'RH'},
+ {k:'compte_distributeur',l:'Compte Distributeur'},{k:'espace_client',l:'Espace Client'},{k:'hr',l:'RH'},
  {k:'parametres',l:'Paramètres'}
 ];
-function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
+function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||localStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 var s=sess();
-if(!s){location.href='login1.html';}
-if(s&&!s.isAdmin){alert('Seul Admin peut voir cette page');location.href='index.html';}
+if(!s){location.href='../../login.html';}
+else if(String(s.role||'').toLowerCase()==='client'){location.replace('../clients/espace-client.html');}
+else if(String(s.role||'').toLowerCase()==='distributeur'){location.replace('../distributeur/distributeur.html');}
+else if(!s.isAdmin){alert('Seul Admin peut voir cette page');location.href='../../index.html';}
 
-var users=[];var editId=null;
+var users=[];var editId=null;var clientsChoix=[];
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){
  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function headers(extra){
@@ -92,8 +97,37 @@ async function loadUsers(){
    '<div class="card" style="color:#c0392b">Erreur Supabase : '+esc(e.message)+'</div>';
  }
 }
+function infoFicheClient(c){
+ var d=c.data;
+ if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){d={}}}
+ d=d||{};
+ return {
+  code:String(c.code||d.code||'').trim(),
+  nom:c.intitule||c.nom||c.name||c.client||d.nom||d.name||d.client||d.raison_sociale||'',
+  stat:c.stat||d.stat||''
+ };
+}
+async function loadClientsChoix(){
+ var sel=document.getElementById('fClientCode');
+ try{
+  var fiches=await api('clients_fiches?select=*');
+  clientsChoix=(fiches||[]).map(infoFicheClient).filter(function(c){
+   return c.code&&c.nom&&String(c.stat||'').toLowerCase()!=='archive'&&String(c.stat||'').toLowerCase()!=='inactif';
+  }).sort(function(a,b){return String(a.nom).localeCompare(String(b.nom),'fr')});
+  sel.innerHTML='<option value="">Choisir le client lié...</option>'+clientsChoix.map(function(c){
+   return '<option value="'+esc(c.code)+'">'+esc(c.code+' - '+c.nom)+'</option>';
+  }).join('');
+  if(!clientsChoix.length)sel.innerHTML='<option value="">Aucun client avec code pour le moment</option>';
+ }catch(e){
+  sel.innerHTML='<option value="">Clients non chargés</option>';
+ }
+}
+function clientChoisi(){
+ var code=document.getElementById('fClientCode').value;
+ return clientsChoix.find(function(c){return String(c.code)===String(code)})||null;
+}
 function nextCode(role){
- var prefix=role==='distributeur'?'DIST':(role==='employe'?'EMP':'ADMIN');
+ var prefix=role==='distributeur'?'DIST':(role==='client'?'CLI':(role==='employe'?'EMP':'ADMIN'));
  var max=0;
  users.forEach(function(u){
   if(u.code&&u.code.indexOf(prefix+'-')===0){
@@ -106,6 +140,7 @@ function nextCode(role){
 }
 function permSummary(u){
  if(u.role==='admin')return 'Admin - Tout';
+ if(u.role==='client')return 'Espace Client - Son compte seulement';
  var a=MODS.filter(function(m){return u.perms&&u.perms[m.k]&&u.perms[m.k].voir;})
   .map(function(m){
    var p=u.perms[m.k];var x=[];
@@ -118,7 +153,7 @@ function permSummary(u){
 function render(){
  var q=(document.getElementById('search').value||'').toLowerCase();
  var list=users.filter(function(u){
-  return !q||(u.nom+' '+u.username+' '+u.code).toLowerCase().indexOf(q)>=0;
+  return !q||(u.nom+' '+u.username+' '+u.code+' '+(u.client_code||'')+' '+(u.client_nom||'')).toLowerCase().indexOf(q)>=0;
  });
  var el=document.getElementById('liste');
  if(!list.length){el.innerHTML='<p style="text-align:center;color:#777">Aucun utilisateur</p>';return;}
@@ -130,6 +165,7 @@ function render(){
    '<span class="badge '+(u.actif?'on':'off')+'">'+(u.actif?'Actif':'Inactif')+'</span>'+
    '<div class="small" style="margin-top:5px">@'+esc(u.username)+
    (u.telephone?' - '+esc(u.telephone):'')+'</div>'+
+   (u.role==='client'?'<div class="small" style="margin-top:4px">Client lié : <b>'+esc((u.client_code||'Non lié')+(u.client_nom?' - '+u.client_nom:''))+'</b></div>':'')+
    '<div class="small" style="margin-top:4px">'+esc(permSummary(u))+'</div>'+
    '<div style="display:flex;gap:6px;margin-top:8px">'+
    '<button class="btn orange" style="width:auto;padding:8px 14px" onclick="editU(\''+u.id+'\')">Modifier</button>'+
@@ -161,7 +197,8 @@ function presetDistributeur(){
 function onRoleChange(){
  var role=document.getElementById('fRole').value;
  document.getElementById('typeWrap').style.display=role==='distributeur'?'block':'none';
- document.getElementById('permSection').style.display=role==='admin'?'none':'block';
+ document.getElementById('clientWrap').style.display=role==='client'?'block':'none';
+ document.getElementById('permSection').style.display=(role==='admin'||role==='client')?'none':'block';
  if(!editId)document.getElementById('fCode').value=nextCode(role);
 }
 function openNew(){
@@ -172,6 +209,7 @@ function openNew(){
  document.getElementById('fNom').value='';
  document.getElementById('fRole').value='distributeur';
  document.getElementById('fType').value='interne';
+ document.getElementById('fClientCode').value='';
  document.getElementById('fTel').value='';
  document.getElementById('fPass').value='';
  document.getElementById('passHint').textContent='Obligatoire pour un nouvel utilisateur.';
@@ -190,6 +228,13 @@ function editU(id){
  document.getElementById('fNom').value=u.nom;
  document.getElementById('fRole').value=u.role;
  document.getElementById('fType').value=u.type_distributeur||'interne';
+ var selClient=document.getElementById('fClientCode');
+ if(u.client_code&&!clientsChoix.some(function(c){return String(c.code)===String(u.client_code)})){
+  var opt=document.createElement('option');
+  opt.value=u.client_code;opt.textContent=u.client_code+(u.client_nom?' - '+u.client_nom:'');
+  selClient.appendChild(opt);
+ }
+ selClient.value=u.client_code||'';
  document.getElementById('fTel').value=u.telephone||'';
  document.getElementById('fPass').value='';
  document.getElementById('passHint').textContent='Laisser vide pour ne pas changer le mot de passe.';
@@ -211,6 +256,8 @@ async function saveUser(){
  var role=document.getElementById('fRole').value;
  var pass=document.getElementById('fPass').value;
  if(!username||!nom){alert('Nom d\'utilisateur et nom affiché obligatoires.');return;}
+ var clientLie=role==='client'?clientChoisi():null;
+ if(role==='client'&&!document.getElementById('fClientCode').value){alert('Choisis le client lié à ce compte.');return;}
  if(!/^[a-z0-9._-]+$/.test(username)){
   alert('Nom d\'utilisateur : lettres sans accent, chiffres, point, tiret ou _ seulement.');return;}
  if(!editId&&pass.length<4){alert('Mot de passe : 4 caractères minimum.');return;}
@@ -219,30 +266,44 @@ async function saveUser(){
  var payload={
   code:code,username:username,nom:nom,role:role,
   type_distributeur:role==='distributeur'?document.getElementById('fType').value:null,
+  client_code:role==='client'?document.getElementById('fClientCode').value:null,
+  client_nom:role==='client'?(clientLie?clientLie.nom:(users.find(function(x){return x.id===editId})||{}).client_nom||null):null,
   telephone:document.getElementById('fTel').value.trim()||null,
   actif:document.getElementById('fActif').checked,
-  perms:role==='admin'?{}:collectPerms(),
+  perms:role==='admin'?{}:(role==='client'?{espace_client:{voir:1,editer:0,supprimer:0}}:collectPerms()),
   updated_at:new Date().toISOString()
  };
  if(pass)payload.pass_hash=await hashPass(code,pass);
 
  var btn=document.getElementById('saveBtn');
  btn.disabled=true;btn.textContent='Enregistrement...';
- try{
+ async function enregistrer(p){
   if(editId){
-   delete payload.code;delete payload.username;
-   await api('utilisateurs?id=eq.'+encodeURIComponent(editId),{
+   var copie=Object.assign({},p);delete copie.code;delete copie.username;
+   return api('utilisateurs?id=eq.'+encodeURIComponent(editId),{
     method:'PATCH',headers:headers({'Prefer':'return=representation'}),
-    body:JSON.stringify(payload)});
-  }else{
-   await api('utilisateurs',{
-    method:'POST',headers:headers({'Prefer':'return=representation'}),
-    body:JSON.stringify(payload)});
+    body:JSON.stringify(copie)});
+  }
+  return api('utilisateurs',{
+   method:'POST',headers:headers({'Prefer':'return=representation'}),
+   body:JSON.stringify(p)});
+ }
+ try{
+  try{
+   await enregistrer(payload);
+  }catch(e1){
+   if(role!=='client'&&(e1.message.indexOf('client_code')>=0||e1.message.indexOf('client_nom')>=0)){
+    var sansClient=Object.assign({},payload);delete sansClient.client_code;delete sansClient.client_nom;
+    await enregistrer(sansClient);
+   }else throw e1;
   }
   closeModal();await loadUsers();alert('Utilisateur enregistré.');
  }catch(e){
   alert(e.message.indexOf('duplicate')>=0||e.message.indexOf('unique')>=0
-   ?'Ce nom d\'utilisateur ou ce code existe déjà.':'Erreur : '+e.message);
+   ?'Ce nom d\'utilisateur ou ce code existe déjà.'
+   :((e.message.indexOf('client_code')>=0||e.message.indexOf('client_nom')>=0)
+     ?'Exécute d\'abord le SQL messages-clients dans Supabase, puis réessaie.'
+     :'Erreur : '+e.message));
  }finally{btn.disabled=false;btn.textContent='Enregistrer';}
 }
 async function toggleActif(id){
@@ -256,6 +317,6 @@ async function toggleActif(id){
   await loadUsers();
  }catch(e){alert('Erreur : '+e.message);}
 }
-function logout(){sessionStorage.removeItem('chimrond_session');location.href='../../login.html';}
-loadUsers();
+function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login.html';}
+loadUsers();loadClientsChoix();
 </script></body></html>

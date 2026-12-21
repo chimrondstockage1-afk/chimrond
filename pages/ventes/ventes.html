@@ -18,10 +18,30 @@
 .kpi label{font-size:12px;color:#64748b}.kpi b{font-size:19px;display:block;margin-top:4px}.kpi.green b{color:#16a34a}.kpi.orange b{color:#ea580c}
 .card{background:#fff;margin:0 12px 12px;border-radius:18px;padding:14px;box-shadow:0 2px 14px rgba(0,0,0,.06)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row input,.row select{flex:1;min-width:130px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;background:#f8fafc}
-.doc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin-top:10px}.docTop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.badge{padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800;color:#fff}.b-paye{background:#0a7a42}.b-part{background:#0f3b5e}.b-att{background:#e67e22}.b-ann{background:#64748b}
-.lines{margin-top:8px;font-size:13px;color:#334155}.lines div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e2e8f0}
-.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1;min-width:70px;padding:10px;border-radius:10px;border:0;font-weight:700;cursor:pointer;font-size:12px}
+.doc{position:relative;background:linear-gradient(180deg,#fff,#f8fbff);border:1px solid #dbe7f3;border-radius:18px;padding:14px 14px 12px 17px;margin-top:12px;box-shadow:0 8px 24px rgba(15,59,94,.08);overflow:hidden}
+.doc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#0ea5e9,#0a7a42)}
+.docTop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.docClient{font-size:17px;font-weight:900;color:#0b2a4a;line-height:1.25;word-break:break-word}
+.docMeta{font-size:12px;color:#64748b;margin-top:4px;line-height:1.55}
+.docAmount{text-align:right;white-space:nowrap;flex:none}
+.docAmount b{font-size:19px;color:#0b2a4a}
+.docPay{font-size:11px;color:#64748b;margin-top:3px;line-height:1.5}
+.docBadges{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;color:#fff}.b-paye{background:#0a7a42}.b-part{background:#0f3b5e}.b-att{background:#e67e22}.b-ann{background:#64748b}
+.badge-dist{background:#6b21a8}.badge-mode{background:#e0f2fe;color:#075985}.badge-pending{background:#f59e0b}
+.payBar{height:6px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:9px}.payBar i{display:block;height:100%;background:linear-gradient(90deg,#0ea5e9,#0a7a42);border-radius:20px}
+.docSummary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:#475569;font-size:12px;font-weight:700}
+.docToggle{border:0;background:#eef6ff;color:#075985;border-radius:20px;padding:7px 13px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap}
+.lines{display:none;margin-top:9px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:2px 11px}
+.lines.open{display:block}
+.lines .lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #dbe7f3;font-size:13px}
+.lines .lrow:last-child{border-bottom:0}
+.lname{color:#1e293b;line-height:1.35;min-width:0}
+.lqty{display:inline-block;background:#e0f2fe;color:#075985;border-radius:20px;padding:1px 8px;font-weight:900;font-size:11px;margin-left:5px;white-space:nowrap}
+.lamt{font-weight:900;color:#0b2a4a;white-space:nowrap}
+.actions{display:flex;gap:7px;margin-top:11px}
+.actions button{flex:1;padding:11px 4px;border-radius:12px;border:0;font-weight:900;cursor:pointer;font-size:12px}
+.actions .actDel{flex:0 0 46px;background:#fff1f2;color:#dc2626;border:1px solid #fecdd3;font-size:16px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:99;overflow:auto;padding:12px}.modal.open{display:block}
 .modalBox{background:#fff;margin:12px auto;max-width:720px;border-radius:20px;padding:16px;position:relative}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid label{font-size:12px;color:#64748b;display:block;margin-bottom:4px}
@@ -49,7 +69,7 @@
 </style></head><body>
 
 <div class="stickyHead">
-<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V3 Prix TTC</p></div></div></div>
+<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V4 Carte facture</p></div></div></div>
 <div class="topBar"><button onclick="history.back()">Retour</button><button onclick="location.href='../../index.html'">Sortie</button><button class="bImp" onclick="printList()">Imprimer</button><button onclick="exportCSV()">CSV</button><button onclick="syncQueue(true)">Sauver</button></div>
 <div class="syncBar"><span>● <span id="netStatus"></span> • Supabase : <b id="syncStatus">...</b> <span id="pendingBadge" style="display:none;background:#f59e0b;color:#fff;border-radius:20px;padding:2px 10px;font-weight:800"></span></span><button class="btn btn2" onclick="syncQueue(true)">↻</button></div>
 </div>
@@ -250,20 +270,32 @@ function show(){sortDocs();var fil=filtered(),tot=0,paye=0,reste=0,par={};
  $('kCount').textContent=fil.length+' document(s) (filtre)';
  var best='-',bm=0;for(var k in par)if(par[k]>bm){bm=par[k];best=k}
  $('kClient').textContent=best;$('kClientMt').textContent=bm?fmt(bm):'';
- $('liste').innerHTML=fil.length?fil.map(d=>{
-  var p=+d.montant_paye||0,r=Math.max(0,(+d.montant||0)-p);
-  var lg=linesOf(d).map(l=>'<div><span>'+esc(l.produit)+' x '+l.qte+'</span><b>'+fmt(lineTotal(l))+'</b></div>').join('');
-  var att=isLocalId(d.id)?' <span class="badge" style="background:#f59e0b">Non envoyé</span>':'';
-  return '<div class="doc"><div class="docTop"><div><b>'+esc(nom(d))+'</b>'+att+'<br><small>'+esc(dateOf(d))+' • N° '+esc(d.numero||'-')+' • '+esc(typeOf(d))+' • '+esc(methodeOf(d))+'</small></div>'
-  +'<div style="text-align:right">'+badge(statutOf(d))+'<div><b>'+fmt(d.montant)+'</b></div><small>Payé: '+fmt(p)+' • Reste: '+fmt(r)+'</small></div></div>'
-  +(function(){var ex=extraOf(d);var com=d.distributeur_code?nomDistributeur(d.distributeur_code):(ex.commercial||'');return com&&normaliser(com)!=='admin'?'<div style="margin-top:6px"><span class="badge" style="background:#6b21a8">👤 '+esc(com)+'</span></div>':''})()
-  +'<div class="lines">'+lg+'</div><div class="actions">'
+ $('liste').innerHTML=fil.length?fil.map((d,idx)=>{
+  var p=+d.montant_paye||0,m=+d.montant||0,r=Math.max(0,m-p);
+  var ls=linesOf(d),nbArt=ls.reduce((s,l)=>s+(+l.qte||0),0);
+  var lg=ls.map(l=>'<div class="lrow"><span class="lname">'+esc(l.produit)+'<span class="lqty">× '+esc(l.qte)+'</span></span><b class="lamt">'+fmt(lineTotal(l))+'</b></div>').join('');
+  var ex=extraOf(d),com=d.distributeur_code?nomDistributeur(d.distributeur_code):(ex.commercial||'');
+  var pct=m>0?Math.min(100,Math.round(p/m*100)):0;
+  return '<div class="doc"><div class="docTop">'
+  +'<div style="min-width:0"><div class="docClient">'+esc(nom(d))+'</div>'
+  +'<div class="docMeta">🧾 '+esc(typeOf(d))+' N° '+esc(d.numero||'-')+'<br>📅 '+esc(dateFR(dateOf(d)))+' • '+esc(methodeOf(d))+'</div></div>'
+  +'<div class="docAmount"><b>'+fmt(m)+'</b><div class="docPay">Payé : '+fmt(p)+'<br>Reste : '+fmt(r)+'</div></div></div>'
+  +'<div class="docBadges">'+badge(statutOf(d))
+  +(isLocalId(d.id)?'<span class="badge badge-pending">Non envoyé</span>':'')
+  +(com&&normaliser(com)!=='admin'?'<span class="badge badge-dist">👤 '+esc(com)+'</span>':'')
+  +'<span class="badge badge-mode">Prix '+(ex.prix_mode||'HT')+'</span></div>'
+  +(p>0?'<div class="payBar"><i style="width:'+pct+'%"></i></div>':'')
+  +'<div class="docSummary"><span>🧺 '+ls.length+' produit(s) • '+nbArt+' article(s)</span>'
+  +'<button class="docToggle" onclick="toggleDocLines('+idx+',this)">Détails ▾</button></div>'
+  +'<div class="lines" id="docLines-'+idx+'">'+lg+'</div>'
+  +'<div class="actions">'
   +'<button onclick="voirDoc(\''+d.id+'\')" style="background:#0f3b5e;color:#fff">👁 Voir</button>'
   +'<button onclick="printDoc(\''+d.id+'\')" style="background:#6b21a8;color:#fff">🖨 Imprimer</button>'
   +'<button onclick="waDoc(\''+d.id+'\')" style="background:#25d366;color:#fff">WhatsApp</button>'
-  +'<button onclick="delDoc(\''+d.id+'\')" style="background:#fee2e2;color:#dc2626">Supprimer</button>'
+  +'<button class="actDel" title="Supprimer" onclick="delDoc(\''+d.id+'\')">🗑</button>'
   +'</div></div>'}).join('')
  :'<p style="text-align:center;color:#94a3b8;padding:20px">Aucun document.</p>'}
+function toggleDocLines(i,btn){var el=$('docLines-'+i);if(!el)return;var open=el.classList.toggle('open');btn.textContent=open?'Masquer ▴':'Détails ▾'}
 function resetFiltres(){$('rech').value='';$('dateDe').value='';$('dateAu').value='';$('fType').value='tout';$('fStatut').value='tout';$('fMethode').value='tout';show()}
 
 var PREFIXES={'Facture':'FAC','Bon de livraison':'BL','Commande':'CMD','Devis':'DEV',"Bon d'avoir":'AV'};

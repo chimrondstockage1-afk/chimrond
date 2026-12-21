@@ -48,7 +48,7 @@
 </style></head><body>
 
 <div class="stickyHead">
-<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse</p></div></div></div>
+<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V2 Distributeurs</p></div></div></div>
 <div class="topBar"><button onclick="history.back()">Retour</button><button onclick="location.href='../../index.html'">Sortie</button><button class="bImp" onclick="printList()">Imprimer</button><button onclick="exportCSV()">CSV</button><button onclick="syncQueue(true)">Sauver</button></div>
 <div class="syncBar"><span>● <span id="netStatus"></span> • Supabase : <b id="syncStatus">...</b> <span id="pendingBadge" style="display:none;background:#f59e0b;color:#fff;border-radius:20px;padding:2px 10px;font-weight:800"></span></span><button class="btn btn2" onclick="syncQueue(true)">↻</button></div>
 </div>
@@ -64,7 +64,7 @@
 <button onclick="location.href='clients.html'">7. Clients</button>
 <hr style="border-color:#374151;margin:20px 0">
 <button onclick="history.back()">Retour</button><button onclick="closeMenu()">Fermer</button>
-<button class="red" onclick="location.href='../../login.html'">Deconnexion</button>
+<button class="red" onclick="deconnexionVentes()">Deconnexion</button>
 </div></div>
 
 <div class="btns5">
@@ -107,7 +107,7 @@
 <div><label>Méthode *</label><select id="methode"><option>Especes</option><option>Cheque</option><option>Virement</option><option>TPE</option><option>Autre</option></select></div>
 <div><label>Échéance (si crédit)</label><input id="echeance" type="date"></div>
 <div><label>Dépôt</label><select id="depot"><option>Dépôt principal</option><option>Ouislan</option><option>Sabaa Ayoun</option></select></div>
-<div><label>Commercial</label><select id="commercial"><option>Admin</option><option>Sellam</option></select></div>
+<div><label>Commercial / Distributeur</label><select id="commercial"><option value="">Admin (vente directe)</option></select></div>
 <div class="full"><label>Note</label><input id="noteDoc" placeholder="Note..."></div>
 </div>
 <h4>Produits / Lignes</h4><div id="linesBody"></div>
@@ -152,7 +152,7 @@ function initSupa(){try{if(window.supabase){supa=window.supabase.createClient(SU
 initSupa();
 function waitSupa(){return new Promise(r=>{if(supa||initSupa())return r(true);let n=0,iv=setInterval(()=>{if(initSupa()||++n>20){clearInterval(iv);r(!!supa)}},300)})}
 
-var docs=[],clients=[],produits=[],curLines=[],editId=null,voirMode=false,lastSavedDoc=null;
+var docs=[],clients=[],produits=[],distributeurs=[],curLines=[],editId=null,voirMode=false,lastSavedDoc=null;
 function $(id){return document.getElementById(id)}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function normaliser(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
@@ -171,6 +171,65 @@ function linesOf(d){var ex=extraOf(d);return ex.lignes&&ex.lignes.length?JSON.pa
 function lineTotal(l){return Math.max(0,(+l.qte||0)*(+l.prix||0)-(+l.remise||0))}
 function sortDocs(){docs.sort(function(a,b){var ka=(a.created_at||dateOf(a)+'T23:59:59')+'|'+a.id,kb=(b.created_at||dateOf(b)+'T23:59:59')+'|'+b.id;return kb.localeCompare(ka)})}
 function isLocalId(id){return String(id||'').startsWith('local-')||String(id||'').startsWith('tmp-')}
+function isUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||''))}
+function sessVentes(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||localStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
+function deconnexionVentes(){try{sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session')}catch(e){}location.href='../../login.html'}
+function chargerDistributeursCache(){
+ try{distributeurs=JSON.parse(localStorage.getItem('distributeurs_cache')||'[]')}catch(e){distributeurs=[]}
+ if(!Array.isArray(distributeurs)||!distributeurs.length)distributeurs=[{code:'DIST-001',nom:'Sellam'}];
+}
+function nomDistributeur(code){var d=distributeurs.find(x=>String(x.code)===String(code));return d?d.nom:code}
+function codeDistributeurParNom(nom){var d=distributeurs.find(x=>normaliser(x.nom)===normaliser(nom));return d?d.code:''}
+function renderCommercialOptions(selected){
+ var sel=$('commercial');if(!sel)return;
+ var val=selected==null?sel.value:selected;
+ if(val&&!distributeurs.some(d=>String(d.code)===String(val))){
+   var parNom=codeDistributeurParNom(val);
+   if(parNom)val=parNom;
+ }
+ var html='<option value="">Admin (vente directe)</option>'
+  +distributeurs.map(d=>'<option value="'+esc(d.code)+'">'+esc(d.nom)+' ('+esc(d.code)+')</option>').join('');
+ if(val&&!distributeurs.some(d=>String(d.code)===String(val)))
+   html+='<option value="'+esc(val)+'">'+esc(val)+'</option>';
+ sel.innerHTML=html;
+ sel.value=val||'';
+ var s=sessVentes();
+ if(s&&normaliser(s.role)==='distributeur'&&s.code){sel.value=s.code;sel.disabled=true}
+}
+function commercialSelection(){
+ var s=sessVentes();
+ if(s&&normaliser(s.role)==='distributeur'&&s.code)return{code:s.code,nom:s.nom||nomDistributeur(s.code)};
+ var code=$('commercial').value||null;
+ return{code:code,nom:code?nomDistributeur(code):'Admin'};
+}
+function setCommercialFromDoc(d){
+ var ex=extraOf(d);
+ var code=d.distributeur_code||ex.distributeur_code||'';
+ if(!code&&ex.commercial&&normaliser(ex.commercial)!=='admin')code=codeDistributeurParNom(ex.commercial);
+ renderCommercialOptions(code||'');
+}
+async function loadDistributeurs(){
+ chargerDistributeursCache();
+ var actuel=$('commercial')?$('commercial').value:'';
+ renderCommercialOptions(actuel);
+ if(!supa||!navigator.onLine)return;
+ var cols=['code,nom,role,actif,type_distributeur','code,nom,role,actif','code,nom,role'];
+ for(var i=0;i<cols.length;i++){
+  try{
+   var r=await supa.from('utilisateurs').select(cols[i]).order('code');
+   if(!r.error&&r.data&&r.data.length){
+    var liste=r.data.filter(u=>u&&u.code&&u.nom&&normaliser(u.role)==='distributeur'&&u.actif!==false)
+      .map(u=>({code:u.code,nom:u.nom}));
+    if(liste.length){
+     distributeurs=liste;
+     try{localStorage.setItem('distributeurs_cache',JSON.stringify(liste))}catch(e){}
+     renderCommercialOptions(actuel);
+    }
+    return;
+   }
+  }catch(e){}
+ }
+}
 
 function filtered(){var q=normaliser($('rech').value),de=$('dateDe').value,au=$('dateAu').value;
  return docs.filter(d=>{
@@ -193,6 +252,7 @@ function show(){sortDocs();var fil=filtered(),tot=0,paye=0,reste=0,par={};
   var att=isLocalId(d.id)?' <span class="badge" style="background:#f59e0b">Non envoyé</span>':'';
   return '<div class="doc"><div class="docTop"><div><b>'+esc(nom(d))+'</b>'+att+'<br><small>'+esc(dateOf(d))+' • N° '+esc(d.numero||'-')+' • '+esc(typeOf(d))+' • '+esc(methodeOf(d))+'</small></div>'
   +'<div style="text-align:right">'+badge(statutOf(d))+'<div><b>'+fmt(d.montant)+'</b></div><small>Payé: '+fmt(p)+' • Reste: '+fmt(r)+'</small></div></div>'
+  +(function(){var ex=extraOf(d);var com=d.distributeur_code?nomDistributeur(d.distributeur_code):(ex.commercial||'');return com&&normaliser(com)!=='admin'?'<div style="margin-top:6px"><span class="badge" style="background:#6b21a8">👤 '+esc(com)+'</span></div>':''})()
   +'<div class="lines">'+lg+'</div><div class="actions">'
   +'<button onclick="voirDoc(\''+d.id+'\')" style="background:#0f3b5e;color:#fff">👁 Voir</button>'
   +'<button onclick="printDoc(\''+d.id+'\')" style="background:#6b21a8;color:#fff">🖨 Imprimer</button>'
@@ -298,6 +358,7 @@ function calcTotals(){
 
 function setReadonly(ro){voirMode=ro;
  document.querySelectorAll('#formGrid input,#formGrid select,.totBox input').forEach(el=>el.disabled=ro);
+ var _s=sessVentes();if(_s&&normaliser(_s.role)==='distributeur'&&_s.code)$('commercial').disabled=true;
  $('btnAddLine').style.display=ro?'none':'';$('btnModifier').style.display=ro?'':'none';
  $('btnPrint').style.display=ro?'':'none';$('btnSave').disabled=ro;renderLines()}
 function unlockForm(){setReadonly(false);$('formTitle').textContent='Modifier';calcTotals()}
@@ -305,7 +366,7 @@ function openForm(type,titre){editId=null;curLines=[];$('formTitle').textContent
  $('cliNom').value='';$('cliSelect').value='';$('tel').value='';$('typeDoc').value=type;
  $('dateDoc').value=todayStr();$('numero').value=nextNumero(type);$('numeroLabel').textContent='N° '+type;
  $('methode').value='Especes';$('echeance').value='';$('noteDoc').value='';
- setDepot('');$('commercial').value='Admin';
+ setDepot('');renderCommercialOptions('');
  $('remiseG').value='';$('timbreOn').checked=false;$('tvaP').value='';$('montantPaye').value='';
  setReadonly(false);addLine();$('formModal').classList.add('open')}
 function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;var ex=extraOf(d);
@@ -313,7 +374,7 @@ function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;
  $('cliNom').value=nom(d);$('cliSelect').value=d.client_id||'';$('tel').value=ex.tel||'';
  $('typeDoc').value=typeOf(d);$('numero').value=d.numero||'';$('dateDoc').value=dateOf(d)||todayStr();
  $('methode').value=methodeOf(d);$('echeance').value=ex.echeance||'';$('noteDoc').value=ex.note||'';
- setDepot(ex.depot||'');$('commercial').value=ex.commercial||'Admin';
+ setDepot(ex.depot||'');setCommercialFromDoc(d);
  $('remiseG').value=valOuVide(ex.remise_globale);$('timbreOn').checked=(+ex.timbre||0)>0;
  $('tvaP').value=valOuVide(ex.tva_pourcent);$('montantPaye').value=valOuVide(d.montant_paye);
  setReadonly(true);calcTotals();$('formModal').classList.add('open')}
@@ -321,10 +382,30 @@ function closeForm(){$('formModal').classList.remove('open');editId=null;voirMod
 
 /* ===== SYNC SUPABASE ===== */
 function cleanPayload(p){var o={};
- ['client','client_id','type','numero','date_vente','methode','montant','montant_paye','produit','description','statut']
+ ['client','client_id','type','numero','date_vente','methode','montant','montant_paye','produit','description','statut','distributeur_code']
  .forEach(k=>{if(p[k]!==undefined)o[k]=p[k]});
- if(o.client_id===''||o.client_id===undefined)o.client_id=null;
+ /* ventes.client_id est un uuid : un id numerique de clients_fiches (ex. 11) est refuse par Supabase */
+ if(!isUuid(o.client_id))o.client_id=null;
+ if(!o.distributeur_code)o.distributeur_code=null;
  return o}
+async function ecrireVente(payload,editId){
+ var p=cleanPayload(payload),r;
+ if(editId&&!isLocalId(editId)){
+  r=await supa.from('ventes').update(p).eq('id',editId).select();
+  if(!r.error&&(!r.data||r.data.length===0))r=await supa.from('ventes').insert([p]).select();
+ }else{
+  r=await supa.from('ventes').insert([p]).select();
+ }
+ if(r.error&&/distributeur_code/i.test(r.error.message||'')){
+  /* Colonne absente : le lien reste dans le JSON commercial de la description */
+  delete p.distributeur_code;
+  if(editId&&!isLocalId(editId)){
+   r=await supa.from('ventes').update(p).eq('id',editId).select();
+   if(!r.error&&(!r.data||r.data.length===0))r=await supa.from('ventes').insert([p]).select();
+  }else r=await supa.from('ventes').insert([p]).select();
+ }
+ return r;
+}
 function queueGet(){try{return JSON.parse(localStorage.getItem('ventes_pending')||'[]')}catch(e){return[]}}
 function queueSet(q){localStorage.setItem('ventes_pending',JSON.stringify(q));majPending()}
 function majPending(){var n=queueGet().length,el=$('pendingBadge');
@@ -341,21 +422,17 @@ async function syncQueue(manuel){
  var q=queueGet();
  if(!q.length){majPending();if(manuel)load();return}
  syncEnCours=true;$('syncStatus').textContent='Envoi en cours...';
- var reste=[],dernierErreur='';
+ var reste=[],dernierErreur='',enAttenteVerif=0;
  for(var it of q){
+  /* Ancien format (sans distributeur_code) : ne pas envoyer avant de verifier le distributeur */
+  if(it.op==='save'&&it.payload&&!('distributeur_code' in it.payload)){enAttenteVerif++;reste.push(it);continue}
   try{
-   var r,payload=cleanPayload(it.payload||{});
-   if(payload.client_id && clients.length && !clients.some(c=>String(c.id)===String(payload.client_id)))
-     payload.client_id=null;
+   var r;
    if(it.op==='delete'){
      if(isLocalId(it.id))continue;
      r=await supa.from('ventes').delete().eq('id',it.id);
-   }else if(it.editId && !isLocalId(it.editId)){
-     r=await supa.from('ventes').update(payload).eq('id',it.editId).select();
-     if(!r.error && (!r.data||r.data.length===0))
-       r=await supa.from('ventes').insert([payload]);
    }else{
-     r=await supa.from('ventes').insert([payload]);
+     r=await ecrireVente(it.payload||{},it.editId);
    }
    if(r.error)throw new Error(r.error.message);
   }catch(e){
@@ -367,6 +444,9 @@ async function syncQueue(manuel){
  if(dernierErreur){
    $('syncStatus').textContent='Erreur sync';
    if(manuel)alert('Supabase a refusé l\'envoi :\n\n'+dernierErreur+'\n\nReste '+reste.length+' en attente');
+ }else if(enAttenteVerif){
+   $('syncStatus').textContent='Non synchronisé';
+   if(manuel)alert('Document en attente : ouvrez-le, choisissez le distributeur, puis Enregistrer.');
  }else{
    majPending();load();
  }
@@ -387,26 +467,20 @@ async function saveDoc(){
  var cliInfo=tousClients().find(c=>normaliser(c.nom)===normaliser(nm))||{};
  var lignesPropres=curLines.filter(l=>l.produit.trim()).map(l=>({produit:l.produit,ref:l.ref||'',qte:+l.qte||0,prix:+l.prix||0,remise:+l.remise||0}));
  var ex={tel:$('tel').value.trim(),ice:cliInfo.ice||'',adresse:cliInfo.adresse||'',client_code:cliInfo.code||'',type_prix:cliInfo.type_prix||'detail',echeance:$('echeance').value,
-  note:$('noteDoc').value.trim(),depot:$('depot').value,commercial:$('commercial').value,
+  note:$('noteDoc').value.trim(),depot:$('depot').value,commercial:commercialSelection().nom,distributeur_code:commercialSelection().code,
   remise_globale:t.remG,timbre:t.timbre||0,tva_pourcent:t.tvaP,lignes:lignesPropres};
  var cliSel=clients.find(c=>String(c.id)===String($('cliSelect').value)||String(c.code)===String($('cliSelect').value));
- var clientId=cliSel&&cliSel.id?cliSel.id:null;
+ var clientId=cliSel&&isUuid(cliSel.id)?cliSel.id:null;
  var payload={client:nm,client_id:clientId,type:$('typeDoc').value,numero:$('numero').value.trim(),
   date_vente:$('dateDoc').value||todayStr(),methode:$('methode').value,montant:t.total,montant_paye:t.paye,
   produit:lignesPropres.map(l=>l.produit).join(', '),
   description:lignesPropres.map(l=>l.produit+' x'+l.qte+' = '+lineTotal(l).toFixed(2)).join(' | ')+' ||JSON||'+JSON.stringify(ex),
-  statut:t.statut};
+  statut:t.statut,distributeur_code:ex.distributeur_code};
  var wasEdit=editId;
  try{
   if(!navigator.onLine)throw new Error('offline');
   if(!await waitSupa())throw new Error('Supabase non chargé');
-  var r;
-  if(wasEdit && !isLocalId(wasEdit)){
-    r=await supa.from('ventes').update(cleanPayload(payload)).eq('id',wasEdit).select();
-    if(!r.error && (!r.data||r.data.length===0))r=await supa.from('ventes').insert([cleanPayload(payload)]).select();
-  }else{
-    r=await supa.from('ventes').insert([cleanPayload(payload)]).select();
-  }
+  var r=await ecrireVente(payload,wasEdit);
   if(r.error)throw new Error(r.error.message);
   payload.id=(r.data&&r.data[0]&&r.data[0].id)||wasEdit||('tmp-'+Date.now());
   payload.created_at=new Date().toISOString();
@@ -555,7 +629,7 @@ function printList(){var fil=filtered(),tot=0,paye=0;
 function setDepot(v){var sel=$('depot');if(!sel)return;
  if(v&&![...sel.options].some(o=>o.value===v)){var o=document.createElement('option');o.textContent=v;sel.appendChild(o)}
  sel.value=v||(sel.options[0]?sel.options[0].value:'')}
-async function loadRefs(){if(!supa)return;
+async function loadRefs(){await loadDistributeurs();if(!supa)return;
  var erreur='';
  try{var r=await supa.from('clients_fiches').select('*');
   if(r.error)erreur=r.error.message;else clients=r.data||[]}catch(e){erreur=e.message||String(e)}
@@ -604,6 +678,7 @@ async function load(){
  majPending();
  syncQueue(false);
 }
+chargerDistributeursCache();renderCommercialOptions('');
 window.onload=load;
 window.addEventListener('online',load);
 setInterval(()=>syncQueue(false),15000);

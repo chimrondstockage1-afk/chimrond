@@ -68,8 +68,25 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 .drawer a.active{background:#0f3b5e;color:#fff;border-color:#0f3b5e}
 .drawer a.logout{color:#b91c1c;margin-top:10px}
 .kpi.encours small{color:#fde68a;display:block;margin-top:2px;font-size:12px;font-weight:700}
-.detailDoc{display:none;margin-top:8px;border-top:1px dashed #cbd5e1;padding-top:8px}
-.detailDoc .ligne{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}
+.docCard{position:relative;background:linear-gradient(180deg,#fff,#f8fbff);border:1px solid #dbe7f3;border-radius:18px;padding:14px 14px 12px 17px;margin-bottom:12px;box-shadow:0 8px 24px rgba(15,59,94,.08);overflow:hidden}
+.docCard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#0ea5e9,#0a7a42)}
+.docHead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.docTitle{font-size:16px;font-weight:900;color:#0b2a4a;line-height:1.3;word-break:break-word}
+.docMeta{font-size:12px;color:#64748b;margin-top:4px;line-height:1.55}
+.docAmount{font-size:19px;font-weight:900;color:#0b2a4a;text-align:right;white-space:nowrap;flex:none}
+.docBadges{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.docBadges .badge{margin-top:0;padding:4px 10px}
+.badge-noncompte{background:#e2e8f0;color:#475569}.badge-mode{background:#e0f2fe;color:#075985}
+.docSummary{margin-top:10px;color:#475569;font-size:12px;font-weight:700}
+.docActions{display:flex;gap:7px;margin-top:11px}
+.docActions button{flex:1;padding:11px 4px;border-radius:12px;border:0;font-weight:900;cursor:pointer;font-size:13px}
+.detailDoc{display:none;margin-top:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:2px 11px}
+.detailDoc .ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;padding:8px 0;border-bottom:1px dashed #dbe7f3}
+.detailDoc .ligne:last-child{border-bottom:0}
+.detailDoc .ligne.total{font-weight:900;color:#0b2a4a}
+.lname{color:#1e293b;line-height:1.35;min-width:0}
+.lqty{display:inline-block;background:#e0f2fe;color:#075985;border-radius:20px;padding:1px 8px;font-weight:900;font-size:11px;margin-left:5px;white-space:nowrap}
+.lamt{font-weight:900;color:#0b2a4a;white-space:nowrap}
 .sectionTitre{margin:0 0 10px;font-size:17px}
 .actionsRapides{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .actionBtn{padding:16px 10px;background:#f8fafc;border:1px solid #dbe4ee;color:#0f3b5e;font-size:15px;border-radius:13px}
@@ -109,7 +126,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V17 Encours total CA limite</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V18 Carte facture</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -519,7 +536,16 @@ async function activerNotificationsAdmin(){
   if(p==='granted')new Notification('CHIMROND',{body:'Notifications activées pour les nouvelles déclarations.'});
   else if(p==='denied')alert('Notifications bloquées dans le navigateur. Autorisez-les dans les paramètres du site, ou gardez cette page ouverte : le bandeau et le son restent actifs.');
 }
-function voirDetailDocument(id){var box=document.getElementById('detailDoc-'+id);if(!box)return;if(box.style.display==='block'){box.style.display='none';return}var d=ventes.find(function(x){return String(x.id)===String(id)});if(!d)return;box.innerHTML=linesOf(d).map(function(l){return '<div class="ligne"><span>'+esc(l.produit||'')+' x '+esc(l.qte)+'</span><b>'+fmt(lineTotal(l))+'</b></div>'}).join('')+'<div class="ligne" style="border-top:1px solid #e5e7eb;margin-top:4px;padding-top:6px"><span>Total</span><b>'+fmt(d.montant)+'</b></div>';box.style.display='block'}
+function voirDetailDocument(id){
+  var box=document.getElementById('detailDoc-'+id);if(!box)return;
+  var btn=document.getElementById('btnDetail-'+id);
+  if(box.style.display==='block'){box.style.display='none';if(btn)btn.textContent='Détails ▾';return}
+  var d=ventes.find(function(x){return String(x.id)===String(id)});if(!d)return;
+  box.innerHTML=linesOf(d).map(function(l){
+    return '<div class="ligne"><span class="lname">'+esc(l.produit||'')+'<span class="lqty">× '+esc(l.qte)+'</span></span><b class="lamt">'+fmt(lineTotal(l))+'</b></div>';
+  }).join('')+'<div class="ligne total"><span>Total</span><b class="lamt">'+fmt(d.montant)+'</b></div>';
+  box.style.display='block';if(btn)btn.textContent='Masquer ▴';
+}
 function docHTMLPrint(d){var ex=extraOf(d),lignes=linesOf(d),sous=0;lignes.forEach(function(l){sous+=lineTotal(l)});var remG=Number(ex.remise_globale||0),tvaP=Number(ex.tva_pourcent||0);var base=Math.max(0,sous-remG),tva=base*tvaP/100,ttc=Number(d.montant||0)||(base+tva);var rows=lignes.map(function(l){return '<tr><td style="border:1px solid #333;padding:6px 8px">'+esc(l.ref||'')+'</td><td style="border:1px solid #333;padding:6px 8px">'+esc(l.produit||'')+'</td><td style="border:1px solid #333;padding:6px 8px;text-align:right">'+fmtN(l.qte)+'</td><td style="border:1px solid #333;padding:6px 8px;text-align:right">'+fmtN(l.prix)+'</td><td style="border:1px solid #333;padding:6px 8px;text-align:right">'+(Number(l.remise)?fmtN(l.remise):'')+'</td><td style="border:1px solid #333;padding:6px 8px;text-align:right">'+fmtN(lineTotal(l))+'</td></tr>'}).join('');var vide='';for(var i=lignes.length;i<8;i++)vide+='<tr><td style="border:1px solid #333;padding:14px 8px"></td><td style="border:1px solid #333"></td><td style="border:1px solid #333"></td><td style="border:1px solid #333"></td><td style="border:1px solid #333"></td><td style="border:1px solid #333"></td></tr>';return '<div style="font-family:Arial,sans-serif;color:#000;background:#fff;width:794px;min-height:1122px;padding:36px 40px;box-sizing:border-box">'
 +'<div style="display:flex;gap:14px"><div style="flex:1;border:1.5px solid #333;padding:12px 14px;min-height:92px"><div style="font-size:19px;font-weight:900">CHIMROND SARL</div><div style="font-size:13px;margin-top:6px;line-height:1.5">Production et vente de produits chimiques</div></div>'
 +'<div style="flex:1;border:1.5px solid #333;padding:12px 14px;min-height:92px"><div style="font-size:19px;font-weight:900">'+esc(d.client||'Sans nom')+'</div>'+(ex.adresse?'<div style="font-size:13px;margin-top:6px;line-height:1.5">'+esc(ex.adresse)+'</div>':'')+(ex.tel?'<div style="font-size:13px;margin-top:4px">Tél : '+esc(ex.tel)+'</div>':'')+'</div></div>'
@@ -1321,7 +1347,20 @@ function afficher(){
     var docs=ventes.filter(function(d){return dansPeriode(d.date_vente)&&correspondRecherche([d.type,d.numero,d.client,d.methode,d.statut,d.montant,dateFR(d.date_vente)])}).sort(function(a,b){return String(b.date_vente||'').localeCompare(String(a.date_vente||''))});
     html=docs.map(function(d){
       var compte=(d.type==='Facture'||d.type==="Bon d'avoir")&&norm(d.statut)!=='annule';
-      return '<div class="item"><div style="flex:1"><b>'+esc(d.type||'Document')+' '+(d.numero?'N° '+esc(d.numero):'')+'</b><small>'+esc(dateFR(d.date_vente))+' • '+esc(d.client||'Sans nom')+' • '+esc(d.methode||'')+'</small><span class="badge b-doc">'+(compte?'Compté dans encours':'Non compté')+'</span><div class="actions"><button class="btn2" onclick="voirDetailDocument(\''+esc(d.id)+'\')">Voir détail</button><button class="btn" onclick="imprimerDocument(\''+esc(d.id)+'\')">🖨 Imprimer</button></div><div class="detailDoc" id="detailDoc-'+esc(d.id)+'"></div></div><div class="montant">'+fmt(d.montant)+'</div></div>';
+      var ex=extraOf(d),ls=linesOf(d),nbArt=ls.reduce(function(s,l){return s+(Number(l.qte)||0)},0);
+      var st=norm(d.statut||'en attente');
+      var stCls=st==='paye'?'b-paye':st==='partiel'?'b-doc':st==='annule'?'b-ann':'b-att';
+      return '<div class="docCard"><div class="docHead">'
+      +'<div style="min-width:0"><div class="docTitle">🧾 '+esc(d.type||'Document')+(d.numero?' N° '+esc(d.numero):'')+'</div>'
+      +'<div class="docMeta">👤 '+esc(d.client||'Sans nom')+'<br>📅 '+esc(dateFR(d.date_vente))+' • '+esc(d.methode||'')+'</div></div>'
+      +'<div class="docAmount">'+fmt(d.montant)+'</div></div>'
+      +'<div class="docBadges"><span class="badge '+stCls+'">'+esc(d.statut||'En attente')+'</span>'
+      +'<span class="badge '+(compte?'b-doc':'badge-noncompte')+'">'+(compte?'Compté dans encours':'Non compté')+'</span>'
+      +'<span class="badge badge-mode">Prix '+(ex.prix_mode||'HT')+'</span></div>'
+      +'<div class="docSummary">🧺 '+ls.length+' produit(s) • '+nbArt+' article(s)</div>'
+      +'<div class="docActions"><button class="btn2" id="btnDetail-'+esc(d.id)+'" onclick="voirDetailDocument(\''+esc(d.id)+'\')">Détails ▾</button>'
+      +'<button class="btn" onclick="imprimerDocument(\''+esc(d.id)+'\')">🖨 Imprimer</button></div>'
+      +'<div class="detailDoc" id="detailDoc-'+esc(d.id)+'"></div></div>';
     }).join('');
   }else if(onglet==='cheques'){
     var liste=cheques.filter(function(c){return dansPeriode(dateChequeFiltre(c))&&correspondRecherche([c.client,c.numero_cheque,c.banque,statutCheque(c),c.montant,dateFR(c.date_echeance)])}).sort(function(a,b){return String(a.date_echeance||'9999').localeCompare(String(b.date_echeance||'9999'))});

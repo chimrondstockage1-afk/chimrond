@@ -16,6 +16,8 @@ main{padding:12px 12px 40px;max-width:1000px;margin:auto}
 label{font-size:12px;color:#555;display:block;margin-bottom:3px}
 input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;background:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}
+.gridClient{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:700px){.gridClient{grid-template-columns:1fr 1fr}}
 .formule{font-size:12px;color:#555;line-height:1.55;margin:0}
 #msg{font-size:13px;color:#b91c1c;min-height:18px;margin:4px 0}
 .vide{color:#666;text-align:center;padding:20px 8px;line-height:1.55}
@@ -29,9 +31,9 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 .periodeBtns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .periodeBtn{background:#eef2f7;color:#0f3b5e;border:1px solid #dbe4ee;padding:8px 11px;border-radius:999px;font-size:13px}
 .periodeBtn.actif{background:#0f3b5e;color:#fff;border-color:#0f3b5e}
-.navTabs{position:sticky;top:0;z-index:30;display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;background:#f3f4f6;scrollbar-width:none}
+.navTabs{position:sticky;top:0;z-index:30;display:flex;gap:5px;padding:2px 0 10px;background:#f3f4f6}
 .navTabs::-webkit-scrollbar{display:none}
-.navTabs button{flex:0 0 auto;background:#fff;border:1px solid #dbe4ee;color:#0f3b5e;padding:9px 13px;border-radius:999px;font-size:13px}
+.navTabs button{flex:1 1 0;min-width:0;background:#fff;border:1px solid #dbe4ee;color:#0f3b5e;padding:10px 2px;border-radius:999px;font-size:12px;white-space:nowrap}
 .navTabs button.actif{background:#0f3b5e;color:#fff;border-color:#0f3b5e}
 .badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;color:#fff;background:#64748b}
 .b-att{background:#e67e22}.b-paye{background:#0a7a42}.b-part{background:#0f3b5e}.b-imp{background:#b91c1c}.b-ann{background:#64748b}.b-doc{background:#0f3b5e}
@@ -71,7 +73,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1>CHIMROND — Espace Client</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px">Auto-sync : 30s</p>
-<p>Compte client • Factures • Paiements • Chèques • Relevé — V3 Aperçu Admin</p>
+<p>Compte client • Factures • Paiements • Chèques • Relevé — V4 Aperçu Admin</p>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
 <button class="btn2" onclick="charger()">Actualiser</button>
@@ -81,7 +83,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <main id="main">
 <section class="card">
 <h3>👤 Choisir le client</h3>
-<div class="grid">
+<div class="gridClient">
 <div><label>Recherche</label><input id="rechClient" placeholder="Nom ou code..." oninput="renderClientOptions()"></div>
 <div><label>Client</label><select id="clientSelect" onchange="changerClient()"></select></div>
 </div>
@@ -101,7 +103,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <div><label>Du</label><input id="fDateDe" type="date" onchange="periodePerso()"></div>
 <div><label>Au</label><input id="fDateAu" type="date" onchange="periodePerso()"></div>
 </div>
-<p class="formule" style="margin-top:8px">Le solde total reste toujours complet, toutes dates. La période sert pour les listes et les cartes de période.</p>
+<p class="formule" style="margin-top:8px">Le solde total reste toujours complet, toutes dates. La période sert pour les listes et les cartes de période, sauf les chèques en attente ou impayés qui restent toujours affichés.</p>
 </section>
 
 <div id="msg"></div>
@@ -110,9 +112,10 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <div class="kpi solde"><span>Solde à régler — total</span><b id="kSolde">0,00 DH</b><small id="kSoldeInfo">Toutes dates</small></div>
 <div class="kpi"><span>Factures — période</span><b id="kFactures">0,00 DH</b><small id="kFacturesInfo"></small></div>
 <div class="kpi"><span>Payé sur factures — période</span><b id="kPaye">0,00 DH</b><small>Montant payé enregistré sur les documents</small></div>
-<div class="kpi"><span>Avoirs — période</span><b id="kAvoirs">0,00 DH</b></div>
-<div class="kpi" style="cursor:pointer" onclick="allerAuxCheques()"><span>Chèques en attente — total</span><b id="kChqAtt">0,00 DH</b><small>Non déduits tant qu’ils ne sont pas encaissés • Touchez pour voir</small></div>
+<div class="kpi"><span>Avoirs — période</span><b id="kAvoirs">0,00 DH</b><small>Bons d’avoir de la période</small></div>
+<div class="kpi" style="cursor:pointer" onclick="allerAuxCheques()"><span>Chèques en attente — total</span><b id="kChqAtt">0,00 DH</b><small>Non déduits avant encaissement • Touchez pour voir</small></div>
 <div class="kpi" style="cursor:pointer" onclick="allerAuxCheques()"><span>Chèques impayés — total</span><b id="kChqImp">0,00 DH</b><small>Touchez pour voir</small></div>
+<div class="kpi"><span>Reste plafond</span><b id="kRestePlafond">-</b><small id="kRestePlafondInfo"></small></div>
 </div>
 
 <section class="card">
@@ -126,10 +129,10 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 </section>
 
 <nav class="navTabs">
-<button data-tab="historique" class="actif" onclick="setTab('historique')">🕘 Historique</button>
-<button data-tab="documents" onclick="setTab('documents')">📄 Documents</button>
-<button data-tab="cheques" onclick="setTab('cheques')">🧾 Chèques</button>
-<button data-tab="paiements" onclick="setTab('paiements')">💸 Paiements</button>
+<button data-tab="historique" class="actif" onclick="setTab('historique')">Historique</button>
+<button data-tab="documents" onclick="setTab('documents')">Documents</button>
+<button data-tab="cheques" onclick="setTab('cheques')">Chèques</button>
+<button data-tab="paiements" onclick="setTab('paiements')">Paiements</button>
 </nav>
 <section class="card"><div id="liste"><div class="vide">Chargement...</div></div></section>
 </section>
@@ -143,7 +146,7 @@ let supa=null;
 try{ if(window.supabase) supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
 var clients=[],ventes=[],cheques=[],reglements=[];
 var selectedKey="",onglet="historique",periodeMode="3mois";
-var currentDocs=[],currentCheques=[],chargement=false,derniereSync=null;
+var currentDocs=[],currentCheques=[],chargement=false,derniereSync=null,clientParamApplique=false;
 function $(id){return document.getElementById(id)}
 function sess(){
   try{
@@ -239,6 +242,18 @@ function renderClientOptions(){
     afficher();
     return;
   }
+  if(!clientParamApplique){
+    clientParamApplique=true;
+    try{
+      var demande=new URLSearchParams(location.search).get('client')||'';
+      if(demande){
+        var trouve=clients.find(function(c){
+          return String(c.code)===String(demande)||String(c.id)===String(demande)||norm(c.nom)===norm(demande);
+        });
+        if(trouve)selectedKey=clientKey(trouve);
+      }
+    }catch(e){}
+  }
   if(!liste.some(function(c){return clientKey(c)===selectedKey})){
     selectedKey=liste.length?clientKey(liste[0]):'';
   }
@@ -250,6 +265,16 @@ function renderClientOptions(){
   afficher();
 }
 function changerClient(){selectedKey=$('clientSelect').value;afficher()}
+function libelleTypePrix(v){
+  var n=norm(v).replace(/_/g,' ');
+  if(!n)return '-';
+  if(n==='special')return 'Spécial';
+  if(n==='gros')return 'Gros';
+  if(n==='demi gros'||n==='demi-gros')return 'Demi-gros';
+  if(n==='detail')return 'Détail';
+  if(n==='consommateur'||n==='consumer')return 'Consommateur';
+  return v;
+}
 function matchClient(x,c){
   if(!c)return{ok:false,par:''};
   var ex=x.description?extraOf(x):{};
@@ -384,13 +409,24 @@ function afficher(){
   $('kAvoirs').textContent=fmt(t.avoirsPeriode);
   $('kChqAtt').textContent=fmt(t.chqAtt);
   $('kChqImp').textContent=fmt(t.chqImp);
+  var plafond=Number(c.plafond||0);
+  if(plafond>0){
+    var restePlafond=plafond-t.solde;
+    $('kRestePlafond').textContent=fmt(restePlafond);
+    $('kRestePlafond').style.color=restePlafond<0?'#b91c1c':'#0a7a42';
+    $('kRestePlafondInfo').textContent=restePlafond<0?'Plafond dépassé':'Plafond '+fmt(plafond)+' moins le solde';
+  }else{
+    $('kRestePlafond').textContent='-';
+    $('kRestePlafond').style.color='';
+    $('kRestePlafondInfo').textContent='Plafond non renseigné';
+  }
   $('titreClient').textContent='👤 '+c.nom;
   var infos=[
     ['Code client',c.code||'Non renseigné'],
     ['ICE',c.ice||'-'],
     ['Téléphone / WhatsApp',c.tel||'-'],
     ['Adresse',[c.adresse,c.ville].filter(Boolean).join(', ')||'-'],
-    ['Type de prix',c.type_prix||'-'],
+    ['Type de prix',libelleTypePrix(c.type_prix)],
     ['Plafond / encours max',c.plafond?fmt(c.plafond):'-']
   ];
   $('infosClient').innerHTML=infos.map(function(x){
@@ -399,6 +435,7 @@ function afficher(){
   $('liaisonInfo').innerHTML=
     (c.code?'<span class="badge badge-code">Liaison par code '+esc(c.code)+'</span> ':'<span class="badge badge-warn">Sans code client</span> ')+
     (c.fiche?'<span class="badge b-paye">Fiche client</span> ':'<span class="badge badge-warn">Sans fiche</span> ')+
+    (c.tel?'':'<span class="badge badge-warn">WhatsApp manquant</span> ')+
     '<br>Opérations liées par code/id : <b>'+t.parCode+'</b> • liées seulement par le nom : <b>'+t.parNom+'</b>'+
     (t.parNom?'<br><span style="color:#92400e">Les liaisons par nom sont à vérifier avant de donner l’accès au client.</span>':'');
   $('btnWhatsApp').style.display=c.tel?'':'none';

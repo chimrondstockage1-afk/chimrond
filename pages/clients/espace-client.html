@@ -71,7 +71,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1>CHIMROND — Espace Client</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px">Auto-sync : 30s</p>
-<p>Compte client • Factures • Paiements • Chèques • Relevé — V1 Aperçu Admin</p>
+<p>Compte client • Factures • Paiements • Chèques • Relevé — V3 Aperçu Admin</p>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
 <button class="btn2" onclick="charger()">Actualiser</button>
@@ -91,9 +91,9 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <section class="card">
 <h3>📅 Période</h3>
 <div class="periodeBtns">
-<button class="periodeBtn actif" data-periode="tout" onclick="appliquerPeriode('tout')">Tout</button>
+<button class="periodeBtn" data-periode="tout" onclick="appliquerPeriode('tout')">Tout</button>
 <button class="periodeBtn" data-periode="mois" onclick="appliquerPeriode('mois')">Ce mois</button>
-<button class="periodeBtn" data-periode="3mois" onclick="appliquerPeriode('3mois')">3 derniers mois</button>
+<button class="periodeBtn actif" data-periode="3mois" onclick="appliquerPeriode('3mois')">3 derniers mois</button>
 <button class="periodeBtn" data-periode="annee" onclick="appliquerPeriode('annee')">Cette année</button>
 <button class="periodeBtn" data-periode="annee_passee" onclick="appliquerPeriode('annee_passee')">Année passée</button>
 </div>
@@ -111,8 +111,8 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <div class="kpi"><span>Factures — période</span><b id="kFactures">0,00 DH</b><small id="kFacturesInfo"></small></div>
 <div class="kpi"><span>Payé sur factures — période</span><b id="kPaye">0,00 DH</b><small>Montant payé enregistré sur les documents</small></div>
 <div class="kpi"><span>Avoirs — période</span><b id="kAvoirs">0,00 DH</b></div>
-<div class="kpi"><span>Chèques en attente — total</span><b id="kChqAtt">0,00 DH</b><small>Non déduits tant qu’ils ne sont pas encaissés</small></div>
-<div class="kpi"><span>Chèques impayés — total</span><b id="kChqImp">0,00 DH</b></div>
+<div class="kpi" style="cursor:pointer" onclick="allerAuxCheques()"><span>Chèques en attente — total</span><b id="kChqAtt">0,00 DH</b><small>Non déduits tant qu’ils ne sont pas encaissés • Touchez pour voir</small></div>
+<div class="kpi" style="cursor:pointer" onclick="allerAuxCheques()"><span>Chèques impayés — total</span><b id="kChqImp">0,00 DH</b><small>Touchez pour voir</small></div>
 </div>
 
 <section class="card">
@@ -142,7 +142,7 @@ const SUPABASE_KEY="sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
 let supa=null;
 try{ if(window.supabase) supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
 var clients=[],ventes=[],cheques=[],reglements=[];
-var selectedKey="",onglet="historique",periodeMode="tout";
+var selectedKey="",onglet="historique",periodeMode="3mois";
 var currentDocs=[],currentCheques=[],chargement=false,derniereSync=null;
 function $(id){return document.getElementById(id)}
 function sess(){
@@ -277,7 +277,7 @@ function dansPeriode(date){
   return(!p.de||d>=p.de)&&(!p.au||d<=p.au);
 }
 function dateInputStr(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function appliquerPeriode(type){
+function appliquerPeriode(type,sansAfficher){
   periodeMode=type;
   var now=new Date(),y=now.getFullYear(),m=now.getMonth(),de='',au='';
   if(type==='mois'){de=dateInputStr(new Date(y,m,1));au=dateInputStr(new Date(y,m+1,0));}
@@ -285,7 +285,7 @@ function appliquerPeriode(type){
   if(type==='annee'){de=y+'-01-01';au=y+'-12-31';}
   if(type==='annee_passee'){de=(y-1)+'-01-01';au=(y-1)+'-12-31';}
   $('fDateDe').value=de;$('fDateAu').value=au;
-  majBoutonsPeriode();afficher();
+  majBoutonsPeriode();if(!sansAfficher)afficher();
 }
 function periodePerso(){periodeMode='personnalisee';majBoutonsPeriode();afficher()}
 function majBoutonsPeriode(){
@@ -416,12 +416,12 @@ function afficherHistorique(c){
   var ev=evenementsClient(c);
   var p=periode(),avant=0;
   ev.forEach(function(e){
-    if(p.de&&String(e.date||'').slice(0,10)<p.de)avant+=e.delta;
+    if(p.de&&e.date&&String(e.date).slice(0,10)<p.de)avant+=e.delta;
   });
   var liste=ev.filter(function(e){return dansPeriode(e.date)}).slice().reverse();
-  if(!liste.length){$('liste').innerHTML='<div class="vide">Aucune opération dans cette période.</div>';return;}
   var html='';
-  if(p.de)html+='<div class="item"><div><b>Solde avant la période</b><small>Au '+esc(dateFR(p.de))+'</small></div><div class="montant">'+fmt(avant)+'</div></div>';
+  if(p.de&&avant!==0)html+='<div class="item" style="background:#fff7ed;border-color:#fed7aa"><div><b>Solde antérieur</b><small>Avant le '+esc(dateFR(p.de))+' • déjà inclus dans le solde total</small></div><div class="montant">'+fmt(avant)+'</div></div>';
+  if(!liste.length){$('liste').innerHTML=html+'<div class="vide">Aucune opération dans cette période.</div>';return;}
   html+=liste.map(function(e){
     var montant=e.debit?'<span class="plus">+ '+fmt(e.debit)+'</span>':e.credit?'<span class="moins">− '+fmt(e.credit)+'</span>':'<span class="zero">Info</span>';
     return '<div class="item"><div style="min-width:0"><b>'+esc(e.titre)+'</b><small>'+esc(dateFR(e.date))+(e.detail?' • '+esc(e.detail):'')+'</small></div>'+
@@ -459,23 +459,69 @@ function voirDetail(idx){
   box.style.display='block';
   if(btn)btn.textContent='Masquer ▴';
 }
+function dateRefCheque(ch){return ch.date_echeance||ch.date_encaissement||ch.date_depot||''}
+function chequeOuvert(ch){var s=statutCheque(ch);return s==='En attente'||s==='Impayé'}
+function ecartJours(dateStr){
+  if(!dateStr)return null;
+  var a=String(dateStr).slice(0,10).split('-');
+  if(a.length!==3)return null;
+  var d1=Date.UTC(Number(a[0]),Number(a[1])-1,Number(a[2]));
+  var t=new Date(),d0=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());
+  return Math.round((d1-d0)/86400000);
+}
+function carteCheque(ch){
+  var s=statutCheque(ch),ecart=ecartJours(ch.date_echeance),delai='',badgeDelai='';
+  if(s==='En attente'&&ecart!==null){
+    if(ecart>0){delai=' • dans '+ecart+' jour(s)';badgeDelai='<span class="badge badge-mode">À venir</span>';}
+    else if(ecart===0){delai=' • aujourd’hui';badgeDelai='<span class="badge b-att">Échéance aujourd’hui</span>';}
+    else{delai=' • dépassée de '+Math.abs(ecart)+' jour(s)';badgeDelai='<span class="badge b-imp">Échéance dépassée</span>';}
+  }
+  return '<div class="docCard"><div class="docHead">'+
+    '<div style="min-width:0"><div class="docTitle">🧾 Chèque '+(ch.numero_cheque?'N° '+esc(ch.numero_cheque):'')+'</div>'+
+    '<div class="docMeta">🏦 '+esc(ch.banque||'-')+'<br>📅 Échéance : '+esc(dateFR(ch.date_echeance))+esc(delai)+
+    (ch.date_depot?'<br>Dépôt : '+esc(dateFR(ch.date_depot)):'')+
+    (ch.date_encaissement?'<br>Encaissé : '+esc(dateFR(ch.date_encaissement)):'')+
+    (ch.apporte_par?'<br>Apporté par : '+esc(ch.apporte_par):'')+
+    (ch.note_impaye?'<br><span style="color:#b91c1c">Motif : '+esc(ch.note_impaye)+'</span>':'')+
+    '</div></div><div class="docAmount">'+fmt(ch.montant)+'</div></div>'+
+    '<div class="docBadges">'+badgeCheque(s)+badgeDelai+'</div></div>';
+}
+function allerAuxCheques(){
+  setTab('cheques');
+  var n=document.querySelector('.navTabs');
+  if(n)n.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function afficherCheques(c){
-  currentCheques=chequesClient(c).map(function(x){return x.c})
-    .filter(function(ch){return dansPeriode(ch.date_echeance||ch.date_encaissement||ch.date_depot)})
-    .sort(function(a,b){return String(b.date_echeance||'').localeCompare(String(a.date_echeance||''))});
-  if(!currentCheques.length){$('liste').innerHTML='<div class="vide">Aucun chèque dans cette période.</div>';return;}
-  $('liste').innerHTML=currentCheques.map(function(ch){
-    var s=statutCheque(ch);
-    return '<div class="docCard"><div class="docHead">'+
-      '<div style="min-width:0"><div class="docTitle">🧾 Chèque '+(ch.numero_cheque?'N° '+esc(ch.numero_cheque):'')+'</div>'+
-      '<div class="docMeta">🏦 '+esc(ch.banque||'-')+'<br>📅 Échéance : '+esc(dateFR(ch.date_echeance))+
-      (ch.date_depot?'<br>Dépôt : '+esc(dateFR(ch.date_depot)):'')+
-      (ch.date_encaissement?'<br>Encaissé : '+esc(dateFR(ch.date_encaissement)):'')+
-      (ch.apporte_par?'<br>Apporté par : '+esc(ch.apporte_par):'')+
-      (ch.note_impaye?'<br><span style="color:#b91c1c">Motif : '+esc(ch.note_impaye)+'</span>':'')+
-      '</div></div><div class="docAmount">'+fmt(ch.montant)+'</div></div>'+
-      '<div class="docBadges">'+badgeCheque(s)+'</div></div>';
-  }).join('');
+  var tous=chequesClient(c).map(function(x){return x.c});
+  // Règle facilité de paiement : un chèque ouvert reste toujours visible,
+  // même si son échéance est dans 2 ou 3 mois, hors de la période filtrée.
+  var ouverts=tous.filter(chequeOuvert).sort(function(a,b){
+    var da=dateRefCheque(a),db=dateRefCheque(b);
+    if(!da&&!db)return 0;
+    if(!da)return 1;
+    if(!db)return -1;
+    return String(da).localeCompare(String(db));
+  });
+  // Les chèques payés ou annulés, eux, suivent la période pour ne pas encombrer.
+  var autres=tous.filter(function(ch){return !chequeOuvert(ch)&&dansPeriode(dateRefCheque(ch))})
+    .sort(function(a,b){return String(dateRefCheque(b)).localeCompare(String(dateRefCheque(a)))});
+  currentCheques=ouverts.concat(autres);
+  if(!currentCheques.length){
+    $('liste').innerHTML='<div class="vide">Aucun chèque ouvert, et aucun chèque dans cette période.</div>';
+    return;
+  }
+  var totalOuverts=ouverts.reduce(function(t,ch){return t+Number(ch.montant||0)},0);
+  var html='';
+  if(ouverts.length){
+    html+='<h4 style="margin:2px 0 4px;color:#0b2a4a">Chèques ouverts — toutes dates ('+ouverts.length+')</h4>'+
+      '<p class="formule" style="margin:0 0 10px">En attente ou impayés, toujours affichés même hors période. Total : <b>'+fmt(totalOuverts)+'</b>, non déduit du solde tant qu’ils ne sont pas encaissés.</p>'+
+      ouverts.map(carteCheque).join('');
+  }
+  if(autres.length){
+    html+='<h4 style="margin:14px 0 10px;color:#0b2a4a">Autres chèques de la période ('+autres.length+')</h4>'+
+      autres.map(carteCheque).join('');
+  }
+  $('liste').innerHTML=html;
 }
 function afficherPaiements(c){
   var items=[];
@@ -532,11 +578,34 @@ function imprimerDocument(idx){
     '<p style="text-align:right;font-size:17px"><b>Total : '+fmt(d.montant)+'</b><br>Payé : '+fmt(d.montant_paye)+'<br>Reste : '+fmt(Math.max(0,Number(d.montant||0)-Number(d.montant_paye||0)))+'</p></div>';
   window.print();
 }
+function sectionChequesOuverts(c){
+  var ouverts=chequesClient(c).map(function(x){return x.c}).filter(chequeOuvert)
+    .sort(function(a,b){return String(dateRefCheque(a)||'9999').localeCompare(String(dateRefCheque(b)||'9999'))});
+  if(!ouverts.length)return '';
+  var total=ouverts.reduce(function(t,ch){return t+Number(ch.montant||0)},0);
+  var rows=ouverts.map(function(ch){
+    return '<tr><td style="border:1px solid #ccc;padding:6px">'+esc(dateFR(ch.date_echeance))+'</td>'+
+      '<td style="border:1px solid #ccc;padding:6px">Chèque '+(ch.numero_cheque?'N° '+esc(ch.numero_cheque):'')+(ch.banque?' • '+esc(ch.banque):'')+'</td>'+
+      '<td style="border:1px solid #ccc;padding:6px">'+esc(statutCheque(ch))+'</td>'+
+      '<td style="border:1px solid #ccc;padding:6px;text-align:right"><b>'+fmt(ch.montant)+'</b></td></tr>';
+  }).join('');
+  return '<h3 style="color:#0f3b5e;margin:16px 0 6px">Chèques en attente / impayés — toutes dates</h3>'+
+    '<table style="width:100%;border-collapse:collapse;font-size:12px"><tr><th style="border:1px solid #ccc;padding:6px;text-align:left">Échéance</th><th style="border:1px solid #ccc;padding:6px;text-align:left">Chèque</th><th style="border:1px solid #ccc;padding:6px;text-align:left">Statut</th><th style="border:1px solid #ccc;padding:6px">Montant</th></tr>'+
+    rows+
+    '<tr><td colspan="3" style="border:1px solid #ccc;padding:6px"><b>Total des chèques ouverts, non déduit du solde</b></td><td style="border:1px solid #ccc;padding:6px;text-align:right"><b>'+fmt(total)+'</b></td></tr></table>';
+}
 function imprimerReleve(){
   var c=selectedClient();
   if(!c)return;
-  var ev=evenementsClient(c).filter(function(e){return dansPeriode(e.date)});
+  var tous=evenementsClient(c);
+  var ev=tous.filter(function(e){return dansPeriode(e.date)});
   var t=totauxClient(c),p=periode();
+  var avant=0;
+  tous.forEach(function(e){if(p.de&&e.date&&String(e.date).slice(0,10)<p.de)avant+=e.delta;});
+  var finPeriode=avant;
+  ev.forEach(function(e){finPeriode+=e.delta;});
+  var ligneOuverture=(p.de&&avant!==0)?'<tr><td style="border:1px solid #ccc;padding:6px">Avant le '+esc(dateFR(p.de))+'</td><td style="border:1px solid #ccc;padding:6px"><b>Solde antérieur</b></td><td style="border:1px solid #ccc;padding:6px"></td><td style="border:1px solid #ccc;padding:6px"></td><td style="border:1px solid #ccc;padding:6px;text-align:right"><b>'+fmt(avant)+'</b></td></tr>':'';
+  var ligneFin=(p.de||p.au)?'<tr><td style="border:1px solid #ccc;padding:6px"></td><td style="border:1px solid #ccc;padding:6px"><b>Solde à la fin de la période</b></td><td style="border:1px solid #ccc;padding:6px"></td><td style="border:1px solid #ccc;padding:6px"></td><td style="border:1px solid #ccc;padding:6px;text-align:right"><b>'+fmt(finPeriode)+'</b></td></tr>':'';
   var rows=ev.map(function(e){
     return '<tr><td style="border:1px solid #ccc;padding:6px">'+esc(dateFR(e.date))+'</td><td style="border:1px solid #ccc;padding:6px">'+esc(e.titre)+'<br><small>'+esc(e.detail||'')+'</small></td><td style="border:1px solid #ccc;padding:6px;text-align:right">'+(e.debit?fmt(e.debit):'')+'</td><td style="border:1px solid #ccc;padding:6px;text-align:right">'+(e.credit?fmt(e.credit):'')+'</td><td style="border:1px solid #ccc;padding:6px;text-align:right"><b>'+fmt(e.solde)+'</b></td></tr>';
   }).join('');
@@ -544,8 +613,9 @@ function imprimerReleve(){
     '<h2 style="color:#0f3b5e;margin-bottom:4px">CHIMROND SARL — Relevé client</h2>'+
     '<p><b>Client :</b> '+esc(c.nom)+(c.code?' ('+esc(c.code)+')':'')+'<br><b>Période :</b> '+(p.de?dateFR(p.de):'Début')+' au '+(p.au?dateFR(p.au):'Aujourd’hui')+'<br><b>Solde total à régler :</b> '+fmt(t.solde)+'</p>'+
     '<table style="width:100%;border-collapse:collapse;font-size:12px"><tr><th style="border:1px solid #ccc;padding:6px;text-align:left">Date</th><th style="border:1px solid #ccc;padding:6px;text-align:left">Opération</th><th style="border:1px solid #ccc;padding:6px">Débit</th><th style="border:1px solid #ccc;padding:6px">Crédit</th><th style="border:1px solid #ccc;padding:6px">Solde</th></tr>'+
-    (rows||'<tr><td colspan="5" style="border:1px solid #ccc;padding:10px;text-align:center">Aucune opération</td></tr>')+'</table>'+
-    '<p style="font-size:11px;color:#555">Les chèques en attente ou impayés sont indiqués dans l’historique mais ne sont pas déduits du solde tant qu’ils ne sont pas encaissés.</p></div>';
+    ligneOuverture+(rows||'<tr><td colspan="5" style="border:1px solid #ccc;padding:10px;text-align:center">Aucune opération dans cette période</td></tr>')+ligneFin+'</table>'+
+    sectionChequesOuverts(c)+
+    '<p style="font-size:11px;color:#555">Les chèques en attente ou impayés ne sont pas déduits du solde tant qu’ils ne sont pas encaissés.</p></div>';
   window.print();
 }
 function whatsAppSolde(){
@@ -627,6 +697,7 @@ async function charger(silencieux){
     return;
   }
   $('who').textContent='Connecté : '+(s.name||s.username||'Admin')+' (Admin) • Aperçu client';
+  appliquerPeriode('3mois',true);
   charger();
   setInterval(function(){
     if(navigator.onLine&&!document.hidden)charger(true);

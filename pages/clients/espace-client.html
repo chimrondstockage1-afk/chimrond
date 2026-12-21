@@ -73,15 +73,15 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1>CHIMROND — Espace Client</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px">Auto-sync : 30s</p>
-<p>Compte client • Factures • Paiements • Chèques • Relevé — V4 Aperçu Admin</p>
+<p>Compte client • Factures • Paiements • Chèques • Relevé — V5</p>
 <div class="headBtns">
-<button class="btn2" onclick="location.href='../../index.html'">Retour</button>
+<button class="btn2" id="btnRetour" onclick="location.href='../../index.html'">Retour</button>
 <button class="btn2" onclick="charger()">Actualiser</button>
 <button class="btnR" onclick="logout()">Déconnexion</button>
 </div>
 </header>
 <main id="main">
-<section class="card">
+<section class="card" id="sectionChoixClient">
 <h3>👤 Choisir le client</h3>
 <div class="gridClient">
 <div><label>Recherche</label><input id="rechClient" placeholder="Nom ou code..." oninput="renderClientOptions()"></div>
@@ -115,7 +115,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <div class="kpi"><span>Avoirs — période</span><b id="kAvoirs">0,00 DH</b><small>Bons d’avoir de la période</small></div>
 <div class="kpi" style="cursor:pointer" onclick="allerAuxCheques()"><span>Chèques en attente — total</span><b id="kChqAtt">0,00 DH</b><small>Non déduits avant encaissement • Touchez pour voir</small></div>
 <div class="kpi" style="cursor:pointer" onclick="allerAuxCheques()"><span>Chèques impayés — total</span><b id="kChqImp">0,00 DH</b><small>Touchez pour voir</small></div>
-<div class="kpi"><span>Reste plafond</span><b id="kRestePlafond">-</b><small id="kRestePlafondInfo"></small></div>
+<div class="kpi"><span>Solde avant période</span><b id="kSoldeAvant">0,00 DH</b><small id="kSoldeAvantInfo">Déjà inclus dans le solde total</small></div>
 </div>
 
 <section class="card">
@@ -147,6 +147,7 @@ try{ if(window.supabase) supa=window.supabase.createClient(SUPABASE_URL,SUPABASE
 var clients=[],ventes=[],cheques=[],reglements=[];
 var selectedKey="",onglet="historique",periodeMode="3mois";
 var currentDocs=[],currentCheques=[],chargement=false,derniereSync=null,clientParamApplique=false;
+var modeClient=false,sessionUser=null,clientLieCode="",clientLieId="",clientLieNom="";
 function $(id){return document.getElementById(id)}
 function sess(){
   try{
@@ -156,6 +157,69 @@ function sess(){
   }catch(e){return null}
 }
 function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login.html'}
+function liaisonDepuisObjet(o){
+  if(!o)return;
+  clientLieCode=String(o.client_code||o.code_client||o.clientCode||clientLieCode||'').trim();
+  clientLieId=String(o.client_id||o.id_client||o.clientId||clientLieId||'').trim();
+  clientLieNom=String(o.client_nom||o.nom_client||o.clientNom||clientLieNom||'').trim();
+}
+function estClientSession(s){
+  if(!s||s.isAdmin)return false;
+  var r=String(s.role||'').toLowerCase(),ty=String(s.type||s.type_utilisateur||'').toLowerCase();
+  return r==='client'||ty==='client'||!!(s.client_code||s.code_client||s.client_id||s.id_client);
+}
+function cacheKey(){
+  var qui=modeClient?('client_'+String((sessionUser&&(sessionUser.username||sessionUser.code))||'inconnu')):'admin';
+  return 'chimrond_espace_client_cache_v2_'+qui;
+}
+function appliquerClientLie(){
+  if(!modeClient)return true;
+  var trouves=clients.filter(function(c){
+    if(clientLieCode&&String(c.code)===String(clientLieCode))return true;
+    if(clientLieId&&String(c.id)===String(clientLieId))return true;
+    return false;
+  });
+  if(!trouves.length&&sessionUser&&sessionUser.code){
+    trouves=clients.filter(function(c){return c.code&&String(c.code)===String(sessionUser.code)});
+  }
+  if(!trouves.length&&clientLieNom){
+    trouves=clients.filter(function(c){return norm(c.nom)===norm(clientLieNom)});
+  }
+  if(trouves.length!==1)return false;
+  selectedKey=clientKey(trouves[0]);
+  return true;
+}
+function filtrerDonneesClientLie(){
+  if(!modeClient)return;
+  var c=selectedClient();
+  if(!c){clients=[];ventes=[];cheques=[];reglements=[];return;}
+  ventes=ventes.filter(function(d){return matchClient(d,c).ok});
+  cheques=cheques.filter(function(x){return matchClient(x,c).ok});
+  reglements=reglements.filter(function(r){return norm(r.client)===norm(c.nom)});
+  clients=[c];
+}
+function apresChargement(){
+  if(modeClient){
+    if(appliquerClientLie()){
+      filtrerDonneesClientLie();
+      afficher();
+    }else{
+      $('contenu').style.display='none';
+      $('videCard').style.display='block';
+      $('videTexte').innerHTML='<b>Compte non lié à un client.</b><br>Contactez CHIMROND pour lier votre compte à votre fiche client.';
+    }
+  }else{
+    renderClientOptions();
+  }
+}
+async function recupererLiaisonUtilisateur(s){
+  liaisonDepuisObjet(s);
+  if(!modeClient||clientLieCode||clientLieId||!supa||!s||!s.username)return;
+  try{
+    var r=await supa.from('utilisateurs').select('*').eq('username',s.username).maybeSingle();
+    if(r&&r.data)liaisonDepuisObjet(r.data);
+  }catch(e){}
+}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ')}
 function fmt(n){return Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH'}
@@ -261,7 +325,7 @@ function renderClientOptions(){
     return '<option value="'+esc(clientKey(c))+'">'+esc((c.code?c.code+' - ':'')+c.nom+(c.fiche?'':' (sans fiche)'))+'</option>';
   }).join('')||'<option value="">Aucun résultat</option>';
   sel.value=selectedKey;
-  $('clientInfo').textContent=clients.length+' client(s) dans la liste. Aperçu réservé à l’Admin pour le moment.';
+  $('clientInfo').textContent=clients.length+' client(s) dans la liste. Aperçu Admin : vous voyez la page comme le client.';
   afficher();
 }
 function changerClient(){selectedKey=$('clientSelect').value;afficher()}
@@ -320,18 +384,22 @@ function majBoutonsPeriode(){
 }
 function totauxClient(c){
   var docs=docsClient(c),chqs=chequesClient(c);
-  var t={solde:0,facturesPeriode:0,payePeriode:0,avoirsPeriode:0,chqAtt:0,chqImp:0,nbFacturesPeriode:0,parNom:0,parCode:0};
+  var t={solde:0,soldeAvantPeriode:0,facturesPeriode:0,payePeriode:0,avoirsPeriode:0,chqAtt:0,chqImp:0,nbFacturesPeriode:0,parNom:0,parCode:0};
+  var per=periode();
   docs.forEach(function(x){
     if(x.m.par==='nom')t.parNom++;else t.parCode++;
     var d=x.d;
     if(norm(d.statut)==='annule')return;
     var m=Number(d.montant||0),p=Number(d.montant_paye||0),enP=dansPeriode(d.date_vente);
+    var avantP=!!(per.de&&d.date_vente&&String(d.date_vente).slice(0,10)<per.de);
     if(d.type==='Facture'){
       t.solde+=Math.max(0,m-p);
+      if(avantP)t.soldeAvantPeriode+=Math.max(0,m-p);
       if(enP){t.facturesPeriode+=m;t.payePeriode+=p;t.nbFacturesPeriode++;}
     }else if(d.type==="Bon d'avoir"){
       var net=Math.max(0,m-p);
       t.solde-=net;
+      if(avantP)t.soldeAvantPeriode-=net;
       if(enP)t.avoirsPeriode+=net;
     }
   });
@@ -365,7 +433,7 @@ function evenementsClient(c){
       date:ch.date_echeance||ch.date_encaissement||ch.date_depot,
       ordre:ordre++,
       titre:'Chèque '+(ch.numero_cheque?'N° '+ch.numero_cheque:'')+' — '+s,
-      detail:(ch.banque||'')+' • '+fmt(ch.montant)+' • Information, non déduite ici pour éviter un double comptage',
+      detail:(ch.banque||'')+' • '+fmt(ch.montant)+' • Non déduit du solde avant encaissement',
       debit:0,credit:0,delta:0,cheque:true
     });
   });
@@ -373,8 +441,8 @@ function evenementsClient(c){
     if(norm(r.statut)!=='valide')return;
     ev.push({
       date:r.date_reglement,ordre:ordre++,
-      titre:'Versement via distributeur',
-      detail:(r.type||'')+' • '+fmt(r.montant_valide||r.montant)+' • Information, déjà reflétée dans le payé des factures si elle y a été enregistrée',
+      titre:'Versement enregistré',
+      detail:(r.type||'')+' • '+fmt(r.montant_valide||r.montant),
       debit:0,credit:0,delta:0
     });
   });
@@ -395,7 +463,7 @@ function afficher(){
   if(!c){
     $('contenu').style.display='none';
     $('videCard').style.display='block';
-    $('videTexte').innerHTML=clients.length?'Choisissez un client.':'<b>Aucun client pour le moment.</b><br>Après le chargement des clients, fournisseurs et comptes, cette page se remplira automatiquement.';
+    $('videTexte').innerHTML=modeClient?'<b>Compte non lié à un client.</b><br>Contactez CHIMROND pour lier votre compte à votre fiche client.':(clients.length?'Choisissez un client.':'<b>Aucun client pour le moment.</b><br>Après le chargement des clients, cette page se remplira automatiquement.');
     return;
   }
   $('videCard').style.display='none';
@@ -409,36 +477,28 @@ function afficher(){
   $('kAvoirs').textContent=fmt(t.avoirsPeriode);
   $('kChqAtt').textContent=fmt(t.chqAtt);
   $('kChqImp').textContent=fmt(t.chqImp);
-  var plafond=Number(c.plafond||0);
-  if(plafond>0){
-    var restePlafond=plafond-t.solde;
-    $('kRestePlafond').textContent=fmt(restePlafond);
-    $('kRestePlafond').style.color=restePlafond<0?'#b91c1c':'#0a7a42';
-    $('kRestePlafondInfo').textContent=restePlafond<0?'Plafond dépassé':'Plafond '+fmt(plafond)+' moins le solde';
-  }else{
-    $('kRestePlafond').textContent='-';
-    $('kRestePlafond').style.color='';
-    $('kRestePlafondInfo').textContent='Plafond non renseigné';
-  }
+  $('kChqImp').style.color=t.chqImp>0?'#b91c1c':'';
+  $('kSoldeAvant').textContent=fmt(t.soldeAvantPeriode);
+  var perAff=periode();
+  $('kSoldeAvantInfo').textContent=perAff.de?('Avant le '+dateFR(perAff.de)+' • déjà inclus dans le solde total'):'Aucune date de début de période';
   $('titreClient').textContent='👤 '+c.nom;
   var infos=[
-    ['Code client',c.code||'Non renseigné'],
     ['ICE',c.ice||'-'],
     ['Téléphone / WhatsApp',c.tel||'-'],
-    ['Adresse',[c.adresse,c.ville].filter(Boolean).join(', ')||'-'],
-    ['Type de prix',libelleTypePrix(c.type_prix)],
-    ['Plafond / encours max',c.plafond?fmt(c.plafond):'-']
+    ['Adresse',c.adresse||'-'],
+    ['Ville',c.ville||'-']
   ];
   $('infosClient').innerHTML=infos.map(function(x){
     return '<div class="infoBox"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>';
   }).join('');
+  $('liaisonInfo').style.display=modeClient?'none':'';
   $('liaisonInfo').innerHTML=
     (c.code?'<span class="badge badge-code">Liaison par code '+esc(c.code)+'</span> ':'<span class="badge badge-warn">Sans code client</span> ')+
     (c.fiche?'<span class="badge b-paye">Fiche client</span> ':'<span class="badge badge-warn">Sans fiche</span> ')+
     (c.tel?'':'<span class="badge badge-warn">WhatsApp manquant</span> ')+
     '<br>Opérations liées par code/id : <b>'+t.parCode+'</b> • liées seulement par le nom : <b>'+t.parNom+'</b>'+
     (t.parNom?'<br><span style="color:#92400e">Les liaisons par nom sont à vérifier avant de donner l’accès au client.</span>':'');
-  $('btnWhatsApp').style.display=c.tel?'':'none';
+  $('btnWhatsApp').style.display=(!modeClient&&c.tel)?'':'none';
   afficherListe();
 }
 function afficherListe(){
@@ -568,7 +628,7 @@ function afficherPaiements(c){
     items.push({
       date:d.date_vente,
       titre:'Paiement sur '+(d.type||'document')+' '+(d.numero?'N° '+d.numero:''),
-      detail:(d.methode||'')+' • Date du document, détail du paiement non encore séparé',
+      detail:(d.methode||'')+' • Paiement enregistré sur le document',
       montant:p
     });
   });
@@ -580,7 +640,7 @@ function afficherPaiements(c){
     items.push({
       date:date,
       titre:'Chèque encaissé '+(ch.numero_cheque?'N° '+ch.numero_cheque:''),
-      detail:(ch.banque||'')+' • À ne pas additionner une deuxième fois s’il est déjà dans le payé de la facture',
+      detail:(ch.banque||'')+' • Chèque encaissé',
       montant:Number(ch.montant||0)
     });
   });
@@ -588,14 +648,14 @@ function afficherPaiements(c){
     if(!dansPeriode(r.date_reglement))return;
     items.push({
       date:r.date_reglement,
-      titre:'Versement via distributeur — '+(r.statut||''),
+      titre:'Versement enregistré — '+(r.statut||''),
       detail:(r.type||'')+(r.reference?' • Réf. '+r.reference:''),
       montant:Number(r.montant_valide||r.montant||0)
     });
   });
   items.sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
   if(!items.length){$('liste').innerHTML='<div class="vide">Aucun paiement dans cette période.</div>';return;}
-  $('liste').innerHTML='<p class="formule" style="margin-bottom:10px">Le solde est calculé depuis le montant payé des factures. Les chèques encaissés et versements sont montrés pour le détail, sans double comptage.</p>'+
+  $('liste').innerHTML='<p class="formule" style="margin-bottom:10px">Détail des paiements enregistrés dans la période.</p>'+
     items.map(function(x){
       return '<div class="item"><div style="min-width:0"><b>'+esc(x.titre)+'</b><small>'+esc(dateFR(x.date))+' • '+esc(x.detail)+'</small></div><div class="montant moins">'+fmt(x.montant)+'</div></div>';
     }).join('');
@@ -610,7 +670,7 @@ function imprimerDocument(idx){
   $('printArea').innerHTML='<div style="font-family:Arial;color:#111">'+
     '<h2 style="color:#0f3b5e;margin-bottom:4px">CHIMROND SARL</h2>'+
     '<h3>'+esc(d.type||'Document')+(d.numero?' N° '+esc(d.numero):'')+'</h3>'+
-    '<p><b>Client :</b> '+esc(c.nom)+(c.code?' ('+esc(c.code)+')':'')+'<br><b>Date :</b> '+esc(dateFR(d.date_vente))+'<br><b>Mode :</b> '+esc(d.methode||'')+' • Prix '+(ex.prix_mode||'HT')+'</p>'+
+    '<p><b>Client :</b> '+esc(c.nom)+'<br><b>Date :</b> '+esc(dateFR(d.date_vente))+'<br><b>Mode :</b> '+esc(d.methode||'')+' • Prix '+(ex.prix_mode||'HT')+'</p>'+
     '<table style="width:100%;border-collapse:collapse"><tr><th style="border:1px solid #ccc;padding:7px;text-align:left">Produit</th><th style="border:1px solid #ccc;padding:7px">Qté</th><th style="border:1px solid #ccc;padding:7px">Prix</th><th style="border:1px solid #ccc;padding:7px">Montant</th></tr>'+rows+'</table>'+
     '<p style="text-align:right;font-size:17px"><b>Total : '+fmt(d.montant)+'</b><br>Payé : '+fmt(d.montant_paye)+'<br>Reste : '+fmt(Math.max(0,Number(d.montant||0)-Number(d.montant_paye||0)))+'</p></div>';
   window.print();
@@ -648,7 +708,7 @@ function imprimerReleve(){
   }).join('');
   $('printArea').innerHTML='<div style="font-family:Arial;color:#111">'+
     '<h2 style="color:#0f3b5e;margin-bottom:4px">CHIMROND SARL — Relevé client</h2>'+
-    '<p><b>Client :</b> '+esc(c.nom)+(c.code?' ('+esc(c.code)+')':'')+'<br><b>Période :</b> '+(p.de?dateFR(p.de):'Début')+' au '+(p.au?dateFR(p.au):'Aujourd’hui')+'<br><b>Solde total à régler :</b> '+fmt(t.solde)+'</p>'+
+    '<p><b>Client :</b> '+esc(c.nom)+'<br><b>Période :</b> '+(p.de?dateFR(p.de):'Début')+' au '+(p.au?dateFR(p.au):'Aujourd’hui')+'<br><b>Solde total à régler :</b> '+fmt(t.solde)+'</p>'+
     '<table style="width:100%;border-collapse:collapse;font-size:12px"><tr><th style="border:1px solid #ccc;padding:6px;text-align:left">Date</th><th style="border:1px solid #ccc;padding:6px;text-align:left">Opération</th><th style="border:1px solid #ccc;padding:6px">Débit</th><th style="border:1px solid #ccc;padding:6px">Crédit</th><th style="border:1px solid #ccc;padding:6px">Solde</th></tr>'+
     ligneOuverture+(rows||'<tr><td colspan="5" style="border:1px solid #ccc;padding:10px;text-align:center">Aucune opération dans cette période</td></tr>')+ligneFin+'</table>'+
     sectionChequesOuverts(c)+
@@ -668,18 +728,18 @@ function whatsAppSolde(){
 }
 function saveCache(fiches){
   try{
-    localStorage.setItem('chimrond_espace_client_cache_v1',JSON.stringify({
+    localStorage.setItem(cacheKey(),JSON.stringify({
       fiches:fiches||[],ventes:ventes,cheques:cheques,reglements:reglements,date:new Date().toISOString()
     }));
   }catch(e){}
 }
 function loadCache(){
   try{
-    var x=JSON.parse(localStorage.getItem('chimrond_espace_client_cache_v1')||'null');
+    var x=JSON.parse(localStorage.getItem(cacheKey())||'null');
     if(!x)return false;
     ventes=x.ventes||[];cheques=x.cheques||[];reglements=x.reglements||[];
     reconstruireClients(x.fiches||[]);
-    renderClientOptions();
+    apresChargement();
     return true;
   }catch(e){return false}
 }
@@ -709,31 +769,55 @@ async function charger(silencieux){
     cheques=resultats[2].data||[];
     reglements=resultats[3].error?[]:(resultats[3].data||[]);
     reconstruireClients(resultats[0].data||[]);
-    saveCache(resultats[0].data||[]);
+    var fichesCache=resultats[0].data||[];
+    if(modeClient){
+      if(appliquerClientLie()){
+        var cLie=selectedClient();
+        fichesCache=fichesCache.filter(function(f){
+          var mf=mapClient(f);
+          return (cLie.code&&String(mf.code)===String(cLie.code))||(String(mf.id)===String(cLie.id))||norm(mf.nom)===norm(cLie.nom);
+        });
+        filtrerDonneesClientLie();
+      }else{
+        fichesCache=[];clients=[];ventes=[];cheques=[];reglements=[];
+      }
+    }
+    saveCache(fichesCache);
     derniereSync=new Date();
-    $('syncInfo').textContent='Connecté • Dernière synchro : '+derniereSync.toLocaleTimeString('fr-FR')+' • Auto-sync : 30s';
-    renderClientOptions();
+    $('syncInfo').textContent=modeClient?('Dernière mise à jour : '+derniereSync.toLocaleTimeString('fr-FR')):('Connecté • Dernière synchro : '+derniereSync.toLocaleTimeString('fr-FR')+' • Auto-sync : 30s');
+    apresChargement();
   }catch(e){
     var ok=loadCache();
     $('syncInfo').textContent=ok?'Hors ligne • Données enregistrées sur cet appareil':'Hors ligne • Aucune donnée enregistrée';
     if(!silencieux)$('msg').textContent=ok?'':'Erreur de chargement : '+(e.message||e);
-    if(!ok)renderClientOptions();
+    if(!ok)apresChargement();
   }finally{
     chargement=false;
   }
 }
-(function init(){
+(async function init(){
   var s=sess();
+  sessionUser=s;
+  try{localStorage.removeItem('chimrond_espace_client_cache_v1')}catch(e){}
   if(!s){location.href='../../login.html';return;}
   if(String(s.role||'').toLowerCase()==='distributeur'){
     location.replace('../distributeur/distributeur.html');return;
   }
-  if(!s.isAdmin){
-    $('main').innerHTML='<section class="card"><h3>Accès non autorisé</h3><p>Cette page est en aperçu Admin pour le moment.</p></section>';
+  modeClient=estClientSession(s);
+  if(!s.isAdmin&&!modeClient){
+    $('main').innerHTML='<section class="card"><h3>Accès non autorisé</h3><p>Cette page est réservée à l’Admin et aux clients autorisés.</p></section>';
     $('who').textContent='Connecté : '+(s.name||s.username||'');
     return;
   }
-  $('who').textContent='Connecté : '+(s.name||s.username||'Admin')+' (Admin) • Aperçu client';
+  if(modeClient){
+    $('btnRetour').style.display='none';
+    $('sectionChoixClient').style.display='none';
+    $('syncInfo').textContent='Chargement de votre compte...';
+    $('who').textContent='Connecté : '+(s.name||s.username||'Client')+' • Espace client';
+    await recupererLiaisonUtilisateur(s);
+  }else{
+    $('who').textContent='Connecté : '+(s.name||s.username||'Admin')+' (Admin) • Aperçu client';
+  }
   appliquerPeriode('3mois',true);
   charger();
   setInterval(function(){

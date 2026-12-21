@@ -1,7 +1,28 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8">
+<html lang="fr"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHIMROND SARL — Produits et stock</title>
+<title>CHIMROND SARL — Produits et stock</title><link rel="manifest" href="../../manifest.json"><meta name="theme-color" content="#0f2a44">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#eef1f5;color:#111;overflow-x:hidden}
@@ -39,7 +60,22 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
 @media print{header,aside,.noPrint,.syncBar{display:none!important}}
 </style></head>
 <body>
-<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Produits et stock — Multi-dépôts</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="location.href='../../login.html'">Déconnexion</button></div></header>
+<script>
+(function(){
+  try{
+    var s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');
+    if(!s){location.replace('../../login.html');return;}
+    if(s.isAdmin)return;
+    var p=s.perms||{};
+    function voir(m){
+      if(Array.isArray(p))return p.indexOf(m)>=0||p.indexOf(m+'.voir')>=0;
+      var x=p[m];return x===true||!!(x&&x.voir);
+    }
+    if(voir('compte_distributeur')){location.replace('../distributeur/distributeur.html');return;}
+  }catch(e){location.replace('../../login.html');}
+})();
+</script>
+<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Produits et stock — Multi-dépôts</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="logout()">Déconnexion</button></div></header>
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 <aside id="sidebar"><button class="close" onclick="toggleMenu()">X</button><h2>CHIMROND</h2><p>Gestion — Sélectionnez un module</p><div class="menu">
 <a href="../../index.html">🏠 Tableau de bord</a>
@@ -60,7 +96,7 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
 <a href="../parametres/parametres.html">⚙️ 10. Paramètres</a>
 </div></aside>
 <div class="wrap">
-<div class="syncBar"><span>● <b id="netStatus">...</b> • <b id="lastContact" style="color:#0a7a42">-</b></span><button onclick="load()">↻</button></div>
+<div class="syncBar"><span>● <b id="netStatus">...</b> • <b id="lastContact" style="color:#0a7a42">-</b><b id="pendingInfo" style="color:#c0392b"></b></span><span style="display:flex;gap:6px"><button id="btnSync" onclick="syncPending(false)" style="display:none;background:#ffe9a8">Envoyer</button><button onclick="load()">↻</button></span></div>
 <div class="cards">
 <div class="card"><small>PRODUITS AFFICHÉS</small><b id="tProd">0</b></div>
 <div class="card"><small>VALEUR DU STOCK</small><b id="tVal">0 DH</b></div>
@@ -124,6 +160,111 @@ function waitSupa(){return new Promise(r=>{if(supa||initSupa())return r(true);le
 const $=id=>document.getElementById(id);
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 let produits=[],mouvements=[],depots=[],parfums=[],familles=[],unites=[],fournisseurs=[],editId=null,toastT=null;
+const CACHE_KEY="chimrond_prod_stock_cache_v1";
+const PENDING_KEY="chimrond_prod_stock_pending_v1";
+const IDMAP_KEY="chimrond_prod_stock_idmap_v1";
+let _syncing=false;
+function tempId(){return -(Date.now()%1000000000000)*10-Math.floor(Math.random()*10)}
+function isTempId(id){return Number(id)<0}
+function getPending(){try{return JSON.parse(localStorage.getItem(PENDING_KEY)||"[]")}catch(e){return[]}}
+function setPending(p){try{localStorage.setItem(PENDING_KEY,JSON.stringify(p))}catch(e){}refreshSyncBar()}
+function getIdMap(){try{return JSON.parse(localStorage.getItem(IDMAP_KEY)||"{}")}catch(e){return{}}}
+function setIdMap(m){try{localStorage.setItem(IDMAP_KEY,JSON.stringify(m))}catch(e){}}
+function queueOp(op){op.opId="op_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);op.ts=Date.now();let p=getPending();p.push(op);setPending(p);return op.opId}
+function removeOp(opId){setPending(getPending().filter(o=>o.opId!==opId))}
+function isNetErr(e){return !navigator.onLine||/fetch|network|load failed|failed to fetch/i.test(String((e&&e.message)||e||""))}
+function isPendingProd(id){return getPending().some(o=>o.table==="produits_fiches"&&(String(o.id)===String(id)||String(o.tempId)===String(id)))}
+function pendingToast(msg){return getPending().length?msg+" ⏳ Non envoyé (sur l'appareil)":msg}
+function refreshSyncBar(){let p=getPending(),info=$("pendingInfo"),btn=$("btnSync");if(info)info.textContent=p.length?" • ⏳ "+p.length+" non envoyé(s)":(navigator.onLine?" • Synchronisé":"");if(btn)btn.style.display=p.length?"":"none"}
+function logout(){let n=getPending().length;if(n&&!confirm("Il reste "+n+" modification(s) non envoyée(s) sur cet appareil.\n\nElles resteront enregistrées ici et seront envoyées à la prochaine connexion sur cet appareil.\n\nDéconnecter quand même ?"))return;try{sessionStorage.removeItem("chimrond_session")}catch(e){}try{localStorage.removeItem("chimrond_session")}catch(e){}location.href="../../login.html"}
+function saveCache(){try{localStorage.setItem(CACHE_KEY,JSON.stringify({produits:produits,mouvements:mouvements,depots:depots,parfums:parfums,familles:familles,unites:unites,fournisseurs:fournisseurs,lastContact:$("lastContact")?$("lastContact").textContent:"-",savedAt:Date.now()}))}catch(e){}}
+function readCache(){try{let c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");return c&&Array.isArray(c.produits)?c:null}catch(e){return null}}
+function applyCache(c){produits=c.produits||[];mouvements=c.mouvements||[];depots=c.depots||[];parfums=c.parfums||[];familles=c.familles||[];unites=c.unites||[];fournisseurs=c.fournisseurs||[];if(c.lastContact&&$("lastContact"))$("lastContact").textContent=c.lastContact}
+function loadCache(){let c=readCache();if(!c)return false;applyCache(c);return true}
+function reapplyPending(){
+ getPending().forEach(op=>{
+  if(op.table==="produits_fiches"&&op.type==="insert"){if(!produits.some(p=>String(p.id)===String(op.tempId)))produits.push({id:op.tempId,...op.data,_pending:true})}
+  else if(op.table==="produits_fiches"&&op.type==="update"){let p=produits.find(x=>String(x.id)===String(op.id));if(p)Object.assign(p,op.data,{_pending:true})}
+  else if(op.table==="produits_fiches"&&op.type==="delete"){produits=produits.filter(p=>String(p.id)!==String(op.id))}
+  else if(op.table==="mouvements_stock"&&op.type==="insert"){if(!mouvements.some(m=>String(m.id)===String(op.tempMvtId)))mouvements.unshift({id:op.tempMvtId,...op.data,_pending:true})}
+  else if(op.table==="mouvements_stock"&&op.type==="clear"){mouvements=[]}
+ });
+ produits.sort((a,b)=>String(a.nom||"").localeCompare(String(b.nom||"")));
+}
+async function dbInsertProd(row,temp){
+ if(!navigator.onLine||!supa||getPending().length){let opId=queueOp({table:"produits_fiches",type:"insert",tempId:temp,data:row});return{queued:true,opId:opId}}
+ try{
+  let r=await supa.from("produits_fiches").insert(row).select("id").single(),sans=false;
+  if(r.error&&/prix_gros|prix_demi_gros/.test(r.error.message||"")){let rr={...row};delete rr.prix_gros;delete rr.prix_demi_gros;r=await supa.from("produits_fiches").insert(rr).select("id").single();sans=!r.error}
+  if(r.error){if(isNetErr(r.error)){let opId=queueOp({table:"produits_fiches",type:"insert",tempId:temp,data:row});return{queued:true,opId:opId}}return{error:r.error}}
+  if(r.data&&r.data.id!=null){let m=getIdMap();m[temp]=r.data.id;setIdMap(m);return{id:r.data.id,sansTarifs:sans}}
+  return{sansTarifs:sans};
+ }catch(e){if(isNetErr(e)){let opId=queueOp({table:"produits_fiches",type:"insert",tempId:temp,data:row});return{queued:true,opId:opId}}return{error:e}}
+}
+async function dbUpdateProd(id,row){
+ if(isTempId(id)||!navigator.onLine||!supa||getPending().length){let opId=queueOp({table:"produits_fiches",type:"update",id:id,data:row});return{queued:true,opId:opId}}
+ try{
+  let r=await supa.from("produits_fiches").update(row).eq("id",id),sans=false;
+  if(r.error&&/prix_gros|prix_demi_gros/.test(r.error.message||"")){let rr={...row};delete rr.prix_gros;delete rr.prix_demi_gros;r=await supa.from("produits_fiches").update(rr).eq("id",id);sans=!r.error}
+  if(r.error){if(isNetErr(r.error)){let opId=queueOp({table:"produits_fiches",type:"update",id:id,data:row});return{queued:true,opId:opId}}return{error:r.error}}
+  return{sansTarifs:sans};
+ }catch(e){if(isNetErr(e)){let opId=queueOp({table:"produits_fiches",type:"update",id:id,data:row});return{queued:true,opId:opId}}return{error:e}}
+}
+async function dbDeleteProd(id){
+ if(isTempId(id)||!navigator.onLine||!supa||getPending().length){let opId=queueOp({table:"produits_fiches",type:"delete",id:id});return{queued:true,opId:opId}}
+ try{
+  let r=await supa.from("produits_fiches").delete().eq("id",id);
+  if(r.error){if(isNetErr(r.error)){let opId=queueOp({table:"produits_fiches",type:"delete",id:id});return{queued:true,opId:opId}}return{error:r.error}}
+  return{};
+ }catch(e){if(isNetErr(e)){let opId=queueOp({table:"produits_fiches",type:"delete",id:id});return{queued:true,opId:opId}}return{error:e}}
+}
+async function syncPending(silent,forceLoad){
+ if(_syncing)return;
+ let pend=getPending();
+ if(!pend.length){refreshSyncBar();if(!silent)toast("Rien à envoyer");return}
+ if(!navigator.onLine){if(!silent)toast("Pas de connexion",true);refreshSyncBar();return}
+ if(!await waitSupa()){if(!silent)toast("Supabase n'a pas pu être chargé.",true);if(forceLoad&&loadCache()){reapplyPending();render();saveCache();refreshSyncBar()}return}
+ _syncing=true;let rest=[],ok=0,idMap=getIdMap();
+ for(let i=0;i<pend.length;i++){
+  let op=pend[i];
+  try{
+   let r=null;
+   if(op.table==="produits_fiches"&&op.type==="insert"){
+    r=await supa.from("produits_fiches").insert(op.data).select("id").single();
+    if(r.error&&/prix_gros|prix_demi_gros/.test(r.error.message||"")){let rr={...op.data};delete rr.prix_gros;delete rr.prix_demi_gros;r=await supa.from("produits_fiches").insert(rr).select("id").single()}
+    if(r.error)throw r.error;
+    if(r.data&&r.data.id!=null){idMap[op.tempId]=r.data.id;setIdMap(idMap)}
+   }else if(op.table==="produits_fiches"&&op.type==="update"){
+    let realId=idMap[op.id]!=null?idMap[op.id]:op.id;
+    if(isTempId(realId))throw new Error("Produit pas encore envoyé");
+    r=await supa.from("produits_fiches").update(op.data).eq("id",realId);
+    if(r.error&&/prix_gros|prix_demi_gros/.test(r.error.message||"")){let rr={...op.data};delete rr.prix_gros;delete rr.prix_demi_gros;r=await supa.from("produits_fiches").update(rr).eq("id",realId)}
+    if(r.error)throw r.error;
+   }else if(op.table==="produits_fiches"&&op.type==="delete"){
+    let realId=idMap[op.id]!=null?idMap[op.id]:op.id;
+    if(isTempId(realId))throw new Error("Produit pas encore envoyé");
+    r=await supa.from("produits_fiches").delete().eq("id",realId);
+    if(r.error)throw r.error;
+   }else if(op.table==="mouvements_stock"&&op.type==="insert"){
+    r=await supa.from("mouvements_stock").insert(op.data);
+    if(r.error)throw r.error;
+   }else if(op.table==="mouvements_stock"&&op.type==="clear"){
+    r=await supa.from("mouvements_stock").delete().gte("id",0);
+    if(r.error)throw r.error;
+   }
+   ok++;
+  }catch(e){rest=pend.slice(i);rest[0]._err=String((e&&e.message)||e);break}
+ }
+ setPending(rest);_syncing=false;refreshSyncBar();
+ if(!silent)toast(rest.length?ok+" envoyé(s), "+rest.length+" en attente ⚠️":"Tout est envoyé ✓",!!rest.length);
+ if(ok>0||forceLoad||!silent)await load(true);
+}
+async function afterWrite(){
+ saveCache();render();refreshSyncBar();
+ if(navigator.onLine&&getPending().length)await syncPending(true,false);
+ else if(navigator.onLine)await load(true);
+}
+
 function toast(msg,err){let t=$("toast");t.textContent=msg;t.className=err?"show err":"show";clearTimeout(toastT);toastT=setTimeout(()=>t.className="",2600)}
 function fmt(n){let v=Number(n||0),s=v.toFixed(2);if(s.endsWith("00"))s=String(Math.round(v));else if(s.endsWith("0"))s=s.slice(0,-1);return s.replace(".",",")+" DH"}
 let busy=false;
@@ -139,27 +280,47 @@ function showSection(n){["produits","historique","inventaire"].forEach(x=>{$("se
 function toggleStockSub(){let e=$("stockSub"),o=e.style.display!=="none";e.style.display=o?"none":"block";$("stockArrow").textContent=o?"▼":"▲"}
 function toggleProdSub(){let s=$("prodSub"),a=$("prodArrow"),o=s.style.display==="block";s.style.display=o?"none":"block";a.textContent=o?"▼":"▲"}
 function toggleSuivi(){$("stockZone").style.display=$("pSuivi").checked?"":"none"}
-function net(){$("netStatus").textContent=navigator.onLine?"En ligne":"Hors ligne";$("netStatus").style.color=navigator.onLine?"#0a7a42":"#c0392b"}
+function net(){$("netStatus").textContent=navigator.onLine?"En ligne":"Hors ligne";$("netStatus").style.color=navigator.onLine?"#0a7a42":"#c0392b";refreshSyncBar()}
 window.addEventListener("online",()=>{net();load()});window.addEventListener("offline",net);
-async function load(){
- net();if(!await waitSupa()){toast("Supabase n’a pas pu être chargé.",true);return}
+async function load(skipSync){
+ net();
+ if(!skipSync&&navigator.onLine&&getPending().length){await syncPending(true,true);return}
+ if(!navigator.onLine){
+  if(loadCache()){reapplyPending();render();saveCache();refreshSyncBar();toast("Hors ligne : données de l'appareil ⏳")}
+  else{render();toast("Hors ligne : aucune donnée enregistrée sur cet appareil. Connectez-vous une fois en ligne.",true)}
+  return;
+ }
+ if(!await waitSupa()){
+  if(loadCache()){reapplyPending();render();saveCache()}
+  toast("Supabase n'a pas pu être chargé.",true);refreshSyncBar();return;
+ }
+ let cached=readCache();
  let [rp,rm,rpar,rf]=await Promise.all([
   supa.from("produits_fiches").select("*").order("nom"),
   supa.from("mouvements_stock").select("*").order("id",{ascending:false}).limit(200),
   supa.from("parametres").select("*").order("id"),
   supa.from("fournisseurs").select("*").order("nom")]);
- if(rp.error){toast("Erreur lors du chargement des produits : "+rp.error.message,true);return}
- produits=rp.data||[];mouvements=rm.data||[];let par=rpar.data||[];
- depots=uniq(par.filter(r=>r.type==="depots").map(r=>r.valeur));
- parfums=uniq(par.filter(r=>r.type==="parfums").map(r=>r.valeur));
- familles=uniq(par.filter(r=>r.type==="familles").map(r=>r.valeur));
- unites=uniq(par.filter(r=>r.type==="unites").map(r=>r.valeur));
- fournisseurs=uniq((rf.data||[]).map(r=>r.nom));
+ if(rp.error){
+  if(cached){applyCache(cached);reapplyPending();render();saveCache();toast("⚠️ Connexion faible : données de l'appareil",true)}
+  else toast("Erreur lors du chargement des produits : "+rp.error.message,true);
+  refreshSyncBar();return;
+ }
+ produits=rp.data||[];
+ mouvements=rm.error?(cached?cached.mouvements||[]:[]):(rm.data||[]);
+ let par=rpar.error?[]:(rpar.data||[]);
+ if(rpar.error&&cached){depots=cached.depots||[];parfums=cached.parfums||[];familles=cached.familles||[];unites=cached.unites||[]}
+ else{
+  depots=uniq(par.filter(r=>r.type==="depots").map(r=>r.valeur));
+  parfums=uniq(par.filter(r=>r.type==="parfums").map(r=>r.valeur));
+  familles=uniq(par.filter(r=>r.type==="familles").map(r=>r.valeur));
+  unites=uniq(par.filter(r=>r.type==="unites").map(r=>r.valeur));
+ }
+ fournisseurs=rf.error?(cached?cached.fournisseurs||[]:[]):uniq((rf.data||[]).map(r=>r.nom));
  let errPart=[rm.error&&"Mouvements",rpar.error&&"Paramètres",rf.error&&"Fournisseurs"].filter(Boolean);
  if(errPart.length)toast("⚠️ Chargement incomplet : "+errPart.join(", "),true);
  let d=new Date();
  $("lastContact").textContent=String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
- render();
+ reapplyPending();saveCache();render();refreshSyncBar();
 }
 function getEtat(p){if(p.suivi_stock===false)return "service";if(Number(p.qte)<=0)return "rupture";if(Number(p.qte)<=Number(p.seuil))return "alerte";return "ok"}
 function badgeEtat(p){let e=getEtat(p);if(e==="service")return `<span class="badgeServ">🧾 Sans suivi de stock</span>`;if(e==="rupture")return `<span class="badgeDanger">🔴 Rupture de stock</span>`;if(e==="alerte")return `<span class="badgeWarn">⚠️ Alerte de stock</span>`;return `<span class="badge2">✅ Stock suffisant</span>`}
@@ -180,7 +341,7 @@ function render(){
  $("fFam").innerHTML=opts([...new Set(produits.map(p=>p.famille).filter(Boolean))],ff,"Toutes les familles");
  let list=produits.filter(p=>norm((p.nom||"")+" "+(p.famille||"")+" "+(p.code||"")+" "+(p.depot||"")+" "+(p.parfum||"")).includes(q)&&(!ff||p.famille===ff)&&(!fs||getEtat(p)===fs)&&(!fd||p.depot===fd)&&(!fp||p.parfum===fp));
  $("listProd").innerHTML=list.map(p=>{let serv=p.suivi_stock===false;
-  return `<div class="prodCard"><h3 style="margin:0">${esc(p.nom)} ${badgeEtat(p)} ${p.famille?`<span class="badge">${esc(p.famille)}</span>`:""} ${p.code?`<span class="badgeId">${esc(p.code)}</span>`:""} ${!serv&&p.depot?`<span class="badgeLot">🏬 ${esc(p.depot)}</span>`:""} ${!serv&&p.parfum?`<span class="badge">🌸 ${esc(p.parfum)}</span>`:""}</h3>
+  return `<div class="prodCard"><h3 style="margin:0">${esc(p.nom)} ${badgeEtat(p)} ${isPendingProd(p.id)?'<span class="badgeWarn">⏳ Non envoyé</span>':""} ${p.famille?`<span class="badge">${esc(p.famille)}</span>`:""} ${p.code?`<span class="badgeId">${esc(p.code)}</span>`:""} ${!serv&&p.depot?`<span class="badgeLot">🏬 ${esc(p.depot)}</span>`:""} ${!serv&&p.parfum?`<span class="badge">🌸 ${esc(p.parfum)}</span>`:""}</h3>
   ${(()=>{let infos=[];if(serv)infos.push("Service sans suivi de stock");if(!serv&&p.empl)infos.push("Emplacement : "+esc(p.empl));if(!serv&&p.exp)infos.push("Expiration : "+esc(p.exp));if(p.fournisseur)infos.push("Fournisseur : "+esc(p.fournisseur));return infos.length?`<div style="font-size:13px;color:#666;margin-top:4px">${infos.join(" — ")}</div>`:""})()}
   <div class="btnRow"><button class="sm edit" onclick="editProd(${p.id})">Modifier</button>${serv?"":`<button class="sm" style="background:#178a50;color:#fff" onclick="quickMvt(${p.id},'entree')">+ Entrée</button><button class="sm" style="background:#e67e22;color:#fff" onclick="quickMvt(${p.id},'sortie')">- Sortie</button><button class="sm" style="background:#0f2a44;color:#fff" onclick="transfertProd(${p.id})">🔄 Transfert</button>`}<button class="sm del" onclick="delProd(${p.id})">Supprimer</button></div>
   <div class="props">${serv?"":`<div><small>Quantité en stock</small><b style="${getEtat(p)!=="ok"?"color:#c0392b":""}">${fmtQte(p.qte)} ${esc(p.unite||"")}</b></div><div><small>Seuil d’alerte</small><b>${fmtQte(p.seuil)} ${esc(p.unite||"")}</b></div>`}<div><small>Prix de gros</small><b>${fmt(p.prix_gros)}</b></div><div><small>Prix demi-gros</small><b>${fmt(p.prix_demi_gros)}</b></div><div><small>Prix de détail</small><b>${fmt(p.prix)}</b></div><div><small>Coût</small><b>${fmt(p.cout)}</b></div>${serv?"":`<div><small>Valeur du stock</small><b>${fmt(num(p.qte)*num(p.cout))}</b></div>`}<div><small>Marge (détail)</small><b>${fmt(num(p.prix)-num(p.cout))}</b></div></div>
@@ -194,14 +355,42 @@ function render(){
 function renderMvt(){
  let q=norm($("fMvt").value);
  let list=mouvements.filter(m=>norm((m.produit||"")+" "+(m.type||"")+" "+(m.motif||"")+" "+(m.depot||"")).includes(q));
- $("listMvt").innerHTML=list.slice(0,50).map(m=>`<div style="padding:10px;border-bottom:1px solid #eee;font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(m.date||"")}</b><b>${m.type==="entree"?"🟢 Entrée (+)":m.type==="sortie"?"🔴 Sortie (−)":m.type==="transfert"?"🔄 Transfert":"📋 Inventaire"} : ${fmtQte(m.qte)}</b></div><div style="margin-top:4px"><b>${esc(m.produit||"")}</b>${m.motif?" — "+esc(m.motif):""}</div><div style="color:#666;margin-top:2px">🏬 ${esc(m.depot||"-")} | Stock après : <b>${fmtQte(m.stock_apres)}</b></div></div>`).join("")||`<div style="padding:10px;color:#666">Aucun mouvement</div>`;
+ $("listMvt").innerHTML=list.slice(0,50).map(m=>`<div style="padding:10px;border-bottom:1px solid #eee;font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(m.date||"")}${m._pending?' <span class="badgeWarn">⏳ Non envoyé</span>':""}</b><b>${m.type==="entree"?"🟢 Entrée (+)":m.type==="sortie"?"🔴 Sortie (−)":m.type==="transfert"?"🔄 Transfert":"📋 Inventaire"} : ${fmtQte(m.qte)}</b></div><div style="margin-top:4px"><b>${esc(m.produit||"")}</b>${m.motif?" — "+esc(m.motif):""}</div><div style="color:#666;margin-top:2px">🏬 ${esc(m.depot||"-")} | Stock après : <b>${fmtQte(m.stock_apres)}</b></div></div>`).join("")||`<div style="padding:10px;color:#666">Aucun mouvement</div>`;
 }
-async function addMvt(produit,type,qte,motif,stockApres,depot){let{error}=await supa.from("mouvements_stock").insert({date:todayLocal(),produit,type,qte,motif,stock_apres:stockApres,depot});return error||null}
+async function addMvt(produit,type,qte,motif,stockApres,depot){
+ let row={date:todayLocal(),produit:produit,type:type,qte:qte,motif:motif,stock_apres:stockApres,depot:depot};
+ let tid=tempId(),local={id:tid,...row,_pending:true};
+ mouvements.unshift(local);
+ if(!navigator.onLine||!supa||getPending().length){queueOp({table:"mouvements_stock",type:"insert",tempMvtId:tid,data:row});refreshSyncBar();return null}
+ try{
+  let r=await supa.from("mouvements_stock").insert(row);
+  if(r.error){
+   if(isNetErr(r.error)){queueOp({table:"mouvements_stock",type:"insert",tempMvtId:tid,data:row});refreshSyncBar();return null}
+   mouvements=mouvements.filter(m=>m.id!==tid);return r.error;
+  }
+  local._pending=false;return null;
+ }catch(e){
+  if(isNetErr(e)){queueOp({table:"mouvements_stock",type:"insert",tempMvtId:tid,data:row});refreshSyncBar();return null}
+  mouvements=mouvements.filter(m=>m.id!==tid);return e;
+ }
+}
 async function clearMvt(){
- if(prompt("⚠️ Vous allez effacer tout l’historique des mouvements. Saisissez EFFACER pour confirmer.")!=="EFFACER")return;
- let{error}=await supa.from("mouvements_stock").delete().gte("id",0);
- if(error){toast("Erreur : "+error.message,true);return}
- await load();toast("Historique des mouvements effacé ✓");
+ if(busy)return;
+ if(prompt("⚠️ Vous allez effacer tout l'historique des mouvements. Saisissez EFFACER pour confirmer.")!=="EFFACER")return;
+ busy=true;
+ try{
+  let backup=mouvements;
+  if(!navigator.onLine||!supa||getPending().length){
+   queueOp({table:"mouvements_stock",type:"clear"});mouvements=[];
+   await afterWrite();toast(pendingToast("Historique effacé"));return;
+  }
+  let r=await supa.from("mouvements_stock").delete().gte("id",0);
+  if(r.error){
+   if(isNetErr(r.error)){queueOp({table:"mouvements_stock",type:"clear"});mouvements=[];await afterWrite();toast(pendingToast("Historique effacé"));return}
+   mouvements=backup;toast("Erreur : "+r.error.message,true);return;
+  }
+  mouvements=[];await afterWrite();toast("Historique des mouvements effacé ✓");
+ }finally{busy=false}
 }
 let invVals={};
 function updateInvCount(){let n=0;document.querySelectorAll("[data-inv-qte]").forEach(el=>{if(num(el.value)!==num(el.dataset.invQte))n++});$("invCount").textContent=n?n+" produit(s) modifié(s) — vérifiez avant de valider":"Aucune modification pour le moment"}
@@ -217,24 +406,22 @@ async function doInventaire(){
  if(busy)return;
  let aValider=produits.filter(x=>x.suivi_stock!==false&&$("inv_"+x.id)&&num($("inv_"+x.id).value)!==num(x.qte));
  if(!aValider.length){alert("Inventaire : aucun écart constaté ✅");return}
- if(!confirm("Valider l’inventaire ?\n\n"+aValider.map(p=>produitLabel(p)+" ("+(p.depot||"-")+") : "+fmtQte(p.qte)+" -> "+fmtQte(num($("inv_"+p.id).value))).join("\n")))return;
+ if(!confirm("Valider l'inventaire ?\n\n"+aValider.map(p=>produitLabel(p)+" ("+(p.depot||"-")+") : "+fmtQte(p.qte)+" -> "+fmtQte(num($("inv_"+p.id).value))).join("\n")))return;
  busy=true;
  try{
   let diffs=[],erreurs=0;
-  for(let p of produits.filter(x=>x.suivi_stock!==false)){
-   let el=$("inv_"+p.id);if(!el)continue;
-   let reel=num(el.value),diff=reel-num(p.qte);
+  for(let p of aValider){
+   let reel=num($("inv_"+p.id).value),diff=reel-num(p.qte),avant=num(p.qte);
    if(reel<0){erreurs++;diffs.push("⚠️ "+produitLabel(p)+" : quantité réelle négative");continue}
-   if(diff!==0){
-    let{error}=await supa.from("produits_fiches").update({qte:reel}).eq("id",p.id);
-    if(error){erreurs++;diffs.push("⚠️ "+produitLabel(p)+" : "+error.message);continue}
-    diffs.push(produitLabel(p)+" ("+(p.depot||"-")+") : "+fmtQte(p.qte)+" -> "+fmtQte(reel));
-    let eMvt=await addMvt(produitLabel(p),"inventaire",Math.abs(diff),"Inventaire "+(diff>0?"+":"")+fmtQte(diff),reel,p.depot);
-    if(eMvt)erreurs++;
-   }
+   let res=await dbUpdateProd(p.id,{qte:reel});
+   if(res.error){erreurs++;diffs.push("⚠️ "+produitLabel(p)+" : "+res.error.message);continue}
+   p.qte=reel;
+   diffs.push(produitLabel(p)+" ("+(p.depot||"-")+") : "+fmtQte(avant)+" -> "+fmtQte(reel));
+   let eMvt=await addMvt(produitLabel(p),"inventaire",Math.abs(diff),"Inventaire "+(diff>0?"+":"")+fmtQte(diff),reel,p.depot);
+   if(eMvt)erreurs++;
   }
-  await load();
-  alert((diffs.length?"Inventaire validé ✅\n"+diffs.join("\n"):"Inventaire validé : aucun écart constaté ✅")+(erreurs?"\n⚠️ Erreurs : "+erreurs:""));
+  await afterWrite();
+  alert((diffs.length?(getPending().length?"Inventaire enregistré sur l'appareil ⏳ Non envoyé\n":"Inventaire validé ✅\n")+diffs.join("\n"):"Inventaire validé : aucun écart constaté ✅")+(erreurs?"\n⚠️ Erreurs : "+erreurs:""));
  }finally{busy=false}
 }
 function openProd(){editId=null;$("modalTitleProd").textContent="Nouveau produit";
@@ -282,36 +469,38 @@ async function saveProd(){
  let row={nom,famille:$("pFam").value,unite:$("pUnite").value,prix,prix_gros:prixGros,prix_demi_gros:prixDemi,cout,code:$("pCode").value.trim(),seuil,qte,depot:suivi?$("pDepot").value:"",parfum:suivi?$("pParfum").value:"",empl:suivi?$("pEmpl").value.trim():"",exp:suivi&&$("pExp").value?$("pExp").value:null,fournisseur:$("pFourn").value,note:$("pNote").value.trim(),suivi_stock:suivi};
  busy=true;
  try{
-  let{error}=editId?await supa.from("produits_fiches").update(row).eq("id",editId):await supa.from("produits_fiches").insert(row);
-  if(error&&/prix_gros|prix_demi_gros/.test(error.message||"")){
-   let rowSansTarifs={...row};delete rowSansTarifs.prix_gros;delete rowSansTarifs.prix_demi_gros;
-   let r2=editId?await supa.from("produits_fiches").update(rowSansTarifs).eq("id",editId):await supa.from("produits_fiches").insert(rowSansTarifs);
-   if(!r2.error){closeProd();await load();toast("Produit enregistré, mais les prix de gros et demi-gros nécessitent l’ajout des colonnes Supabase.",true);return}
-   error=r2.error;
-  }
-  if(error){toast("Erreur : "+error.message,true);return}
+  let res,temp=null;
+  if(editId){res=await dbUpdateProd(editId,row)}
+  else{temp=tempId();res=await dbInsertProd(row,temp)}
+  if(res.error){toast("Erreur : "+res.error.message,true);return}
+  let oldQte=old?num(old.qte):0;
+  if(editId){let p=produits.find(x=>String(x.id)===String(editId));if(p)Object.assign(p,row)}
+  else{produits.push({id:temp,...row,_pending:!!res.queued});produits.sort((a,b)=>String(a.nom||"").localeCompare(String(b.nom||"")))}
   let erreursMvt=0,label=produitLabel(row);
   if(suivi&&!old&&baseQte>0){if(await addMvt(label,"entree",baseQte,"Stock initial",baseQte,row.depot))erreursMvt++}
   if(suivi&&old&&old.suivi_stock!==false){
-   let diff=baseQte-num(old.qte);
+   let diff=baseQte-oldQte;
    if(diff!==0&&await addMvt(label,"inventaire",Math.abs(diff),"Correction de quantité "+(diff>0?"+":"")+fmtQte(diff),baseQte,row.depot))erreursMvt++;
   }
   if(mvtType&&await addMvt(label,mvtType,mvtQte,$("pMvtMotif").value.trim()||"Mouvement manuel",qte,row.depot))erreursMvt++;
-  closeProd();await load();
-  toast(erreursMvt?nom+" enregistré, mais l’historique n’a pas pu être enregistré ⚠️":nom+" enregistré ✓",!!erreursMvt);
+  closeProd();await afterWrite();
+  if(res.sansTarifs&&!getPending().length)toast("Produit enregistré, mais les prix de gros et demi-gros nécessitent l'ajout des colonnes Supabase.",true);
+  else toast(erreursMvt?nom+" enregistré, mais l'historique n'a pas pu être enregistré ⚠️":pendingToast(nom+" enregistré ✓"),!!erreursMvt);
  }finally{busy=false}
 }
+
 async function delProd(id){
  if(busy)return;
  let p=produits.find(x=>x.id===id);if(!p)return;
- if(p.suivi_stock!==false&&num(p.qte)!==0){alert("⚠️ Impossible de supprimer "+produitLabel(p)+" : il reste "+fmtQte(p.qte)+" "+(p.unite||"")+" en stock.\nSortez la quantité ou faites un inventaire jusqu’à obtenir 0.");return}
+ if(p.suivi_stock!==false&&num(p.qte)!==0){alert("⚠️ Impossible de supprimer "+produitLabel(p)+" : il reste "+fmtQte(p.qte)+" "+(p.unite||"")+" en stock.\nSortez la quantité ou faites un inventaire jusqu'à obtenir 0.");return}
  let nbMvt=mouvements.filter(m=>norm(m.produit)===norm(p.nom)||norm(m.produit)===norm(produitLabel(p))).length;
- if(!confirm("Supprimer "+produitLabel(p)+" ?"+(nbMvt?"\nDes mouvements existent dans l’historique sous ce nom : "+nbMvt:"")))return;
+ if(!confirm("Supprimer "+produitLabel(p)+" ?"+(nbMvt?"\nDes mouvements existent dans l'historique sous ce nom : "+nbMvt:"")))return;
  busy=true;
  try{
-  let{error}=await supa.from("produits_fiches").delete().eq("id",id);
-  if(error){toast("Erreur : "+error.message,true);return}
-  await load();toast("Produit supprimé ✓");
+  let res=await dbDeleteProd(id);
+  if(res.error){toast("Erreur : "+res.error.message,true);return}
+  produits=produits.filter(x=>String(x.id)!==String(id));
+  await afterWrite();toast(pendingToast("Produit supprimé ✓"));
  }finally{busy=false}
 }
 async function quickMvt(id,type){
@@ -326,11 +515,12 @@ async function quickMvt(id,type){
  let nq=type==="entree"?num(p.qte)+q:num(p.qte)-q;
  busy=true;
  try{
-  let{error}=await supa.from("produits_fiches").update({qte:nq}).eq("id",id);
-  if(error){toast("Erreur : "+error.message,true);return}
+  let res=await dbUpdateProd(id,{qte:nq});
+  if(res.error){toast("Erreur : "+res.error.message,true);return}
+  p.qte=nq;
   let eMvt=await addMvt(produitLabel(p),type,q,motif,nq,p.depot);
-  await load();
-  toast(eMvt?"Stock mis à jour, mais l’historique n’a pas pu être enregistré ⚠️":produitLabel(p)+" : stock mis à jour à "+fmtQte(nq)+" ✓",!!eMvt);
+  await afterWrite();
+  toast(eMvt?"Stock mis à jour, mais l'historique n'a pas pu être enregistré ⚠️":pendingToast(produitLabel(p)+" : stock mis à jour à "+fmtQte(nq)+" ✓"),!!eMvt);
  }finally{busy=false}
 }
 async function transfertProd(id){
@@ -347,22 +537,28 @@ async function transfertProd(id){
  let q=num(qTxt);
  if(q<=0||q>num(p.qte)){alert("Quantité invalide. Stock disponible : "+fmtQte(p.qte));return}
  let autre=produits.find(x=>x.suivi_stock!==false&&norm(x.nom)===norm(p.nom)&&norm(x.depot)===norm(dest)&&norm(x.parfum)===norm(p.parfum));
- let sourceApres=num(p.qte)-q,destApres=autre?num(autre.qte)+q:q;
+ let sourceAvant=num(p.qte),sourceApres=sourceAvant-q,destApres=autre?num(autre.qte)+q:q;
  busy=true;
  try{
-  let{error}=await supa.from("produits_fiches").update({qte:sourceApres}).eq("id",p.id);
-  if(error){toast("Erreur : "+error.message,true);return}
-  let eDest=null;
-  if(autre){let r=await supa.from("produits_fiches").update({qte:destApres}).eq("id",autre.id);eDest=r.error}
-  else{let c={...p,depot:dest,qte:q};delete c.id;delete c.created_at;let r=await supa.from("produits_fiches").insert(c);eDest=r.error}
-  if(eDest){
-   await supa.from("produits_fiches").update({qte:num(p.qte)}).eq("id",p.id);
-   toast("Le transfert a échoué. La quantité a été rétablie. Erreur : "+eDest.message,true);await load();return;
+  let resSource=await dbUpdateProd(p.id,{qte:sourceApres});
+  if(resSource.error){toast("Erreur : "+resSource.error.message,true);return}
+  p.qte=sourceApres;
+  let resDest;
+  if(autre){resDest=await dbUpdateProd(autre.id,{qte:destApres});if(!resDest.error)autre.qte=destApres}
+  else{
+   let c={...p,depot:dest,qte:q};delete c.id;delete c.created_at;delete c._pending;
+   let tid=tempId();resDest=await dbInsertProd(c,tid);
+   if(!resDest.error)produits.push({id:tid,...c,_pending:!!resDest.queued});
+  }
+  if(resDest.error){
+   if(resSource.queued){removeOp(resSource.opId);p.qte=sourceAvant;saveCache();render();refreshSyncBar()}
+   else{await supa.from("produits_fiches").update({qte:sourceAvant}).eq("id",p.id);p.qte=sourceAvant;await afterWrite()}
+   toast("Le transfert a échoué. La quantité a été rétablie. Erreur : "+resDest.error.message,true);return;
   }
   let e1=await addMvt(produitLabel(p),"transfert",q,"Transfert sortant "+p.depot+" -> "+dest,sourceApres,p.depot);
   let e2=await addMvt(produitLabel(p),"transfert",q,"Transfert entrant "+p.depot+" -> "+dest,destApres,dest);
-  await load();
-  alert(e1||e2?"Transfert effectué, mais l’historique contient une erreur ⚠️":"Transfert effectué ✅");
+  await afterWrite();
+  alert(e1||e2?"Transfert effectué, mais l'historique contient une erreur ⚠️":(getPending().length?"Transfert enregistré sur l'appareil ⏳ Non envoyé":"Transfert effectué ✅"));
  }finally{busy=false}
 }
 function exportCSV(){
@@ -370,6 +566,8 @@ function exportCSV(){
  produits.forEach(p=>rows.push([p.nom,p.famille||"",p.code||"",p.depot||"",p.parfum||"",p.qte,p.unite||"",p.prix_gros||0,p.prix_demi_gros||0,p.prix,p.cout,Number(p.qte)*Number(p.cout),p.seuil,p.suivi_stock===false?"Non":"Oui",getEtat(p)]));
  let csv=rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(";")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="stock-chimrond.csv";a.click();
 }
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../../sw.js').catch(function(){});});}
+setInterval(function(){if(navigator.onLine&&!document.hidden&&getPending().length)syncPending(true,false)},15000);
 load();
 </script>
-</body></html>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

@@ -63,7 +63,8 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
 <script>
 (function(){
   try{
-    var s=JSON.parse(sessionStorage.getItem('chimrond_session')||'null');
+    var s=JSON.parse(sessionStorage.getItem('chimrond_session')||localStorage.getItem('chimrond_session')||'null');
+    if(s){try{sessionStorage.setItem('chimrond_session',JSON.stringify(s));localStorage.setItem('chimrond_session',JSON.stringify(s));}catch(e){}}
     if(!s){location.replace('../../login.html');return;}
     if(s.isAdmin)return;
     var p=s.perms||{};
@@ -75,7 +76,7 @@ aside.open{left:0}.menu a{display:flex;align-items:center;gap:8px;padding:12px;b
   }catch(e){location.replace('../../login.html');}
 })();
 </script>
-<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Produits et stock — Multi-dépôts</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="logout()">Déconnexion</button></div></header>
+<header><button class="burger" onclick="toggleMenu()">☰</button><div><h1>CHIMROND SARL<small>Produits et stock — Multi-dépôts • V2 Offline</small></h1></div><div class="h-right"><button onclick="location.href='../../index.html'">🏠</button><button class="deco" onclick="logout()">Déconnexion</button></div></header>
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 <aside id="sidebar"><button class="close" onclick="toggleMenu()">X</button><h2>CHIMROND</h2><p>Gestion — Sélectionnez un module</p><div class="menu">
 <a href="../../index.html">🏠 Tableau de bord</a>
@@ -178,6 +179,7 @@ function pendingToast(msg){return getPending().length?msg+" ⏳ Non envoyé (sur
 function refreshSyncBar(){let p=getPending(),info=$("pendingInfo"),btn=$("btnSync");if(info)info.textContent=p.length?" • ⏳ "+p.length+" non envoyé(s)":(navigator.onLine?" • Synchronisé":"");if(btn)btn.style.display=p.length?"":"none"}
 function logout(){let n=getPending().length;if(n&&!confirm("Il reste "+n+" modification(s) non envoyée(s) sur cet appareil.\n\nElles resteront enregistrées ici et seront envoyées à la prochaine connexion sur cet appareil.\n\nDéconnecter quand même ?"))return;try{sessionStorage.removeItem("chimrond_session")}catch(e){}try{localStorage.removeItem("chimrond_session")}catch(e){}location.href="../../login.html"}
 function saveCache(){try{localStorage.setItem(CACHE_KEY,JSON.stringify({produits:produits,mouvements:mouvements,depots:depots,parfums:parfums,familles:familles,unites:unites,fournisseurs:fournisseurs,lastContact:$("lastContact")?$("lastContact").textContent:"-",savedAt:Date.now()}))}catch(e){}}
+function cacheCurrentPage(){if(!navigator.onLine||!('caches' in window))return;try{var urls=[window.location.href.split('?')[0]];if(!/\.html$/i.test(window.location.pathname))urls.push(window.location.origin+window.location.pathname+'.html');caches.open('chimrond-v7').then(function(c){urls.forEach(function(u){c.add(u).catch(function(){})})}).catch(function(){})}catch(e){}}
 function readCache(){try{let c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");return c&&Array.isArray(c.produits)?c:null}catch(e){return null}}
 function applyCache(c){produits=c.produits||[];mouvements=c.mouvements||[];depots=c.depots||[];parfums=c.parfums||[];familles=c.familles||[];unites=c.unites||[];fournisseurs=c.fournisseurs||[];if(c.lastContact&&$("lastContact"))$("lastContact").textContent=c.lastContact}
 function loadCache(){let c=readCache();if(!c)return false;applyCache(c);return true}
@@ -320,7 +322,7 @@ async function load(skipSync){
  if(errPart.length)toast("⚠️ Chargement incomplet : "+errPart.join(", "),true);
  let d=new Date();
  $("lastContact").textContent=String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
- reapplyPending();saveCache();render();refreshSyncBar();
+ reapplyPending();saveCache();render();refreshSyncBar();cacheCurrentPage();
 }
 function getEtat(p){if(p.suivi_stock===false)return "service";if(Number(p.qte)<=0)return "rupture";if(Number(p.qte)<=Number(p.seuil))return "alerte";return "ok"}
 function badgeEtat(p){let e=getEtat(p);if(e==="service")return `<span class="badgeServ">🧾 Sans suivi de stock</span>`;if(e==="rupture")return `<span class="badgeDanger">🔴 Rupture de stock</span>`;if(e==="alerte")return `<span class="badgeWarn">⚠️ Alerte de stock</span>`;return `<span class="badge2">✅ Stock suffisant</span>`}
@@ -566,7 +568,7 @@ function exportCSV(){
  produits.forEach(p=>rows.push([p.nom,p.famille||"",p.code||"",p.depot||"",p.parfum||"",p.qte,p.unite||"",p.prix_gros||0,p.prix_demi_gros||0,p.prix,p.cout,Number(p.qte)*Number(p.cout),p.seuil,p.suivi_stock===false?"Non":"Oui",getEtat(p)]));
  let csv=rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(";")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="stock-chimrond.csv";a.click();
 }
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../../sw.js').catch(function(){});});}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../../sw.js').then(function(r){return r.update()}).catch(function(){});});}
 setInterval(function(){if(navigator.onLine&&!document.hidden&&getPending().length)syncPending(true,false)},15000);
 load();
 </script>

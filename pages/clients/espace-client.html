@@ -14,7 +14,7 @@ main{padding:12px 12px 40px;max-width:1000px;margin:auto}
 .card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 4px #0001;margin-bottom:12px}
 .card h3{margin:0 0 10px}
 label{font-size:12px;color:#555;display:block;margin-bottom:3px}
-input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;background:#fff}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;background:#fff;font-family:Arial,sans-serif}textarea{min-height:110px;resize:vertical;line-height:1.5}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}
 .gridClient{display:grid;grid-template-columns:1fr;gap:8px}
 @media(min-width:700px){.gridClient{grid-template-columns:1fr 1fr}}
@@ -33,7 +33,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 .periodeBtn.actif{background:#0f3b5e;color:#fff;border-color:#0f3b5e}
 .navTabs{position:sticky;top:0;z-index:30;display:flex;gap:5px;padding:2px 0 10px;background:#f3f4f6}
 .navTabs::-webkit-scrollbar{display:none}
-.navTabs button{flex:1 1 0;min-width:0;background:#fff;border:1px solid #dbe4ee;color:#0f3b5e;padding:10px 2px;border-radius:999px;font-size:12px;white-space:nowrap}
+.navTabs button{flex:1 1 0;min-width:0;background:#fff;border:1px solid #dbe4ee;color:#0f3b5e;padding:10px 1px;border-radius:999px;font-size:11px;white-space:nowrap}
 .navTabs button.actif{background:#0f3b5e;color:#fff;border-color:#0f3b5e}
 .badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;color:#fff;background:#64748b}
 .b-att{background:#e67e22}.b-paye{background:#0a7a42}.b-part{background:#0f3b5e}.b-imp{background:#b91c1c}.b-ann{background:#64748b}.b-doc{background:#0f3b5e}
@@ -65,6 +65,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 .infoBox span{font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;display:block}
 .infoBox b{display:block;margin-top:3px;word-break:break-word}
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.actions button{flex:1;padding:11px 6px;border-radius:12px}
+.msgCard{border:1px solid #dbe7f3;border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}.msgCard .texte{white-space:pre-wrap;line-height:1.55;margin-top:8px}.reponseAdmin{background:#eef7f0;border:1px solid #bbdfc6;border-radius:12px;padding:10px;margin-top:10px;line-height:1.55;white-space:pre-wrap}.contactOk{color:#0a7a42;font-size:13px;font-weight:700;margin-top:8px}.contactErr{color:#b91c1c;font-size:13px;font-weight:700;margin-top:8px}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important}}
 @page{size:A4;margin:12mm}
@@ -73,7 +74,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1>CHIMROND — Espace Client</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px">Auto-sync : 30s</p>
-<p>Compte client • Factures • Paiements • Chèques • Relevé — V5</p>
+<p>Compte client • Factures • Paiements • Chèques • Relevé — V6</p>
 <div class="headBtns">
 <button class="btn2" id="btnRetour" onclick="location.href='../../index.html'">Retour</button>
 <button class="btn2" onclick="charger()">Actualiser</button>
@@ -124,6 +125,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <p class="formule" id="liaisonInfo" style="margin-top:10px"></p>
 <div class="actions">
 <button class="btnP" onclick="imprimerReleve()">🖨 Imprimer le relevé</button>
+<button class="btnG" id="btnMessage" onclick="allerAuxMessages()">✉ Écrire un message</button>
 <button class="btnW" id="btnWhatsApp" onclick="whatsAppSolde()">WhatsApp solde</button>
 </div>
 </section>
@@ -133,6 +135,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <button data-tab="documents" onclick="setTab('documents')">Documents</button>
 <button data-tab="cheques" onclick="setTab('cheques')">Chèques</button>
 <button data-tab="paiements" onclick="setTab('paiements')">Paiements</button>
+<button data-tab="messages" id="tabMessages" onclick="setTab('messages')">Messages</button>
 </nav>
 <section class="card"><div id="liste"><div class="vide">Chargement...</div></div></section>
 </section>
@@ -148,6 +151,7 @@ var clients=[],ventes=[],cheques=[],reglements=[];
 var selectedKey="",onglet="historique",periodeMode="3mois";
 var currentDocs=[],currentCheques=[],chargement=false,derniereSync=null,clientParamApplique=false;
 var modeClient=false,sessionUser=null,clientLieCode="",clientLieId="",clientLieNom="";
+var messages=[],messagesClientCode="",messagesErreur="",chargementMessages=false,messagesDernierChargement=0;
 function $(id){return document.getElementById(id)}
 function sess(){
   try{
@@ -203,6 +207,7 @@ function apresChargement(){
     if(appliquerClientLie()){
       filtrerDonneesClientLie();
       afficher();
+      chargerMessages(false);
     }else{
       $('contenu').style.display='none';
       $('videCard').style.display='block';
@@ -210,6 +215,7 @@ function apresChargement(){
     }
   }else{
     renderClientOptions();
+    chargerMessages(false);
   }
 }
 async function recupererLiaisonUtilisateur(s){
@@ -224,6 +230,7 @@ function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ')}
 function fmt(n){return Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH'}
 function dateFR(s){if(!s)return '-';var p=String(s).slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s}
+function dateHeureFR(s){if(!s)return '-';var d=new Date(s);if(isNaN(d))return dateFR(s);return d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function extraOf(d){try{var m=String(d.description||'').split('||JSON||');if(m[1])return JSON.parse(m[1])}catch(e){}return{}}
 function linesOf(d){var ex=extraOf(d);return ex.lignes&&ex.lignes.length?ex.lignes:[{produit:d.produit||'',qte:1,prix:Number(d.montant||0),remise:0}]}
@@ -328,7 +335,7 @@ function renderClientOptions(){
   $('clientInfo').textContent=clients.length+' client(s) dans la liste. Aperçu Admin : vous voyez la page comme le client.';
   afficher();
 }
-function changerClient(){selectedKey=$('clientSelect').value;afficher()}
+function changerClient(){selectedKey=$('clientSelect').value;afficher();chargerMessages(true)}
 function libelleTypePrix(v){
   var n=norm(v).replace(/_/g,' ');
   if(!n)return '-';
@@ -457,6 +464,12 @@ function setTab(t){
   onglet=t;
   document.querySelectorAll('.navTabs button').forEach(function(b){b.classList.toggle('actif',b.dataset.tab===t)});
   afficherListe();
+  if(t==='messages')chargerMessages(true);
+}
+function allerAuxMessages(){
+  setTab('messages');
+  var n=document.querySelector('.navTabs');
+  if(n)n.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function afficher(){
   var c=selectedClient();
@@ -499,6 +512,7 @@ function afficher(){
     '<br>Opérations liées par code/id : <b>'+t.parCode+'</b> • liées seulement par le nom : <b>'+t.parNom+'</b>'+
     (t.parNom?'<br><span style="color:#92400e">Les liaisons par nom sont à vérifier avant de donner l’accès au client.</span>':'');
   $('btnWhatsApp').style.display=(!modeClient&&c.tel)?'':'none';
+  $('btnMessage').textContent=modeClient?'✉ Écrire un message':'✉ Messages du client';
   afficherListe();
 }
 function afficherListe(){
@@ -507,6 +521,7 @@ function afficherListe(){
   if(onglet==='historique')afficherHistorique(c);
   else if(onglet==='documents')afficherDocuments(c);
   else if(onglet==='cheques')afficherCheques(c);
+  else if(onglet==='messages')afficherMessages(c);
   else afficherPaiements(c);
 }
 function afficherHistorique(c){
@@ -659,6 +674,169 @@ function afficherPaiements(c){
     items.map(function(x){
       return '<div class="item"><div style="min-width:0"><b>'+esc(x.titre)+'</b><small>'+esc(dateFR(x.date))+' • '+esc(x.detail)+'</small></div><div class="montant moins">'+fmt(x.montant)+'</div></div>';
     }).join('');
+}
+
+function badgeMessage(s){
+  var cls=s==='Nouveau'?'b-att':s==='Répondu'?'b-paye':s==='Fermé'?'b-ann':'b-part';
+  return '<span class="badge '+cls+'">'+esc(s||'Nouveau')+'</span>';
+}
+function majBadgeMessages(){
+  var b=$('tabMessages');if(!b)return;
+  var n=0;
+  if(modeClient)n=messages.filter(function(m){return m.statut==='Répondu'&&!m.reponse_lue}).length;
+  else n=messages.filter(function(m){return !m.statut||m.statut==='Nouveau'}).length;
+  b.textContent=n?('Messages ('+n+')'):'Messages';
+}
+function cacheMessagesKey(code){return 'chimrond_messages_client_'+String(code||'')}
+async function chargerMessages(force){
+  var c=selectedClient();
+  if(!c||!c.code){messages=[];messagesClientCode='';majBadgeMessages();if(onglet==='messages')afficherListe();return;}
+  var code=String(c.code);
+  if(!force&&code===messagesClientCode&&(Date.now()-messagesDernierChargement)<25000){majBadgeMessages();return;}
+  if(chargementMessages)return;
+  chargementMessages=true;
+  try{
+    if(!supa||!navigator.onLine)throw new Error('Hors ligne');
+    var r=await supa.from('messages_clients').select('*').eq('client_code',code).order('created_at',{ascending:false});
+    if(r.error)throw r.error;
+    messages=r.data||[];messagesClientCode=code;messagesErreur='';messagesDernierChargement=Date.now();
+    try{localStorage.setItem(cacheMessagesKey(code),JSON.stringify(messages))}catch(e){}
+    if(modeClient&&onglet==='messages'){
+      var nonLues=messages.filter(function(m){return m.statut==='Répondu'&&!m.reponse_lue});
+      if(nonLues.length){
+        nonLues.forEach(function(m){m.reponse_lue=true});
+        supa.from('messages_clients').update({reponse_lue:true}).in('id',nonLues.map(function(m){return m.id})).then(function(){},function(){});
+      }
+    }
+  }catch(e){
+    var cache=null;
+    try{cache=JSON.parse(localStorage.getItem(cacheMessagesKey(code))||'null')}catch(x){}
+    if(cache){messages=cache;messagesClientCode=code;messagesErreur='Hors ligne : derniers messages enregistrés sur cet appareil.';}
+    else{
+      messages=[];messagesClientCode=code;
+      messagesErreur=modeClient?'Messagerie momentanément indisponible. Réessayez quand la connexion revient.':'Messagerie non activée ou indisponible. Vérifiez que le SQL messages-clients a été exécuté dans Supabase.';
+    }
+  }finally{
+    chargementMessages=false;
+    majBadgeMessages();
+    if(onglet==='messages')afficherListe();
+  }
+}
+function formulaireMessage(c){
+  if(modeClient){
+    return '<div class="card" style="box-shadow:none;border:1px solid #dbe7f3">'+
+    '<h3>✉ Écrire à l’administration</h3>'+
+    '<p class="formule">Question, note, réclamation ou demande : écrivez ici, la réponse apparaîtra dans cette page.</p>'+
+    '<div class="grid" style="margin-top:10px">'+
+    '<div><label>Type</label><select id="contactType"><option>Question</option><option>Note</option><option>Réclamation</option><option>Demande</option><option>Autre</option></select></div>'+
+    '<div><label>Sujet (optionnel)</label><input id="contactSujet" maxlength="120" placeholder="Ex : Facture, livraison..."></div>'+
+    '</div>'+
+    '<div style="margin-top:8px"><label>Votre message *</label><textarea id="contactMessage" maxlength="2000" placeholder="Écrivez votre message..."></textarea></div>'+
+    '<p class="formule" style="margin-top:8px">Ce formulaire sert pour une question ou une note. Il ne remplace pas la déclaration de paiement.</p>'+
+    '<div class="actions"><button class="btnG" id="btnEnvoyerMessage" onclick="envoyerMessage()">Envoyer le message</button></div>'+
+    '<div id="contactFeedback"></div></div>';
+  }
+  return '<p class="formule" style="margin-bottom:10px">Messages envoyés par <b>'+esc(c.nom)+'</b> depuis son espace client. Répondez ici, il verra la réponse dans sa page.</p>';
+}
+function afficherMessages(c){
+  var draftMsg=$('contactMessage')?$('contactMessage').value:'';
+  var draftSujet=$('contactSujet')?$('contactSujet').value:'';
+  var draftType=$('contactType')?$('contactType').value:'';
+  var draftReponses={};
+  document.querySelectorAll('textarea[id^="reponse-"]').forEach(function(z){draftReponses[z.id]=z.value});
+  function restaurerBrouillons(){
+    if($('contactMessage')&&draftMsg)$('contactMessage').value=draftMsg;
+    if($('contactSujet')&&draftSujet)$('contactSujet').value=draftSujet;
+    if($('contactType')&&draftType)$('contactType').value=draftType;
+    Object.keys(draftReponses).forEach(function(id){var z=$(id);if(z&&draftReponses[id])z.value=draftReponses[id]});
+  }
+  var html=formulaireMessage(c);
+  if(!c.code){
+    html+='<div class="vide">Ce client n’a pas de code client. La messagerie demande un code pour lier les messages au bon compte.</div>';
+    $('liste').innerHTML=html;restaurerBrouillons();return;
+  }
+  if(messagesErreur)html+='<p class="contactErr">'+esc(messagesErreur)+'</p>';
+  if(!messages.length){
+    html+='<div class="vide">'+(modeClient?'Aucun message pour le moment.':'Aucun message de ce client pour le moment.')+'</div>';
+    $('liste').innerHTML=html;restaurerBrouillons();return;
+  }
+  html+=messages.map(function(m){
+    var adminActions='';
+    if(!modeClient){
+      adminActions='<div style="margin-top:10px"><label>Réponse de l’administration</label>'+
+      '<textarea id="reponse-'+esc(m.id)+'" maxlength="2000" placeholder="Écrivez la réponse au client...">'+esc(m.reponse_admin||'')+'</textarea>'+
+      '<div class="actions"><button class="btnG" onclick="repondreMessage(\''+esc(m.id)+'\')">Envoyer la réponse</button>'+
+      (m.statut==='Nouveau'?'<button class="btn2" onclick="changerStatutMessage(\''+esc(m.id)+'\',\'Lu\')">Marquer lu</button>':'')+
+      (m.statut==='Fermé'?'<button class="btn2" onclick="changerStatutMessage(\''+esc(m.id)+'\',\'Lu\')">Rouvrir</button>':'<button class="btn2" onclick="changerStatutMessage(\''+esc(m.id)+'\',\'Fermé\')">Fermer</button>')+
+      '</div><div id="feedback-'+esc(m.id)+'"></div></div>';
+    }
+    return '<div class="msgCard"><div class="docHead"><div style="min-width:0">'+
+      '<div class="docTitle">'+esc(m.sujet||m.type_message||'Message')+'</div>'+
+      '<div class="docMeta">'+esc(dateHeureFR(m.created_at))+(m.username?' • @'+esc(m.username):'')+'</div></div>'+
+      '<div>'+badgeMessage(m.statut)+'</div></div>'+
+      '<div class="docBadges"><span class="badge badge-mode">'+esc(m.type_message||'Note')+'</span></div>'+
+      '<div class="texte">'+esc(m.message||'')+'</div>'+
+      (m.reponse_admin?'<div class="reponseAdmin"><b>Réponse de l’administration</b>'+(m.date_reponse?' • '+esc(dateHeureFR(m.date_reponse)):'')+'<br>'+esc(m.reponse_admin)+'</div>':'')+
+      adminActions+'</div>';
+  }).join('');
+  $('liste').innerHTML=html;
+  restaurerBrouillons();
+}
+async function envoyerMessage(){
+  var c=selectedClient();
+  var fb=$('contactFeedback');
+  if(!c||!c.code){if(fb){fb.className='contactErr';fb.textContent='Compte non lié par code client.';}return;}
+  var texte=String($('contactMessage').value||'').trim();
+  if(texte.length<2){fb.className='contactErr';fb.textContent='Écrivez un message avant d’envoyer.';return;}
+  if(!supa||!navigator.onLine){fb.className='contactErr';fb.textContent='Hors ligne : le message n’a pas été envoyé. Il reste écrit ici, réessayez avec la connexion.';return;}
+  var btn=$('btnEnvoyerMessage');btn.disabled=true;btn.textContent='Envoi...';
+  try{
+    var r=await supa.from('messages_clients').insert({
+      client_code:String(c.code),
+      client_nom:c.nom,
+      username:sessionUser?(sessionUser.username||null):null,
+      type_message:$('contactType').value,
+      sujet:String($('contactSujet').value||'').trim()||null,
+      message:texte,
+      statut:'Nouveau'
+    });
+    if(r.error)throw r.error;
+    await chargerMessages(true);
+    var fb2=$('contactFeedback');
+    if(fb2){fb2.className='contactOk';fb2.textContent='Message envoyé à l’administration. La réponse apparaîtra ici.';}
+  }catch(e){
+    fb.className='contactErr';
+    fb.textContent='Message non envoyé : '+(e.message||e);
+    btn.disabled=false;btn.textContent='Envoyer le message';
+  }
+}
+async function repondreMessage(id){
+  var zone=$('reponse-'+id),fb=$('feedback-'+id);
+  var texte=String(zone?zone.value:'').trim();
+  if(texte.length<2){if(fb){fb.className='contactErr';fb.textContent='Écrivez une réponse avant d’envoyer.';}return;}
+  if(!supa||!navigator.onLine){if(fb){fb.className='contactErr';fb.textContent='Hors ligne : réponse non envoyée.';}return;}
+  try{
+    var r=await supa.from('messages_clients').update({
+      reponse_admin:texte,
+      reponse_lue:false,
+      repondu_par:sessionUser?(sessionUser.name||sessionUser.username||'Admin'):'Admin',
+      date_reponse:new Date().toISOString(),
+      statut:'Répondu',
+      updated_at:new Date().toISOString()
+    }).eq('id',id);
+    if(r.error)throw r.error;
+    await chargerMessages(true);
+  }catch(e){
+    if(fb){fb.className='contactErr';fb.textContent='Réponse non envoyée : '+(e.message||e);}
+  }
+}
+async function changerStatutMessage(id,statut){
+  if(!supa||!navigator.onLine)return;
+  try{
+    var r=await supa.from('messages_clients').update({statut:statut,updated_at:new Date().toISOString()}).eq('id',id);
+    if(r.error)throw r.error;
+    await chargerMessages(true);
+  }catch(e){}
 }
 function imprimerDocument(idx){
   var d=currentDocs[idx],c=selectedClient();

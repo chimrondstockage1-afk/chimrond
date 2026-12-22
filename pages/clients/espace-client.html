@@ -66,6 +66,8 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radiu
 .infoBox b{display:block;margin-top:3px;word-break:break-word}
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.actions button{flex:1;padding:11px 6px;border-radius:12px}
 .msgCard{border:1px solid #dbe7f3;border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}.msgCard .texte{white-space:pre-wrap;line-height:1.55;margin-top:8px}.reponseAdmin{background:#eef7f0;border:1px solid #bbdfc6;border-radius:12px;padding:10px;margin-top:10px;line-height:1.55;white-space:pre-wrap}.contactOk{color:#0a7a42;font-size:13px;font-weight:700;margin-top:8px}.contactErr{color:#b91c1c;font-size:13px;font-weight:700;margin-top:8px}
+.notifAdmin{display:none;background:#fff7ed;border:1px solid #fdba74;border-radius:14px;padding:12px;margin-bottom:12px}.notifAdmin b{color:#9a3412}.notifAdmin .actions button{background:#b91c1c;color:#fff}
+.toastNotif{display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:999;background:#111827;color:#fff;border-radius:14px;padding:13px;box-shadow:0 10px 30px #0005}.toastNotif .actions button{background:#fff;color:#111}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important}}
 @page{size:A4;margin:12mm}
@@ -74,7 +76,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radiu
 <h1>CHIMROND — Espace Client</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px">Auto-sync : 30s</p>
-<p>Compte client • Factures • Paiements • Chèques • Relevé — V6</p>
+<p>Compte client • Factures • Paiements • Chèques • Relevé — V7 Notifications</p>
 <div class="headBtns">
 <button class="btn2" id="btnRetour" onclick="location.href='../../index.html'">Retour</button>
 <button class="btn2" onclick="charger()">Actualiser</button>
@@ -82,6 +84,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radiu
 </div>
 </header>
 <main id="main">
+<div class="notifAdmin" id="notifMessagesAdmin"></div>
 <section class="card" id="sectionChoixClient">
 <h3>👤 Choisir le client</h3>
 <div class="gridClient">
@@ -141,6 +144,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radiu
 </section>
 <section class="card" id="videCard" style="display:none"><div class="vide" id="videTexte"></div></section>
 </main>
+<div class="toastNotif" id="toastNotif"></div>
 <div id="printArea"></div>
 <script>
 const SUPABASE_URL="https://sybjnoddoxxlufingmkc.supabase.co";
@@ -152,6 +156,7 @@ var selectedKey="",onglet="historique",periodeMode="3mois";
 var currentDocs=[],currentCheques=[],chargement=false,derniereSync=null,clientParamApplique=false;
 var modeClient=false,sessionUser=null,clientLieCode="",clientLieId="",clientLieNom="";
 var messages=[],messagesClientCode="",messagesErreur="",chargementMessages=false,messagesDernierChargement=0;
+var messagesNouveauxAdmin=[],idsMessagesNouveauxPrecedents=null,signatureMessagesNouveaux='',dernierChargementNotifAdmin=0,chargementNotifAdmin=false,toastNotifTimer=null,titrePageOriginal=document.title,tabParamApplique=false;
 function $(id){return document.getElementById(id)}
 function sess(){
   try{
@@ -216,6 +221,7 @@ function apresChargement(){
   }else{
     renderClientOptions();
     chargerMessages(false);
+    chargerMessagesNouveauxAdmin(true);
   }
 }
 async function recupererLiaisonUtilisateur(s){
@@ -305,6 +311,15 @@ function renderClientOptions(){
   var liste=clients.filter(function(c){
     return !q||norm(c.nom).indexOf(q)>=0||norm(c.code).indexOf(q)>=0;
   });
+  var comptesNouveaux={};
+  if(!modeClient){
+    messagesNouveauxAdmin.forEach(function(m){var code=String(m.client_code||'');comptesNouveaux[code]=(comptesNouveaux[code]||0)+1});
+    if(messagesNouveauxAdmin.length){
+      liste=liste.slice().sort(function(a,b){
+        return ((comptesNouveaux[String(b.code||'')]||0)-(comptesNouveaux[String(a.code||'')]||0))||String(a.nom).localeCompare(String(b.nom),'fr');
+      });
+    }
+  }
   var sel=$('clientSelect');
   if(!clients.length){
     sel.innerHTML='<option value="">Aucun client pour le moment</option>';
@@ -329,11 +344,19 @@ function renderClientOptions(){
     selectedKey=liste.length?clientKey(liste[0]):'';
   }
   sel.innerHTML=liste.map(function(c){
-    return '<option value="'+esc(clientKey(c))+'">'+esc((c.code?c.code+' - ':'')+c.nom+(c.fiche?'':' (sans fiche)'))+'</option>';
+    var nNouveaux=(!modeClient&&c.code)?(comptesNouveaux[String(c.code)]||0):0;
+    return '<option value="'+esc(clientKey(c))+'">'+esc((c.code?c.code+' - ':'')+c.nom+(c.fiche?'':' (sans fiche)')+(nNouveaux?' 🔴 '+nNouveaux+' Nouveau':''))+'</option>';
   }).join('')||'<option value="">Aucun résultat</option>';
   sel.value=selectedKey;
   $('clientInfo').textContent=clients.length+' client(s) dans la liste. Aperçu Admin : vous voyez la page comme le client.';
   afficher();
+  if(!tabParamApplique){
+    tabParamApplique=true;
+    try{
+      var tabDemande=new URLSearchParams(location.search).get('tab')||'';
+      if(tabDemande==='messages')setTab('messages');
+    }catch(e){}
+  }
 }
 function changerClient(){selectedKey=$('clientSelect').value;afficher();chargerMessages(true)}
 function libelleTypePrix(v){
@@ -700,6 +723,14 @@ async function chargerMessages(force){
     var r=await supa.from('messages_clients').select('*').eq('client_code',code).order('created_at',{ascending:false});
     if(r.error)throw r.error;
     messages=r.data||[];messagesClientCode=code;messagesErreur='';messagesDernierChargement=Date.now();
+    if(!modeClient&&onglet==='messages'){
+      var nouveauxLus=messages.filter(function(m){return !m.statut||m.statut==='Nouveau'});
+      if(nouveauxLus.length){
+        nouveauxLus.forEach(function(m){m.statut='Lu';m._nouveauVu=true});
+        try{await supa.from('messages_clients').update({statut:'Lu',updated_at:new Date().toISOString()}).in('id',nouveauxLus.map(function(m){return m.id}))}catch(e2){}
+        chargerMessagesNouveauxAdmin(true,true);
+      }
+    }
     try{localStorage.setItem(cacheMessagesKey(code),JSON.stringify(messages))}catch(e){}
     if(modeClient&&onglet==='messages'){
       var nonLues=messages.filter(function(m){return m.statut==='Répondu'&&!m.reponse_lue});
@@ -721,6 +752,78 @@ async function chargerMessages(force){
     majBadgeMessages();
     if(onglet==='messages')afficherListe();
   }
+}
+
+function fermerToastNotif(){var t=$('toastNotif');if(t)t.style.display='none';if(toastNotifTimer)clearTimeout(toastNotifTimer)}
+function notifierNouveauxMessagesAdmin(nouveaux){
+  if(!nouveaux||!nouveaux.length)return;
+  var lignes=nouveaux.map(function(m){return (m.client_nom||m.client_code||'Client')+' : '+(m.sujet||m.type_message||'Message')});
+  var toast=$('toastNotif');
+  if(toast){
+    toast.innerHTML='<b>🔔 Nouveau message client</b><div style="margin-top:6px;line-height:1.5">'+lignes.map(esc).join('<br>')+'</div>'
+      +'<div class="actions"><button data-code="'+esc(nouveaux[0].client_code||'')+'" onclick="fermerToastNotif();ouvrirMessagesClientCode(this.dataset.code)">Voir le message</button><button onclick="fermerToastNotif()">Fermer</button></div>';
+    toast.style.display='block';
+    if(toastNotifTimer)clearTimeout(toastNotifTimer);
+    toastNotifTimer=setTimeout(fermerToastNotif,30000);
+  }
+  try{if(navigator.vibrate)navigator.vibrate([150,80,150]);}catch(e){}
+}
+function afficherNotifMessagesAdmin(){
+  var b=$('notifMessagesAdmin');if(!b)return;
+  var n=modeClient?0:messagesNouveauxAdmin.length;
+  document.title=n?('('+n+') '+titrePageOriginal):titrePageOriginal;
+  if(!n){b.style.display='none';b.innerHTML='';return;}
+  var parCode={};
+  messagesNouveauxAdmin.forEach(function(m){
+    var code=String(m.client_code||'');
+    if(!parCode[code])parCode[code]={n:0,nom:m.client_nom||code};
+    parCode[code].n++;
+  });
+  var btns=Object.keys(parCode).map(function(code){
+    var c=clients.find(function(x){return String(x.code||'')===code});
+    var nom=c?c.nom:parCode[code].nom;
+    return '<button data-code="'+esc(code)+'" onclick="ouvrirMessagesClientCode(this.dataset.code)">'+esc(nom)+' : '+parCode[code].n+' nouveau(x)</button>';
+  }).join('');
+  b.innerHTML='<b>🔔 '+n+' message(s) nouveau(x) des clients</b><div class="actions">'+btns+'</div>';
+  b.style.display='block';
+}
+async function chargerMessagesNouveauxAdmin(silencieux,force){
+  if(modeClient||chargementNotifAdmin||!supa||!navigator.onLine)return;
+  if(!force&&dernierChargementNotifAdmin&&(Date.now()-dernierChargementNotifAdmin)<8000)return;
+  chargementNotifAdmin=true;
+  try{
+    var r=await supa.from('messages_clients').select('id,client_code,client_nom,type_message,sujet,created_at,statut').or('statut.eq.Nouveau,statut.is.null').order('created_at',{ascending:false});
+    if(r.error)throw r.error;
+    messagesNouveauxAdmin=r.data||[];
+    dernierChargementNotifAdmin=Date.now();
+    var ids=messagesNouveauxAdmin.map(function(m){return String(m.id)});
+    if(idsMessagesNouveauxPrecedents){
+      var nouveaux=messagesNouveauxAdmin.filter(function(m){return idsMessagesNouveauxPrecedents.indexOf(String(m.id))<0});
+      if(nouveaux.length)notifierNouveauxMessagesAdmin(nouveaux);
+    }
+    idsMessagesNouveauxPrecedents=ids;
+    afficherNotifMessagesAdmin();
+    var signature=ids.join('|');
+    if(signature!==signatureMessagesNouveaux){
+      signatureMessagesNouveaux=signature;
+      if(clients.length)renderClientOptions();
+    }
+  }catch(e){
+    /* Le bandeau reste tel quel ; l'erreur detaillee s'affiche dans l'onglet Messages. */
+  }finally{
+    chargementNotifAdmin=false;
+  }
+}
+function ouvrirMessagesClientCode(code){
+  if(modeClient)return;
+  var c=clients.find(function(x){return String(x.code||'')===String(code||'')});
+  if(!c){alert('Client introuvable dans la liste pour le code '+code+'.');return;}
+  if($('rechClient'))$('rechClient').value='';
+  selectedKey=clientKey(c);
+  renderClientOptions();
+  setTab('messages');
+  var nav=document.querySelector('.navTabs');
+  if(nav)nav.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function formulaireMessage(c){
   if(modeClient){
@@ -773,7 +876,7 @@ function afficherMessages(c){
     return '<div class="msgCard"><div class="docHead"><div style="min-width:0">'+
       '<div class="docTitle">'+esc(m.sujet||m.type_message||'Message')+'</div>'+
       '<div class="docMeta">'+esc(dateHeureFR(m.created_at))+(m.username?' • @'+esc(m.username):'')+'</div></div>'+
-      '<div>'+badgeMessage(m.statut)+'</div></div>'+
+      '<div>'+(m._nouveauVu?'<span class="badge b-imp">Nouveau</span> ':'')+badgeMessage(m.statut)+'</div></div>'+
       '<div class="docBadges"><span class="badge badge-mode">'+esc(m.type_message||'Note')+'</span></div>'+
       '<div class="texte">'+esc(m.message||'')+'</div>'+
       (m.reponse_admin?'<div class="reponseAdmin"><b>Réponse de l’administration</b>'+(m.date_reponse?' • '+esc(dateHeureFR(m.date_reponse)):'')+'<br>'+esc(m.reponse_admin)+'</div>':'')+
@@ -826,6 +929,7 @@ async function repondreMessage(id){
     }).eq('id',id);
     if(r.error)throw r.error;
     await chargerMessages(true);
+    chargerMessagesNouveauxAdmin(true,true);
   }catch(e){
     if(fb){fb.className='contactErr';fb.textContent='Réponse non envoyée : '+(e.message||e);}
   }
@@ -836,6 +940,7 @@ async function changerStatutMessage(id,statut){
     var r=await supa.from('messages_clients').update({statut:statut,updated_at:new Date().toISOString()}).eq('id',id);
     if(r.error)throw r.error;
     await chargerMessages(true);
+    chargerMessagesNouveauxAdmin(true,true);
   }catch(e){}
 }
 function imprimerDocument(idx){
@@ -1001,6 +1106,10 @@ async function charger(silencieux){
   setInterval(function(){
     if(navigator.onLine&&!document.hidden)charger(true);
   },30000);
+  if(!modeClient){
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)chargerMessagesNouveauxAdmin(true)});
+    window.addEventListener('focus',function(){chargerMessagesNouveauxAdmin(true)});
+  }
 })();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('../../sw.js').then(function(r){return r.update()}).catch(function(){});

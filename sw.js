@@ -1,5 +1,5 @@
-// CHIMROND SW v8 - offline pages, Espace Client, session persistante, HTML avec ou sans .html
-var CACHE = 'chimrond-v8';
+// CHIMROND SW v9 - offline + notifications push - offline pages, Espace Client, session persistante, HTML avec ou sans .html
+var CACHE = 'chimrond-v9';
 var SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
 var FILES = [
@@ -179,6 +179,41 @@ self.addEventListener('fetch', function(e){
         return res;
       }).catch(function(){ return cached; });
       return cached || network;
+    })
+  );
+});
+
+/* ---------- Notifications push (WhatsApp-like) ---------- */
+self.addEventListener('push', function(e){
+  var data = {};
+  try{ data = e.data ? e.data.json() : {}; }
+  catch(err){ data = { body: e.data ? e.data.text() : '' }; }
+  var title = data.title || 'CHIMROND';
+  var options = {
+    body: data.body || 'Nouvelle notification',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    tag: data.tag || 'chimrond',
+    renotify: true,
+    data: { url: data.url || 'index.html' }
+  };
+  e.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', function(e){
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || 'index.html';
+  var target = new URL(url, self.registration.scope).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
+      for(var i = 0; i < list.length; i++){
+        var c = list[i];
+        if(c.url.indexOf(self.registration.scope) === 0 && 'focus' in c){
+          if('navigate' in c) c.navigate(target).catch(function(){});
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(target);
     })
   );
 });

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND - Clés VAPID</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#eef3f8;color:#123;padding:18px}
+.card{max-width:560px;margin:0 auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 18px rgba(11,42,74,.15)}
+h1{margin:0 0 6px;font-size:22px;color:#0b2a4a}
+p{line-height:1.5;font-size:14px}
+button{border:0;border-radius:10px;padding:13px 16px;font-size:15px;font-weight:bold;cursor:pointer}
+#gen{width:100%;background:#0b2a4a;color:#fff;margin:10px 0 18px}
+label{display:block;font-weight:bold;margin:16px 0 6px;color:#0b2a4a}
+textarea{width:100%;min-height:64px;border:1px solid #b9c9d8;border-radius:10px;padding:10px;font-family:monospace;font-size:13px;word-break:break-all}
+.copy{width:100%;background:#e7f0f8;color:#0b2a4a;margin-top:8px}
+.warn{background:#fff1f1;border:1px solid #e5aaaa;color:#7a1414;border-radius:10px;padding:12px;font-size:14px;line-height:1.5;margin-top:16px}
+.ok{background:#eef8ee;border:1px solid #a9d3a9;color:#145214;border-radius:10px;padding:12px;font-size:14px;line-height:1.5}
+#msg{font-weight:bold;text-align:center;min-height:20px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>CHIMROND - Clés VAPID</h1>
+<p>Page temporaire. Les clés sont générées uniquement sur cet appareil, rien n'est envoyé.</p>
+<button id="gen" type="button" onclick="generer()">Générer les clés</button>
+<div id="msg"></div>
+
+<label for="pub">Clé publique (à envoyer à Nour)</label>
+<textarea id="pub" readonly placeholder="..."></textarea>
+<button class="copy" type="button" onclick="copier('pub')">Copier la clé publique</button>
+
+<label for="priv">Clé privée (secret Supabase uniquement)</label>
+<textarea id="priv" readonly placeholder="..."></textarea>
+<button class="copy" type="button" onclick="copier('priv')">Copier la clé privée</button>
+
+<div class="warn"><b>Attention :</b> n'envoyez jamais la clé privée dans le chat et ne la mettez jamais sur GitHub. Elle va uniquement dans Supabase, Edge Functions, Secrets.</div>
+<p class="ok">Après avoir enregistré les secrets dans Supabase et envoyé la clé publique, supprimez cette page vapid.html de GitHub.</p>
+</div>
+<script>
+function b64url(buf){
+  var bytes=new Uint8Array(buf),bin='';
+  for(var i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64urlBytes(s){
+  s=s.replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length%4)s+='=';
+  var bin=atob(s),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+async function generer(){
+  var msg=document.getElementById('msg');
+  if(document.getElementById('pub').value){
+    if(!confirm('Générer de nouvelles clés ? Les anciennes ne serviront plus.'))return;
+  }
+  try{
+    msg.textContent='Génération...';
+    var kp=await crypto.subtle.generateKey(
+      {name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+    var raw=await crypto.subtle.exportKey('raw',kp.publicKey);
+    var jwk=await crypto.subtle.exportKey('jwk',kp.privateKey);
+    var privBytes=b64urlBytes(jwk.d);
+    if(privBytes.length<32){
+      var padded=new Uint8Array(32);
+      padded.set(privBytes,32-privBytes.length);
+      privBytes=padded;
+    }
+    document.getElementById('pub').value=b64url(raw);
+    document.getElementById('priv').value=b64url(privBytes.buffer);
+    msg.textContent='Clés générées : publique '+
+      document.getElementById('pub').value.length+
+      ' caractères, privée '+
+      document.getElementById('priv').value.length+' caractères.';
+  }catch(e){
+    msg.textContent='Erreur : '+(e&&e.message?e.message:e);
+  }
+}
+async function copier(id){
+  var el=document.getElementById(id),msg=document.getElementById('msg');
+  if(!el.value){msg.textContent='Générez d\'abord les clés.';return;}
+  try{
+    await navigator.clipboard.writeText(el.value);
+    msg.textContent='Copié.';
+  }catch(e){
+    el.focus();el.select();
+    document.execCommand('copy');
+    msg.textContent='Copié.';
+  }
+}
+</script>
+</body>
+</html>

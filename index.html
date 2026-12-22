@@ -60,7 +60,7 @@ p{font-size:13px;color:#666;margin:0;line-height:1.45}
 }
 @media(max-width:360px){h2{font-size:12.5px}p{font-size:10px}.notif-box{font-size:10.5px}}
 </style></head>
-<body><header><b>CHIMROND</b><div>Gestion - Choisis un module • V7 Notifications</div><div id="whoName" style="margin-top:3px;font-size:13px;opacity:1"></div></header>
+<body><header><b>CHIMROND</b><div>Gestion - Choisis un module • V8 Notifications</div><div id="whoName" style="margin-top:3px;font-size:13px;opacity:1"></div></header>
 <div class="topbar"><span></span><a href="#" class="logout" onclick="logout();return false">Déconnexion</a></div>
 <div class="notif-bar" id="notifBar" style="display:none">
 <button type="button" class="notif-box" id="notifMsg" onclick="goMessages()"><b id="notifMsgCount">…</b>✉️ Messages clients<small id="notifMsgNames">Chargement…</small></button>
@@ -92,22 +92,17 @@ function logout(){sessionStorage.removeItem('chimrond_session');localStorage.rem
 var NOTIF={msgTable:null,declTable:null,msgClientId:null,lastMsg:null,lastDecl:null,lastLoad:0,loading:false};
 
 function sbCreds(){
-  var url='',key='';
-  try{
-    url=localStorage.getItem('sb_url')||localStorage.getItem('supabase_url')||localStorage.getItem('chimrond_sb_url')||'';
-    key=localStorage.getItem('sb_key')||localStorage.getItem('supabase_key')||localStorage.getItem('chimrond_sb_key')||'';
-    if(!url||!key){
-      for(var i=0;i<localStorage.length;i++){
-        var k=localStorage.key(i),v=localStorage.getItem(k)||'';
-        if(!url&&/^https:\/\/.+\.supabase\.co/.test(v))url=v;
-        if(!key&&/^eyJ/.test(v)&&v.length>80)key=v;
-      }
-    }
-  }catch(e){}
-  url=String(url||'').trim().replace(/\/rest\/v1\/?$/,'').replace(/\/+$/,'');
-  return (url&&key)?{url:url,key:String(key).trim()}:null;
+  /* Même projet Supabase que la page Espace Client */
+  var url='https://sybjnoddoxxlufingmkc.supabase.co',key='sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5';
+  return {url:url,key:key};
 }
-function sbHeaders(c){return {'apikey':c.key,'Authorization':'Bearer '+c.key,'Accept':'application/json'};}
+function sbHeaders(c){
+  var h={'apikey':c.key,'Accept':'application/json'};
+  /* Les clés sb_publishable_ ne sont pas des JWT : apikey seulement.
+     Authorization Bearer uniquement pour les anciennes clés eyJ. */
+  if(/^eyJ/.test(c.key))h['Authorization']='Bearer '+c.key;
+  return h;
+}
 function low(v){return String(v==null?'':v).toLowerCase();}
 function isFalse(v){return v===false||v===0||low(v)==='false'||low(v)==='0';}
 function isTrue(v){return v===true||v===1||low(v)==='true'||low(v)==='1';}

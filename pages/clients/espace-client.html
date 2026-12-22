@@ -76,7 +76,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radiu
 <h1>CHIMROND — Espace Client</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px">Auto-sync : 30s</p>
-<p>Compte client • Factures • Paiements • Chèques • Relevé — V7 Notifications</p>
+<p>Compte client • Factures • Paiements • Chèques • Relevé — V8 Notifications</p>
 <div class="headBtns">
 <button class="btn2" id="btnRetour" onclick="location.href='../../index.html'">Retour</button>
 <button class="btn2" onclick="charger()">Actualiser</button>
@@ -156,7 +156,7 @@ var selectedKey="",onglet="historique",periodeMode="3mois";
 var currentDocs=[],currentCheques=[],chargement=false,derniereSync=null,clientParamApplique=false;
 var modeClient=false,sessionUser=null,clientLieCode="",clientLieId="",clientLieNom="";
 var messages=[],messagesClientCode="",messagesErreur="",chargementMessages=false,messagesDernierChargement=0;
-var messagesNouveauxAdmin=[],idsMessagesNouveauxPrecedents=null,signatureMessagesNouveaux='',dernierChargementNotifAdmin=0,chargementNotifAdmin=false,toastNotifTimer=null,titrePageOriginal=document.title,tabParamApplique=false;
+var messagesNouveauxAdmin=[],idsMessagesNouveauxPrecedents=null,idsReponsesPrecedentes=null,signatureMessagesNouveaux='',dernierChargementNotifAdmin=0,chargementNotifAdmin=false,toastNotifTimer=null,titrePageOriginal=document.title,tabParamApplique=false;
 function $(id){return document.getElementById(id)}
 function sess(){
   try{
@@ -487,6 +487,7 @@ function setTab(t){
   onglet=t;
   document.querySelectorAll('.navTabs button').forEach(function(b){b.classList.toggle('actif',b.dataset.tab===t)});
   afficherListe();
+  majBadgeMessages();
   if(t==='messages')chargerMessages(true);
 }
 function allerAuxMessages(){
@@ -703,12 +704,42 @@ function badgeMessage(s){
   var cls=s==='Nouveau'?'b-att':s==='Répondu'?'b-paye':s==='Fermé'?'b-ann':'b-part';
   return '<span class="badge '+cls+'">'+esc(s||'Nouveau')+'</span>';
 }
+function reponsesNonLues(){
+  return messages.filter(function(m){return m.statut==='Répondu'&&!m.reponse_lue});
+}
+function afficherNotifReponsesClient(){
+  if(!modeClient)return;
+  var b=$('notifMessagesAdmin');if(!b)return;
+  var nonLues=(onglet==='messages')?[]:reponsesNonLues();
+  var n=nonLues.length;
+  document.title=n?('('+n+') '+titrePageOriginal):titrePageOriginal;
+  if(!n){b.style.display='none';b.innerHTML='';return;}
+  var sujets=nonLues.map(function(m){return m.sujet||m.type_message||'Message'});
+  b.innerHTML='<b>🔔 '+n+' réponse(s) nouvelle(s) de l’administration</b>'
+    +'<div style="margin-top:6px;line-height:1.5">'+sujets.map(esc).join('<br>')+'</div>'
+    +'<div class="actions"><button onclick="allerAuxMessages()">Voir la réponse</button></div>';
+  b.style.display='block';
+}
+function notifierNouvellesReponsesClient(nouvelles){
+  if(!nouvelles||!nouvelles.length||onglet==='messages')return;
+  var lignes=nouvelles.map(function(m){return m.sujet||m.type_message||'Message'});
+  var toast=$('toastNotif');
+  if(toast){
+    toast.innerHTML='<b>🔔 Nouvelle réponse de l’administration</b><div style="margin-top:6px;line-height:1.5">'+lignes.map(esc).join('<br>')+'</div>'
+      +'<div class="actions"><button onclick="fermerToastNotif();allerAuxMessages()">Voir la réponse</button><button onclick="fermerToastNotif()">Fermer</button></div>';
+    toast.style.display='block';
+    if(toastNotifTimer)clearTimeout(toastNotifTimer);
+    toastNotifTimer=setTimeout(fermerToastNotif,30000);
+  }
+  try{if(navigator.vibrate)navigator.vibrate([150,80,150]);}catch(e){}
+}
 function majBadgeMessages(){
   var b=$('tabMessages');if(!b)return;
   var n=0;
-  if(modeClient)n=messages.filter(function(m){return m.statut==='Répondu'&&!m.reponse_lue}).length;
+  if(modeClient)n=reponsesNonLues().length;
   else n=messages.filter(function(m){return !m.statut||m.statut==='Nouveau'}).length;
   b.textContent=n?('Messages ('+n+')'):'Messages';
+  afficherNotifReponsesClient();
 }
 function cacheMessagesKey(code){return 'chimrond_messages_client_'+String(code||'')}
 async function chargerMessages(force){
@@ -723,6 +754,14 @@ async function chargerMessages(force){
     var r=await supa.from('messages_clients').select('*').eq('client_code',code).order('created_at',{ascending:false});
     if(r.error)throw r.error;
     messages=r.data||[];messagesClientCode=code;messagesErreur='';messagesDernierChargement=Date.now();
+    if(modeClient){
+      var sigsReponses=reponsesNonLues().map(function(m){return String(m.id)+'|'+String(m.date_reponse||'')});
+      if(idsReponsesPrecedentes){
+        var nouvellesReponses=reponsesNonLues().filter(function(m){return idsReponsesPrecedentes.indexOf(String(m.id)+'|'+String(m.date_reponse||''))<0});
+        if(nouvellesReponses.length)notifierNouvellesReponsesClient(nouvellesReponses);
+      }
+      idsReponsesPrecedentes=sigsReponses;
+    }
     if(!modeClient&&onglet==='messages'){
       var nouveauxLus=messages.filter(function(m){return !m.statut||m.statut==='Nouveau'});
       if(nouveauxLus.length){
@@ -1109,6 +1148,9 @@ async function charger(silencieux){
   if(!modeClient){
     document.addEventListener('visibilitychange',function(){if(!document.hidden)chargerMessagesNouveauxAdmin(true)});
     window.addEventListener('focus',function(){chargerMessagesNouveauxAdmin(true)});
+  }else{
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)chargerMessages(true)});
+    window.addEventListener('focus',function(){chargerMessages(true)});
   }
 })();
 if('serviceWorker' in navigator){

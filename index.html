@@ -10,6 +10,9 @@ try{
   else if(String(_s.role||'').toLowerCase()==='distributeur'){
     location.replace('pages/distributeur/distributeur.html');
   }
+  else if(['client','clients'].indexOf(String(_s.role||'').toLowerCase())>=0){
+    location.replace('pages/clients/espace-client.html');
+  }
 }catch(e){ location.replace('login.html'); }
 </script>
 <style>
@@ -21,7 +24,7 @@ header b{font-size:24px;letter-spacing:3px}
 header div{font-size:11px;opacity:.8}
 .topbar{display:flex;justify-content:space-between;align-items:center;max-width:1000px;width:100%;margin:0 auto;padding:6px 14px;flex-shrink:0}
 .logout{background:#c0392b;color:#fff;text-decoration:none;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:700}
-.wrap{max-width:1000px;width:100%;margin:auto;padding:8px 12px 10px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.wrap{max-width:1000px;width:100%;margin:auto;padding:8px 12px 10px;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .card{background:#fff;border-radius:16px;padding:18px;cursor:pointer;border:2px solid transparent;text-align:left;position:relative}
 .card:hover{border-color:#f39c12}
@@ -30,9 +33,22 @@ h2{margin:7px 0 4px;font-size:18px}
 p{font-size:13px;color:#666;margin:0;line-height:1.45}
 .go{margin-top:10px;display:inline-block;background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px}
 .badge{position:absolute;top:10px;right:10px;background:#0a7a42;color:#fff;font-size:10px;padding:3px 7px;border-radius:20px;font-weight:700}
+.notif-bar{display:flex;gap:8px;max-width:1000px;width:100%;margin:0 auto;padding:0 12px;flex-shrink:0}
+.notif-box{flex:1;background:#fff;border:2px solid #ddd;border-radius:12px;padding:8px 10px;text-align:left;cursor:pointer;font-family:Arial;font-size:13px;font-weight:700;color:#111;min-width:0}
+.notif-box b{float:right;background:#999;color:#fff;border-radius:20px;padding:2px 10px;font-size:14px}
+.notif-box small{display:block;color:#666;font-weight:400;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notif-box.hot{border-color:#c0392b;background:#fff3f0}
+.notif-box.hot b{background:#c0392b}
+.notif-status{max-width:1000px;width:100%;margin:0 auto;padding:3px 14px 0;font-size:11px;color:#888;flex-shrink:0}
+.notif-line{display:none;margin-top:6px;background:#c0392b;color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:20px}
+.toast{position:fixed;left:12px;right:12px;bottom:14px;background:#111;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:700;text-align:center;z-index:99;display:none;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 @media(max-width:700px){
   header{padding:7px 8px 5px}header b{font-size:20px}header div{font-size:10px}
   .topbar{padding:4px 10px}.logout{padding:6px 10px;font-size:12px}
+  .notif-bar{padding:0 8px;gap:6px}
+  .notif-box{padding:6px 8px;font-size:11.5px;border-radius:10px}
+  .notif-box b{padding:1px 8px;font-size:12px}
+  .notif-box small{font-size:10px;margin-top:2px}
   .wrap{padding:4px 8px 6px;justify-content:flex-start}
   .cards{grid-template-columns:1fr 1fr;gap:6px;height:100%;grid-template-rows:repeat(7,1fr)}
   .card{padding:6px 8px;border-radius:12px;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
@@ -40,11 +56,17 @@ p{font-size:13px;color:#666;margin:0;line-height:1.45}
   h2{font-size:13px;margin:3px 0 1px;white-space:nowrap}
   p{font-size:10.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .go{margin-top:4px;padding:4px 9px;font-size:11px;border-radius:6px}
+  .notif-line{font-size:10px;padding:3px 7px;margin-top:4px}
 }
-@media(max-width:360px){h2{font-size:12.5px}p{font-size:10px}}
+@media(max-width:360px){h2{font-size:12.5px}p{font-size:10px}.notif-box{font-size:10.5px}}
 </style></head>
-<body><header><b>CHIMROND</b><div>Gestion - Choisis un module • V6 Espace Client</div><div id="whoName" style="margin-top:3px;font-size:13px;opacity:1"></div></header>
+<body><header><b>CHIMROND</b><div>Gestion - Choisis un module • V7 Notifications</div><div id="whoName" style="margin-top:3px;font-size:13px;opacity:1"></div></header>
 <div class="topbar"><span></span><a href="#" class="logout" onclick="logout();return false">Déconnexion</a></div>
+<div class="notif-bar" id="notifBar" style="display:none">
+<button type="button" class="notif-box" id="notifMsg" onclick="goMessages()"><b id="notifMsgCount">…</b>✉️ Messages clients<small id="notifMsgNames">Chargement…</small></button>
+<button type="button" class="notif-box" id="notifDecl" onclick="goDeclarations()"><b id="notifDeclCount">…</b>🚚 Déclarations distributeurs<small id="notifDeclNames">Chargement…</small></button>
+</div>
+<div class="notif-status" id="notifStatus" style="display:none"></div>
 <div class="wrap"><div class="cards">
 <div class="card" id="cardVentes" onclick="location.href='pages/ventes/ventes.html'"><div class="ico">🛒</div><h2>Ventes</h2><p>Clients, Factures, Devis, Bons de livraison, Chèques Clients</p><span class="go">Ouvrir →</span></div>
 <div class="card" id="cardAchats" onclick="location.href='pages/achats/achats.html'"><div class="ico">🛍️</div><h2>Achats</h2><p>Fournisseurs, Factures Fournisseurs, Chèques Fournisseurs</p><span class="go">Ouvrir →</span></div>
@@ -52,22 +74,272 @@ p{font-size:13px;color:#666;margin:0;line-height:1.45}
 <div class="card" id="cardBanque" onclick="location.href='pages/banque/banque-caisse.html'"><div class="ico">🏦</div><h2>Banque &amp; Caisse</h2><p>Banque, Caisse, Dépenses, Entrées / Sorties, Chèques</p><span class="go">Ouvrir →</span></div>
 <div class="card" id="cardProduction" onclick="location.href='pages/production/production.html'"><span class="badge">Coût + Recette</span><div class="ico">🏭</div><h2>Production</h2><p>Ordres de fabrication, Matières, Produits finis, Recette, Coût, Filtre Du / Au, Id_Salarié</p><span class="go">Ouvrir →</span></div>
 <div class="card" id="cardCompta" onclick="location.href='pages/comptabilite/comptabilite.html'"><div class="ico">🧾</div><h2>Comptabilité</h2><p>Exports Sage, Rapports, Totaux</p><span class="go">Ouvrir →</span></div>
-<div class="card" id="cardCompteDistributeur" onclick="location.href='pages/distributeur/'+'distributeur.html'"><span class="badge">Nouveau</span><div class="ico">📒</div><h2>Compte Distributeur</h2><p>Encours, Chargements, Retours, Chèques, Virements</p><span class="go">Ouvrir →</span></div>
+<div class="card" id="cardCompteDistributeur" onclick="location.href='pages/distributeur/'+'distributeur.html'"><span class="badge">Nouveau</span><div class="ico">📒</div><h2>Compte Distributeur</h2><p>Encours, Chargements, Retours, Chèques, Virements</p><span class="go">Ouvrir →</span><span class="notif-line" id="lineDecl"></span></div>
 <div class="card" id="cardUsers" onclick="location.href='pages/systeme/utilisateurs.html'"><div class="ico">👤</div><h2>Utilisateurs</h2><p>Ajouter utilisateur, Donner permissions</p><span class="go">Ouvrir →</span></div>
 <div class="card" id="cardRH" onclick="location.href='pages/rh/rh.html'"><div class="ico">👥</div><h2>RH</h2><p>Employés, Archives, Ancienneté</p><span class="go">Ouvrir →</span></div>
 <div class="card" id="cardParametres" onclick="location.href='pages/parametres/parametres.html'"><div class="ico">⚙️</div><h2>Paramètres</h2><p>Banques, Dépôts / Magasins, Réglages</p><span class="go">Ouvrir →</span></div>
-<div class="card" id="cardCompteClient" onclick="location.href='pages/clients/espace-client.html'"><div class="ico">👤</div><h2>Compte Client</h2><p>Factures, Paiements, Chèques, Relevé client</p><span class="go">Ouvrir →</span><span class="badge">Admin</span></div>
+<div class="card" id="cardCompteClient" onclick="location.href='pages/clients/espace-client.html'"><div class="ico">👤</div><h2>Compte Client</h2><p>Factures, Paiements, Chèques, Relevé client</p><span class="go">Ouvrir →</span><span class="badge">Admin</span><span class="notif-line" id="lineMsg"></span></div>
 <div class="card wide" id="cardPaie" onclick="location.href='pages/rh/paie1.html'"><div class="ico">💰</div><h2>Paie</h2><p>Livre de paie, Salaires, CNSS / AMO, Primes, Mode de paiement, En Attente / Virement</p><span class="go">Ouvrir →</span></div>
 </div></div>
+<div class="toast" id="toast"></div>
 <script>
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||localStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 function can(mod,act){var s=sess();if(!s)return false;if(s.isAdmin)return true;var pr=(s.perms&&s.perms[mod])||{};return !!pr[act];}
 function show(id,ok){var el=document.getElementById(id);if(el)el.style.display=ok?'':'none';}
 function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='login.html';}
+
+/* ---------- Notifications : messages clients + déclarations distributeurs ---------- */
+var NOTIF={msgTable:null,declTable:null,msgClientId:null,lastMsg:null,lastDecl:null,lastLoad:0,loading:false};
+
+function sbCreds(){
+  var url='',key='';
+  try{
+    url=localStorage.getItem('sb_url')||localStorage.getItem('supabase_url')||localStorage.getItem('chimrond_sb_url')||'';
+    key=localStorage.getItem('sb_key')||localStorage.getItem('supabase_key')||localStorage.getItem('chimrond_sb_key')||'';
+    if(!url||!key){
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i),v=localStorage.getItem(k)||'';
+        if(!url&&/^https:\/\/.+\.supabase\.co/.test(v))url=v;
+        if(!key&&/^eyJ/.test(v)&&v.length>80)key=v;
+      }
+    }
+  }catch(e){}
+  url=String(url||'').trim().replace(/\/rest\/v1\/?$/,'').replace(/\/+$/,'');
+  return (url&&key)?{url:url,key:String(key).trim()}:null;
+}
+function sbHeaders(c){return {'apikey':c.key,'Authorization':'Bearer '+c.key,'Accept':'application/json'};}
+function low(v){return String(v==null?'':v).toLowerCase();}
+function isFalse(v){return v===false||v===0||low(v)==='false'||low(v)==='0';}
+function isTrue(v){return v===true||v===1||low(v)==='true'||low(v)==='1';}
+function pick(row,names){
+  for(var i=0;i<names.length;i++){if(row[names[i]]!=null&&String(row[names[i]]).trim()!=='')return row[names[i]];}
+  return '';
+}
+function nameFrom(row,kind){
+  var n=pick(row,kind==='client'
+    ?['client_nom','nom_client','client_name','nom','name','expediteur_nom','auteur_nom','client']
+    :['distributeur_nom','nom_distributeur','distributeur_name','nom','name','username','distributeur']);
+  if(n&&String(n).length<60&&!/^[0-9a-f-]{20,}$/i.test(String(n)))return String(n);
+  var keys=Object.keys(row);
+  for(var i=0;i<keys.length;i++){
+    var k=low(keys[i]);
+    if(k.indexOf(kind)>=0&&(k.indexOf('nom')>=0||k.indexOf('name')>=0)&&row[keys[i]])return String(row[keys[i]]);
+  }
+  var id=pick(row,kind==='client'?['client_id','id_client','client_code']:['distributeur_id','id_distributeur','distributeur_code','code']);
+  return id?String(id):'';
+}
+function isUnreadClientMsg(row){
+  var sender=low(pick(row,['expediteur','auteur','sender','role','type_expediteur','from_role','source','emetteur']));
+  if(sender.indexOf('admin')>=0||sender.indexOf('chimrond')>=0||sender.indexOf('entreprise')>=0)return false;
+  var keys=Object.keys(row),i,k;
+  /* lu_admin / lu_par_admin en priorité */
+  for(i=0;i<keys.length;i++){k=low(keys[i]);
+    if((k.indexOf('lu')>=0||k.indexOf('read')>=0||k.indexOf('vu')>=0)&&k.indexOf('admin')>=0){
+      if(isFalse(row[keys[i]]))return true;
+      if(isTrue(row[keys[i]]))return false;
+    }
+  }
+  for(i=0;i<keys.length;i++){k=low(keys[i]);
+    if((k==='lu'||k==='is_read'||k==='read'||k==='vu'||k==='seen')&&k.indexOf('client')<0){
+      if(isFalse(row[keys[i]]))return true;
+      if(isTrue(row[keys[i]]))return false;
+    }
+  }
+  var st=low(pick(row,['statut','status','etat']));
+  if(st){
+    if(st.indexOf('nouveau')>=0||st.indexOf('non_lu')>=0||st.indexOf('non lu')>=0||st.indexOf('unread')>=0)return true;
+    if(st==='lu'||st.indexOf('traite')>=0||st.indexOf('repondu')>=0||st.indexOf('répondu')>=0)return false;
+  }
+  return false;
+}
+function isPendingDecl(row){
+  var st=low(pick(row,['statut','status','etat','validation','statut_validation']));
+  if(st){
+    if(st.indexOf('attente')>=0||st.indexOf('pending')>=0||st.indexOf('en_cours')>=0||st.indexOf('a_valider')>=0||st.indexOf('à valider')>=0)return true;
+    if(st.indexOf('valide')>=0||st.indexOf('validé')>=0||st.indexOf('approuve')>=0||st.indexOf('refus')>=0||st.indexOf('rejet')>=0||st.indexOf('annul')>=0)return false;
+  }
+  var keys=Object.keys(row);
+  for(var i=0;i<keys.length;i++){var k=low(keys[i]);
+    if(k==='valide'||k==='validated'||k==='is_validated'||k==='approuve'){
+      if(isFalse(row[keys[i]]))return true;
+      if(isTrue(row[keys[i]]))return false;
+    }
+  }
+  return false;
+}
+function scoreMsgTable(t){
+  t=low(t);var s=0;
+  if(t.indexOf('message')>=0)s+=4;
+  if(t.indexOf('client')>=0)s+=4;
+  if(t.indexOf('contact')>=0)s+=3;
+  if(t.indexOf('espace')>=0)s+=1;
+  if(t.indexOf('distributeur')>=0)s-=8;
+  return s;
+}
+function scoreDeclTable(t){
+  t=low(t);var s=0;
+  if(t.indexOf('reglement')>=0)s+=4;
+  if(t.indexOf('declaration')>=0)s+=5;
+  if(t.indexOf('distributeur')>=0)s+=4;
+  if(t.indexOf('paiement')>=0)s+=2;
+  if(t.indexOf('client')>=0)s-=8;
+  if(t.indexOf('message')>=0)s-=8;
+  return s;
+}
+function fetchRows(c,table){
+  return fetch(c.url+'/rest/v1/'+encodeURIComponent(table)+'?select=*&limit=300',{headers:sbHeaders(c)})
+    .then(function(r){if(!r.ok)return null;return r.json();})
+    .then(function(d){return Array.isArray(d)?d:null;})
+    .catch(function(){return null;});
+}
+function discoverTables(c){
+  if(NOTIF.msgTable&&NOTIF.declTable)return Promise.resolve();
+  return fetch(c.url+'/rest/v1/',{headers:sbHeaders(c)})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(spec){
+      var tables=[];
+      if(spec&&spec.paths){Object.keys(spec.paths).forEach(function(p){
+        var t=p.replace(/^\//,'');
+        if(t&&t.indexOf('/')<0&&t.indexOf('{')<0)tables.push(t);
+      });}
+      var bestMsg=null,bestMsgScore=5,bestDecl=null,bestDeclScore=5;
+      tables.forEach(function(t){
+        var sm=scoreMsgTable(t);if(sm>bestMsgScore){bestMsgScore=sm;bestMsg=t;}
+        var sd=scoreDeclTable(t);if(sd>bestDeclScore){bestDeclScore=sd;bestDecl=t;}
+      });
+      if(bestMsg)NOTIF.msgTable=bestMsg;
+      if(bestDecl)NOTIF.declTable=bestDecl;
+    })
+    .catch(function(){})
+    .then(function(){
+      if(!NOTIF.msgTable)NOTIF.msgTable='__candidates_msg__';
+      if(!NOTIF.declTable)NOTIF.declTable='__candidates_decl__';
+    });
+}
+function rowsFor(c,which){
+  var table=which==='msg'?NOTIF.msgTable:NOTIF.declTable;
+  var candidates=which==='msg'
+    ?['messages_clients','messages_client','client_messages','messages_espace_client','espace_client_messages','contacts_clients','messages']
+    :['reglements_distributeur','reglements_distributeurs','declarations_distributeur','declarations_distributeurs','paiements_distributeur'];
+  if(table&&table.indexOf('__candidates')!==0){
+    return fetchRows(c,table).then(function(rows){
+      if(rows)return rows;
+      if(which==='msg')NOTIF.msgTable=null;else NOTIF.declTable=null;
+      return rowsForCandidates(c,candidates,which);
+    });
+  }
+  return rowsForCandidates(c,candidates,which);
+}
+function rowsForCandidates(c,candidates,which){
+  if(!candidates.length)return Promise.resolve(null);
+  return fetchRows(c,candidates[0]).then(function(rows){
+    if(rows){
+      if(which==='msg')NOTIF.msgTable=candidates[0];else NOTIF.declTable=candidates[0];
+      return rows;
+    }
+    return rowsForCandidates(c,candidates.slice(1),which);
+  });
+}
+function uniqNames(rows,kind){
+  var seen={},out=[];
+  rows.forEach(function(r){var n=nameFrom(r,kind);if(n&&!seen[n]){seen[n]=1;out.push(n);}});
+  return out;
+}
+function fmtDH(v){
+  var n=Number(v);if(!isFinite(n))return '';
+  return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH';
+}
+function toast(txt){
+  var t=document.getElementById('toast');if(!t)return;
+  t.textContent=txt;t.style.display='block';
+  setTimeout(function(){t.style.display='none';},5000);
+}
+function setBox(boxId,countId,namesId,count,names,emptyTxt){
+  var box=document.getElementById(boxId),c=document.getElementById(countId),n=document.getElementById(namesId);
+  if(c)c.textContent=(count==null?'—':count);
+  if(n)n.textContent=count>0?names.join(', '):emptyTxt;
+  if(box)box.className='notif-box'+(count>0?' hot':'');
+}
+function setLine(id,count,txt){
+  var el=document.getElementById(id);if(!el)return;
+  if(count>0){el.textContent='🔴 '+count+' '+txt;el.style.display='inline-block';}
+  else el.style.display='none';
+}
+function goMessages(){
+  var u='pages/clients/espace-client.html?messages=1';
+  if(NOTIF.msgClientId)u+='&client_id='+encodeURIComponent(NOTIF.msgClientId)+'&client='+encodeURIComponent(NOTIF.msgClientId)+'&id_client='+encodeURIComponent(NOTIF.msgClientId);
+  location.href=u;
+}
+function goDeclarations(){location.href='pages/distributeur/distributeur.html';}
+
+function loadNotifications(){
+  var s=sess();if(!s)return;
+  var canMsg=!!s.isAdmin||can('clients','voir');
+  var canDecl=!!s.isAdmin||can('compte_distributeur','voir');
+  if(!canMsg&&!canDecl)return;
+  var bar=document.getElementById('notifBar');
+  if(bar)bar.style.display='flex';
+  show('notifMsg',canMsg);show('notifDecl',canDecl);
+  if(NOTIF.loading)return;
+  if(Date.now()-NOTIF.lastLoad<2500)return;
+  NOTIF.loading=true;NOTIF.lastLoad=Date.now();
+  var c=sbCreds(),status=document.getElementById('notifStatus');
+  if(!c){
+    setBox('notifMsg','notifMsgCount','notifMsgNames',null,[],'Supabase non connecté');
+    setBox('notifDecl','notifDeclCount','notifDeclNames',null,[],'Supabase non connecté');
+    if(status){status.textContent='🔔 Notifications : ouvre une page connectée à Supabase sur cet appareil, puis reviens ici.';status.style.display='block';}
+    NOTIF.loading=false;return;
+  }
+  discoverTables(c).then(function(){
+    return Promise.all([
+      canMsg?rowsFor(c,'msg'):Promise.resolve([]),
+      canDecl?rowsFor(c,'decl'):Promise.resolve([])
+    ]);
+  }).then(function(res){
+    var msgRows=res[0],declRows=res[1],problems=[];
+    if(canMsg){
+      if(msgRows==null){problems.push('table messages clients introuvable');setBox('notifMsg','notifMsgCount','notifMsgNames',null,[],'Table introuvable');setLine('lineMsg',0,'');}
+      else{
+        var unread=msgRows.filter(isUnreadClientMsg);
+        var names=uniqNames(unread,'client');
+        var ids={};unread.forEach(function(r){var id=pick(r,['client_id','id_client','client_code']);if(id)ids[id]=1;});
+        var idList=Object.keys(ids);
+        NOTIF.msgClientId=idList.length===1?idList[0]:null;
+        setBox('notifMsg','notifMsgCount','notifMsgNames',unread.length,names,'Aucun nouveau message');
+        setLine('lineMsg',unread.length,unread.length>1?'nouveaux messages':'nouveau message');
+        if(NOTIF.lastMsg!=null&&unread.length>NOTIF.lastMsg)toast('🔔 Nouveau message client'+(names.length?' : '+names.join(', '):''));
+        NOTIF.lastMsg=unread.length;
+      }
+    }
+    if(canDecl){
+      if(declRows==null){problems.push('table déclarations distributeurs introuvable');setBox('notifDecl','notifDeclCount','notifDeclNames',null,[],'Table introuvable');setLine('lineDecl',0,'');}
+      else{
+        var pending=declRows.filter(isPendingDecl);
+        var dnames=uniqNames(pending,'distributeur');
+        var total=0;pending.forEach(function(r){var m=Number(pick(r,['montant','amount','total','montant_total']));if(isFinite(m))total+=m;});
+        var label=dnames.join(', ')+(total>0?' • '+fmtDH(total):'');
+        setBox('notifDecl','notifDeclCount','notifDeclNames',pending.length,label?[label]:[],'Aucune déclaration en attente');
+        setLine('lineDecl',pending.length,'en attente');
+        if(NOTIF.lastDecl!=null&&pending.length>NOTIF.lastDecl)toast('🔔 Nouvelle déclaration distributeur'+(dnames.length?' : '+dnames.join(', '):''));
+        NOTIF.lastDecl=pending.length;
+      }
+    }
+    if(status){
+      if(problems.length){status.textContent='🔔 Notifications : '+problems.join(' • ');status.style.display='block';}
+      else status.style.display='none';
+    }
+  }).catch(function(){
+    if(status){status.textContent='🔔 Notifications : connexion Supabase impossible pour le moment.';status.style.display='block';}
+  }).then(function(){NOTIF.loading=false;});
+}
+
 (function(){
   var s=sess(); if(!s){location.href='login.html';return;}
   if(String(s.role||'').toLowerCase()==='distributeur'){
     location.replace('pages/distributeur/distributeur.html');return;
+  }
+  if(['client','clients'].indexOf(String(s.role||'').toLowerCase())>=0){
+    location.replace('pages/clients/espace-client.html');return;
   }
   var nameEl=document.getElementById('whoName');
   if(nameEl) nameEl.textContent="Connecté : "+(s.name||s.username||"")+(s.isAdmin?" (Admin)":"");
@@ -92,6 +364,11 @@ function logout(){sessionStorage.removeItem('chimrond_session');localStorage.rem
     var h=card.querySelector('h2');
     if(h)h.textContent=n+'. '+h.textContent.replace(/^\d+\.\s*/,'');
   });
+
+  loadNotifications();
+  setInterval(loadNotifications,15000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)loadNotifications();});
+  window.addEventListener('focus',loadNotifications);
 })();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){return r.update()}).catch(function(){});}
 </script></body></html>

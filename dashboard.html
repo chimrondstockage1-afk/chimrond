@@ -1,31 +1,12 @@
-<!DOCTYPE html><html lang="fr"><head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Dashboard</title>
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHIMROND - Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f3f4f6}header{background:#0f3a5f;color:#fff;padding:16px}header h1{margin:0;font-size:21px}header p{margin:4px 0 0;opacity:.85;font-size:13px}.wrap{max-width:980px;margin:0 auto;padding:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.card{background:#fff;border-radius:12px;padding:16px}.card small{color:#666}.card b{font-size:24px;display:block;margin-top:4px}.green b{color:#0f7a3d}.red b{color:#b91c1c}.orange b{color:#b45309}.box{background:#fff;border-radius:12px;padding:15px;margin-bottom:14px}.box h2{margin:0 0 10px;font-size:17px}.item{display:flex;gap:10px;padding:10px 0;border-top:1px solid #eee;align-items:center}.item:first-child{border:0}.thumb{width:60px;height:60px;object-fit:cover;border-radius:8px;background:#eee}.info{flex:1}.muted{color:#666;font-size:12px;line-height:1.5}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}.a{background:#fef3c7;color:#92400e}.e{background:#dcfce7;color:#166534}.urgent{background:#fee2e2;color:#991b1b}.btn{padding:11px;border:0;border-radius:8px;background:#0f3a5f;color:#fff;font-weight:700;width:100%;cursor:pointer;margin-top:8px}.btn2{padding:9px 10px;border:0;border-radius:8px;background:#eef2f7;font-weight:700;cursor:pointer}.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}.nav button{padding:12px;border:0;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}.bigdays{font-size:15px;font-weight:800;margin-top:4px}.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.filt button{padding:9px 12px;border:1px solid #ddd;border-radius:20px;background:#fff;font-weight:700;cursor:pointer}.filt button.on{background:#0f3a5f;color:#fff;border-color:#0f3a5f}@media(max-width:600px){.grid{grid-template-columns:1fr}.nav{grid-template-columns:1fr 1fr}}</style></head>
-<body><header><h1>CHIMROND - Dashboard V36</h1><p>Vue d'ensemble - Clients & Fournisseurs - V7 Supabase</p></header>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f3f4f6}header{background:#0f3a5f;color:#fff;padding:16px}header h1{margin:0;font-size:21px}header p{margin:4px 0 0;opacity:.85;font-size:13px}.wrap{max-width:980px;margin:0 auto;padding:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.card{background:#fff;border-radius:12px;padding:16px}.card small{color:#666}.card b{font-size:24px;display:block;margin-top:4px}.green b{color:#0f7a3d}.red b{color:#b91c1c}.orange b{color:#b45309}.box{background:#fff;border-radius:12px;padding:15px;margin-bottom:14px}.box h2{margin:0 0 10px;font-size:17px}.item{display:flex;gap:10px;padding:10px 0;border-top:1px solid #eee;align-items:center}.item:first-child{border:0}.thumb{width:60px;height:60px;object-fit:cover;border-radius:8px;background:#eee}.info{flex:1}.muted{color:#666;font-size:12px;line-height:1.5}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}.a{background:#fef3c7;color:#92400e}.e{background:#dcfce7;color:#166534}.urgent{background:#fee2e2;color:#991b1b}.btn{padding:11px;border:0;border-radius:8px;background:#0f3a5f;color:#fff;font-weight:700;width:100%;cursor:pointer;margin-top:8px}.btn2{padding:9px 10px;border:0;border-radius:8px;background:#eef2f7;font-weight:700;cursor:pointer}.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}.nav button{padding:12px;border:0;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}.bigdays{font-size:15px;font-weight:800;margin-top:4px}.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.filt button{padding:9px 12px;border:1px solid #ddd;border-radius:20px;background:#fff;font-weight:700;cursor:pointer}.filt button.on{background:#0f3a5f;color:#fff;border-color:#0f3a5f}.notifGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notifCard{cursor:pointer;border:2px solid #e5e7eb;background:#fff;border-radius:12px;padding:14px;text-align:left;width:100%;font-family:Arial}.notifCard.alerte{border-color:#fca5a5;background:#fff7ed}.notifCard small{color:#666;display:block}.notifCard b{font-size:28px;display:block;margin:4px 0}.notifBadge{display:inline-block;background:#b91c1c;color:#fff;border-radius:20px;padding:2px 10px;font-size:13px;vertical-align:middle}.toastNotif{display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:999;background:#111827;color:#fff;border-radius:14px;padding:13px;box-shadow:0 10px 30px rgba(0,0,0,.35)}.toastNotif .actions{display:flex;gap:7px;margin-top:10px}.toastNotif .actions button{flex:1;padding:10px;border:0;border-radius:9px;background:#fff;color:#111;font-weight:700;cursor:pointer}@media(max-width:600px){.grid{grid-template-columns:1fr}.notifGrid{grid-template-columns:1fr}.nav{grid-template-columns:1fr 1fr}}</style></head>
+<body><header><h1>CHIMROND - Dashboard V37</h1><p>Vue d'ensemble - Notifications - Clients & Fournisseurs</p></header>
 <div class="wrap">
-<div class="nav"><button onclick="go('index.html')">Accueil</button><button onclick="go('pages/ventes/clients.html')">Clients</button><button onclick="go('pages/achats/fournisseurs.html')">Fournisseurs</button><button onclick="go('pages/produits/produits.html')">Produits</button><button onclick="go('pages/banque/cheques-clients.html')">Cheques Clients</button><button onclick="go('pages/banque/cheques-fournisseurs.html')">Cheques Fournisseurs</button></div>
+<div class="nav"><button onclick="go('index.html')">Accueil</button><button onclick="go('pages/ventes/clients.html')">Clients</button><button onclick="go('pages/achats/fournisseurs.html')">Fournisseurs</button><button onclick="go('pages/produits/produits.html')">Produits</button><button onclick="go('pages/banque/cheques-clients.html')">Cheques Clients</button><button onclick="go('pages/banque/cheques-fournisseurs.html')">Cheques Fournisseurs</button><button onclick="ouvrirMessagesClients()">✉ Espace Client</button><button onclick="go('pages/distributeur/distributeur.html')">🚚 Compte Distributeur</button></div>
+<div class="box" id="notifBox"><h2>🔔 Notifications <span class="notifBadge" id="notifTotal" style="display:none">0</span></h2><div class="notifGrid"><button class="notifCard" id="notifClientsCard" onclick="ouvrirMessagesClients()"><small>✉ Messages clients nouveaux</small><b id="notifClientsNb">…</b><span class="muted" id="notifClientsDetail">Chargement...</span></button><button class="notifCard" id="notifDistCard" onclick="go('pages/distributeur/distributeur.html')"><small>🚚 Déclarations distributeurs en attente</small><b id="notifDistNb">…</b><span class="muted" id="notifDistDetail">Chargement...</span></button></div><p class="muted" id="notifInfo" style="margin-top:8px"></p></div>
 <div class="card" id="connBox" style="margin-bottom:14px"><h3 style="margin:0">Connexion Supabase</h3><p class="muted" id="msgConn">Connexion en cours...</p></div>
 <div class="grid">
 <div class="card green" onclick="go('pages/banque/cheques-clients.html')" style="cursor:pointer"><small>Entrant - Cheques Clients Encaisses</small><b id="inEnc">0 DH</b><span class="muted" id="inEncNb"></span></div>
@@ -46,6 +27,7 @@
 <div class="box"><h2>Clients & Fournisseurs</h2><div class="muted" id="counts"></div></div>
 <button class="btn2" style="width:100%" onclick="location.reload()">Actualiser Dashboard</button>
 </div>
+<div class="toastNotif" id="toastNotif"></div>
 <script>
 function go(f){window.location.href=f;}
 function fmt(n){return n.toFixed(2)+" DH";}
@@ -60,6 +42,14 @@ function d1Of(c){return c.date_echeance||c.date_depot||'';}
 function sum(list,st){return list.filter(function(c){return normStatut(c.statut)===st;}).reduce(function(s,c){return s+(parseFloat(c.montant)||0);},0);}
 function countSt(list,st){return list.filter(function(c){return normStatut(c.statut)===st;}).length;}
 var chClients=[], chFourn=[], clients=[], fournisseurs=[];
+var notifClients=[],notifDist=[],nomsDistributeurs={},idsNotifPrecedents=null,titreDashboardOriginal=document.title,toastNotifTimer=null,lienMessagesClients='pages/clients/espace-client.html?tab=messages',sbDashboard=null,chargementNotif=false;
+function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function ouvrirMessagesClients(){go(lienMessagesClients)}
+function labelTypeDist(type){var m={especes:'Espèces',virement:'Virement',versement:'Versement bancaire',cheque:'Chèque',traite:'Traite',autre:'Autre'};return m[type]||type||'Déclaration'}
+function clientSupabaseDashboard(){if(sbDashboard)return sbDashboard;try{if(typeof getSupabase==='function'){var c=getSupabase();if(c){sbDashboard=c;return sbDashboard;}}}catch(e){}try{sbDashboard=window.supabase.createClient('https://sybjnoddoxxlufingmkc.supabase.co','sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5');}catch(e){sbDashboard=null;}return sbDashboard;}
+function fermerToastNotif(){var el=document.getElementById('toastNotif');if(el)el.style.display='none';if(toastNotifTimer)clearTimeout(toastNotifTimer)}
+function notifierNouvellesNotifications(lignes){if(!lignes.length)return;var toast=document.getElementById('toastNotif');if(toast){toast.innerHTML='<b>🔔 Nouvelle notification</b><div style="margin-top:6px;line-height:1.5">'+lignes.map(esc).join('<br>')+'</div><div class="actions"><button onclick="fermerToastNotif()">Fermer</button></div>';toast.style.display='block';if(toastNotifTimer)clearTimeout(toastNotifTimer);toastNotifTimer=setTimeout(fermerToastNotif,30000);}try{if(navigator.vibrate)navigator.vibrate([150,80,150]);}catch(e){}}
+
 var filtreActuel='tous';
 function setFiltre(f){filtreActuel=f;document.getElementById('fTous').className=f==='tous'?'on':'';document.getElementById('fClients').className=f==='Client'?'on':'';document.getElementById('fFourn').className=f==='Fournisseur'?'on':'';document.getElementById('fUrgent').className=f==='urgent'?'on':'';renderEnAttente();}
 function renderList(elId,list,typeLabel){
@@ -119,10 +109,69 @@ function refreshUI(){
   if(!alerts.length){ab.innerHTML='<div class="muted">Aucun cheque urgent ✅</div>';}else{ab.innerHTML='';alerts.forEach(function(a){var d=document.createElement('div');d.className='item';var info=document.createElement('div');info.className='info';var b=document.createElement('b');b.textContent=a.t+' - '+nomOf(a.c)+' - '+fmt(parseFloat(a.c.montant)||0);var m=document.createElement('div');m.className='muted';m.innerHTML='N '+numOf(a.c)+' | Depot: '+d2Of(a.c)+' | Banque: '+(a.c.banque||'-');info.appendChild(b);info.appendChild(m);d.appendChild(info);ab.appendChild(d);});}
   renderEnAttente();
 }
+
+function afficherNotifications(){
+  var total=notifClients.length+notifDist.length;
+  var badge=document.getElementById('notifTotal');
+  badge.textContent=total;badge.style.display=total?'inline-block':'none';
+  document.title=total?('('+total+') '+titreDashboardOriginal):titreDashboardOriginal;
+  document.getElementById('notifClientsCard').className='notifCard'+(notifClients.length?' alerte':'');
+  document.getElementById('notifDistCard').className='notifCard'+(notifDist.length?' alerte':'');
+  document.getElementById('notifClientsNb').textContent=notifClients.length;
+  document.getElementById('notifDistNb').textContent=notifDist.length;
+  var parClient={};
+  notifClients.forEach(function(m){var code=String(m.client_code||'');if(!parClient[code])parClient[code]={n:0,nom:m.client_nom||code};parClient[code].n++;});
+  var codesClients=Object.keys(parClient);
+  lienMessagesClients=(codesClients.length===1&&codesClients[0])?('pages/clients/espace-client.html?client='+encodeURIComponent(codesClients[0])+'&tab=messages'):'pages/clients/espace-client.html?tab=messages';
+  document.getElementById('notifClientsDetail').textContent=notifClients.length?codesClients.map(function(code){return parClient[code].nom+' : '+parClient[code].n}).join(' • '):'Aucun message nouveau';
+  var totalDist=notifDist.reduce(function(s,r){return s+(parseFloat(r.montant)||0)},0);
+  var parType={},parDist={};
+  notifDist.forEach(function(r){
+    parType[r.type]=(parType[r.type]||0)+1;
+    var code=String(r.distributeur_code||'');
+    if(!parDist[code])parDist[code]={n:0,total:0};
+    parDist[code].n++;parDist[code].total+=parseFloat(r.montant)||0;
+  });
+  var detailDist=Object.keys(parDist).map(function(code){return (nomsDistributeurs[code]||code)+' : '+parDist[code].n+' • '+fmt(parDist[code].total)}).join(' • ');
+  var detailTypes=Object.keys(parType).map(function(type){return labelTypeDist(type)+' × '+parType[type]}).join(' • ');
+  document.getElementById('notifDistDetail').textContent=notifDist.length?(detailDist+' — Total '+fmt(totalDist)+(detailTypes?' — '+detailTypes:'')):'Aucune déclaration en attente';
+}
+async function chargerNotifications(){
+  if(chargementNotif||!navigator.onLine)return;
+  var sessionDash=null;try{sessionDash=JSON.parse(sessionStorage.getItem('chimrond_session')||localStorage.getItem('chimrond_session')||'null')}catch(e){}
+  if(sessionDash&&!sessionDash.isAdmin){var nb=document.getElementById('notifBox');if(nb)nb.style.display='none';return;}
+  var sb=clientSupabaseDashboard();if(!sb)return;
+  chargementNotif=true;
+  try{
+    var resultats=await Promise.all([
+      sb.from('messages_clients').select('id,client_code,client_nom,type_message,sujet,created_at,statut').or('statut.eq.Nouveau,statut.is.null').order('created_at',{ascending:false}),
+      sb.from('reglements_distributeur').select('id,distributeur_code,type,montant,date_reglement,client,reference,statut').eq('statut','en_attente').order('date_reglement',{ascending:false}),
+      sb.from('utilisateurs').select('code,nom')
+    ]);
+    var erreurs=[];
+    if(resultats[0].error){erreurs.push('messages clients indisponibles');}else{notifClients=resultats[0].data||[];}
+    if(resultats[1].error){erreurs.push('déclarations distributeurs indisponibles');}else{notifDist=resultats[1].data||[];}
+    if(!resultats[2].error&&resultats[2].data){resultats[2].data.forEach(function(u){if(u.code)nomsDistributeurs[String(u.code)]=u.nom||u.code;});}
+    var ids=notifClients.map(function(m){return 'c:'+m.id}).concat(notifDist.map(function(r){return 'd:'+r.id}));
+    if(idsNotifPrecedents){
+      var lignes=[];
+      notifClients.forEach(function(m){if(idsNotifPrecedents.indexOf('c:'+m.id)<0)lignes.push('✉ '+(m.client_nom||m.client_code||'Client')+' : '+(m.sujet||m.type_message||'Message'));});
+      notifDist.forEach(function(r){if(idsNotifPrecedents.indexOf('d:'+r.id)<0)lignes.push('🚚 '+(nomsDistributeurs[String(r.distributeur_code||'')]||r.distributeur_code||'Distributeur')+' : '+labelTypeDist(r.type)+' de '+fmt(parseFloat(r.montant)||0));});
+      notifierNouvellesNotifications(lignes);
+    }
+    idsNotifPrecedents=ids;
+    afficherNotifications();
+    document.getElementById('notifInfo').textContent='Dernière vérification : '+new Date().toLocaleTimeString('fr-FR')+' • Auto-sync : 15s'+(erreurs.length?' • '+erreurs.join(', '):'');
+  }catch(e){
+    document.getElementById('notifInfo').textContent='Notifications indisponibles pour le moment : '+(e.message||e);
+  }finally{
+    chargementNotif=false;
+  }
+}
 async function loadAll(){
-  var url=localStorage.getItem('sb_url'), key=localStorage.getItem('sb_key');
-  if(!url||!key){document.getElementById('msgConn').textContent='Pas connecte - ouvrez Cheques Fournisseurs et connectez-vous une fois.';return;}
-  var sb=getSupabase();
+  var sb=clientSupabaseDashboard();
+  if(!sb){document.getElementById('msgConn').textContent='Supabase non chargé. Vérifiez la connexion.';return;}
+  chargerNotifications();
   document.getElementById('msgConn').textContent='Connecte - chargement...';
   try{
     var r1=await sb.from('cheques_clients').select('*');
@@ -137,5 +186,10 @@ async function loadAll(){
     refreshUI();
   }catch(e){document.getElementById('msgConn').textContent='Erreur: '+e.message;}
 }
-window.onload=function(){loadAll();};
-</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+window.onload=function(){
+  loadAll();
+  setInterval(function(){if(navigator.onLine&&!document.hidden)chargerNotifications();},15000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)chargerNotifications();});
+  window.addEventListener('focus',function(){chargerNotifications();});
+};
+</script></body></html>

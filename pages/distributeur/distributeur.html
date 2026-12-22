@@ -184,6 +184,25 @@ textarea{line-height:1.5;resize:vertical}
   .msgFloat .msgBadge{animation:none}
   button,.drawer,.jaugeBar{transition:none}
 }
+
+/* V21 : période fermée + notifications dans le menu */
+#choixCard{display:flex;align-items:center;gap:10px;padding:10px 12px}
+#choixCard label{margin:0;white-space:nowrap;font-size:13px}
+#choixCard select{flex:1;min-width:0;min-height:44px}
+.drawer button.notifDrawer{align-items:center;gap:10px;width:100%;min-height:48px;padding:12px;border-radius:12px;font-size:14px;text-align:left;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;margin-top:10px}
+.periodeHead{cursor:pointer;gap:8px}
+.periodeHead h3{flex:1}
+.periodeChevron{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#eef0f3;color:#111827;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;transition:transform .2s ease}
+.periodeCard:not(.fermee) .periodeChevron{transform:rotate(180deg)}
+.periodeCard.fermee{padding:10px 13px}
+.periodeCard.fermee .periodeHead{margin:0;min-height:32px}
+.periodeCard.fermee>*:not(.periodeHead){display:none}
+@media(max-width:700px){
+  header{padding:12px 12px 11px}
+  header h1{font-size:19px}
+  .headBtns{margin-top:9px}
+  .headBtns button{min-height:38px}
+}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important}.pagePrint{page-break-after:always;break-after:page}.pagePrint:last-child{page-break-after:auto;break-after:auto}}
 @page{size:A4;margin:0}
@@ -205,6 +224,7 @@ textarea{line-height:1.5;resize:vertical}
 <a href="#" class="espaceNav" style="display:none" onclick="allerOnglet('historique');closeMenu();return false">🕘 Historique</a>
 <a href="#" class="espaceNav" style="display:none" onclick="allerRapports();closeMenu();return false">🖨 Rapports</a>
 <a href="#" class="espaceNav" style="display:none" onclick="ouvrirMessages();closeMenu();return false">💬 Mes messages</a>
+<button type="button" class="notifDrawer entrepriseNav" id="btnNotifications" style="display:none" onclick="activerNotificationsAdmin()">🔔 Activer les notifications</button>
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
@@ -213,7 +233,7 @@ textarea{line-height:1.5;resize:vertical}
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V20 Design</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V21 Design</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -235,14 +255,13 @@ textarea{line-height:1.5;resize:vertical}
 <section class="card" id="choixCard" style="display:none">
 <label>Distributeur</label>
 <select id="distributeurSelect" onchange="changerDistributeur()"></select>
-<div class="actions"><button class="btn2" id="btnNotifications" onclick="activerNotificationsAdmin()">🔔 Activer les notifications</button></div>
 </section>
 
 <div class="attenteBanner" id="attenteBanner"></div>
 <section class="alertesCard" id="alertesCard"></section>
 
-<section class="card periodeCard" id="periodeCard">
-<div class="periodeHead"><h3>📅 Période</h3><span class="periodeBadge" id="periodeBadge">Ce mois</span></div>
+<section class="card periodeCard fermee" id="periodeCard">
+<div class="periodeHead" onclick="basculerPeriode()" role="button" aria-label="Ouvrir ou fermer la période"><h3>📅 Période</h3><span class="periodeBadge" id="periodeBadge">Ce mois</span><span class="periodeChevron">▾</span></div>
 <p class="formule" style="margin-bottom:10px">Par défaut : le mois actuel, renouvelé automatiquement chaque mois. L’encours total reste toujours complet ; le chiffre d’affaires suit la période choisie, avec un maximum de 3 mois.</p>
 <div class="periodeRapide">
 <button class="periodeBtn" data-periode="aujourdhui" onclick="appliquerPeriodeRapide('aujourdhui')">Aujourd’hui</button>
@@ -469,6 +488,7 @@ function appliquerPeriodeRapide(type){
   var b=bornesPeriode(type);
   $('fDateDe').value=b.de;$('fDateAu').value=b.au;
   calculer();afficher();
+  var pc=$('periodeCard');if(pc)pc.classList.add('fermee');
 }
 function synchroniserPeriodeAuto(){
   if(!periodeMode||periodeMode==='personnalisee'||periodeMode==='tout')return;
@@ -1840,6 +1860,7 @@ async function envoyerMessageDistributeur(){
     btn.disabled=false; btn.textContent='Envoyer le message';
   }
 }
+function basculerPeriode(){var c=$('periodeCard');if(c)c.classList.toggle('fermee')}
 function openMenu(){$('drawer').classList.add('open');$('drawerOverlay').classList.add('open')}
 function closeMenu(){$('drawer').classList.remove('open');$('drawerOverlay').classList.remove('open')}
 charger();

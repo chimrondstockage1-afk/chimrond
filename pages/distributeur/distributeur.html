@@ -12,7 +12,7 @@ button{padding:9px 12px;border:0;border-radius:9px;cursor:pointer;font-weight:70
 main{padding:12px 12px 40px;max-width:1000px;margin:auto}
 .card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 4px #0001;margin-bottom:12px}
 label{font-size:12px;color:#555;display:block;margin-bottom:3px}
-input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;background:#fff}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;background:#fff;font-family:inherit;font-size:15px}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .kpi{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 4px #0001;border-top:4px solid #0f3b5e}
 .kpi span{font-size:11px;text-transform:uppercase;font-weight:700;color:#666;display:block}
@@ -98,6 +98,33 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 .navEspaceBtn.actif{background:#0f3b5e;color:#fff;border-color:#0f3b5e}
 .navEspaceBtn.principal{background:#0a7a42;border-color:#0a7a42;color:#fff}
 .navEspaceBtn.principal.actif{background:#065f31;border-color:#065f31}
+
+.msgFloatWrap{position:sticky;top:8px;z-index:45;display:flex;justify-content:flex-end;margin:0 0 8px;pointer-events:none}
+.msgFloat{pointer-events:auto;display:flex;align-items:center;gap:8px;background:#fff;color:#0f3b5e;border:2px solid #0f3b5e;border-radius:999px;padding:10px 15px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:15px}
+.msgBadge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#b91c1c;color:#fff;font-size:13px;font-weight:900}
+.msgModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:250;align-items:flex-end;justify-content:center}
+.msgModal.open{display:flex}
+.msgBox{background:#f8fafc;width:100%;max-width:680px;max-height:94dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.msgHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.msgHead h3{margin:0;font-size:20px;color:#0b2a4a}.msgHead small{display:block;color:#64748b;margin-top:3px;font-size:12px}
+.msgClose{background:#e5e7eb;color:#111;width:40px;height:40px;flex:0 0 40px;border-radius:12px;font-size:17px}
+.msgTabs{display:flex;gap:6px;margin-bottom:12px}.msgTabs button{flex:1;background:#e5e7eb;padding:11px 8px}.msgTabs button.actif{background:#0f3b5e;color:#fff}
+.msgForm{display:grid;gap:10px}.msgForm label{margin-bottom:4px}
+.msgErreur{display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:11px;padding:10px;font-size:13px;line-height:1.45}
+.msgSucces{display:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:11px;padding:10px;font-size:13px;font-weight:700;margin-bottom:10px}
+.msgItem{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:12px;margin-bottom:10px}
+.msgItem.nonLue{border-color:#f59e0b;box-shadow:inset 4px 0 0 #f59e0b}
+.msgItemHead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.msgSujet{font-weight:900;color:#0b2a4a;line-height:1.35;word-break:break-word}
+.msgMeta{font-size:12px;color:#64748b;margin-top:3px;line-height:1.5}
+.msgTexte{white-space:pre-wrap;line-height:1.55;margin-top:9px;word-break:break-word}
+.msgReponse{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:10px}
+.msgReponse b{color:#065f46}.msgReponse small{display:block;color:#64748b;margin-top:2px}
+.msgReponseTexte{white-space:pre-wrap;line-height:1.55;margin-top:5px;word-break:break-word}
+.msgAttente{margin-top:9px;color:#92400e;font-size:12px;font-weight:700}
+.b-msg-nouveau{background:#e67e22}.b-msg-lu{background:#145a8a}.b-msg-repondu{background:#0a7a42}.b-msg-traite{background:#64748b}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(min-width:700px){.msgModal{align-items:center;padding:16px}.msgBox{border-radius:18px}}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important}.pagePrint{page-break-after:always;break-after:page}.pagePrint:last-child{page-break-after:auto;break-after:auto}}
 @page{size:A4;margin:0}
@@ -118,6 +145,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <a href="#" class="espaceNav" style="display:none" onclick="allerOnglet('reglements');closeMenu();return false">💸 Mes versements</a>
 <a href="#" class="espaceNav" style="display:none" onclick="allerOnglet('historique');closeMenu();return false">🕘 Historique</a>
 <a href="#" class="espaceNav" style="display:none" onclick="allerRapports();closeMenu();return false">🖨 Rapports</a>
+<a href="#" class="espaceNav" style="display:none" onclick="ouvrirMessages();closeMenu();return false">💬 Mes messages</a>
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
@@ -126,7 +154,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V18 Carte facture</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V19 Messages flottants</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -135,6 +163,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;bac
 </div>
 </header>
 <main>
+<div class="msgFloatWrap" id="msgFloatWrap" style="display:none"><button type="button" class="msgFloat" id="btnMessagesFloat" onclick="ouvrirMessages()"><span>💬 Messages</span><span class="msgBadge" id="msgBadge" style="display:none">0</span></button></div>
 <nav class="navEspace" id="navEspace">
 <button class="navEspaceBtn actif" data-vue="accueil" onclick="allerTableauBord()">🏠 Tableau de bord</button>
 <button class="navEspaceBtn principal" data-vue="versement" id="navBtnVersement" onclick="ouvrirFormulaireVersement()">➕ Déclarer un versement</button>
@@ -260,6 +289,36 @@ Les chèques et traites déclarés, même validés comme reçus, ne sont déduit
 <button class="btn2" style="width:100%;margin-top:10px" onclick="fermerPhotoRecu()">Fermer</button>
 </div>
 </div>
+
+<div class="msgModal" id="msgModal" onclick="if(event.target===this)fermerMessages()">
+<div class="msgBox">
+<div class="msgHead"><div><h3>💬 Messages</h3><small id="msgSousTitre">Écrivez à l’administration CHIMROND</small></div><button type="button" class="msgClose" onclick="fermerMessages()" aria-label="Fermer">✕</button></div>
+<div class="msgTabs">
+<button type="button" id="msgTabNouveau" class="actif" onclick="afficherOngletMessages('nouveau')">Nouveau message</button>
+<button type="button" id="msgTabHistorique" onclick="afficherOngletMessages('historique')">Mes messages <span class="msgBadge" id="msgTabBadge" style="display:none">0</span></button>
+</div>
+<section id="msgNouveau">
+<div class="msgForm">
+<div><label>Type</label><select id="msgType">
+<option value="Réclamation">Réclamation</option>
+<option value="Demande de stock">Demande de stock</option>
+<option value="Problème client">Problème client</option>
+<option value="Problème véhicule">Problème véhicule</option>
+<option value="Paiement">Paiement</option>
+<option value="Autre">Autre</option>
+</select></div>
+<div><label>Sujet</label><input id="msgSujet" maxlength="120" placeholder="Sujet (optionnel)"></div>
+<div><label>Message *</label><textarea id="msgTexte" rows="5" maxlength="2000" placeholder="Écrivez votre message..."></textarea></div>
+<div class="msgErreur" id="msgErreur"></div>
+<button type="button" class="btnG" id="btnEnvoyerMessage" style="width:100%;padding:13px" onclick="envoyerMessageDistributeur()">Envoyer le message</button>
+</div>
+</section>
+<section id="msgHistorique" style="display:none">
+<div class="msgSucces" id="msgSucces"></div>
+<div id="msgListe"><div class="vide">Chargement...</div></div>
+</section>
+</div>
+</div>
 <script>
 const SUPABASE_URL="https://sybjnoddoxxlufingmkc.supabase.co";
 const SUPABASE_KEY="sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
@@ -270,6 +329,7 @@ var selectedCode="", selectedName="", onglet="historique", photoRecuData="", vue
 var chargementEnCours=false, autoSyncTimer=null, autoSyncDemarre=false, derniereSync=null, signatureReglementsPrecedente=null, majRecue=false;
 var idsAttentesPrecedentes=null, titrePageOriginal=document.title, toastTimer=null;
 var periodeMode='mois';
+var messagesDistributeur=[], chargementMessagesEnCours=false, envoiMessageEnCours=false, marquageReponsesEnCours=false;
 function $(id){return document.getElementById(id)}
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 function can(m,a){var s=sess();if(!s)return false;if(s.isAdmin)return true;var p=(s.perms&&s.perms[m])||{};return !!p[a]}
@@ -286,6 +346,7 @@ function appliquerVueDistributeur(){
   if($('btnActionFactures'))$('btnActionFactures').textContent=admin?'📄 Factures':'📄 Mes factures';
   if($('btnActionCheques'))$('btnActionCheques').textContent=admin?'🧾 Chèques':'🧾 Mes chèques';
   if($('btnActionVersements'))$('btnActionVersements').textContent=admin?'💸 Versements':'💸 Mes versements';
+  majCarteMessages();
   if(admin){majBoutonNotifications();return;}
   document.querySelectorAll('.headBtns button').forEach(function(b){
     if((b.textContent||'').trim()==='Retour')b.style.display='none';
@@ -1161,6 +1222,7 @@ function autoSyncTick(){
   if($('photoModal')&&$('photoModal').style.display==='flex'){majSyncInfo('pause');return;}
   if(formulaireEnCours()){majSyncInfo('pause');return;}
   chargerDonnees(true);
+  chargerMessages(false);
 }
 function demarrerAutoSync(){
   if(autoSyncTimer)clearInterval(autoSyncTimer);
@@ -1561,8 +1623,163 @@ async function charger(){
   brancherPhotoRecu();
   if(!supa){$('msg').textContent='Supabase non chargé. Vérifiez la connexion.';return;}
   await chargerDistributeurs();
+  await chargerMessages(false);
   await chargerDonnees();
   demarrerAutoSync();
+}
+
+function codeDistributeurConnecte(){var s=sess();return s&&!s.isAdmin?(s.code||''):''}
+function nombreReponsesNonLues(){return messagesDistributeur.filter(function(m){return m.reponse_admin&&!m.reponse_lue}).length}
+function majCarteMessages(){
+  var wrap=$('msgFloatWrap'); if(!wrap)return;
+  var visible=!!codeDistributeurConnecte()&&can('compte_distributeur','voir');
+  wrap.style.display=visible?'flex':'none';
+  var n=nombreReponsesNonLues();
+  [$('msgBadge'),$('msgTabBadge')].forEach(function(b){if(b){b.textContent=n;b.style.display=n>0?'inline-flex':'none'}});
+}
+function dateHeureFR(s){
+  if(!s)return '-';
+  var d=new Date(s); if(isNaN(d.getTime()))return dateFR(s);
+  return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()+' à '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+}
+function badgeStatutMessage(statut){
+  var st=statut||'Nouveau', n=norm(st), cls='b-msg-nouveau';
+  if(n==='lu')cls='b-msg-lu';
+  else if(n.indexOf('repondu')>=0)cls='b-msg-repondu';
+  else if(n.indexOf('traite')>=0||n.indexOf('termine')>=0||n.indexOf('ferme')>=0)cls='b-msg-traite';
+  return '<span class="badge '+cls+'">'+esc(st)+'</span>';
+}
+function afficherErreurMessage(txt){
+  var e=$('msgErreur'); if(!e)return;
+  e.textContent=txt||''; e.style.display=txt?'block':'none';
+}
+async function chargerMessages(){
+  var code=codeDistributeurConnecte();
+  majCarteMessages();
+  if(!code||!supa||chargementMessagesEnCours||marquageReponsesEnCours)return;
+  chargementMessagesEnCours=true;
+  try{
+    var r=await supa.from('messages_distributeurs').select('*').eq('distributeur_code',code).order('created_at',{ascending:false}).limit(50);
+    if(r.error)throw r.error;
+    messagesDistributeur=r.data||[];
+  }catch(e){
+    if($('msgModal')&&$('msgModal').classList.contains('open')&&$('msgListe')){
+      $('msgListe').innerHTML='<div class="vide">Impossible de charger les messages.<br>'+esc(e.message||e)+'</div>';
+    }
+  }finally{
+    chargementMessagesEnCours=false;
+    majCarteMessages();
+    if($('msgModal')&&$('msgModal').classList.contains('open')){
+      renderMessages();
+      if($('msgHistorique')&&$('msgHistorique').style.display!=='none')marquerReponsesLues();
+    }
+  }
+}
+function renderMessages(){
+  var liste=$('msgListe'); if(!liste)return;
+  if(!messagesDistributeur.length){liste.innerHTML='<div class="vide">Aucun message pour le moment.</div>';return;}
+  liste.innerHTML=messagesDistributeur.map(function(m){
+    var nonLue=!!(m.reponse_admin&&!m.reponse_lue);
+    var html='<div class="msgItem'+(nonLue?' nonLue':'')+'">';
+    html+='<div class="msgItemHead"><div><div class="msgSujet">'+esc(m.sujet||m.type_message||'Message')+'</div>';
+    html+='<div class="msgMeta">'+esc(m.type_message||'Message')+' • '+esc(dateHeureFR(m.created_at))+'</div></div>';
+    html+='<div>'+badgeStatutMessage(m.statut)+(nonLue?'<br><span class="badge b-imp">Nouvelle réponse</span>':'')+'</div></div>';
+    html+='<div class="msgTexte">'+esc(m.message||'')+'</div>';
+    if(m.reponse_admin){
+      html+='<div class="msgReponse"><b>Réponse de l’administration</b>';
+      if(m.date_reponse)html+='<small>'+esc(dateHeureFR(m.date_reponse))+'</small>';
+      html+='<div class="msgReponseTexte">'+esc(m.reponse_admin)+'</div></div>';
+    }else{
+      html+='<div class="msgAttente">En attente de réponse de l’administration</div>';
+    }
+    html+='</div>';
+    return html;
+  }).join('');
+}
+async function marquerReponsesLues(){
+  var code=codeDistributeurConnecte();
+  if(!code||!supa||marquageReponsesEnCours||nombreReponsesNonLues()===0)return;
+  marquageReponsesEnCours=true;
+  try{
+    var r=await supa.from('messages_distributeurs')
+      .update({reponse_lue:true,updated_at:new Date().toISOString()})
+      .eq('distributeur_code',code)
+      .eq('reponse_lue',false)
+      .not('reponse_admin','is',null);
+    if(!r.error){
+      messagesDistributeur.forEach(function(m){if(m.reponse_admin)m.reponse_lue=true;});
+      majCarteMessages();
+    }
+  }catch(e){}
+  marquageReponsesEnCours=false;
+}
+function afficherOngletMessages(onglet){
+  var nouveau=onglet!=='historique';
+  if($('msgNouveau'))$('msgNouveau').style.display=nouveau?'':'none';
+  if($('msgHistorique'))$('msgHistorique').style.display=nouveau?'none':'';
+  if($('msgTabNouveau'))$('msgTabNouveau').classList.toggle('actif',nouveau);
+  if($('msgTabHistorique'))$('msgTabHistorique').classList.toggle('actif',!nouveau);
+  if(!nouveau){renderMessages();marquerReponsesLues();}
+}
+async function ouvrirMessages(){
+  var s=sess(), code=codeDistributeurConnecte();
+  if(!s||!code||!can('compte_distributeur','voir'))return;
+  if($('msgSousTitre'))$('msgSousTitre').textContent=(selectedName||s.name||s.username||'Distributeur')+' • '+code;
+  if($('msgSucces')){$('msgSucces').textContent='';$('msgSucces').style.display='none';}
+  afficherErreurMessage('');
+  $('msgModal').classList.add('open');
+  document.body.style.overflow='hidden';
+  afficherOngletMessages(nombreReponsesNonLues()>0?'historique':'nouveau');
+  await chargerMessages();
+  var texte=$('msgTexte');
+  if(nombreReponsesNonLues()>0&&!(texte&&texte.value.trim()))afficherOngletMessages('historique');
+}
+function fermerMessages(){
+  if($('msgModal'))$('msgModal').classList.remove('open');
+  document.body.style.overflow='';
+  majCarteMessages();
+}
+async function envoyerMessageDistributeur(){
+  if(envoiMessageEnCours)return;
+  var s=sess(), code=codeDistributeurConnecte();
+  var type=$('msgType').value;
+  var sujet=$('msgSujet').value.trim();
+  var texte=$('msgTexte').value.trim();
+  afficherErreurMessage('');
+  if(!code)return afficherErreurMessage('Code distributeur introuvable dans la session. Déconnectez-vous puis reconnectez-vous.');
+  if(!texte)return afficherErreurMessage('Écrivez le message avant de l’envoyer.');
+  if(!navigator.onLine)return afficherErreurMessage('Hors ligne : le message n’a pas été envoyé. Il reste écrit ici, réessayez quand la connexion revient.');
+  if(!supa)return afficherErreurMessage('Supabase non chargé. Vérifiez la connexion puis réessayez.');
+  envoiMessageEnCours=true;
+  var btn=$('btnEnvoyerMessage');
+  btn.disabled=true; btn.textContent='Envoi en cours...';
+  try{
+    var payload={
+      distributeur_code:code,
+      distributeur_nom:selectedName||s.name||s.username||code,
+      username:s.username||null,
+      type_message:type,
+      sujet:sujet||null,
+      message:texte,
+      statut:'Nouveau',
+      reponse_lue:false
+    };
+    var r=await supa.from('messages_distributeurs').insert([payload]).select('*').single();
+    if(r.error)throw r.error;
+    if(r.data)messagesDistributeur.unshift(r.data);
+    $('msgSujet').value='';
+    $('msgTexte').value='';
+    $('msgType').value='Réclamation';
+    var ok=$('msgSucces');
+    if(ok){ok.textContent='✅ Message envoyé à l’administration.';ok.style.display='block';}
+    majCarteMessages();
+    afficherOngletMessages('historique');
+  }catch(e){
+    afficherErreurMessage('Message non envoyé : '+(e.message||e)+'. Le texte reste écrit ici, vous pouvez réessayer.');
+  }finally{
+    envoiMessageEnCours=false;
+    btn.disabled=false; btn.textContent='Envoyer le message';
+  }
 }
 function openMenu(){$('drawer').classList.add('open');$('drawerOverlay').classList.add('open')}
 function closeMenu(){$('drawer').classList.remove('open');$('drawerOverlay').classList.remove('open')}

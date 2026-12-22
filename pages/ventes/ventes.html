@@ -69,7 +69,7 @@
 </style></head><body>
 
 <div class="stickyHead">
-<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V7 Stock + Client</p></div></div></div>
+<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V8 Modifier + Stock</p></div></div></div>
 <div class="topBar"><button onclick="history.back()">Retour</button><button onclick="location.href='../../index.html'">Sortie</button><button class="bImp" onclick="printList()">Imprimer</button><button onclick="exportCSV()">CSV</button><button onclick="syncQueue(true)">Sauver</button></div>
 <div class="syncBar"><span>● <span id="netStatus"></span> • Supabase : <b id="syncStatus">...</b> <span id="pendingBadge" style="display:none;background:#f59e0b;color:#fff;border-radius:20px;padding:2px 10px;font-weight:800"></span></span><button class="btn btn2" onclick="syncQueue(true)">↻</button></div>
 </div>
@@ -553,19 +553,22 @@ function cleanPayload(p){var o={};
  return o}
 async function ecrireVente(payload,editId){
  var p=cleanPayload(payload),r;
- if(editId&&!isLocalId(editId)){
-  r=await supa.from('ventes').update(p).eq('id',editId).select();
-  if(!r.error&&(!r.data||r.data.length===0))r=await supa.from('ventes').insert([p]).select();
- }else{
-  r=await supa.from('ventes').insert([p]).select();
+ async function ecrire(pp){
+  if(editId&&!isLocalId(editId)){
+   var ru=await supa.from('ventes').update(pp).eq('id',editId).select();
+   /* 0 ligne modifiee : ne JAMAIS inserer, sinon la modification cree un doublon.
+      Cause habituelle : policy UPDATE manquante (RLS) sur la table ventes. */
+   if(!ru.error&&(!ru.data||ru.data.length===0))
+    ru.error={message:'Modification refusée par Supabase : 0 ligne modifiée. Exécutez le SQL des policies ventes (UPDATE), puis cliquez sur ↑ pour renvoyer. Aucune nouvelle facture n\'a été créée.'};
+   return ru;
+  }
+  return await supa.from('ventes').insert([pp]).select();
  }
+ r=await ecrire(p);
  if(r.error&&/distributeur_code/i.test(r.error.message||'')){
   /* Colonne absente : le lien reste dans le JSON commercial de la description */
   delete p.distributeur_code;
-  if(editId&&!isLocalId(editId)){
-   r=await supa.from('ventes').update(p).eq('id',editId).select();
-   if(!r.error&&(!r.data||r.data.length===0))r=await supa.from('ventes').insert([p]).select();
-  }else r=await supa.from('ventes').insert([p]).select();
+  r=await ecrire(p);
  }
  return r;
 }
@@ -667,6 +670,18 @@ function deltaStock(ancienSnapshot,nouveauSnapshot){
   map[id].produit=x.produit;map[id].depot=x.depot;map[id].delta+=(+x.signe||0)*(+x.qte||0)});
  return Object.values(map).map(x=>{x.delta=Math.round(x.delta*1000)/1000;return x}).filter(x=>x.delta!==0);
 }
+function snapshotCibleStock(planSnapshot,baseSnapshot){
+ /* Quantites reellement a deduire : total du document moins la base deja
+    presente avant le systeme de stock (anciennes factures sans stock_version).
+    Exemple : ancienne facture 0,5 kg jamais deduite, modification a 1,5 kg
+    => on deduit seulement 1 kg, et une suppression rendra seulement 1 kg. */
+ var base={};
+ (baseSnapshot||[]).forEach(x=>{base[String(x.produit_id)]=(base[String(x.produit_id)]||0)+(+x.qte||0)});
+ return (planSnapshot||[]).map(x=>{
+  var q=Math.round(((+x.qte||0)-(base[String(x.produit_id)]||0))*1000)/1000;
+  return{produit_id:x.produit_id,produit:x.produit,depot:x.depot,qte:Math.max(0,q),signe:x.signe};
+ }).filter(x=>x.qte>0);
+}
 function queueStock(mouvements,motifBase,docUid){
  if(!mouvements||!mouvements.length)return;
  var opId='stk-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
@@ -705,7 +720,9 @@ async function saveDoc(){
  if(!curLines.some(l=>l.produit.trim()))return alert('Ajoutez un produit');
  var t=calcTotals();if(t.total<=0)return alert('Total > 0');
  if(!editId)$('numero').value=$('numero').value.trim()||nextNumero($('typeDoc').value);
- var doublon=docs.some(d=>String(d.id)!==String(editId||'')&&typeOf(d)===$('typeDoc').value&&String(d.numero||'').trim().toLowerCase()===$('numero').value.trim().toLowerCase());
+ var docEdite=editId?docs.find(d=>String(d.id)===String(editId)):null;
+ var memeNumero=docEdite&&typeOf(docEdite)===$('typeDoc').value&&String(docEdite.numero||'').trim().toLowerCase()===$('numero').value.trim().toLowerCase();
+ var doublon=!memeNumero&&docs.some(d=>String(d.id)!==String(editId||'')&&typeOf(d)===$('typeDoc').value&&String(d.numero||'').trim().toLowerCase()===$('numero').value.trim().toLowerCase());
  if(doublon&&!confirm('Attention : le numéro '+$('numero').value.trim()+' existe déjà pour ce type de document. Enregistrer quand même ?'))return;
  var cliInfo=tousClients().find(c=>normaliser(c.nom)===normaliser(nm))||{};
  if($('typeDoc').value==='Facture'){
@@ -722,14 +739,25 @@ async function saveDoc(){
  var ancienEx=ancienDoc?extraOf(ancienDoc):{};
  var ancienSansStock=!!ancienDoc&&ancienEx.stock_version!==6;
  var plan=planStock(lignesPropres,$('typeDoc').value,$('depot').value);
- var mouvementsStock=ancienSansStock?[]:deltaStock(ancienDoc?(ancienEx.stock_lignes||[]):[],plan.snapshot);
- if(!ancienSansStock&&plan.problemes.length&&!confirm('⚠️ Le stock ne sera pas déduit pour :\n\n'+plan.problemes.join('\n')+'\n\nEnregistrer quand même ?'))return;
- if(!ancienSansStock&&plan.insuffisants.length&&!confirm('⚠️ Stock insuffisant :\n\n'+plan.insuffisants.join('\n')+'\n\nEnregistrer quand même ?'))return;
+ /* Ancienne facture creee avant le systeme de stock : ses quantites d'origine
+    n'ont jamais ete deduites. On garde cette base, et on ne deduit que la
+    difference ajoutee par la modification. */
+ var planBase=ancienSansStock?planStock(linesOf(ancienDoc),typeOf(ancienDoc),ancienEx.depot||$('depot').value):{snapshot:ancienEx.stock_base||[],problemes:[]};
+ var cibleStock=snapshotCibleStock(plan.snapshot,planBase.snapshot);
+ var mouvementsStock=deltaStock(ancienEx.stock_lignes||[],cibleStock);
+ var problemesStock=plan.problemes.slice();
+ if(problemesStock.length&&!confirm('⚠️ Le stock ne sera pas déduit pour :\n\n'+problemesStock.join('\n')+'\n\nEnregistrer quand même ?'))return;
+ var insuffisants=mouvementsStock.filter(m=>m.delta<0).map(m=>{
+  var pr=produits.find(x=>String(x.id)===String(m.produit_id));
+  var actuel=pr?+pr.qte||0:0,apres=Math.round((actuel+m.delta)*1000)/1000;
+  return apres<0?m.produit+' : stock '+actuel+', sortie '+Math.abs(m.delta)+', deviendra '+apres:null;
+ }).filter(Boolean);
+ if(insuffisants.length&&!confirm('⚠️ Stock insuffisant :\n\n'+insuffisants.join('\n')+'\n\nEnregistrer quand même ?'))return;
  var docUid=ancienEx.doc_uid||('doc-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));
  var motifStock=($('typeDoc').value==='Facture'?'Vente ':($('typeDoc').value==="Bon d'avoir"?"Bon d'avoir ":$('typeDoc').value+' '))+$('numero').value.trim()+' — '+nm+(ancienDoc?' (modification)':'');
  var ex={tel:$('tel').value.trim(),ice:cliInfo.ice||'',adresse:cliInfo.adresse||'',client_code:cliInfo.code||'',type_prix:cliInfo.type_prix||'detail',echeance:$('echeance').value,
   note:$('noteDoc').value.trim(),depot:$('depot').value,commercial:commercialSelection().nom,distributeur_code:commercialSelection().code,
-  remise_globale:t.remG,reste:t.reste||0,trop_percu:t.trop_percu||0,timbre:t.timbre||0,tva_pourcent:t.tvaP,prix_mode:t.prixMode,sous_total:t.sous,total_ht:t.ht,tva_montant:t.tva,total_ttc:t.total,lignes:lignesPropres,doc_uid:docUid,stock_version:ancienSansStock?undefined:6,stock_lignes:ancienSansStock?undefined:plan.snapshot};
+  remise_globale:t.remG,reste:t.reste||0,trop_percu:t.trop_percu||0,timbre:t.timbre||0,tva_pourcent:t.tvaP,prix_mode:t.prixMode,sous_total:t.sous,total_ht:t.ht,tva_montant:t.tva,total_ttc:t.total,lignes:lignesPropres,doc_uid:docUid,stock_version:6,stock_lignes:cibleStock,stock_base:planBase.snapshot.length?planBase.snapshot:undefined};
  var cliSel=clients.find(c=>String(c.id)===String($('cliSelect').value)||String(c.code)===String($('cliSelect').value));
  var clientId=cliSel&&isUuid(cliSel.id)?cliSel.id:null;
  var payload={client:nm,client_id:clientId,type:$('typeDoc').value,numero:$('numero').value.trim(),

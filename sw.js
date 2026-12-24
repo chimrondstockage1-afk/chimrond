@@ -9,8 +9,10 @@ var FILES = [
   './login.html',
   './login',
   './manifest.json',
-  './app-icon.png',
-  
+  './icon-192.png',
+  './icon-512.png',
+  './icon-512-maskable.png',
+
   './pages/ventes/ventes.html',
   './pages/ventes/clients.html',
   './pages/achats/achats.html',
@@ -189,8 +191,8 @@ self.addEventListener('push', function(e){
   var title = data.title || 'CHIMROND';
   var options = {
     body: data.body || 'Nouvelle notification',
-    icon: './app-icon.png',
-    badge: './app-icon.png',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
     tag: data.tag || 'chimrond',
     renotify: true,
     data: { url: data.url || 'index.html' }

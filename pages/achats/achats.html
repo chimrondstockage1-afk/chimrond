@@ -176,6 +176,7 @@ function waitSupa(){return new Promise(r=>{if(supa||initSupa())return r(true);le
 var docs=[],clients=[],produits=[],curLines=[],editId=null,voirMode=false,lastSavedDoc=null;
 function $(id){return document.getElementById(id)}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function codeFourn8(code){var m=/^4411(\d{3,4})$/.exec(String(code||'').trim());return m?'4411'+m[1].padStart(4,'0'):String(code||'').trim()}
 function normaliser(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function fmt(n){return Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH'}
@@ -196,7 +197,7 @@ function isUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9
 
 function filtered(){var q=normaliser($('rech').value),de=$('dateDe').value,au=$('dateAu').value;
  return docs.filter(d=>{
-  if(q&&normaliser(nom(d)+' '+(d.numero||'')+' '+(d.produit||'')).indexOf(q)<0)return false;
+  if(q&&normaliser(nom(d)+' '+(d.numero||'')+' '+(d.produit||'')+' '+(d.fournisseur_code||'')+' '+codeFourn8(d.fournisseur_code||'')).indexOf(q)<0)return false;
   if(de&&dateOf(d)<de)return false; if(au&&dateOf(d)>au)return false;
   if($('fType').value!=='tout'&&typeOf(d)!==$('fType').value)return false;
   if($('fStatut').value!=='tout'&&statutOf(d)!==$('fStatut').value)return false;
@@ -233,18 +234,18 @@ function nextNumero(type){var pre=PREFIXES[type]||'DOC',yy=anneeDoc(),max=0;
 function majStockWarn(){var w=$('stockWarn');if(w)w.style.display=$('stockOn').checked?'none':'block'} function typeChange(){if(editId)return;$('stockOn').checked=($('typeDoc').value!=='Commande');majStockWarn();$('numero').value=nextNumero($('typeDoc').value);$('numeroLabel').textContent='N° interne (auto +1)'}
 
 function tousClients(){var map={};
- clients.forEach(c=>{var n=c.nom||c.name||c.client;if(n)map[normaliser(n)]={id:c.id,nom:n,tel:c.whats||c.telephone||c.whatsapp||c.tel||'',code:c.code||'',ice:c.ice||c.ICE||'',adresse:c.adresse||''}});
+ clients.forEach(c=>{var n=c.nom||c.name||c.client;if(n)map[normaliser(n)]={id:c.id,nom:n,tel:c.whats||c.telephone||c.whatsapp||c.tel||'',code:codeFourn8(c.code||''),ice:c.ice||c.ICE||'',adresse:c.adresse||''}});
  docs.forEach(d=>{var n=nom(d);if(n&&!map[normaliser(n)])map[normaliser(n)]={id:'',nom:n,tel:extraOf(d).tel||'',ice:extraOf(d).ice||'',adresse:extraOf(d).adresse||''}});
  return Object.values(map).sort((a,b)=>a.nom.localeCompare(b.nom))}
 function trierParDebut(liste,q,champ){return liste.sort((a,b)=>(normaliser(a[champ]).startsWith(q)?0:1)-(normaliser(b[champ]).startsWith(q)?0:1))}
 function suggClient(v){var box=$('suggCli');if(voirMode){box.style.display='none';return}
- var q=normaliser(v);var res=trierParDebut(tousClients().filter(c=>!q||normaliser(c.nom).includes(q)),q,'nom').slice(0,8);
+ var q=normaliser(v);var res=trierParDebut(tousClients().filter(c=>!q||normaliser(c.nom).includes(q)||normaliser(c.code).includes(q)),q,'nom').slice(0,8);
  if(!res.length){box.style.display='none';return}
- box.innerHTML=res.map(c=>'<div onclick="choisirClient(\''+esc(c.nom).replace(/'/g,"\\'")+'\')">'+esc(c.nom)+(c.tel?' <small>'+esc(c.tel)+'</small>':'')+'</div>').join('');box.style.display='block'}
+ box.innerHTML=res.map(c=>'<div onclick="choisirClient(\''+esc(c.nom).replace(/'/g,"\\'")+'\')">'+esc(c.nom)+(c.code?' <small>'+esc(c.code)+'</small>':'')+(c.tel?' <small>'+esc(c.tel)+'</small>':'')+'</div>').join('');box.style.display='block'}
 function suggRech(v){var box=$('suggRech');var q=normaliser(v);if(!q){box.style.display='none';return}
- var res=trierParDebut(tousClients().filter(c=>normaliser(c.nom).includes(q)),q,'nom').slice(0,8);
+ var res=trierParDebut(tousClients().filter(c=>normaliser(c.nom).includes(q)||normaliser(c.code).includes(q)),q,'nom').slice(0,8);
  if(!res.length){box.style.display='none';return}
- box.innerHTML=res.map(c=>'<div onclick="choisirRech(\''+esc(c.nom).replace(/'/g,"\\'")+'\')">'+esc(c.nom)+(c.tel?' <small>'+esc(c.tel)+'</small>':'')+'</div>').join('');box.style.display='block'}
+ box.innerHTML=res.map(c=>'<div onclick="choisirRech(\''+esc(c.nom).replace(/'/g,"\\'")+'\')">'+esc(c.nom)+(c.code?' <small>'+esc(c.code)+'</small>':'')+(c.tel?' <small>'+esc(c.tel)+'</small>':'')+'</div>').join('');box.style.display='block'}
 function choisirRech(n){$('rech').value=n;$('suggRech').style.display='none';show()}
 function choisirClient(n){var c=tousClients().find(x=>x.nom===n);if(!c)return;
  $('cliNom').value=c.nom;$('cliSelect').value=c.id||'';if(c.tel)$('tel').value=c.tel;$('suggCli').style.display='none';refreshLastPrices()}
@@ -331,6 +332,7 @@ function closeForm(){$('formModal').classList.remove('open');editId=null;voirMod
 function cleanPayload(p){var o={};
  ['fournisseur','fournisseur_id','fournisseur_code','numero_fournisseur','echeance','type','numero','date','date_vente','methode','montant','montant_paye','produit','description','statut']
  .forEach(k=>{if(p[k]!==undefined)o[k]=p[k]});
+ if(o.fournisseur_code!==undefined)o.fournisseur_code=codeFourn8(o.fournisseur_code);
  if(!isUuid(o.fournisseur_id))o.fournisseur_id=null;
  if(!o.date&&p.date_achat)o.date=p.date_achat;
  if(!o.date_vente&&o.date)o.date_vente=o.date;
@@ -613,7 +615,7 @@ async function loadRefs(){if(!supa)return;
   try{var r2=await supa.from(table).select('*');
    if(!r2.error&&r2.data&&r2.data.length){produits=r2.data;break}}catch(e){}}
  $('cliSelect').innerHTML='<option value="">-- Choisir --</option>'
-  +clients.map(c=>'<option value="'+c.id+'">'+esc((c.code?c.code+' — ':'')+(c.nom||c.name||''))+'</option>').join('')}
+  +clients.map(c=>'<option value="'+c.id+'">'+esc((c.code?codeFourn8(c.code)+' — ':'')+(c.nom||c.name||''))+'</option>').join('')}
 
 async function load(){
  chargerDepots();await waitSupa();

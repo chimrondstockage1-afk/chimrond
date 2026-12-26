@@ -156,7 +156,8 @@ $('printArea').innerHTML='<h2>CHIMROND SARL — Fournisseurs ('+$('fStat').value
 function exportCSV(){var rows=[['code','intitule','ville','adresse','telephone','whatsapp','ice','statut']].concat(fournisseurs.map(function(c){return[c.code,c.intitule,c.ville,c.adr,c.tel,c.whats,c.ice,c.stat]}));
 var csv=rows.map(function(r){return r.map(function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'}).join(';')}).join('\n');
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='fournisseurs.csv';a.click()}
-function nextCode(){let m=4411000;fournisseurs.forEach(c=>{const n=parseInt(c.code);if(n>=4411000&&n<4420000&&n>m)m=n});return String(m+1)}
+function codeFourn8(code){var m=/^4411(\d{3,4})$/.exec(String(code||'').trim());return m?'4411'+m[1].padStart(4,'0'):String(code||'').trim()}
+function nextCode(){let m=44110000;fournisseurs.forEach(c=>{const mm=/^4411(\d{3,4})$/.exec(String(c.code||'').trim());if(mm){const n=44110000+parseInt(mm[1],10);if(n>m)m=n}});return String(m+1)}
 function openNew(){editCode=null;$('mtitle').textContent='Nouveau fournisseur';F.forEach(f=>$('f_'+f).value='');
  $('f_code').value=nextCode();$('f_code').disabled=false;$('f_delai').value=0;$('f_plafond').value=0;$('f_surv').value='Normal';$('f_mode').value='Espèces';
  $('modal').classList.add('open');setTimeout(()=>$('f_intitule').focus(),100)}
@@ -165,17 +166,21 @@ function openEdit(code){const c=fournisseurs.find(x=>x.code===code);if(!c)return
 function closeModal(){$('modal').classList.remove('open')}
 async function pushOne(c){
  const p={code:c.code,nom:c.intitule,telephone:c.tel||'',adresse:c.adr||'',ville:c.ville||'',ice:c.ice||'',whats:c.whats||'',email:c.email||'',contact:c.contact||'',delai:parseInt(c.delai)||0,rib:c.rib||'',stat:c.stat||'Actif',note:c.note||''};
- let r=await supa.from('fournisseurs').update(p).eq('code',c.code).select('id');
+ let r=c.id?await supa.from('fournisseurs').update(p).eq('id',c.id).select('id'):await supa.from('fournisseurs').update(p).eq('code',c.code).select('id');
  if(r.error)throw r.error;
  if(!r.data||!r.data.length){r=await supa.from('fournisseurs').insert([p]);if(r.error)throw r.error}
 }
 async function save(){
- const c={stat:editCode?(fournisseurs.find(x=>x.code===editCode)||{}).stat||'Actif':'Actif'};
+ const oldF=editCode?(fournisseurs.find(x=>x.code===editCode)||{}):{};
+ const c={stat:editCode?oldF.stat||'Actif':'Actif'};
+ if(oldF.id)c.id=oldF.id;
  F.forEach(f=>c[f]=$('f_'+f).value.trim());
+ c.code=codeFourn8(c.code);
  c.delai=parseInt(c.delai)||0;c.plafond=parseFloat(c.plafond)||0;
  if(!c.code||!c.intitule){alert('Code et nom sont obligatoires');return}
- if(!editCode&&fournisseurs.some(x=>x.code===c.code)){alert('Ce code existe déjà');return}
- const i=fournisseurs.findIndex(x=>x.code===c.code);
+ if(!/^4411\d{4}$/.test(c.code)){alert('Code fournisseur : 4411xxxx (8 chiffres)');return}
+ if(fournisseurs.some(x=>x.code===c.code&&x.code!==editCode)){alert('Ce code existe déjà');return}
+ const i=fournisseurs.findIndex(x=>x.code===(editCode||c.code));
  if(i>=0)fournisseurs[i]={...fournisseurs[i],...c};else fournisseurs.push(c);
  fournisseurs.sort((a,b)=>String(a.intitule).localeCompare(String(b.intitule)));
  cache();closeModal();show();

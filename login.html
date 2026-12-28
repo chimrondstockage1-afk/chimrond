@@ -54,6 +54,7 @@ function defaultPerms(u){
   if(u.perms && Object.keys(u.perms).length)return u.perms;
   if(u.role==='distributeur')return {compte_distributeur:{voir:1,editer:0,supprimer:0}};
   if(u.role==='client')return {espace_client:{voir:1,editer:0,supprimer:0}};
+   if(u.role==='caissier')return {caisse:{voir:1,editer:1,supprimer:0}};
   return {};
 }
 function ouvrirSession(u){
@@ -66,17 +67,20 @@ function ouvrirSession(u){
     type_distributeur:u.type_distributeur||null,
     client_code:u.client_code||null,
     client_nom:u.client_nom||null,
+    magasin_id:u.magasin_id||null,
+    magasin:u.magasin||null,
     telephone:u.telephone||'',
     isAdmin:u.role==='admin',
     perms:defaultPerms(u)
   };
   sessionStorage.setItem('chimrond_session',JSON.stringify(session));
   try{localStorage.setItem('chimrond_session',JSON.stringify(session));}catch(e){}
-  if(u.pass_hash){try{localStorage.setItem('chimrond_offline_user',JSON.stringify({id:u.id||null,code:u.code,username:u.username,nom:u.nom,role:u.role,type_distributeur:u.type_distributeur||null,client_code:u.client_code||null,client_nom:u.client_nom||null,telephone:u.telephone||'',perms:defaultPerms(u),pass_hash:u.pass_hash}));}catch(e){}}
+  if(u.pass_hash){try{localStorage.setItem('chimrond_offline_user',JSON.stringify({id:u.id||null,code:u.code,username:u.username,nom:u.nom,role:u.role,type_distributeur:u.type_distributeur||null,client_code:u.client_code||null,client_nom:u.client_nom||null,magasin_id:u.magasin_id||null,magasin:u.magasin||null,telephone:u.telephone||'',perms:defaultPerms(u),pass_hash:u.pass_hash}));}catch(e){}}
   var role=String(u.role||'').toLowerCase();
   location.replace(role==='distributeur'
     ? 'pages/distributeur/distributeur.html'
-    : (role==='client' ? 'pages/clients/espace-client.html' : 'index.html'));
+    : (role==='client' ? 'pages/clients/espace-client.html'
+     : (role==='caissier' ? 'pages/banque/banque-caisse.html' : 'index.html')));
 }
 function loginLocal(n,p){
   try{

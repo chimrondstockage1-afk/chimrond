@@ -185,7 +185,7 @@ textarea{line-height:1.5;resize:vertical}
   button,.drawer,.jaugeBar{transition:none}
 }
 
-/* V21 : période fermée + notifications dans le menu */
+/* V22 : période par défaut 3 derniers mois, encours total toutes dates */
 #choixCard{display:flex;align-items:center;gap:10px;padding:10px 12px}
 #choixCard label{margin:0;white-space:nowrap;font-size:13px}
 #choixCard select{flex:1;min-width:0;min-height:44px}
@@ -233,7 +233,7 @@ textarea{line-height:1.5;resize:vertical}
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V21 Design</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V22 Design</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -261,14 +261,14 @@ textarea{line-height:1.5;resize:vertical}
 <section class="alertesCard" id="alertesCard"></section>
 
 <section class="card periodeCard fermee" id="periodeCard">
-<div class="periodeHead" onclick="basculerPeriode()" role="button" aria-label="Ouvrir ou fermer la période"><h3>📅 Période</h3><span class="periodeBadge" id="periodeBadge">Ce mois</span><span class="periodeChevron">▾</span></div>
-<p class="formule" style="margin-bottom:10px">Par défaut : le mois actuel, renouvelé automatiquement chaque mois. L’encours total reste toujours complet ; le chiffre d’affaires suit la période choisie, avec un maximum de 3 mois.</p>
+<div class="periodeHead" onclick="basculerPeriode()" role="button" aria-label="Ouvrir ou fermer la période"><h3>📅 Période</h3><span class="periodeBadge" id="periodeBadge">3 derniers mois</span><span class="periodeChevron">▾</span></div>
+<p class="formule" style="margin-bottom:10px">Par défaut : les 3 derniers mois, renouvelés automatiquement chaque mois. L’encours total reste toujours complet, toutes dates ; le chiffre d’affaires suit la période choisie, avec un maximum de 3 mois.</p>
 <div class="periodeRapide">
 <button class="periodeBtn" data-periode="aujourdhui" onclick="appliquerPeriodeRapide('aujourdhui')">Aujourd’hui</button>
 <button class="periodeBtn" data-periode="15jours" onclick="appliquerPeriodeRapide('15jours')">15 derniers jours</button>
-<button class="periodeBtn actif" data-periode="mois" onclick="appliquerPeriodeRapide('mois')">Ce mois</button>
+<button class="periodeBtn" data-periode="mois" onclick="appliquerPeriodeRapide('mois')">Ce mois</button>
 <button class="periodeBtn" data-periode="mois_passe" onclick="appliquerPeriodeRapide('mois_passe')">Mois passé</button>
-<button class="periodeBtn" data-periode="3mois" onclick="appliquerPeriodeRapide('3mois')">3 derniers mois</button>
+<button class="periodeBtn actif" data-periode="3mois" onclick="appliquerPeriodeRapide('3mois')">3 derniers mois</button>
 <button class="periodeBtn" data-periode="annee" onclick="appliquerPeriodeRapide('annee')">Cette année</button>
 <button class="periodeBtn" data-periode="annee_passee" onclick="appliquerPeriodeRapide('annee_passee')">Année passée</button>
 <button class="periodeBtn" data-periode="tout" onclick="appliquerPeriodeRapide('tout')">Tout</button>
@@ -277,13 +277,13 @@ textarea{line-height:1.5;resize:vertical}
 <div><label>Du</label><input id="fDateDe" type="date" onchange="appliquerFiltre()"></div>
 <div><label>Au</label><input id="fDateAu" type="date" onchange="appliquerFiltre()"></div>
 </div>
-<p class="formule" id="filtreInfo" style="margin-top:8px">Mois actuel : les cartes et les listes montrent l’activité de ce mois.</p>
+<p class="formule" id="filtreInfo" style="margin-top:8px">3 derniers mois : les cartes et les listes montrent les factures et les paiements des 3 derniers mois. L’encours total reste complet.</p>
 </section>
 
 <div class="kpis" id="kpisCard">
 <div class="kpi encours"><span id="kEncoursLabel">Encours actuel total</span><b id="kEncours">0,00 DH</b><small id="kEncoursInfo">Montant total du compte — toutes dates</small></div>
-<div class="kpi"><span id="kCALabel">Chiffre d’affaires — Ce mois</span><b id="kFactures">0,00 DH</b><small id="kCAInfo">Factures du mois actuel</small></div>
-<div class="kpi"><span id="kSoldeLabel">Solde du mois actuel</span><b id="kSoldePeriode">0,00 DH</b><small>Factures − retours − chèques payés − règlements validés</small></div>
+<div class="kpi"><span id="kCALabel">Chiffre d’affaires — 3 derniers mois</span><b id="kFactures">0,00 DH</b><small id="kCAInfo">Factures des 3 derniers mois</small></div>
+<div class="kpi"><span id="kSoldeLabel">Solde de la période</span><b id="kSoldePeriode">0,00 DH</b><small>Factures − retours − chèques payés − règlements validés</small></div>
 <div class="kpi"><span>Retours / Avoirs</span><b id="kRetours">0,00 DH</b></div>
 <div class="kpi"><span>Chèques en attente</span><b id="kChqAtt">0,00 DH</b></div>
 <div class="kpi"><span>Chèques payés</span><b id="kChqPaye">0,00 DH</b></div>
@@ -406,7 +406,7 @@ var distributeurs=[], ventes=[], cheques=[], reglements=[], attentesAdmin=[];
 var selectedCode="", selectedName="", onglet="historique", photoRecuData="", vueActuelle="accueil";
 var chargementEnCours=false, autoSyncTimer=null, autoSyncDemarre=false, derniereSync=null, signatureReglementsPrecedente=null, majRecue=false;
 var idsAttentesPrecedentes=null, titrePageOriginal=document.title, toastTimer=null;
-var periodeMode='mois';
+var periodeMode='3mois';
 var messagesDistributeur=[], chargementMessagesEnCours=false, envoiMessageEnCours=false, marquageReponsesEnCours=false;
 function $(id){return document.getElementById(id)}
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
@@ -497,9 +497,9 @@ function synchroniserPeriodeAuto(){
     $('fDateDe').value=b.de;$('fDateAu').value=b.au;
   }
 }
-function initialiserPeriodeMoisActuel(){
-  periodeMode='mois';
-  var b=bornesPeriode('mois');
+function initialiserPeriodeParDefaut(){
+  periodeMode='3mois';
+  var b=bornesPeriode('3mois');
   if($('fDateDe'))$('fDateDe').value=b.de;
   if($('fDateAu'))$('fDateAu').value=b.au;
 }
@@ -1691,7 +1691,7 @@ async function charger(){
   var s=sess();
   if(!s){location.href='../../login.html';return;}
   appliquerVueDistributeur();
-  initialiserPeriodeMoisActuel();
+  initialiserPeriodeParDefaut();
   afficherVue('accueil');
   if(!can('compte_distributeur','voir')){
     document.querySelector('main').innerHTML='<section class="card"><h3>Accès non autorisé</h3><p>Vous n’avez pas la permission de voir cette page.</p></section>';

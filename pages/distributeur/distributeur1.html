@@ -185,7 +185,7 @@ textarea{line-height:1.5;resize:vertical}
   button,.drawer,.jaugeBar{transition:none}
 }
 
-/* V23 : affectation des règlements aux factures, paiement direct déduit une seule fois */
+/* V24 : affectation des règlements aux factures, paiement direct déduit une seule fois, anti double-clic sur Enregistrer */
 .affectBox{border:1px solid #cfe3d6;background:#f4fbf7;border-radius:13px;padding:11px}
 .affectListe{max-height:320px;overflow:auto;display:grid;gap:7px;margin-top:8px}
 .affectRow{display:grid;grid-template-columns:30px 1fr 112px;gap:8px;align-items:center;background:#fff;border:1px solid #dfe7e2;border-radius:11px;padding:8px}
@@ -243,7 +243,7 @@ textarea{line-height:1.5;resize:vertical}
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V23 Affectation paiements</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V24 Affectation paiements + anti double-clic</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -1104,7 +1104,7 @@ function estDiffere(r){return r.type==='cheque'||r.type==='traite'}
 function estDeductible(r){return r.statut==='valide'&&!estDiffere(r)}
 function statutReglement(r){return r.statut==='valide'?'Validé':r.statut==='annule'?'Annulé':r.statut==='refuse'?'Refusé':'En attente'}
 function badgeReglement(r){var cl=r.statut==='valide'?(estDiffere(r)?'b-doc':'b-paye'):r.statut==='refuse'?'b-imp':r.statut==='annule'?'b-ann':'b-att';var txt=statutReglement(r)+(r.statut==='valide'&&estDiffere(r)?' • Non déduit':'');return '<span class="badge '+cl+'">'+txt+'</span>'}
-var affectationsSelection={}, reconciliationAffectationsEnCours=false, affectationsEchouees={};
+var affectationsSelection={}, reconciliationAffectationsEnCours=false, affectationsEchouees={}, ajoutReglementEnCours=false;
 function arrondi2(n){return Math.round((Number(n)||0)*100)/100}
 function affectationsDe(r){
   var a=r?r.affectations:null;
@@ -1490,20 +1490,28 @@ function majFormulaireType(){
   $('rBanque').placeholder=differe?'Banque (obligatoire)':'Banque (optionnel)';
   $('rNote').placeholder=t==='autre'?'Précisez le mode de paiement *':'Note (optionnel)';
 }
+function majBoutonAjoutReglement(){
+  var btn=$('btnAjoutReglement');if(!btn)return;
+  var s=sess();
+  btn.disabled=ajoutReglementEnCours;
+  btn.setAttribute('aria-busy',ajoutReglementEnCours?'true':'false');
+  btn.textContent=ajoutReglementEnCours?'Enregistrement en cours…':(s&&s.isAdmin?'Enregistrer le règlement':'Envoyer la déclaration');
+  btn.style.opacity=ajoutReglementEnCours?'0.65':'';
+  btn.style.cursor=ajoutReglementEnCours?'wait':'';
+}
 function preparerFormulaireReglement(){
   var s=sess();
   if(s.isAdmin){
     $('ajoutTitre').textContent='Ajouter un règlement reçu';
     $('ajoutInfo').textContent='Admin : vous pouvez enregistrer un règlement déjà reçu et validé, ou le laisser en attente.';
     $('statutWrap').style.display='';
-    $('btnAjoutReglement').textContent='Enregistrer le règlement';
   }else{
     $('ajoutTitre').textContent='Déclarer un versement';
     $('ajoutInfo').textContent='Déclarez le montant versé. Il restera En attente et l’encours ne diminuera qu’après validation par l’Admin.';
     $('statutWrap').style.display='none';
     $('rStatut').value='en_attente';
-    $('btnAjoutReglement').textContent='Envoyer la déclaration';
   }
+  majBoutonAjoutReglement();
   majFormulaireType();
   rendreAffectations();
 }
@@ -1829,6 +1837,9 @@ function afficher(){
   $('liste').innerHTML=html||'<div class="vide">'+(texteRecherche()?'Aucun résultat pour cette recherche.':filtreActif()?'Aucune donnée dans cette période.':'Aucune donnée pour ce distributeur.')+'</div>';
 }
 async function ajouterReglement(){
+  if(ajoutReglementEnCours)return;
+  ajoutReglementEnCours=true;majBoutonAjoutReglement();
+  try{
   var s=sess();
   if(!s.isAdmin&&selectedCode!==s.code)return alert('Vous ne pouvez déclarer un versement que pour votre propre compte.');
   var montant=parseFloat(String($('rMontant').value||'').replace(',','.'));
@@ -1910,6 +1921,9 @@ async function ajouterReglement(){
     ouvrirWhatsAppConfirmation(cree,totaux().encoursTotal);
   }else if(messageAffectation){
     alert(messageAffectation);
+  }
+  }finally{
+    ajoutReglementEnCours=false;majBoutonAjoutReglement();
   }
 }
 

@@ -28,7 +28,7 @@
 .docPay{font-size:11px;color:#64748b;margin-top:3px;line-height:1.5}
 .docBadges{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;color:#fff}.b-paye{background:#0a7a42}.b-part{background:#0f3b5e}.b-att{background:#e67e22}.b-ann{background:#64748b}
-.badge-dist{background:#6b21a8}.badge-mode{background:#e0f2fe;color:#075985}.badge-pending{background:#f59e0b}
+.badge-dist{background:#6b21a8}.badge-depot{background:#dcfce7;color:#166534}.badge-mode{background:#e0f2fe;color:#075985}.badge-pending{background:#f59e0b}
 .payBar{height:6px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:9px}.payBar i{display:block;height:100%;background:linear-gradient(90deg,#0ea5e9,#0a7a42);border-radius:20px}
 .docSummary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:#475569;font-size:12px;font-weight:700}
 .docToggle{border:0;background:#eef6ff;color:#075985;border-radius:20px;padding:7px 13px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap}
@@ -69,7 +69,7 @@
 </style></head><body>
 
 <div class="stickyHead">
-<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V8 Modifier + Stock</p></div></div></div>
+<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V9 Dépôt + Distributeur client</p></div></div></div>
 <div class="topBar"><button onclick="history.back()">Retour</button><button onclick="location.href='../../index.html'">Sortie</button><button class="bImp" onclick="printList()">Imprimer</button><button onclick="exportCSV()">CSV</button><button onclick="syncQueue(true)">Sauver</button></div>
 <div class="syncBar"><span>● <span id="netStatus"></span> • Supabase : <b id="syncStatus">...</b> <span id="pendingBadge" style="display:none;background:#f59e0b;color:#fff;border-radius:20px;padding:2px 10px;font-weight:800"></span></span><button class="btn btn2" onclick="syncQueue(true)">↻</button></div>
 </div>
@@ -120,14 +120,14 @@
 <h3 id="formTitle">Nouvelle Vente</h3>
 <div class="grid" id="formGrid">
 <div><label>Client</label><select id="cliSelect" onchange="pickClient()"><option value="">-- Choisir --</option></select></div>
-<div class="sugg"><label>Nom *</label><input id="cliNom" autocomplete="off" placeholder="Nom client *" oninput="suggClient(this.value)" onfocus="suggClient(this.value)"><div class="suggList" id="suggCli"></div></div>
+<div class="sugg"><label>Nom *</label><input id="cliNom" autocomplete="off" placeholder="Nom client *" oninput="suggClient(this.value)" onfocus="suggClient(this.value)" onblur="clientNomBlur()"><div class="suggList" id="suggCli"></div></div>
 <div><label>Téléphone / WhatsApp</label><input id="tel" placeholder="0612345678"></div><div class="full" id="clientInfo" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.6"></div>
 <div><label>Type *</label><select id="typeDoc" onchange="typeChange()"><option>Facture</option><option>Bon de livraison</option><option>Commande</option><option>Devis</option><option>Bon d'avoir</option></select></div>
 <div><label id="numeroLabel">N° Facture</label><input id="numero"></div>
 <div><label>Date *</label><input id="dateDoc" type="date" onchange="typeChange()"></div>
 <div><label>Méthode *</label><select id="methode"><option>Especes</option><option>Cheque</option><option>Virement</option><option>TPE</option><option>Autre</option></select></div>
 <div><label>Échéance (si crédit)</label><input id="echeance" type="date"></div>
-<div><label>Dépôt</label><select id="depot"><option>Dépôt principal</option><option>Ouislan</option><option>Sabaa Ayoun</option></select></div>
+<div><label>Dépôt</label><select id="depot" onchange="depotManuel=true"><option>Dépôt principal</option><option>Ouislan</option><option>Sabaa Ayoun</option></select></div>
 <div><label>Commercial / Distributeur</label><select id="commercial"><option value="">Admin (vente directe)</option></select></div>
 <div class="full"><label>Note</label><input id="noteDoc" placeholder="Note..."></div>
 </div>
@@ -176,7 +176,7 @@ function initSupa(){try{if(window.supabase){supa=window.supabase.createClient(SU
 initSupa();
 function waitSupa(){return new Promise(r=>{if(supa||initSupa())return r(true);let n=0,iv=setInterval(()=>{if(initSupa()||++n>20){clearInterval(iv);r(!!supa)}},300)})}
 
-var docs=[],clients=[],produits=[],distributeurs=[],curLines=[],editId=null,voirMode=false,lastSavedDoc=null,prixMode='TTC',saveEnCours=false,clientDistributeurCode='';
+var docs=[],clients=[],produits=[],distributeurs=[],curLines=[],editId=null,voirMode=false,lastSavedDoc=null,prixMode='TTC',saveEnCours=false,clientDistributeurCode='',depotManuel=false;
 function $(id){return document.getElementById(id)}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function normaliser(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
@@ -250,6 +250,8 @@ function afficherInfosClient(c){
  if(code)parts.push('👤 Distributeur : <b>'+esc(nomDistributeur(code))+'</b> ('+esc(code)+')');
  else if(apporte)parts.push('👤 Apporté par : <b>'+esc(apporte)+'</b>');
  else parts.push('⚠️ Aucun distributeur dans la fiche client');
+ if(c.depot)parts.push('🏭 Dépôt : <b>'+esc(c.depot)+'</b>');
+ else parts.push('⚠️ Aucun dépôt dans la fiche client');
  if(c.statut_client==='Bloqué crédit')parts.push('⛔ <b>Bloqué crédit</b>');
  else if(c.statut_client==='En pause')parts.push('⏸️ En pause');
  if(c.activite)parts.push(esc(c.activite));
@@ -263,6 +265,7 @@ function afficherInfosClient(c){
 function appliquerClient(c){
  if(!c){clientDistributeurCode='';afficherInfosClient(null);return}
  $('tel').value=c.tel||'';
+ if(c.depot){setDepot(c.depot);depotManuel=false}
  var code=distributeurDuClient(c);
  clientDistributeurCode=code;
  var sess=sessVentes();
@@ -305,11 +308,12 @@ function ouvrirClientDemande(){
  var demande=null;try{demande=JSON.parse(brut)}catch(e){return}
  if(!demande||!demande.ts||Date.now()-demande.ts>10*60*1000)return;
  var c=tousClients().find(function(x){return String(x.code||'')===String(demande.code||'')||normaliser(x.nom)===normaliser(demande.nom)});
- if(!c)return;
  openForm('Facture','Nouvelle Facture');
+ if(!c){$('cliNom').value=demande.nom||'';if(demande.depot){setDepot(demande.depot);depotManuel=false}if(demande.distributeur_code&&normaliser(demande.distributeur_code)!=='admin'){renderCommercialOptions(demande.distributeur_code);$('commercial').disabled=true;clientDistributeurCode=demande.distributeur_code}return}
  $('cliNom').value=c.nom;
  $('cliSelect').value=c.id||c.code||'';
  appliquerClient(c);
+ if(demande.depot){setDepot(demande.depot);depotManuel=false}
 }
 async function loadDistributeurs(){
  chargerDistributeursCache();
@@ -363,6 +367,7 @@ function show(){sortDocs();var fil=filtered(),tot=0,paye=0,reste=0,par={};
   +'<div class="docBadges">'+badge(statutOf(d))
   +(isLocalId(d.id)?'<span class="badge badge-pending">Non envoyé</span>':'')
   +(com&&normaliser(com)!=='admin'?'<span class="badge badge-dist">👤 '+esc(com)+'</span>':'')
+  +(ex.depot?'<span class="badge badge-depot">🏭 '+esc(ex.depot)+'</span>':'')
   +'<span class="badge badge-mode">Prix '+(ex.prix_mode||'HT')+'</span></div>'
   +(p>0?'<div class="payBar"><i style="width:'+pct+'%"></i></div>':'')
   +'<div class="docSummary"><span>🧺 '+ls.length+' produit(s) • '+nbArt+' article(s)</span>'
@@ -387,14 +392,14 @@ function nextNumero(type){var pre=PREFIXES[type]||'DOC',yy=anneeDoc(),max=0;
 function typeChange(){if(editId)return;$('numero').value=nextNumero($('typeDoc').value);$('numeroLabel').textContent='N° '+$('typeDoc').value}
 
 function tousClients(){var map={};
- clients.forEach(c=>{var n=c.nom||c.name||c.client;if(n)map[normaliser(n)]={id:c.id||c.code||'',code:c.code||'',nom:n,tel:c.whats||c.telephone||c.whatsapp||c.tel||'',ice:c.ice||c.ICE||'',adresse:c.adr||c.adresse||'',type_prix:c.type_prix||'detail',distributeur_code:c.distributeur_code||c.code_distributeur||'',apporte_par:c.apporte_par||c.apportePar||c['apporté_par']||'',distributeur:c.distributeur||c.commercial||'',statut_client:c.statut_client||'',plafond:+c.plafond||0,delai:+c.delai||0,surv:c.surv||'',activite:c.activite||'',quartier:c.quartier||'',jour_visite:c.jour_visite||''}});
+ clients.forEach(c=>{var n=c.nom||c.name||c.client;if(n)map[normaliser(n)]={id:c.id||c.code||'',code:c.code||'',nom:n,tel:c.whats||c.telephone||c.whatsapp||c.tel||'',ice:c.ice||c.ICE||'',adresse:c.adr||c.adresse||'',type_prix:c.type_prix||'detail',distributeur_code:c.distributeur_code||c.code_distributeur||'',depot:c.depot||'',apporte_par:c.apporte_par||c.apportePar||c['apporté_par']||'',distributeur:c.distributeur||c.commercial||'',statut_client:c.statut_client||'',plafond:+c.plafond||0,delai:+c.delai||0,surv:c.surv||'',activite:c.activite||'',quartier:c.quartier||'',jour_visite:c.jour_visite||''}});
  docs.forEach(d=>{var n=nom(d);if(n&&!map[normaliser(n)])map[normaliser(n)]={id:'',nom:n,tel:extraOf(d).tel||'',ice:extraOf(d).ice||'',adresse:extraOf(d).adresse||''}});
  return Object.values(map).sort((a,b)=>a.nom.localeCompare(b.nom))}
 function trierParDebut(liste,q,champ){return liste.sort((a,b)=>(normaliser(a[champ]).startsWith(q)?0:1)-(normaliser(b[champ]).startsWith(q)?0:1))}
 function suggClient(v){var box=$('suggCli');if(voirMode){box.style.display='none';return}
  var q=normaliser(v);var res=trierParDebut(tousClients().filter(c=>!q||normaliser(c.nom).includes(q)),q,'nom').slice(0,8);
  if(!res.length){box.style.display='none';return}
- box.innerHTML=res.map(c=>'<div onclick="choisirClient(\''+esc(c.nom).replace(/'/g,"\\'")+'\')">'+esc(c.nom)+' <small>'+esc(typePrixLabel(c.type_prix))+(c.tel?' • '+esc(c.tel):'')+'</small></div>').join('');box.style.display='block'}
+ box.innerHTML=res.map(c=>'<div onclick="choisirClient(\''+esc(c.nom).replace(/'/g,"\\'")+'\')">'+esc(c.nom)+' <small>'+esc(typePrixLabel(c.type_prix))+(c.tel?' • '+esc(c.tel):'')+(c.depot?' • 🏭 '+esc(c.depot):'')+'</small></div>').join('');box.style.display='block'}
 function suggRech(v){var box=$('suggRech');var q=normaliser(v);if(!q){box.style.display='none';return}
  var res=trierParDebut(tousClients().filter(c=>normaliser(c.nom).includes(q)),q,'nom').slice(0,8);
  if(!res.length){box.style.display='none';return}
@@ -407,6 +412,7 @@ function pickClient(){var v=String($('cliSelect').value);var f=clients.find(x=>S
  $('cliNom').value=f.nom||f.intitule||f.name||'';
  var c=tousClients().find(x=>String(x.id)===v||String(x.code)===v||normaliser(x.nom)===normaliser($('cliNom').value));
  appliquerClient(c||f)}
+function clientNomBlur(){if(voirMode)return;var c=tousClients().find(x=>normaliser(x.nom)===normaliser($('cliNom').value));if(!c)return;if(editId){var d=docs.find(x=>String(x.id)===String(editId));if(d&&normaliser(nom(d))===normaliser(c.nom))return}$('cliSelect').value=c.id||c.code||'';appliquerClient(c)}
 
 function stockOf(p){return p.stock??p.stock_actuel??p.quantite_stock??p.qte_stock??p.quantite??p.qte??p.stock_disponible??p.disponible??null}
 function tousProduits(){var map={};
@@ -523,7 +529,7 @@ function setReadonly(ro){voirMode=ro;
  $('btnPrint').style.display=ro?'':'none';$('btnSave').disabled=ro;updatePrixModeUI();renderLines()}
 function unlockForm(){setReadonly(false);$('formTitle').textContent='Modifier';calcTotals()}
 function openForm(type,titre){editId=null;curLines=[];$('formTitle').textContent=titre;
- $('cliNom').value='';$('cliSelect').value='';$('tel').value='';clientDistributeurCode='';afficherInfosClient(null);$('typeDoc').value=type;
+ $('cliNom').value='';$('cliSelect').value='';$('tel').value='';clientDistributeurCode='';depotManuel=false;afficherInfosClient(null);$('typeDoc').value=type;
  $('dateDoc').value=todayStr();$('numero').value=nextNumero(type);$('numeroLabel').textContent='N° '+type;
  $('methode').value='Especes';$('echeance').value='';$('noteDoc').value='';
  setDepot('');renderCommercialOptions('');
@@ -534,9 +540,9 @@ function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;
  $('cliNom').value=nom(d);$('cliSelect').value=d.client_id||'';$('tel').value=ex.tel||'';
  $('typeDoc').value=typeOf(d);$('numero').value=d.numero||'';$('dateDoc').value=dateOf(d)||todayStr();
  $('methode').value=methodeOf(d);$('echeance').value=ex.echeance||'';$('noteDoc').value=ex.note||'';
- setDepot(ex.depot||'');setCommercialFromDoc(d);clientDistributeurCode='';
+ setDepot(ex.depot||'');depotManuel=false;setCommercialFromDoc(d);clientDistributeurCode='';
  var cliVoir=tousClients().find(c=>normaliser(c.nom)===normaliser(nom(d)));
- afficherInfosClient(cliVoir?Object.assign({},cliVoir,{tel:ex.tel||cliVoir.tel,ice:ex.ice||cliVoir.ice,adresse:ex.adresse||cliVoir.adresse}):null);
+ afficherInfosClient(cliVoir?Object.assign({},cliVoir,{tel:ex.tel||cliVoir.tel,ice:ex.ice||cliVoir.ice,adresse:ex.adresse||cliVoir.adresse,depot:ex.depot||cliVoir.depot,distributeur_code:ex.distributeur_code||cliVoir.distributeur_code,apporte_par:ex.commercial||cliVoir.apporte_par}):null);
  prixMode=ex.prix_mode||'HT';
  $('remiseG').value=valOuVide(ex.remise_globale);$('timbreOn').checked=(+ex.timbre||0)>0||curLines.some(l=>normaliser(l.produit).includes('timbre'));
  $('tvaP').value=valOuVide(ex.tva_pourcent);$('montantPaye').value=valOuVide(d.montant_paye);
@@ -714,8 +720,8 @@ async function appliquerStockOp(it,persist){
  }
 }
 
-async function saveDoc(){
- if(saveEnCours)return;
+async function saveDoc(){if(saveEnCours)return;saveEnCours=true;try{await saveDocInterne()}finally{saveEnCours=false;var b=$('btnSave');if(b&&!voirMode){b.disabled=false;b.textContent='Enregistrer'}}}
+async function saveDocInterne(){
  var nm=$('cliNom').value.trim();if(!nm)return alert('Nom obligatoire');
  if(!curLines.some(l=>l.produit.trim()))return alert('Ajoutez un produit');
  var t=calcTotals();if(t.total<=0)return alert('Total > 0');
@@ -723,6 +729,8 @@ async function saveDoc(){
  var docEdite=editId?docs.find(d=>String(d.id)===String(editId)):null;
  var memeNumero=docEdite&&typeOf(docEdite)===$('typeDoc').value&&String(docEdite.numero||'').trim().toLowerCase()===$('numero').value.trim().toLowerCase();
  var doublon=!memeNumero&&docs.some(d=>String(d.id)!==String(editId||'')&&typeOf(d)===$('typeDoc').value&&String(d.numero||'').trim().toLowerCase()===$('numero').value.trim().toLowerCase());
+ var doublonExact=!editId&&docs.some(d=>typeOf(d)===$('typeDoc').value&&String(d.numero||'').trim().toLowerCase()===$('numero').value.trim().toLowerCase()&&normaliser(nom(d))===normaliser(nm)&&Math.abs((+d.montant||0)-t.total)<0.005);
+ if(doublonExact)return alert('⛔ Cette facture existe déjà : même numéro, même client et même montant.\n\nAucune nouvelle facture n\'a été créée. Utilisez Modifier sur la facture existante.');
  if(doublon&&!confirm('Attention : le numéro '+$('numero').value.trim()+' existe déjà pour ce type de document. Enregistrer quand même ?'))return;
  var cliInfo=tousClients().find(c=>normaliser(c.nom)===normaliser(nm))||{};
  if($('typeDoc').value==='Facture'){
@@ -734,6 +742,7 @@ async function saveDoc(){
  var codeClient=distributeurDuClient(cliInfo);
  var sessSave=sessVentes();
  if(codeClient&&!(sessSave&&normaliser(sessSave.role)==='distributeur'&&sessSave.code)){renderCommercialOptions(codeClient);$('commercial').disabled=true;clientDistributeurCode=codeClient}
+ if(!editId&&!depotManuel&&cliInfo.depot)setDepot(cliInfo.depot);
  var lignesPropres=curLines.filter(l=>l.produit.trim()).map(l=>({produit:l.produit,ref:l.ref||'',qte:+l.qte||0,prix:+l.prix||0,remise:+l.remise||0}));
  var ancienDoc=editId?docs.find(d=>String(d.id)===String(editId)):null;
  var ancienEx=ancienDoc?extraOf(ancienDoc):{};
@@ -766,7 +775,7 @@ async function saveDoc(){
   description:lignesPropres.map(l=>l.produit+' x'+l.qte+' = '+lineTotal(l).toFixed(2)).join(' | ')+' ||JSON||'+JSON.stringify(ex),
   statut:t.statut,distributeur_code:ex.distributeur_code};
  var wasEdit=editId;
- saveEnCours=true;var btnSave=$('btnSave');
+ var btnSave=$('btnSave');
  if(btnSave){btnSave.disabled=true;btnSave.textContent='Enregistrement...'}
  try{
   if(!navigator.onLine)throw new Error('offline');
@@ -802,7 +811,6 @@ async function saveDoc(){
   closeForm();show();openSend(payload);
   if(e.message!=='offline')alert('Enregistré sur le téléphone, mais Supabase a refusé :\n\n'+e.message);
  }
- saveEnCours=false;
  if(btnSave){btnSave.disabled=voirMode;btnSave.textContent='Enregistrer'}
 }
 
@@ -950,7 +958,7 @@ async function loadRefs(){await loadDistributeurs();if(!supa){try{produits=JSON.
   if(r.error)erreur=r.error.message;else clients=r.data||[]}catch(e){erreur=e.message||String(e)}
  /* Le nom peut être dans la colonne data (jsonb) */
  clients=clients.map(c=>{var d=c.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){d={}}}
-  return Object.assign({},d||{},c,{nom:c.intitule||c.nom||c.name||c.client||(d&&(d.nom||d.name||d.client||d.raison_sociale))||'',tel:c.whats||c.whatsapp||c.telephone||c.tel||(d&&(d.whats||d.whatsapp||d.telephone||d.tel))||'',adresse:c.adr||c.adresse||(d&&(d.adr||d.adresse))||'',ice:c.ice||c.ICE||(d&&(d.ice||d.ICE))||'',type_prix:c.type_prix||(d&&d.type_prix)||'detail',distributeur_code:c.distributeur_code||c.code_distributeur||(d&&(d.distributeur_code||d.code_distributeur))||'',apporte_par:c.apporte_par||c.apportePar||c['apporté_par']||(d&&(d.apporte_par||d.apportePar||d['apporté_par']))||'',distributeur:c.distributeur||c.commercial||(d&&(d.distributeur||d.commercial))||'',statut_client:c.statut_client||(d&&d.statut_client)||'',plafond:+c.plafond||+(d&&d.plafond)||0,delai:+c.delai||+(d&&d.delai)||0,surv:c.surv||(d&&d.surv)||'',activite:c.activite||(d&&d.activite)||'',quartier:c.quartier||(d&&d.quartier)||'',jour_visite:c.jour_visite||(d&&d.jour_visite)||''})})
+  return Object.assign({},d||{},c,{nom:c.intitule||c.nom||c.name||c.client||(d&&(d.nom||d.name||d.client||d.raison_sociale))||'',tel:c.whats||c.whatsapp||c.telephone||c.tel||(d&&(d.whats||d.whatsapp||d.telephone||d.tel))||'',adresse:c.adr||c.adresse||(d&&(d.adr||d.adresse))||'',ice:c.ice||c.ICE||(d&&(d.ice||d.ICE))||'',type_prix:c.type_prix||(d&&d.type_prix)||'detail',distributeur_code:c.distributeur_code||c.code_distributeur||(d&&(d.distributeur_code||d.code_distributeur))||'',depot:c.depot||(d&&d.depot)||'',apporte_par:c.apporte_par||c.apportePar||c['apporté_par']||(d&&(d.apporte_par||d.apportePar||d['apporté_par']))||'',distributeur:c.distributeur||c.commercial||(d&&(d.distributeur||d.commercial))||'',statut_client:c.statut_client||(d&&d.statut_client)||'',plafond:+c.plafond||+(d&&d.plafond)||0,delai:+c.delai||+(d&&d.delai)||0,surv:c.surv||(d&&d.surv)||'',activite:c.activite||(d&&d.activite)||'',quartier:c.quartier||(d&&d.quartier)||'',jour_visite:c.jour_visite||(d&&d.jour_visite)||''})})
   .filter(c=>c.nom&&c.stat!=='Archivé');
  if(clients.length)localStorage.setItem('clients_cache',JSON.stringify(clients));
  else{try{clients=JSON.parse(localStorage.getItem('clients_cache')||'[]')}catch(e){}}
@@ -962,7 +970,7 @@ async function loadRefs(){await loadDistributeurs();if(!supa){try{produits=JSON.
  try{var rp=await supa.from('parametres').select('*').order('id');
   if(!rp.error&&rp.data){var deps=[...new Set(rp.data.filter(x=>x.type==='depots').map(x=>x.valeur).filter(Boolean))];
    if(deps.length){var cur=$('depot').value;$('depot').innerHTML=deps.map(d=>'<option>'+esc(d)+'</option>').join('');
-    if(deps.includes(cur))$('depot').value=cur;localStorage.setItem('depots_cache',JSON.stringify(deps))}}}catch(e){}
+    if(deps.includes(cur))$('depot').value=cur;else if(cur){var o=document.createElement('option');o.textContent=cur;$('depot').appendChild(o);$('depot').value=cur}localStorage.setItem('depots_cache',JSON.stringify(deps))}}}catch(e){}
  var liste=clients.length?clients:tousClients();
  $('cliSelect').innerHTML='<option value="">-- Choisir --'+(liste.length?' ('+liste.length+')':' (0'+(erreur?': '+esc(erreur):'')+')')+'</option>'
   +liste.map(c=>'<option value="'+(c.id||c.code||'')+'">'+esc(c.nom||c.name||'')+'</option>').join('')}

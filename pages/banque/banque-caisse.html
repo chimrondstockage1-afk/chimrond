@@ -1,27 +1,6 @@
 <!DOCTYPE html>
-<html lang="fr"><head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHIMROND SARL — Caisses</title>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND SARL — Banque & Caisse</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f3f4f6;color:#111}
@@ -53,6 +32,11 @@ th,td{border:1px solid #e5e7eb;padding:7px 8px;white-space:nowrap;text-align:lef
 .drawer a{display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;color:#111;text-decoration:none;font-weight:700;font-size:14px;background:#f8fafc;border:1px solid #eef2f7}
 .drawer a.active{background:#0f3b5e;color:#fff;border-color:#0f3b5e}
 .drawer a.logout{color:#b91c1c;margin-top:10px}
+.comptesGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;padding:6px 14px}
+.compteCard{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px #0001;border-top:4px solid #64748b;cursor:pointer;text-align:left;width:100%}
+.compteCard.banque{border-top-color:#0f3b5e}.compteCard.caisse{border-top-color:#0a7a42}.compteCard.inactif{opacity:.55}
+.compteCard b{font-size:20px;display:block;margin:4px 0}.compteCard small{color:#666;line-height:1.5}
+.badgePrincipal{background:#dbeafe;color:#1d4ed8}.badgeActif{background:#d8f3e3;color:#0a7a42}.badgeInactif{background:#eee;color:#777}
 </style></head><body>
 <script>
 (function(){
@@ -81,28 +65,29 @@ th,td{border:1px solid #e5e7eb;padding:7px 8px;white-space:nowrap;text-align:lef
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header><div style="display:flex;gap:10px;align-items:center"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div><h1>CHIMROND SARL — Caisses</h1><p>Caisses • Entrees / Sorties • Depenses • Photo • Imprimer — V4 Sécurité</p></div></div>
+<header><div style="display:flex;gap:10px;align-items:center"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div><h1>CHIMROND SARL — Caisses</h1><p>Banque & Caisse • Comptes multiples • Entrees / Sorties • Photo — V5</p></div></div>
 <div style="display:flex;gap:6px;margin-top:10px"><button class="btn2" style="flex:1" onclick="location.href='../../index.html'">Retour</button><button class="btnG" style="flex:1" onclick="window.print()">Imprimer</button><button class="btn2" style="flex:1" onclick="syncPending()">Sync</button></div></header>
 <div style="margin:10px 14px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;font-size:11px"><span id="netStatus">Hors connexion</span> • Supabase : <b id="syncStatus">Mode local</b> • <span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div>
 <div class="top">
-<div><span>Solde Caisse</span><b id="tSolde">0,00</b></div>
+<div><span>Solde total (tous comptes)</span><b id="tSolde">0,00</b></div>
 <div><span>Entrees (Ce mois)</span><b id="tIn">0,00</b></div>
 <div><span>Sorties / Depenses (Ce mois)</span><b id="tOut">0,00</b></div>
 <div><span>Nombre Mouvements</span><b id="tNb">0</b></div>
 <div><span>Total Entrees</span><b id="tInTot">0,00</b></div>
 <div><span>Total Sorties</span><b id="tOutTot">0,00</b></div>
 </div>
+<div id="comptesCards" class="comptesGrid"></div>
 <main><section class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h2 style="margin:0">Caisses - Mouvements</h2><p style="margin:2px 0 0;color:#666;font-size:13px">Entrees / Sorties • Especes • Cheque • Virement • TPE • Photo</p></div>
 <div class="row" style="margin:0"><div><label>Du</label><input id="dateDe" type="date" onchange="show()"></div><div><label>Au</label><input id="dateAu" type="date" onchange="show()"></div></div>
 <button class="btnG" onclick="openForm()">+ Nouveau Mouvement</button></div>
-<div class="row"><input id="rech" placeholder="Rechercher libelle / client / fournisseur..." oninput="show()" style="flex:1"><select id="fType" onchange="setFType(this.value)"><option value="tout">Tous types</option><option value="Entree">Entree</option><option value="Sortie">Sortie</option></select><select id="fMethode" onchange="show()"><option value="tout">Toutes methodes</option><option value="Especes">Especes</option><option value="Cheque">Cheque</option><option value="Virement">Virement</option><option value="TPE">TPE / Carte</option><option value="Autre">Autre</option></select><select id="fCaisse" onchange="show()"><option value="tout">Toutes caisses</option><option value="Caisse Principale">Caisse Principale</option><option value="Caisse Meknes">Caisse Meknes</option><option value="Banque">Banque</option></select></div>
-<table><thead><tr><th>Date</th><th>Libelle / Tiers</th><th>Type / Methode</th><th>Montant</th><th>Photo</th><th>Caisse</th><th>Action</th></tr></thead><tbody id="liste"></tbody></table>
+<div class="row"><input id="rech" placeholder="Rechercher libelle / client / fournisseur..." oninput="show()" style="flex:1"><select id="fType" onchange="setFType(this.value)"><option value="tout">Tous types</option><option value="Entree">Entree</option><option value="Sortie">Sortie</option></select><select id="fMethode" onchange="show()"><option value="tout">Toutes methodes</option><option value="Especes">Especes</option><option value="Cheque">Cheque</option><option value="Virement">Virement</option><option value="TPE">TPE / Carte</option><option value="Autre">Autre</option></select><select id="fCaisse" onchange="show()"><option value="tout">Tous les comptes</option></select></div>
+<table><thead><tr><th>Date</th><th>Libelle / Tiers</th><th>Type / Methode</th><th>Montant</th><th>Photo</th><th>Compte</th><th>Action</th></tr></thead><tbody id="liste"></tbody></table>
 <div class="row"><button class="btn2" onclick="showJournal()">Mouvements supprimes (historique)</button><button class="btn2" onclick="resetDates()">Effacer dates</button></div><div id="journalCard" style="display:none"></div></section></main>
 <div class="modal" id="formCard"><div class="modalBox"><button onclick="closeForm()" style="position:absolute;top:10px;right:12px;background:#eef2f7">X</button>
 <h3 id="formTitle">Ajouter Mouvement</h3><div class="modalGrid">
 <div><label>Type *</label><select id="typeMvt"><option value="Entree">Entree (+)</option><option value="Sortie">Sortie / Depense (-)</option></select></div>
-<div><label>Methode Paiement *</label><select id="methode"><option value="Especes">Especes</option><option value="Cheque">Cheque</option><option value="Virement">Virement</option><option value="TPE">TPE / Carte</option><option value="Autre">Autre</option></select></div>
-<div><label>Caisse *</label><select id="caisse"><option value="Caisse Principale">Caisse Principale</option><option value="Caisse Meknes">Caisse Meknes</option><option value="Banque">Banque</option></select></div>
+<div><label>Methode Paiement *</label><select id="methode" onchange="methodeChange()"><option value="Especes">Especes</option><option value="Cheque">Cheque</option><option value="Virement">Virement</option><option value="TPE">TPE / Carte</option><option value="Autre">Autre</option></select></div>
+<div><label>Compte / Caisse *</label><select id="caisse"></select></div>
 <div><label>Date *</label><input id="dateMvt" type="date"></div>
 <div><label>Libelle *</label><input id="libelle" placeholder="Ex: Vente / Loyer / Carburant..."></div>
 <div><label>Tiers (Client / Fournisseur)</label><input id="tiers" placeholder="Nom client / fournisseur"></div>
@@ -117,7 +102,7 @@ th,td{border:1px solid #e5e7eb;padding:7px 8px;white-space:nowrap;text-align:lef
 const SUPABASE_URL="https://sybjnoddoxxlufingmkc.supabase.co";
 const SUPABASE_KEY="sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
 let supa=null; try{ if(window.supabase) supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
-var mvts=[],photoData="",editId=null,oldPhoto="",filtreType="tout",busy={};
+var mvts=[],comptes=[],photoData="",editId=null,oldPhoto="",filtreType="tout",busy={};
 function $(id){return document.getElementById(id)}
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 function can(m,a){var s=sess();if(!s)return false;if(s.isAdmin)return true;var p=s.perms||{};if(Array.isArray(p))return p.indexOf(m)>=0||p.indexOf(m+'.'+a)>=0;var x=p[m];if(x===true)return true;return !!(x&&x[a])}
@@ -129,35 +114,112 @@ function monthStr(d){d=d||todayStr();return String(d).slice(0,7)}
 function typeOf(m){return (m.type||m.type_mvt||'Entree')}
 function methodeOf(m){return (m.methode||m.methode_paiement||'Especes')}
 function caisseOf(m){return (m.caisse||'Caisse Principale')}
+function normTxt(x){return String(x||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
+function compteInfo(r){try{var x=JSON.parse(r.adresse||'{}');return x&&typeof x==='object'?x:{}}catch(e){return{}}}
+function compteCode(c){return String((c.info&&c.info.code)||('PARAM_'+c.id))}
+function compteNoms(c){var a=[compteCode(c),c.valeur];if(c.info&&Array.isArray(c.info.aliases))a=a.concat(c.info.aliases);return a.filter(Boolean)}
+function compteForRaw(raw){var n=normTxt(raw);return comptes.find(function(c){return compteNoms(c).some(function(x){return normTxt(x)===n})})||null}
+function compteForMvt(m){return compteForRaw(caisseOf(m))}
+function compteLabel(m){var c=compteForMvt(m);return c?c.valeur:caisseOf(m)}
+function principalCompte(type){var list=comptes.filter(function(c){return c.type===type&&c.info.actif!==false});return list.find(function(c){return c.info.principal})||list[0]||null}
+function soldeCompte(c){var solde=Number(c.info.solde_initial||0),dateSolde=c.info.date_solde_initial||'';mvts.forEach(function(m){var mc=compteForMvt(m);if(!mc||String(mc.id)!==String(c.id))return;if(dateSolde&&String(m.date_mvt||'')<dateSolde)return;var amt=Number(m.montant||0);solde+=(typeOf(m)==='Sortie'?-amt:amt)});return solde}
+function totauxCompte(c){var cm=monthStr(),inn=0,out=0;mvts.forEach(function(m){var mc=compteForMvt(m);if(!mc||String(mc.id)!==String(c.id))return;if(monthStr(m.date_mvt)!==cm)return;var amt=Number(m.montant||0);if(typeOf(m)==='Sortie')out+=amt;else inn+=amt});return{inn:inn,out:out}}
+function comptesFallback(){return[
+ {id:'legacy-banque',type:'banque',valeur:'Banque',info:{code:'Banque',principal:true,actif:true,aliases:['Banque']}},
+ {id:'legacy-caisse-principale',type:'caisse',valeur:'Caisse Principale',info:{code:'Caisse Principale',principal:true,actif:true,aliases:['Caisse Principale']}},
+ {id:'legacy-caisse-meknes',type:'caisse',valeur:'Caisse Meknes',info:{code:'Caisse Meknes',principal:false,actif:true,aliases:['Caisse Meknes']}}
+]}
+function saveComptesCache(){try{localStorage.setItem('chimrond_comptes_cache',JSON.stringify(comptes))}catch(e){}}
+function loadComptesCache(){try{var a=JSON.parse(localStorage.getItem('chimrond_comptes_cache')||'[]');if(Array.isArray(a)&&a.length){comptes=a;remplirComptesUI();return true}}catch(e){}return false}
+async function loadComptes(){
+ if(supa&&navigator.onLine){
+  try{
+   var r=await supa.from('parametres').select('*').in('type',['comptes_bancaires','caisses']).order('id');
+   if(r.error)throw r.error;
+   var rows=r.data||[];
+   if(rows.length){
+    comptes=rows.map(function(x){return{id:x.id,type:x.type==='comptes_bancaires'?'banque':'caisse',valeur:x.valeur,responsable:x.responsable||'',telephone:x.telephone||'',info:compteInfo(x)}});
+    saveComptesCache();remplirComptesUI();return;
+   }
+  }catch(e){console.warn(e)}
+ }
+ if(loadComptesCache())return;
+ comptes=comptesFallback();remplirComptesUI();
+}
+function remplirComptesUI(){
+ var f=$('fCaisse'),sel=$('caisse');if(!f||!sel)return;
+ var oldF=f.value||'tout',oldSel=sel.value||'';
+ f.innerHTML='<option value="tout">Tous les comptes</option>';
+ sel.innerHTML='';
+ [['banque','🏦 Comptes bancaires'],['caisse','💵 Caisses']].forEach(function(g){
+  var list=comptes.filter(function(c){return c.type===g[0]});
+  if(!list.length)return;
+  var ogF=document.createElement('optgroup');ogF.label=g[1];
+  var ogS=document.createElement('optgroup');ogS.label=g[1];
+  list.forEach(function(c){
+   var code=compteCode(c),label=c.valeur+(c.info.principal?' - Principal':'')+(c.info.actif===false?' - Inactif':'');
+   var o1=document.createElement('option');o1.value=code;o1.textContent=label;ogF.appendChild(o1);
+   if(c.info.actif!==false){var o2=document.createElement('option');o2.value=code;o2.textContent=label;ogS.appendChild(o2)}
+  });
+  f.appendChild(ogF);if(ogS.children.length)sel.appendChild(ogS);
+ });
+ var legacy=[...new Set(mvts.filter(function(m){return !compteForMvt(m)}).map(function(m){return caisseOf(m)}))];
+ if(legacy.length){
+  var og=document.createElement('optgroup');og.label='Anciens noms non classés';
+  legacy.forEach(function(raw){var o=document.createElement('option');o.value='LEGACY:'+raw;o.textContent=raw;og.appendChild(o)});
+  f.appendChild(og);
+ }
+ f.value=[...f.options].some(function(o){return o.value===oldF})?oldF:'tout';
+ sel.value=[...sel.options].some(function(o){return o.value===oldSel})?oldSel:compteCode(principalCompte('caisse')||principalCompte('banque')||comptes[0]||{id:'',info:{}});
+}
+function filtrerCompte(code){$('fCaisse').value=code;show();window.scrollTo({top:document.querySelector('main').offsetTop-10,behavior:'smooth'})}
+function renderComptesCards(){
+ var box=$('comptesCards');if(!box)return;
+ var html=comptes.map(function(c){
+  var t=totauxCompte(c),solde=soldeCompte(c);
+  var details=c.type==='banque'?[c.info.banque,c.info.agence?'Agence: '+c.info.agence:''].filter(Boolean).join(' • '):[c.info.lieu,c.responsable].filter(Boolean).join(' • ');
+  return '<button class="compteCard '+c.type+(c.info.actif===false?' inactif':'')+'" onclick="filtrerCompte(\''+esc(compteCode(c))+'\')"><span>'+(c.type==='banque'?'🏦':'💵')+' <b style="display:inline;font-size:14px">'+esc(c.valeur)+'</b></span> '+(c.info.principal?'<span class="badge badgePrincipal">Principal</span> ':'')+'<span class="badge '+(c.info.actif===false?'badgeInactif':'badgeActif')+'">'+(c.info.actif===false?'Inactif':'Actif')+'</span><b>'+solde.toFixed(2)+' DH</b><small>'+esc(details||'')+(details?'<br>':'')+'Ce mois: +'+t.inn.toFixed(2)+' / -'+t.out.toFixed(2)+' DH</small></button>';
+ }).join('');
+ var legacy={};mvts.forEach(function(m){if(!compteForMvt(m)){var raw=caisseOf(m);legacy[raw]=(legacy[raw]||0)+(typeOf(m)==='Sortie'?-1:1)*Number(m.montant||0)}});
+ Object.keys(legacy).forEach(function(raw){html+='<button class="compteCard" onclick="filtrerCompte(\'LEGACY:'+esc(raw)+'\')"><span>⚠️ <b style="display:inline;font-size:14px">'+esc(raw)+'</b></span><b>'+legacy[raw].toFixed(2)+' DH</b><small>Ancien nom non classé dans Paramètres</small></button>'});
+ box.innerHTML=html;
+}
+function methodeChange(){
+ if(editId)return;
+ var me=$('methode').value;
+ var c=me==='Especes'?principalCompte('caisse'):principalCompte('banque');
+ if(c)$('caisse').value=compteCode(c);
+}
+
 function badgeType(t){if(t==='Sortie')return'<span class="badge b-out">Sortie</span>';return'<span class="badge b-in">Entree</span>'}
 function badgeMethode(m){if(m==='Cheque')return'<span class="badge" style="background:#6b21a8">Cheque</span>';if(m==='Virement')return'<span class="badge" style="background:#0f3b5e">Virement</span>';if(m==='TPE')return'<span class="badge" style="background:#b45309">TPE / Carte</span>';if(m==='Autre')return'<span class="badge" style="background:#64748b">Autre</span>';return'<span class="badge b-in">Especes</span>'}
 function saveCache(){try{localStorage.setItem('chimrond_caisse_cache',JSON.stringify(mvts.map(c=>{var n={};for(var k in c)if(k!=='photo')n[k]=c[k];return n})))}catch(e){}}
-function loadCache(){try{var s=localStorage.getItem('chimrond_caisse_cache');if(!s)return false;mvts=JSON.parse(s);show();return true}catch(e){return false}}
+function loadCache(){loadComptesCache();if(!comptes.length){comptes=comptesFallback();remplirComptesUI()}try{var s=localStorage.getItem('chimrond_caisse_cache');if(!s)return false;mvts=JSON.parse(s);remplirComptesUI();show();return true}catch(e){return false}}
 function getPending(){try{return JSON.parse(localStorage.getItem('chimrond_caisse_pending')||'[]')}catch(e){return[]}}
 function setPending(p){try{localStorage.setItem('chimrond_caisse_pending',JSON.stringify(p))}catch(e){}}
 function refreshSyncBar(){var p=getPending();$('syncBar').style.display=p.length?'inline':'none';$('syncCount').textContent=p.length;$('syncStatus').textContent=p.length?(' '+p.length+' en attente'):'Connecte'}
 function isTemp(id){return String(id||'').indexOf('TEMP_')===0}
 function isPendingId(id){return getPending().some(p=>String(p.id)===String(id)||String(p.tempId)===String(id))}
 $('photoInput').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(ev){var im=new Image();im.onload=function(){var mx=1200,w=im.width,h=im.height;if(w>mx){h=Math.round(h*mx/w);w=mx}var cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);photoData=cv.toDataURL('image/jpeg',0.7);var p=$('photoPreview');p.src=photoData;p.style.display='block';$('photoInfo').textContent="Photo prete"};im.src=ev.target.result};rd.readAsDataURL(f)});
-async function load(){if(!peutVoirCaisses())return;if(!supa){loadCache();refreshSyncBar();return}try{var r=await supa.from('caisse_mouvements').select('*').order('date_mvt',{ascending:false});if(r.error)throw r.error;var pend=getPending(),db=r.data||[];if(pend.length)pend.forEach(op=>{if(op.type==='insert'){if(!db.find(x=>String(x.id)===String(op.tempId)))db.push(op.data)}else if(op.type==='delete')db=db.filter(x=>String(x.id)!==String(op.id));else if(op.type==='update'){var idx=db.findIndex(x=>String(x.id)===String(op.id));if(idx>=0)for(var k in op.data)db[idx][k]=op.data[k]}});mvts=db;saveCache();$('syncStatus').textContent='Connecte';refreshSyncBar();show()}catch(e){$('syncStatus').textContent='Erreur: '+(e.message||e);if(!loadCache())$('liste').innerHTML='<tr><td colspan="7">Erreur: '+esc(e.message||e)+'</td></tr>';refreshSyncBar()}}
+async function load(){if(!peutVoirCaisses())return;await loadComptes();if(!supa){loadCache();refreshSyncBar();return}try{var r=await supa.from('caisse_mouvements').select('*').order('date_mvt',{ascending:false});if(r.error)throw r.error;var pend=getPending(),db=r.data||[];if(pend.length)pend.forEach(op=>{if(op.type==='insert'){if(!db.find(x=>String(x.id)===String(op.tempId)))db.push(op.data)}else if(op.type==='delete')db=db.filter(x=>String(x.id)!==String(op.id));else if(op.type==='update'){var idx=db.findIndex(x=>String(x.id)===String(op.id));if(idx>=0)for(var k in op.data)db[idx][k]=op.data[k]}});mvts=db;saveCache();remplirComptesUI();$('syncStatus').textContent='Connecte';refreshSyncBar();show()}catch(e){$('syncStatus').textContent='Erreur: '+(e.message||e);if(!loadCache())$('liste').innerHTML='<tr><td colspan="7">Erreur: '+esc(e.message||e)+'</td></tr>';refreshSyncBar()}}
 function setFType(f){filtreType=f;var s=$('fType');if(s)s.value=f;show()}
 function resetDates(){$('dateDe').value="";$('dateAu').value="";show()}
 function openPhoto(id){var c=mvts.find(x=>String(x.id)===String(id));if(!c||!c.photo)return;$('photoBig').src=c.photo;$('photoModal').classList.add('open')}
 function closePhoto(){$('photoModal').classList.remove('open');$('photoBig').src=""}
-function show(){var q=($('rech').value||'').toLowerCase(),L=$('liste'),cm=monthStr();var dDe=$('dateDe').value,dAu=$('dateAu').value;var solde=0,inTot=0,outTot=0,inMois=0,outMois=0;mvts.forEach(m=>{var amt=Number(m.montant||0);if(typeOf(m)==='Sortie'){solde-=amt;outTot+=amt;if(monthStr(m.date_mvt)===cm)outMois+=amt}else{solde+=amt;inTot+=amt;if(monthStr(m.date_mvt)===cm)inMois+=amt}});$('tSolde').textContent=solde.toFixed(2)+' DH';$('tIn').textContent=inMois.toFixed(2)+' DH';$('tOut').textContent=outMois.toFixed(2)+' DH';$('tNb').textContent=mvts.length;$('tInTot').textContent=inTot.toFixed(2)+' DH';$('tOutTot').textContent=outTot.toFixed(2)+' DH';var fMeth=$('fMethode').value,fCai=$('fCaisse').value;var fil=mvts.filter(m=>((m.libelle||"")+" "+(m.tiers||"")+" "+(m.reference||m.ref||"")).toLowerCase().includes(q));if(dDe)fil=fil.filter(m=>m.date_mvt&&m.date_mvt>=dDe);if(dAu)fil=fil.filter(m=>m.date_mvt&&m.date_mvt<=dAu);if(filtreType!=='tout')fil=fil.filter(m=>typeOf(m)===filtreType);if(fMeth!=='tout')fil=fil.filter(m=>methodeOf(m)===fMeth);if(fCai!=='tout')fil=fil.filter(m=>caisseOf(m)===fCai);if(!fil.length){L.innerHTML='<tr><td colspan="7">Aucun mouvement.</td></tr>';return}L.innerHTML=fil.map(m=>{var t=typeOf(m),me=methodeOf(m),pend=isPendingId(m.id)?' <span class="badge" style="background:#e67e22">Non envoye</span>':'';var sign=t==='Sortie'?'-':'+';var col=t==='Sortie'?'#b91c1c':'#0a7a42';return '<tr><td>'+esc(m.date_mvt||'-')+'</td><td><b>'+esc(m.libelle||'-')+'</b><br><small>'+esc(m.tiers||'')+(m.reference||m.ref?'<br>Ref: '+esc(m.reference||m.ref):'')+'</small></td><td>'+badgeType(t)+'<br>'+badgeMethode(me)+'</td><td><b style="color:'+col+'">'+sign+' '+Number(m.montant||0).toFixed(2)+' DH</b></td><td>'+(m.photo?'<img src="'+m.photo+'" onclick="openPhoto(\''+m.id+'\')" style="width:70px;height:45px;object-fit:cover;border-radius:6px;cursor:zoom-in">':'-')+'</td><td><span class="badge b-caisse">'+esc(caisseOf(m))+'</span>'+pend+'</td><td><button class="btn2" onclick="editMvt(\''+m.id+'\')">Modifier</button> <button class="btn2" style="background:#6b21a8;color:#fff" onclick="printMvt(\''+m.id+'\')">Imprimer</button> <button class="btnR" onclick="delMvt(\''+m.id+'\')">Supprimer</button></td></tr>'}).join('')}
+function show(){var q=($('rech').value||'').toLowerCase(),L=$('liste'),cm=monthStr();var dDe=$('dateDe').value,dAu=$('dateAu').value;var solde=comptes.reduce(function(s,c){return s+soldeCompte(c)},0),inTot=0,outTot=0,inMois=0,outMois=0;mvts.forEach(m=>{var amt=Number(m.montant||0);if(!compteForMvt(m))solde+=(typeOf(m)==='Sortie'?-amt:amt);if(typeOf(m)==='Sortie'){outTot+=amt;if(monthStr(m.date_mvt)===cm)outMois+=amt}else{inTot+=amt;if(monthStr(m.date_mvt)===cm)inMois+=amt}});renderComptesCards();$('tSolde').textContent=solde.toFixed(2)+' DH';$('tIn').textContent=inMois.toFixed(2)+' DH';$('tOut').textContent=outMois.toFixed(2)+' DH';$('tNb').textContent=mvts.length;$('tInTot').textContent=inTot.toFixed(2)+' DH';$('tOutTot').textContent=outTot.toFixed(2)+' DH';var fMeth=$('fMethode').value,fCai=$('fCaisse').value;var fil=mvts.filter(m=>((m.libelle||"")+" "+(m.tiers||"")+" "+(m.reference||m.ref||"")).toLowerCase().includes(q));if(dDe)fil=fil.filter(m=>m.date_mvt&&m.date_mvt>=dDe);if(dAu)fil=fil.filter(m=>m.date_mvt&&m.date_mvt<=dAu);if(filtreType!=='tout')fil=fil.filter(m=>typeOf(m)===filtreType);if(fMeth!=='tout')fil=fil.filter(m=>methodeOf(m)===fMeth);if(fCai!=='tout')fil=fil.filter(m=>{if(fCai.indexOf('LEGACY:')===0)return !compteForMvt(m)&&caisseOf(m)===fCai.slice(7);var c=compteForMvt(m);return c&&compteCode(c)===fCai});if(!fil.length){L.innerHTML='<tr><td colspan="7">Aucun mouvement.</td></tr>';return}L.innerHTML=fil.map(m=>{var t=typeOf(m),me=methodeOf(m),pend=isPendingId(m.id)?' <span class="badge" style="background:#e67e22">Non envoye</span>':'';var sign=t==='Sortie'?'-':'+';var col=t==='Sortie'?'#b91c1c':'#0a7a42';return '<tr><td>'+esc(m.date_mvt||'-')+'</td><td><b>'+esc(m.libelle||'-')+'</b><br><small>'+esc(m.tiers||'')+(m.reference||m.ref?'<br>Ref: '+esc(m.reference||m.ref):'')+'</small></td><td>'+badgeType(t)+'<br>'+badgeMethode(me)+'</td><td><b style="color:'+col+'">'+sign+' '+Number(m.montant||0).toFixed(2)+' DH</b></td><td>'+(m.photo?'<img src="'+m.photo+'" onclick="openPhoto(\''+m.id+'\')" style="width:70px;height:45px;object-fit:cover;border-radius:6px;cursor:zoom-in">':'-')+'</td><td><span class="badge b-caisse">'+esc(caisseOf(m))+'</span>'+pend+'</td><td><button class="btn2" onclick="editMvt(\''+m.id+'\')">Modifier</button> <button class="btn2" style="background:#6b21a8;color:#fff" onclick="printMvt(\''+m.id+'\')">Imprimer</button> <button class="btnR" onclick="delMvt(\''+m.id+'\')">Supprimer</button></td></tr>'}).join('')}
 function openForm(){resetForm();$('formCard').classList.add('open');window.scrollTo({top:0,behavior:'smooth'})}
 function closeForm(){$('formCard').classList.remove('open');resetForm()}
-function resetForm(){editId=null;oldPhoto="";photoData="";$('formTitle').textContent="Ajouter Mouvement";$('btnSave').textContent="Ajouter Mouvement";$('btnDelPhoto').style.display='none';$('btnDel').style.display='none';$('typeMvt').value="Entree";$('methode').value="Especes";$('caisse').value="Caisse Principale";$('dateMvt').value=todayStr();$('libelle').value="";$('tiers').value="";$('montant').value="";$('refMvt').value="";$('photoInput').value="";$('photoPreview').style.display='none';$('photoInfo').textContent=""}
+function resetForm(){editId=null;oldPhoto="";photoData="";$('formTitle').textContent="Ajouter Mouvement";$('btnSave').textContent="Ajouter Mouvement";$('btnDelPhoto').style.display='none';$('btnDel').style.display='none';$('typeMvt').value="Entree";$('methode').value="Especes";remplirComptesUI();var _pc=principalCompte('caisse');if(_pc)$('caisse').value=compteCode(_pc);$('dateMvt').value=todayStr();$('libelle').value="";$('tiers').value="";$('montant').value="";$('refMvt').value="";$('photoInput').value="";$('photoPreview').style.display='none';$('photoInfo').textContent=""}
 function cleanPayload(p){var o={};['type','type_mvt','methode','methode_paiement','caisse','date_mvt','libelle','tiers','montant','reference','photo'].forEach(k=>{if(p[k]!==undefined)o[k]=p[k]});return o}
 async function saveMvt(){if(!peutVoirCaisses())return alert('Accès non autorisé');var lib=$('libelle').value.trim(),mo=parseFloat($('montant').value||0);if(!lib||!mo)return alert("Libelle et montant obligatoires");var payload={type:$('typeMvt').value,type_mvt:$('typeMvt').value,methode:$('methode').value,methode_paiement:$('methode').value,caisse:$('caisse').value,date_mvt:$('dateMvt').value||todayStr(),libelle:lib,tiers:$('tiers').value.trim(),montant:mo,reference:$('refMvt').value.trim(),photo:photoData||oldPhoto||null};var offline=!navigator.onLine||!supa||isTemp(editId);if(!offline){try{var r;if(editId)r=await supa.from('caisse_mouvements').update(cleanPayload(payload)).eq('id',editId);else r=await supa.from('caisse_mouvements').insert([cleanPayload(payload)]);if(r.error)throw new Error(r.error.message);alert(editId?"Modifie":"Ajoute");closeForm();load();return}catch(e){offline=true;console.warn(e)}}var pend=getPending();if(editId){var idx=mvts.findIndex(x=>String(x.id)===String(editId));if(idx>=0)for(var k in payload)mvts[idx][k]=payload[k];if(isTemp(editId))pend.forEach(op=>{if(String(op.tempId)===String(editId))for(var k2 in payload)op.data[k2]=payload[k2]});else pend.push({type:'update',id:editId,data:payload})}else{var tmp='TEMP_'+Date.now();var nc={id:tmp};for(var k3 in payload)nc[k3]=payload[k3];mvts.unshift(nc);pend.push({type:'insert',tempId:tmp,id:tmp,data:nc})}setPending(pend);saveCache();refreshSyncBar();show();setTimeout(tryAutoSync,800);alert("Ajoute hors-ligne");closeForm()}
-function editMvt(id){var m=mvts.find(x=>String(x.id)===String(id));if(!m)return;editId=m.id;oldPhoto=m.photo||"";photoData="";$('formCard').classList.add('open');$('formTitle').textContent="Modifier - "+(m.libelle||'');$('btnSave').textContent="Enregistrer modification";$('btnDelPhoto').style.display=m.photo?'':'none';$('btnDel').style.display='';$('typeMvt').value=typeOf(m);$('methode').value=methodeOf(m);$('caisse').value=caisseOf(m);$('dateMvt').value=m.date_mvt||todayStr();$('libelle').value=m.libelle||"";$('tiers').value=m.tiers||"";$('montant').value=m.montant||"";$('refMvt').value=m.reference||m.ref||"";if(m.photo){var p=$('photoPreview');p.src=m.photo;p.style.display='block';$('photoInfo').textContent="Photo actuelle"}else{$('photoPreview').style.display='none';$('photoInfo').textContent="Aucune photo"}window.scrollTo({top:0,behavior:'smooth'})}
+function editMvt(id){var m=mvts.find(x=>String(x.id)===String(id));if(!m)return;editId=m.id;oldPhoto=m.photo||"";photoData="";$('formCard').classList.add('open');$('formTitle').textContent="Modifier - "+(m.libelle||'');$('btnSave').textContent="Enregistrer modification";$('btnDelPhoto').style.display=m.photo?'':'none';$('btnDel').style.display='';$('typeMvt').value=typeOf(m);$('methode').value=methodeOf(m);remplirComptesUI();var _mc=compteForMvt(m);if(_mc){if(![...$('caisse').options].some(function(o){return o.value===compteCode(_mc)})){var _o=document.createElement('option');_o.value=compteCode(_mc);_o.textContent=_mc.valeur+' - Inactif';$('caisse').appendChild(_o)}$('caisse').value=compteCode(_mc)}else{if(![...$('caisse').options].some(function(o){return o.value===caisseOf(m)})){var _o2=document.createElement('option');_o2.value=caisseOf(m);_o2.textContent=caisseOf(m)+' - Ancien nom';$('caisse').appendChild(_o2)}$('caisse').value=caisseOf(m)}$('dateMvt').value=m.date_mvt||todayStr();$('libelle').value=m.libelle||"";$('tiers').value=m.tiers||"";$('montant').value=m.montant||"";$('refMvt').value=m.reference||m.ref||"";if(m.photo){var p=$('photoPreview');p.src=m.photo;p.style.display='block';$('photoInfo').textContent="Photo actuelle"}else{$('photoPreview').style.display='none';$('photoInfo').textContent="Aucune photo"}window.scrollTo({top:0,behavior:'smooth'})}
 async function delPhoto(){if(!editId)return;if(!confirm("Supprimer seulement la photo ?"))return;oldPhoto="";photoData="";$('photoPreview').style.display='none';var cc=mvts.find(x=>String(x.id)===String(editId));if(cc)cc.photo=null;var pp=getPending();if(isTemp(editId)){pp.forEach(op=>{if(String(op.tempId)===String(editId))op.data.photo=null})}else{pp.push({type:'update',id:editId,data:{photo:null}})}setPending(pp);saveCache();refreshSyncBar();show();if(supa&&navigator.onLine&&!isTemp(editId)){try{await supa.from('caisse_mouvements').update({photo:null}).eq('id',editId)}catch(e){}}alert("Photo supprimee")}
 function delFromForm(){if(editId)delMvt(editId)}
 function printMvt(id){var m=mvts.find(x=>String(x.id)===String(id));if(!m)return;var t=typeOf(m),sign=t==='Sortie'?'-':'+';var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@page{size:A4;margin:12mm}body{font-family:Arial}h2{margin:0}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}.tot{font-size:22px;text-align:center;margin:14px 0}.box img{width:100%;max-height:220px;object-fit:contain;margin-top:10px}</style></head><body><div class="box"><h2>CHIMROND</h2><p>Justificatif Caisse - '+esc(t)+'</p><div class="row"><span>Libelle</span><b>'+esc(m.libelle||'-')+'</b></div><div class="row"><span>Tiers</span><b>'+esc(m.tiers||'-')+'</b></div><div class="row"><span>Date</span><b>'+esc(m.date_mvt||'-')+'</b></div><div class="row"><span>Methode</span><b>'+esc(methodeOf(m))+'</b></div><div class="row"><span>Caisse</span><b>'+esc(caisseOf(m))+'</b></div><div class="row"><span>Reference</span><b>'+esc(m.reference||m.ref||'-')+'</b></div><div class="tot">'+sign+' '+Number(m.montant||0).toFixed(2)+' DH</div>'+(m.photo?'<img src="'+m.photo+'">':'')+'<br><button onclick="window.print()" style="width:100%;padding:12px;background:#0b2a4a;color:#fff;border:none;border-radius:8px">Imprimer</button></div></body></html>';var w=window.open('','_blank');if(w){w.document.write(html);w.document.close();setTimeout(()=>{try{w.print()}catch(e){}},400)}}
 function showJournal(){var card=$('journalCard');if(card.style.display==='block'){card.style.display='none';return}var j=[];try{j=JSON.parse(localStorage.getItem('chimrond_caisse_suppr_journal')||'[]')}catch(e){j=[]}if(!j.length)card.innerHTML='<p>Aucune suppression.</p>';else card.innerHTML='<b>Mouvements supprimes ('+j.length+')</b><button class="btn2" onclick="clearJournal()">Effacer historique</button>'+j.map((x,idx)=>'<div style="border:1px solid #eee;border-radius:8px;padding:8px;margin-top:6px"><b>'+esc(x.libelle||'-')+'</b> - '+Number(x.montant||0).toFixed(2)+' DH<br><small>'+esc(x.type||'-')+' | '+esc(x.methode||'-')+' | '+esc(x.date_mvt||'-')+' | Supprime le: '+esc(x.date||'-')+'<br>Raison: '+esc(x.raison||'-')+'</small><br><button class="btnG" onclick="restoreMvt('+idx+')">Restaurer</button></div>').join('');card.style.display='block'}
 async function restoreMvt(idx){if(!peutVoirCaisses())return alert('Accès non autorisé');var j=[];try{j=JSON.parse(localStorage.getItem('chimrond_caisse_suppr_journal')||'[]')}catch(e){j=[]}var x=j[idx];if(!x)return;if(!confirm("Restaurer ce mouvement ?"))return;var payload={type:x.type,type_mvt:x.type,methode:x.methode,methode_paiement:x.methode,caisse:x.caisse,date_mvt:x.date_mvt,libelle:x.libelle,tiers:x.tiers||'',montant:Number(x.montant||0),reference:x.reference||''};try{if(!supa||!navigator.onLine)return alert('Pas de connexion');var r=await supa.from('caisse_mouvements').insert([payload]);if(r.error)throw new Error(r.error.message);j.splice(idx,1);localStorage.setItem('chimrond_caisse_suppr_journal',JSON.stringify(j));alert('Mouvement restaure');$('journalCard').style.display='none';load()}catch(e){alert('Erreur: '+e.message)}}
 function clearJournal(){if(!confirm('Effacer tout l historique ?'))return;localStorage.removeItem('chimrond_caisse_suppr_journal');showJournal();showJournal()}
-function _logSuppression(m,raison){try{var j=[];try{j=JSON.parse(localStorage.getItem('chimrond_caisse_suppr_journal')||'[]')}catch(e){j=[]}j.unshift({date:todayStr(),libelle:m.libelle||'',type:typeOf(m),methode:methodeOf(m),caisse:caisseOf(m),date_mvt:m.date_mvt||'',tiers:m.tiers||'',montant:Number(m.montant||0),reference:m.reference||m.ref||'',raison:raison||''});localStorage.setItem('chimrond_caisse_suppr_journal',JSON.stringify(j.slice(0,200)))}catch(e){}}
+function _logSuppression(m,raison){try{var j=[];try{j=JSON.parse(localStorage.getItem('chimrond_caisse_suppr_journal')||'[]')}catch(e){j=[]}j.unshift({date:todayStr(),libelle:m.libelle||'',type:typeOf(m),methode:methodeOf(m),caisse:caisseOf(m),caisse_label:compteLabel(m),date_mvt:m.date_mvt||'',tiers:m.tiers||'',montant:Number(m.montant||0),reference:m.reference||m.ref||'',raison:raison||''});localStorage.setItem('chimrond_caisse_suppr_journal',JSON.stringify(j.slice(0,200)))}catch(e){}}
 async function delMvt(id){if(!peutVoirCaisses())return alert('Accès non autorisé');if(busy[id])return;var m=mvts.find(x=>String(x.id)===String(id));if(!m)return;var raison=prompt('Raison suppression ?\n'+(m.libelle||'')+'\nMontant: '+Number(m.montant||0).toFixed(2)+' DH','');if(raison===null)return;raison=String(raison||'').trim()||'Sans raison';if(!confirm("Supprimer CE mouvement ?\n"+(m.libelle||'')+"\nRaison: "+raison))return;_logSuppression(m,raison);if(!navigator.onLine||isTemp(id)){mvts=mvts.filter(x=>String(x.id)!==String(id));var p=getPending();if(isTemp(id))p=p.filter(op=>String(op.tempId)!==String(id));else p.push({type:'delete',id:id});setPending(p);saveCache();refreshSyncBar();show();if(String(id)===String(editId))closeForm();return alert("Supprime hors-ligne")}busy[id]=true;try{var r=await supa.from('caisse_mouvements').delete().eq('id',id);if(r.error)throw new Error(r.error.message);if(String(id)===String(editId))closeForm();alert("Supprime : "+(m.libelle||''));load()}catch(e){mvts=mvts.filter(x=>String(x.id)!==String(id));var p2=getPending();p2.push({type:'delete',id:id});setPending(p2);saveCache();refreshSyncBar();show()}finally{delete busy[id]}}
 var _syncing=false;
 async function tryAutoSync(){if(_syncing||!navigator.onLine||!supa||!getPending().length)return;return syncPending(true)}

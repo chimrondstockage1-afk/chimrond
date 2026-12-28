@@ -66,12 +66,12 @@
 .sendBox button:disabled{opacity:.55}
 @media(max-width:600px){.grid{grid-template-columns:1fr}}
 </style><style>.code{color:#0369a1;font-weight:800;font-size:12px}.name{font-weight:800;font-size:16px}.meta{color:#475569;font-size:13px;margin-top:4px;line-height:1.5}.grid textarea{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}#msg{position:fixed;bottom:18px;left:14px;right:14px;background:#0f3b5e;color:#fff;padding:13px;border-radius:12px;display:none;z-index:300;text-align:center;font-weight:700}.empty{text-align:center;color:#64748b;padding:34px}.kpis{grid-template-columns:1fr 1fr}.kpi label{text-transform:uppercase;font-weight:700}
-.tblWrap{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:640px}
+.tblWrap{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:800px}
 th{background:#eef2f7;text-align:left;padding:11px;font-size:14px}td{padding:11px;border-bottom:1px solid #e2e8f0;font-size:14px;vertical-align:top}
 td button{padding:8px 10px;border:0;border-radius:9px;font-weight:700;cursor:pointer;margin:2px}
 .bigAdd{background:#0f3b5e;color:#fff;border:0;border-radius:14px;padding:16px 22px;font-size:17px;font-weight:800;cursor:pointer;margin-top:12px}
 .filt{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;font-size:15px;margin-top:10px}
-</style></head><body><div class="stickyHead"><div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Fournisseurs</h1><p>Fournisseurs • Code 4411... • Délai / RIB • Surveillance • Écriture Comptable</p></div></div>
+</style></head><body><div class="stickyHead"><div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Fournisseurs</h1><p>Fournisseurs • Code 4411... • Dépôt • Délai / RIB</p></div></div>
 <div class="topBar" style="padding:10px 0 2px"><button onclick="history.back()">Retour</button><button onclick="location.href='../../index.html'">Sortie</button><button class="bImp" onclick="printList()">Imprimer</button><button onclick="exportCSV()">CSV</button><button onclick="load()">Sauver</button></div></div>
 <div class="syncBar"><span>● <span id="netStatus"></span> • Supabase : <b id="syncStatus">...</b><br>Dernier contact : <b id="lastContact" style="color:#0a7a42">-</b> <span id="pendingBadge" style="display:none;background:#fef3c7;color:#92400e;border-radius:20px;padding:2px 10px;font-weight:800"></span></span><span><button class="btn btn2" onclick="load()">↻</button> <button class="btn btn2" onclick="syncQueue()">↑</button></span></div></div>
 <div class="drawer" id="drawer" onclick="if(event.target===this)closeMenu()"><div class="drawerBox"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Menu</h2><button style="width:auto;margin:0;padding:8px 14px" onclick="closeMenu()">X</button></div>
@@ -91,7 +91,7 @@ td button{padding:8px 10px;border:0;border-radius:9px;font-weight:700;cursor:poi
 <select id="fSurv" class="filt" onchange="show()"><option value="">Tous les statuts Surveillance</option><option>Normal</option><option>Attention</option><option>Bloqué</option></select>
 <select id="fDepot" class="filt" onchange="show()"><option value="">Tous les dépôts</option></select>
 <select id="fStat" class="filt" onchange="show()"><option value="Actif">Fournisseurs actifs</option><option value="Archivé">Fournisseurs archivés</option><option value="">Tous</option></select>
-<div class="tblWrap"><table><thead><tr><th>Code</th><th>Intitulé</th><th>ICE</th><th>Ville</th><th>WhatsApp</th><th>Délai</th><th>RIB</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div></div><div class="modal" id="modal"><div class="modalBox"><button onclick="closeModal()" style="position:absolute;top:10px;right:12px;background:#eef2f7;border:0;border-radius:8px;padding:6px 10px">X</button><h3 id="mtitle">Nouveau fournisseur</h3>
+<div class="tblWrap"><table><thead><tr><th>Code</th><th>Intitulé</th><th>Dépôt</th><th>ICE</th><th>Ville</th><th>WhatsApp</th><th>Délai</th><th>RIB</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div></div><div class="modal" id="modal"><div class="modalBox"><button onclick="closeModal()" style="position:absolute;top:10px;right:12px;background:#eef2f7;border:0;border-radius:8px;padding:6px 10px">X</button><h3 id="mtitle">Nouveau fournisseur</h3>
 <div class="grid">
 <div><label>Code fournisseur *</label><input id="f_code" placeholder="44110001"></div>
 <div><label>Abrégé</label><input id="f_abrege"></div>
@@ -104,7 +104,7 @@ td button{padding:8px 10px;border:0;border-radius:9px;font-weight:700;cursor:poi
 <div><label>Email</label><input id="f_email" type="email"></div>
 <div><label>Contact</label><input id="f_contact"></div>
 <div><label>Représentant</label><input id="f_rep"></div>
-<div><label>Dépôt</label><input id="f_depot"></div>
+<div><label>Dépôt</label><select id="f_depot"><option value="">-- Non renseigné --</option><option>Dépôt principal</option><option>Ouislan</option><option>Sabaa Ayoun</option></select></div>
 <div><label>Mode de paiement</label><select id="f_mode"><option>Espèces</option><option>Chèque</option><option>Virement</option><option>Effet</option><option>Crédit</option></select></div>
 <div><label>Délai (jours)</label><input id="f_delai" type="number" min="0" value="0"></div>
 <div><label>Plafond crédit (DH)</label><input id="f_plafond" type="number" min="0" step="0.01" value="0"></div>
@@ -117,7 +117,7 @@ td button{padding:8px 10px;border:0;border-radius:9px;font-weight:700;cursor:poi
 <script>
 const SUPABASE_URL="https://sybjnoddoxxlufingmkc.supabase.co";const SUPABASE_KEY="sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
 let supa=null;try{supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
-let fournisseurs=[],tab='Actif',editCode=null;
+let fournisseurs=[],tab='Actif',editCode=null,depots=[];
 const F=['code','intitule','abrege','ice','adr','ville','tel','whats','email','contact','rep','depot','mode','delai','plafond','rib','surv','note'];
 function $(i){return document.getElementById(i)}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -126,11 +126,14 @@ function toast(t){$('msg').textContent=t;$('msg').style.display='block';setTimeo
 function cache(){localStorage.setItem('fournisseurs_all',JSON.stringify(fournisseurs))}
 function queue(){try{return JSON.parse(localStorage.getItem('fournisseurs_pending')||'[]')}catch(e){return[]}}
 function setQueue(q){localStorage.setItem('fournisseurs_pending',JSON.stringify(q))}
+function listeDepots(extra){var base=depots.length?depots:['Dépôt principal','Ouislan','Sabaa Ayoun'];var all=base.concat(fournisseurs.map(function(c){return c.depot}).filter(Boolean));if(extra)all.push(extra);return[...new Set(all)]}
+function renderDepotOptions(selected){var sel=$('f_depot');if(!sel)return;var cur=selected==null?sel.value:selected;var deps=listeDepots(cur);sel.innerHTML='<option value="">-- Non renseigné --</option>'+deps.map(function(d){return'<option'+(d===cur?' selected':'')+'>'+esc(d)+'</option>'}).join('');sel.value=cur||''}
+async function loadDepots(){try{depots=JSON.parse(localStorage.getItem('depots_cache')||'[]')}catch(e){depots=[]}if(!Array.isArray(depots))depots=[];renderDepotOptions();if(!supa||!navigator.onLine)return;try{var r=await supa.from('parametres').select('*').eq('type','depots').order('id');if(!r.error&&r.data&&r.data.length){depots=[...new Set(r.data.map(function(x){return x.valeur}).filter(Boolean))];try{localStorage.setItem('depots_cache',JSON.stringify(depots))}catch(e){}renderDepotOptions()}}catch(e){}}
 async function load(){
  try{const r=await supa.from('fournisseurs').select('*').order('nom');
   if(r.error)throw r.error;fournisseurs=(r.data||[]).map(c=>({...c,intitule:c.nom||'',adr:c.adresse||'',tel:c.telephone||''}));cache();$('syncStatus').textContent='Synchronisé · '+fournisseurs.length+' fournisseur(s)';var d=new Date();$('lastContact').textContent=('0'+d.getDate()).slice(-2)+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+d.getFullYear()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);localStorage.setItem('fournisseurs_last_contact',$('lastContact').textContent)}
  catch(e){try{fournisseurs=JSON.parse(localStorage.getItem('fournisseurs_all')||'[]')}catch(x){}$('syncStatus').textContent='Hors connexion · données du téléphone'}
- show();syncQueue();
+ await loadDepots();show();syncQueue();
 }
 function setTab(t){tab=t;$('tabA').className=t==='Actif'?'on':'';$('tabR').className=t==='Archivé'?'on':'';show()}
 function show(){
@@ -142,33 +145,33 @@ function show(){
  $('nS').textContent=act.filter(function(c){return c.whats}).length;
  $('nB').textContent=fournisseurs.length-act.length;
  $('nP').textContent=act.filter(function(c){return c.rib}).length;
- var dep=$('fDepot'),cur=dep.value,deps=[...new Set(fournisseurs.map(function(c){return c.depot}).filter(Boolean))];
- dep.innerHTML='<option value="">Tous les dépôts</option>'+deps.map(function(d){return '<option'+(d===cur?' selected':'')+'>'+esc(d)+'</option>'}).join('');
+ var dep=$('fDepot'),cur=dep.value,deps=listeDepots(cur);
+ dep.innerHTML='<option value="">Tous les dépôts</option><option value="__none__"'+(cur==='__none__'?' selected':'')+'>Sans dépôt</option>'+deps.map(function(d){return '<option'+(d===cur?' selected':'')+'>'+esc(d)+'</option>'}).join('');
  var q=norm($('q').value),fs=$('fSurv').value,fd=dep.value,fst=$('fStat').value;
- var rows=fournisseurs.filter(function(c){return(!fst||(fst==='Archivé'?c.stat==='Archivé':c.stat!=='Archivé'))&&(!fs||(c.surv||'Normal')===fs)&&(!fd||c.depot===fd)&&(!q||norm(c.code+' '+c.intitule+' '+c.abrege+' '+c.ice+' '+c.ville+' '+c.tel+' '+c.whats).includes(q))});
- $('list').innerHTML=rows.length?rows.map(function(c){return '<tr><td><b style="color:#0369a1">'+esc(c.code)+'</b></td><td><b>'+esc(c.intitule)+'</b>'+(c.stat==='Archivé'?'<br><span class="badge b-ann">Archivé</span>':'')+'</td><td>'+esc(c.ice||'')+'</td><td>'+esc(c.ville||'')+'</td><td>'+esc(c.whats||c.tel||'')+'</td><td>'+(+c.delai?c.delai+' j':'')+'</td><td>'+esc(c.rib?'Oui':'')+'</td><td style="white-space:nowrap"><button style="background:#dbeafe;color:#1d4ed8" onclick="openEdit(\''+esc(c.code)+'\')">Modifier</button>'+(c.whats?'<button style="background:#dcfce7;color:#15803d" onclick="wa(\''+esc(c.code)+'\')">WhatsApp</button>':'')+'<button style="background:#fef3c7;color:#92400e" onclick="toggleArch(\''+esc(c.code)+'\')">'+(c.stat==='Archivé'?'Réactiver':'Archiver')+'</button><button style="background:#fee2e2;color:#b91c1c" onclick="del(\''+esc(c.code)+'\')">Supprimer</button></td></tr>'}).join('')
- :'<tr><td colspan="8" style="text-align:center;color:#64748b;padding:30px">Aucun fournisseur. Cliquer sur + Fournisseur nouveau.</td></tr>';
+ var rows=fournisseurs.filter(function(c){return(!fst||(fst==='Archivé'?c.stat==='Archivé':c.stat!=='Archivé'))&&(!fs||(c.surv||'Normal')===fs)&&(!fd||(fd==='__none__'?!String(c.depot||'').trim():c.depot===fd))&&(!q||norm(c.code+' '+c.intitule+' '+c.abrege+' '+c.ice+' '+c.ville+' '+c.tel+' '+c.whats+' '+(c.depot||'')).includes(q))});
+ $('list').innerHTML=rows.length?rows.map(function(c){var depotHtml=c.depot?'🏭 '+esc(c.depot):'<span style="color:#b91c1c">Sans dépôt</span>';return '<tr><td><b style="color:#0369a1">'+esc(c.code)+'</b></td><td><b>'+esc(c.intitule)+'</b>'+(c.stat==='Archivé'?'<br><span class="badge b-ann">Archivé</span>':'')+'</td><td>'+depotHtml+'</td><td>'+esc(c.ice||'')+'</td><td>'+esc(c.ville||'')+'</td><td>'+esc(c.whats||c.tel||'')+'</td><td>'+(+c.delai?c.delai+' j':'')+'</td><td>'+esc(c.rib?'Oui':'')+'</td><td style="white-space:nowrap"><button style="background:#0a7a42;color:#fff" onclick="nouvelleFacture(\''+esc(c.code)+'\')">Facture</button><button style="background:#dbeafe;color:#1d4ed8" onclick="openEdit(\''+esc(c.code)+'\')">Modifier</button>'+(c.whats?'<button style="background:#dcfce7;color:#15803d" onclick="wa(\''+esc(c.code)+'\')">WhatsApp</button>':'')+'<button style="background:#fef3c7;color:#92400e" onclick="toggleArch(\''+esc(c.code)+'\')">'+(c.stat==='Archivé'?'Réactiver':'Archiver')+'</button><button style="background:#fee2e2;color:#b91c1c" onclick="del(\''+esc(c.code)+'\')">Supprimer</button></td></tr>'}).join('')
+ :'<tr><td colspan="9" style="text-align:center;color:#64748b;padding:30px">Aucun fournisseur. Cliquer sur + Fournisseur nouveau.</td></tr>';
 }
 function openMenu(){$('drawer').classList.add('open')}function closeMenu(){$('drawer').classList.remove('open')}
 function deconnexion(){location.href='../../login.html'}
 function printList(){var rows=fournisseurs.filter(function(c){return $('fStat').value==='Archivé'?c.stat==='Archivé':c.stat!=='Archivé'});
-$('printArea').innerHTML='<h2>CHIMROND SARL — Fournisseurs ('+$('fStat').value+')</h2><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse"><tr><th>Code</th><th>Nom</th><th>Ville</th><th>WhatsApp</th><th>ICE</th></tr>'+rows.map(function(c){return '<tr><td>'+esc(c.code)+'</td><td>'+esc(c.intitule)+'</td><td>'+esc(c.ville||'')+'</td><td>'+esc(c.whats||c.tel||'')+'</td><td>'+esc(c.ice||'')+'</td></tr>'}).join('')+'</table>';window.print()}
-function exportCSV(){var rows=[['code','intitule','ville','adresse','telephone','whatsapp','ice','statut']].concat(fournisseurs.map(function(c){return[c.code,c.intitule,c.ville,c.adr,c.tel,c.whats,c.ice,c.stat]}));
+$('printArea').innerHTML='<h2>CHIMROND SARL — Fournisseurs ('+$('fStat').value+')</h2><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse"><tr><th>Code</th><th>Nom</th><th>Dépôt</th><th>Ville</th><th>WhatsApp</th><th>ICE</th></tr>'+rows.map(function(c){return '<tr><td>'+esc(c.code)+'</td><td>'+esc(c.intitule)+'</td><td>'+esc(c.depot||'')+'</td><td>'+esc(c.ville||'')+'</td><td>'+esc(c.whats||c.tel||'')+'</td><td>'+esc(c.ice||'')+'</td></tr>'}).join('')+'</table>';window.print()}
+function exportCSV(){var rows=[['code','intitule','depot','ville','adresse','telephone','whatsapp','ice','statut']].concat(fournisseurs.map(function(c){return[c.code,c.intitule,c.depot,c.ville,c.adr,c.tel,c.whats,c.ice,c.stat]}));
 var csv=rows.map(function(r){return r.map(function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'}).join(';')}).join('\n');
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='fournisseurs.csv';a.click()}
 function codeFourn8(code){var m=/^4411(\d{3,4})$/.exec(String(code||'').trim());return m?'4411'+m[1].padStart(4,'0'):String(code||'').trim()}
 function nextCode(){let m=44110000;fournisseurs.forEach(c=>{const mm=/^4411(\d{3,4})$/.exec(String(c.code||'').trim());if(mm){const n=44110000+parseInt(mm[1],10);if(n>m)m=n}});return String(m+1)}
-function openNew(){editCode=null;$('mtitle').textContent='Nouveau fournisseur';F.forEach(f=>$('f_'+f).value='');
- $('f_code').value=nextCode();$('f_code').disabled=false;$('f_delai').value=0;$('f_plafond').value=0;$('f_surv').value='Normal';$('f_mode').value='Espèces';
+function openNew(){editCode=null;$('mtitle').textContent='Nouveau fournisseur';renderDepotOptions('');F.forEach(f=>$('f_'+f).value='');
+ $('f_code').value=nextCode();$('f_code').disabled=false;$('f_delai').value=0;$('f_plafond').value=0;$('f_surv').value='Normal';$('f_mode').value='Espèces';$('f_depot').value='';
  $('modal').classList.add('open');setTimeout(()=>$('f_intitule').focus(),100)}
 function openEdit(code){const c=fournisseurs.find(x=>x.code===code);if(!c)return;editCode=code;$('mtitle').textContent='Modifier le fournisseur';
- F.forEach(f=>$('f_'+f).value=c[f]==null?'':c[f]);$('f_code').disabled=true;$('modal').classList.add('open')}
+ renderDepotOptions(c.depot||'');F.forEach(f=>$('f_'+f).value=c[f]==null?'':c[f]);$('f_code').disabled=true;$('modal').classList.add('open')}
 function closeModal(){$('modal').classList.remove('open')}
 async function pushOne(c){
- const p={code:c.code,nom:c.intitule,telephone:c.tel||'',adresse:c.adr||'',ville:c.ville||'',ice:c.ice||'',whats:c.whats||'',email:c.email||'',contact:c.contact||'',delai:parseInt(c.delai)||0,rib:c.rib||'',stat:c.stat||'Actif',note:c.note||''};
+ const p={code:c.code,nom:c.intitule,telephone:c.tel||'',adresse:c.adr||'',ville:c.ville||'',ice:c.ice||'',whats:c.whats||'',email:c.email||'',contact:c.contact||'',depot:c.depot||'',delai:parseInt(c.delai)||0,rib:c.rib||'',stat:c.stat||'Actif',note:c.note||''};
  let r=c.id?await supa.from('fournisseurs').update(p).eq('id',c.id).select('id'):await supa.from('fournisseurs').update(p).eq('code',c.code).select('id');
- if(r.error)throw r.error;
- if(!r.data||!r.data.length){r=await supa.from('fournisseurs').insert([p]);if(r.error)throw r.error}
+ if(r.error){if(/depot/i.test(r.error.message||''))throw new Error('Colonnes manquantes dans fournisseurs : exécutez d\'abord le SQL Dépôt dans Supabase, puis cliquez sur ↑ pour renvoyer.');throw r.error}
+ if(!r.data||!r.data.length){r=await supa.from('fournisseurs').insert([p]);if(r.error){if(/depot/i.test(r.error.message||''))throw new Error('Colonnes manquantes dans fournisseurs : exécutez d\'abord le SQL Dépôt dans Supabase, puis cliquez sur ↑ pour renvoyer.');throw r.error}}
 }
 async function save(){
  const oldF=editCode?(fournisseurs.find(x=>x.code===editCode)||{}):{};
@@ -180,12 +183,13 @@ async function save(){
  if(!c.code||!c.intitule){alert('Code et nom sont obligatoires');return}
  if(!/^4411\d{4}$/.test(c.code)){alert('Code fournisseur : 4411xxxx (8 chiffres)');return}
  if(fournisseurs.some(x=>x.code===c.code&&x.code!==editCode)){alert('Ce code existe déjà');return}
+ if(!c.depot&&!confirm('Aucun dépôt choisi pour ce fournisseur.\n\nLa facture d\'achat ne pourra pas prendre le dépôt automatiquement.\n\nEnregistrer quand même sans dépôt ?'))return;
  const i=fournisseurs.findIndex(x=>x.code===(editCode||c.code));
  if(i>=0)fournisseurs[i]={...fournisseurs[i],...c};else fournisseurs.push(c);
  fournisseurs.sort((a,b)=>String(a.intitule).localeCompare(String(b.intitule)));
  cache();closeModal();show();
  try{await pushOne(c);$('syncStatus').textContent='Synchronisé';toast('Fournisseur enregistré ✓')}
- catch(e){const q=queue().filter(x=>x.code!==c.code);q.push({op:'upsert',code:c.code,data:c});setQueue(q);$('syncStatus').textContent='Non envoyé · en attente';toast('Enregistré sur le téléphone, envoi dès le retour de la connexion')}
+ catch(e){const q=queue().filter(x=>x.code!==c.code);q.push({op:'upsert',code:c.code,data:c});setQueue(q);$('syncStatus').textContent='Non envoyé · en attente';if(/Colonnes manquantes/.test(e.message||''))alert(e.message);else toast('Enregistré sur le téléphone, envoi dès le retour de la connexion')}
 }
 async function toggleArch(code){const c=fournisseurs.find(x=>x.code===code);if(!c)return;
  c.stat=c.stat==='Archivé'?'Actif':'Archivé';cache();show();
@@ -195,11 +199,12 @@ async function del(code){const c=fournisseurs.find(x=>x.code===code);if(!confirm
  fournisseurs=fournisseurs.filter(x=>x.code!==code);cache();show();
  try{const r=await supa.from('fournisseurs').delete().eq('code',code);if(r.error)throw r.error;toast('Fournisseur supprimé')}
  catch(e){const q=queue().filter(x=>x.code!==code);q.push({op:'delete',code});setQueue(q);toast('Suppression en attente de connexion')}}
+function nouvelleFacture(code){const c=fournisseurs.find(x=>x.code===code);if(!c)return;try{localStorage.setItem('chimrond_fournisseur_a_facturer',JSON.stringify({code:c.code,nom:c.intitule,depot:c.depot||'',ts:Date.now()}))}catch(e){}location.href='achats.html'}
 function wa(code){const c=fournisseurs.find(x=>x.code===code);let n=String(c.whats||'').replace(/\D/g,'');
  if(n.startsWith('0'))n='212'+n.slice(1);window.open('https://wa.me/'+n,'_blank')}
 async function syncQueue(){let q=queue();if(!q.length||!navigator.onLine)return;let rest=[];
  for(const item of q){try{if(item.op==='delete'){const r=await supa.from('fournisseurs').delete().eq('code',item.code);if(r.error)throw r.error}
   else await pushOne(item.data)}catch(e){rest.push(item)}}
  setQueue(rest);if(!rest.length&&q.length){$('syncStatus').textContent='Synchronisé';load()}}
-window.onload=function(){['f_abrege','f_rep','f_depot','f_mode','f_plafond','f_surv'].forEach(function(id){var el=$(id);if(el&&el.parentElement)el.parentElement.style.display='none'});var fs=$('fSurv');if(fs)fs.style.display='none';var fd=$('fDepot');if(fd)fd.style.display='none';var lc=localStorage.getItem('fournisseurs_last_contact');if(lc)$('lastContact').textContent=lc;load()};window.addEventListener('online',load);setInterval(syncQueue,15000);
-</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+window.onload=function(){['f_abrege','f_rep','f_mode','f_plafond','f_surv'].forEach(function(id){var el=$(id);if(el&&el.parentElement)el.parentElement.style.display='none'});var fs=$('fSurv');if(fs)fs.style.display='none';var lc=localStorage.getItem('fournisseurs_last_contact');if(lc)$('lastContact').textContent=lc;load()};window.addEventListener('online',load);setInterval(syncQueue,15000);
+</script></body></html>

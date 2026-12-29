@@ -1,5 +1,26 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHIMROND - Connexion</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2a4a">
 <style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
 header{background:#111;color:#fff;text-align:center;padding:14px 10px}header b{font-size:26px;letter-spacing:2px}
@@ -12,8 +33,9 @@ input{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:
 .small{font-size:12px;color:#666;line-height:1.5}.row{display:flex;gap:8px;align-items:center}.row input{flex:1}
 .eye{margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px;padding:10px;cursor:pointer}
 .remember{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px}.remember input{width:auto;margin:0}
+#forgotMsg{font-size:13px;text-align:center;margin-top:10px;min-height:18px;line-height:1.5}#forgotMsg.ok{color:#0f7a3d}#forgotMsg.err{color:#c0392b}
 </style></head>
-<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Gestion - Connexion • V5 Client</div></header>
+<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Gestion - Connexion • V6 Mot de passe oublié</div></header>
 <div class="wrap"><div class="box"><h3 style="margin:0;text-align:center">Connexion</h3>
 <label>Nom d'utilisateur<input id="uName" autocomplete="username" placeholder="Ex : admin"></label>
 <label>Mot de passe</label>
@@ -24,8 +46,11 @@ input{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:
 <button class="link" onclick="showForgot()">Mot de passe oublié ?</button>
 </div>
 <div class="box" id="forgotBox" style="display:none;margin-top:12px"><h3 style="margin:0;text-align:center">Mot de passe oublié</h3>
-<p class="small">Demande à l'Admin de réinitialiser ton mot de passe depuis la page Utilisateurs.</p>
-<button class="btn btn-grey" onclick="hideForgot()">Fermer</button>
+<p class="small">Entrez l'adresse e-mail enregistrée dans votre compte. Vous recevrez un lien valable 30 minutes pour choisir un nouveau mot de passe.</p>
+<label>Adresse e-mail<input id="forgotEmail" type="email" autocomplete="email" inputmode="email" placeholder="Ex : nom@exemple.com"></label>
+<button class="btn green" id="forgotBtn" type="button" onclick="requestPasswordReset()">Envoyer le lien</button>
+<div id="forgotMsg" aria-live="polite"></div>
+<button class="btn btn-grey" type="button" onclick="hideForgot()">Fermer</button>
 </div></div>
 <script>
 var SB_URL='https://sybjnoddoxxlufingmkc.supabase.co';
@@ -38,8 +63,67 @@ function togglePass(){
   if(p.type==='password'){p.type='text';b.textContent='Masquer';}
   else{p.type='password';b.textContent='Afficher';}
 }
-function showForgot(){document.getElementById('forgotBox').style.display='block';}
+var forgotCooldownUntil=0;
+var forgotCooldownTimer=null;
+function showForgot(){
+  document.getElementById('forgotBox').style.display='block';
+  setTimeout(function(){document.getElementById('forgotEmail').focus();},50);
+}
 function hideForgot(){document.getElementById('forgotBox').style.display='none';}
+function setForgotMsg(t,ok){
+  var m=document.getElementById('forgotMsg');
+  m.textContent=t||'';
+  m.className=ok?'ok':'err';
+}
+function updateForgotCooldown(){
+  var btn=document.getElementById('forgotBtn');
+  var restant=Math.ceil((forgotCooldownUntil-Date.now())/1000);
+  if(restant>0){
+    var min=Math.floor(restant/60);
+    var sec=String(restant%60).padStart(2,'0');
+    btn.disabled=true;
+    btn.textContent='Renvoyer dans '+min+':'+sec;
+  }else{
+    btn.disabled=false;
+    btn.textContent='Envoyer le lien';
+    if(forgotCooldownTimer){clearInterval(forgotCooldownTimer);forgotCooldownTimer=null;}
+  }
+}
+async function requestPasswordReset(){
+  var email=document.getElementById('forgotEmail').value.trim().toLowerCase();
+  var btn=document.getElementById('forgotBtn');
+  setForgotMsg('',false);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    setForgotMsg('Entrez une adresse e-mail valide.',false);
+    document.getElementById('forgotEmail').focus();
+    return;
+  }
+  if(!navigator.onLine){
+    setForgotMsg('Vous êtes hors ligne. Vérifiez Internet puis réessayez.',false);
+    return;
+  }
+  btn.disabled=true;
+  btn.textContent='Envoi...';
+  try{
+    var res=await fetch(SB_URL.replace(/\/$/,'')+'/functions/v1/password-reset',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action:'request',email:email})
+    });
+    var data=null;
+    try{data=await res.json();}catch(e){data=null;}
+    if(!res.ok||!data||data.ok!==true)throw new Error('reset-request');
+    setForgotMsg("Si cet e-mail est enregistré, un lien vient d'être envoyé. Vérifiez votre boîte de réception et les spams. Le lien est valable 30 minutes.",true);
+    forgotCooldownUntil=Date.now()+120000;
+    updateForgotCooldown();
+    if(forgotCooldownTimer)clearInterval(forgotCooldownTimer);
+    forgotCooldownTimer=setInterval(updateForgotCooldown,1000);
+  }catch(e){
+    setForgotMsg('Envoi impossible. Vérifiez Internet puis réessayez.',false);
+    btn.disabled=false;
+    btn.textContent='Envoyer le lien';
+  }
+}
 function setMsg(t){document.getElementById('msg').textContent=t||'';}
 
 function hashPass(code,pass){
@@ -171,4 +255,7 @@ document.getElementById('uName').addEventListener('keydown',function(e){
 document.getElementById('uPass').addEventListener('keydown',function(e){
   if(e.key==='Enter')doLogin();
 });
-</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){return r.update()}).catch(function(){});});}</script></body></html>
+document.getElementById('forgotEmail').addEventListener('keydown',function(e){
+  if(e.key==='Enter')requestPasswordReset();
+});
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){return r.update()}).catch(function(){});});}</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

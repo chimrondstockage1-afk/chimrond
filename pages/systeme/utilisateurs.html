@@ -14,7 +14,7 @@ input:disabled{background:#f5f5f5;color:#777}
 .badge.on{background:#e6f4ea;color:#0f7a3d}.badge.off{background:#fdecea;color:#c0392b}.small{font-size:12px;color:#666}
 @media(max-width:700px){.perm,.grid{grid-template-columns:1fr}}
 </style></head>
-<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Utilisateurs & Permissions - Admin seulement • V2 Client</div></header>
+<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Utilisateurs & Permissions - Admin seulement • V3 Email</div></header>
 <nav><a href="../../index.html">Accueil</a><a href="utilisateurs.html" class="active">Utilisateurs</a><a href="#" onclick="logout();return false">Déconnexion</a></nav>
 <div class="wrap">
 <button class="btn green" onclick="openNew()">+ Nouvel Utilisateur</button>
@@ -32,13 +32,17 @@ input:disabled{background:#f5f5f5;color:#777}
 <option value="distributeur">Distributeur</option>
 <option value="client">Client</option>
 <option value="employe">Employé</option>
+<option value="caissier">Caissier</option>
 <option value="admin">Admin</option></select></label>
 <label id="clientWrap" style="display:none">Client lié *<select id="fClientCode"><option value="">Chargement des clients...</option></select>
 <span class="small">Le compte verra seulement les données de ce client.</span></label>
+<label id="magasinWrap" style="display:none">Magasin du caissier *<select id="fMagasin"><option value="">Chargement des magasins...</option></select> <span class="small">Il verra seulement la caisse de ce magasin.</span></label>
 <label id="typeWrap">Type de distributeur<select id="fType">
 <option value="interne">Interne</option>
 <option value="externe">Externe</option></select></label>
 <label>Téléphone WhatsApp<input id="fTel" placeholder="Ex : 06..."></label>
+<label>Email<input id="fEmail" type="email" placeholder="Ex : nom@gmail.com">
+<span class="small">Pour réinitialiser le mot de passe par email.</span></label>
 </div>
 <label>Mot de passe<input id="fPass" type="password" placeholder="Mot de passe">
 <span class="small" id="passHint"></span></label>
@@ -74,7 +78,7 @@ else if(String(s.role||'').toLowerCase()==='client'){location.replace('../client
 else if(String(s.role||'').toLowerCase()==='distributeur'){location.replace('../distributeur/distributeur.html');}
 else if(!s.isAdmin){alert('Seul Admin peut voir cette page');location.href='../../index.html';}
 
-var users=[];var editId=null;var clientsChoix=[];
+var users=[];var editId=null;var clientsChoix=[];var magasinsChoix=[];
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){
  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function headers(extra){
@@ -126,8 +130,24 @@ function clientChoisi(){
  var code=document.getElementById('fClientCode').value;
  return clientsChoix.find(function(c){return String(c.code)===String(code)})||null;
 }
+async function loadMagasinsChoix(){
+ var sel=document.getElementById('fMagasin');
+ try{
+  var rows=await api('parametres?type=eq.depots&select=*&order=id.asc');
+  magasinsChoix=(rows||[]).map(function(d){return{id:String(d.id),nom:d.valeur||''}}).filter(function(d){return d.nom});
+  sel.innerHTML='<option value="">Choisir le magasin...</option>'+magasinsChoix.map(function(d){
+   return '<option value="'+esc(d.id)+'">'+esc(d.nom)+'</option>';}).join('');
+  if(!magasinsChoix.length)sel.innerHTML='<option value="">Aucun magasin dans Paramètres</option>';
+ }catch(e){sel.innerHTML='<option value="">Magasins non chargés</option>';}
+}
+function magasinChoisi(){var id=document.getElementById('fMagasin').value;return magasinsChoix.find(function(d){return String(d.id)===String(id)})||null}
+function presetCaissier(){
+ document.querySelectorAll('#permBox input[type=checkbox][data-m]').forEach(function(c){
+  c.checked=(c.dataset.m==='caisse'&&(c.dataset.p==='voir'||c.dataset.p==='editer'));
+ });
+}
 function nextCode(role){
- var prefix=role==='distributeur'?'DIST':(role==='client'?'CLI':(role==='employe'?'EMP':'ADMIN'));
+ var prefix=role==='distributeur'?'DIST':(role==='client'?'CLI':(role==='caissier'?'CAIS':(role==='employe'?'EMP':'ADMIN')));
  var max=0;
  users.forEach(function(u){
   if(u.code&&u.code.indexOf(prefix+'-')===0){
@@ -141,6 +161,7 @@ function nextCode(role){
 function permSummary(u){
  if(u.role==='admin')return 'Admin - Tout';
  if(u.role==='client')return 'Espace Client - Son compte seulement';
+  if(u.role==='caissier')return 'Caissier - Caisse du magasin '+(u.magasin||'(non lié)')+' seulement';
  var a=MODS.filter(function(m){return u.perms&&u.perms[m.k]&&u.perms[m.k].voir;})
   .map(function(m){
    var p=u.perms[m.k];var x=[];
@@ -165,7 +186,9 @@ function render(){
    '<span class="badge '+(u.actif?'on':'off')+'">'+(u.actif?'Actif':'Inactif')+'</span>'+
    '<div class="small" style="margin-top:5px">@'+esc(u.username)+
    (u.telephone?' - '+esc(u.telephone):'')+'</div>'+
-   (u.role==='client'?'<div class="small" style="margin-top:4px">Client lié : <b>'+esc((u.client_code||'Non lié')+(u.client_nom?' - '+u.client_nom:''))+'</b></div>':'')+
+   (u.email?'<div class="small" style="margin-top:4px">Email : '+esc(u.email)+'</div>':'')+
+   (u.role==='caissier'?'<div class="small" style="margin-top:4px">Magasin : <b>'+esc(u.magasin||'Non lié')+'</b></div>':'')+
+    (u.role==='client'?'<div class="small" style="margin-top:4px">Client lié : <b>'+esc((u.client_code||'Non lié')+(u.client_nom?' - '+u.client_nom:''))+'</b></div>':'')+
    '<div class="small" style="margin-top:4px">'+esc(permSummary(u))+'</div>'+
    '<div style="display:flex;gap:6px;margin-top:8px">'+
    '<button class="btn orange" style="width:auto;padding:8px 14px" onclick="editU(\''+u.id+'\')">Modifier</button>'+
@@ -198,6 +221,8 @@ function onRoleChange(){
  var role=document.getElementById('fRole').value;
  document.getElementById('typeWrap').style.display=role==='distributeur'?'block':'none';
  document.getElementById('clientWrap').style.display=role==='client'?'block':'none';
+  document.getElementById('magasinWrap').style.display=role==='caissier'?'block':'none';
+  if(role==='caissier'&&!editId)presetCaissier();
  document.getElementById('permSection').style.display=(role==='admin'||role==='client')?'none':'block';
  if(!editId)document.getElementById('fCode').value=nextCode(role);
 }
@@ -210,7 +235,9 @@ function openNew(){
  document.getElementById('fRole').value='distributeur';
  document.getElementById('fType').value='interne';
  document.getElementById('fClientCode').value='';
+ document.getElementById('fMagasin').value='';
  document.getElementById('fTel').value='';
+ document.getElementById('fEmail').value='';
  document.getElementById('fPass').value='';
  document.getElementById('passHint').textContent='Obligatoire pour un nouvel utilisateur.';
  document.getElementById('fActif').checked=true;
@@ -235,7 +262,13 @@ function editU(id){
   selClient.appendChild(opt);
  }
  selClient.value=u.client_code||'';
+  var selMag=document.getElementById('fMagasin');
+  if(u.magasin_id&&!magasinsChoix.some(function(d){return String(d.id)===String(u.magasin_id)})){
+   var optM=document.createElement('option');optM.value=u.magasin_id;optM.textContent=u.magasin||u.magasin_id;selMag.appendChild(optM);
+  }
+  selMag.value=u.magasin_id||'';
  document.getElementById('fTel').value=u.telephone||'';
+ document.getElementById('fEmail').value=u.email||'';
  document.getElementById('fPass').value='';
  document.getElementById('passHint').textContent='Laisser vide pour ne pas changer le mot de passe.';
  document.getElementById('fActif').checked=!!u.actif;
@@ -255,9 +288,12 @@ async function saveUser(){
  var nom=document.getElementById('fNom').value.trim();
  var role=document.getElementById('fRole').value;
  var pass=document.getElementById('fPass').value;
+ var email=document.getElementById('fEmail').value.trim().toLowerCase();
+ if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){alert('Email invalide.');return;}
  if(!username||!nom){alert('Nom d\'utilisateur et nom affiché obligatoires.');return;}
  var clientLie=role==='client'?clientChoisi():null;
  if(role==='client'&&!document.getElementById('fClientCode').value){alert('Choisis le client lié à ce compte.');return;}
+  if(role==='caissier'&&!document.getElementById('fMagasin').value){alert('Choisis le magasin du caissier.');return;}
  if(!/^[a-z0-9._-]+$/.test(username)){
   alert('Nom d\'utilisateur : lettres sans accent, chiffres, point, tiret ou _ seulement.');return;}
  if(!editId&&pass.length<4){alert('Mot de passe : 4 caractères minimum.');return;}
@@ -267,8 +303,11 @@ async function saveUser(){
   code:code,username:username,nom:nom,role:role,
   type_distributeur:role==='distributeur'?document.getElementById('fType').value:null,
   client_code:role==='client'?document.getElementById('fClientCode').value:null,
-  client_nom:role==='client'?(clientLie?clientLie.nom:(users.find(function(x){return x.id===editId})||{}).client_nom||null):null,
+  magasin_id:role==='caissier'?document.getElementById('fMagasin').value:null,
+   magasin:role==='caissier'?((magasinChoisi()||{}).nom||(users.find(function(x){return x.id===editId})||{}).magasin||null):null,
+   client_nom:role==='client'?(clientLie?clientLie.nom:(users.find(function(x){return x.id===editId})||{}).client_nom||null):null,
   telephone:document.getElementById('fTel').value.trim()||null,
+  email:email||null,
   actif:document.getElementById('fActif').checked,
   perms:role==='admin'?{}:(role==='client'?{espace_client:{voir:1,editer:0,supprimer:0}}:collectPerms()),
   updated_at:new Date().toISOString()
@@ -292,7 +331,8 @@ async function saveUser(){
   try{
    await enregistrer(payload);
   }catch(e1){
-   if(role!=='client'&&(e1.message.indexOf('client_code')>=0||e1.message.indexOf('client_nom')>=0)){
+   if(role!=='caissier'&&(e1.message.indexOf('magasin')>=0)){var sansMag=Object.assign({},payload);delete sansMag.magasin_id;delete sansMag.magasin;await enregistrer(sansMag);}
+    else if(role!=='client'&&(e1.message.indexOf('client_code')>=0||e1.message.indexOf('client_nom')>=0)){
     var sansClient=Object.assign({},payload);delete sansClient.client_code;delete sansClient.client_nom;
     await enregistrer(sansClient);
    }else throw e1;
@@ -303,7 +343,7 @@ async function saveUser(){
    ?'Ce nom d\'utilisateur ou ce code existe déjà.'
    :((e.message.indexOf('client_code')>=0||e.message.indexOf('client_nom')>=0)
      ?'Exécute d\'abord le SQL messages-clients dans Supabase, puis réessaie.'
-     :'Erreur : '+e.message));
+     :(e.message.indexOf('magasin')>=0?'Exécute d\'abord le SQL cheques-caissier dans Supabase, puis réessaie.':'Erreur : '+e.message)));
  }finally{btn.disabled=false;btn.textContent='Enregistrer';}
 }
 async function toggleActif(id){
@@ -318,5 +358,5 @@ async function toggleActif(id){
  }catch(e){alert('Erreur : '+e.message);}
 }
 function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login.html';}
-loadUsers();loadClientsChoix();
+loadUsers();loadClientsChoix();loadMagasinsChoix();
 </script></body></html>

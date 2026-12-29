@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHIMROND SARL — Contrôle des caisses</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f3f4f6;color:#111}
+header{background:linear-gradient(135deg,#0f3b5e,#145a8a);color:#fff;padding:14px 16px;border-radius:0 0 18px 18px}
+header h1{margin:0;font-size:21px}header p{margin:3px 0 0;opacity:.88;font-size:12px}
+main{padding:12px 14px 40px}.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 4px #0001;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0}label{font-size:12px;color:#555;display:block;margin-bottom:3px}
+input,select,textarea{padding:9px 10px;border:1px solid #ccc;border-radius:9px;min-width:130px;font-family:Arial}textarea{width:100%;min-height:64px}
+button{padding:9px 14px;border:0;border-radius:9px;cursor:pointer;font-weight:700}.btn{background:#0f3b5e;color:#fff}.btnG{background:#0a7a42;color:#fff}.btn2{background:#e5e7eb}.btnR{background:#b91c1c;color:#fff}.btnO{background:#b45309;color:#fff}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;margin-bottom:10px}.top div{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 2px 8px #0001;border-top:4px solid #0f3b5e}.top b{font-size:20px;display:block}.top span{font-size:11px;text-transform:uppercase;font-weight:700;color:#666}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:10px}.caisseCard{background:#fff;border-radius:14px;padding:13px;box-shadow:0 2px 8px #0001;border-top:4px solid #0a7a42}.caisseCard.inactif{opacity:.55;border-top-color:#94a3b8}
+.badge{padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap;display:inline-block}.b-green{background:#0a7a42}.b-blue{background:#0f3b5e}.b-orange{background:#b45309}.b-red{background:#b91c1c}.b-gray{background:#64748b}.b-purple{background:#6b21a8}
+.small{font-size:12px;color:#666;line-height:1.55}.money{font-size:20px;font-weight:800;margin:6px 0}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.actions button{padding:7px 10px;font-size:12px}
+.tableWrap{overflow:auto}table{width:100%;min-width:980px;border-collapse:collapse;font-size:13px}th,td{border:1px solid #e5e7eb;padding:7px 8px;text-align:left;vertical-align:top}th{background:#eef2f7}.right{text-align:right;white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;z-index:99;overflow:auto;padding:12px}.modal.open{display:flex}.modalBox{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:680px;position:relative}.modalGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.modalGrid input,.modalGrid select{width:100%}
+.check{display:flex;gap:7px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;font-size:13px}.check input{min-width:auto}
+.usersBox{max-height:190px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.denoms{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px}.denoms input{width:100%}
+@media(max-width:640px){.modalGrid,.usersBox{grid-template-columns:1fr}header h1{font-size:18px}}
+</style></head><body>
+<header>
+<h1>CHIMROND SARL — Contrôle des caisses</h1>
+<p>Sessions • Passations aveugles • Écarts • Réglages Admin — V1</p>
+<div class="row"><button class="btn2" onclick="location.href='banque-caisse.html'">← Banque &amp; Caisse</button><button class="btn2" onclick="location.href='../../index.html'">Dashboard</button><button class="btnG" onclick="loadAll()">Actualiser</button><button class="btnR" onclick="logout()">Déconnexion</button></div>
+</header>
+<main>
+<div class="top">
+<div><span>Caisses actives</span><b id="sCaisses">0</b></div>
+<div><span>Sessions ouvertes</span><b id="sOuvertes">0</b></div>
+<div><span>Passations en attente</span><b id="sPassations">0</b></div>
+<div><span>Écarts à valider</span><b id="sEcarts">0</b></div>
+</div>
+<section class="card">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+<div><h2 style="margin:0">Caisses du magasin</h2><p class="small" style="margin:3px 0 0">Chaque caisse a sa propre règle. Admin peut la changer avec une date d’effet, sans toucher à l’historique.</p></div>
+<button class="btnG" onclick="openAddCaisse()">+ Ajouter une caisse</button>
+</div>
+<div id="msg" class="small" style="margin-top:8px"></div>
+<div id="caisses" class="grid" style="margin-top:10px"></div>
+</section>
+<section class="card">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:end">
+<div><h2 style="margin:0">Sessions</h2><p class="small">Ouvertures, passations, clôtures et écarts.</p></div>
+<div class="row" style="margin:0"><div><label>Date</label><input id="dateSessions" type="date" onchange="renderSessions()"></div><button class="btn2" onclick="toutSessions()">30 derniers jours</button></div>
+</div>
+<div class="tableWrap"><table><thead><tr><th>Caisse</th><th>Utilisateur</th><th>Ouverture</th><th>Fond</th><th>Fermeture</th><th>Théorique</th><th>Compté</th><th>Écart</th><th>Statut</th><th>Action</th></tr></thead><tbody id="sessionsBody"></tbody></table></div>
+</section>
+<section class="card">
+<h2 style="margin-top:0">Historique des réglages</h2>
+<div id="historique" class="small">Chargement...</div>
+</section>
+</main>
+
+<div class="modal" id="settingsModal"><div class="modalBox">
+<button onclick="closeModal('settingsModal')" style="position:absolute;top:10px;right:12px;background:#eef2f7">X</button>
+<h3 id="settingsTitle">Réglages caisse</h3>
+<input type="hidden" id="setCompteId">
+<div class="modalGrid">
+<div><label>Mode de session</label><select id="setMode">
+<option value="ouverte">Ouverte — aucune session exigée</option>
+<option value="manuelle">Manuelle — session facultative</option>
+<option value="obligatoire_souple">Obligatoire souple — avertissement</option>
+<option value="obligatoire_stricte">Obligatoire stricte — blocage espèces</option>
+</select></div>
+<div><label>Date d’effet</label><input id="setDateEffet" type="date"></div>
+<div><label>Heure limite de clôture</label><input id="setHeureLimite" type="time"></div>
+<div><label>Raison du changement</label><input id="setRaison" placeholder="Ex: nouvelle organisation"></div>
+<label class="check"><input id="setPassation" type="checkbox"> Passation obligatoire au changement d’utilisateur</label>
+<label class="check"><input id="setDetail" type="checkbox"> Comptage détaillé billets / pièces</label>
+<label class="check"><input id="setValidation" type="checkbox"> Validation Admin si écart</label>
+<label class="check"><input id="setActif" type="checkbox"> Caisse active</label>
+</div>
+<p class="small"><b>Utilisateurs autorisés à tenir cette caisse</b><br>Si aucun n’est coché, les utilisateurs ayant la permission Caisse et liés au magasin ou à la caisse pourront l’ouvrir.</p>
+<div id="setUsers" class="usersBox"></div>
+<div class="row"><button class="btnG" style="flex:1" onclick="saveSettings()">Enregistrer les réglages</button><button class="btn2" onclick="closeModal('settingsModal')">Fermer</button></div>
+<p id="settingsMsg" class="small"></p>
+</div></div>
+
+<div class="modal" id="addModal"><div class="modalBox">
+<button onclick="closeModal('addModal')" style="position:absolute;top:10px;right:12px;background:#eef2f7">X</button>
+<h3>Ajouter une caisse</h3>
+<div class="modalGrid">
+<div><label>Nom *</label><input id="addNom" placeholder="Ex: Caisse-2 Magasin Ouislane"></div>
+<div><label>Code</label><input id="addCode" placeholder="Automatique si vide"></div>
+<div><label>Magasin / modèle</label><select id="addModele"></select></div>
+<div><label>Responsable</label><input id="addResponsable" placeholder="Ex: Mme Zerrouk"></div>
+<div><label>Nature</label><select id="addNature"><option value="mixte">Mixte</option><option value="officiel">Officiel</option><option value="non_officiel">Non officiel</option></select></div>
+<div><label>Mode initial</label><select id="addMode"><option value="obligatoire_souple">Obligatoire souple</option><option value="manuelle">Manuelle</option><option value="ouverte">Ouverte</option><option value="obligatoire_stricte">Obligatoire stricte</option></select></div>
+</div>
+<div class="row"><button class="btnG" style="flex:1" onclick="saveAddCaisse()">Créer la caisse</button><button class="btn2" onclick="closeModal('addModal')">Fermer</button></div>
+<p id="addMsg" class="small"></p>
+</div></div>
+
+<div class="modal" id="countModal"><div class="modalBox">
+<button onclick="closeModal('countModal')" style="position:absolute;top:10px;right:12px;background:#eef2f7">X</button>
+<h3 id="countTitle">Comptage</h3><p id="countInfo" class="small"></p>
+<input type="hidden" id="countSessionId">
+<div id="denomsBox"></div>
+<div class="modalGrid" style="margin-top:9px">
+<div><label>Montant compté DH *</label><input id="countMontant" type="number" step="0.01" min="0"></div>
+<div><label>Observation</label><input id="countObs" placeholder="Obligatoire si écart"></div>
+</div>
+<div class="row"><button class="btnR" style="flex:1" onclick="saveForceClose()">Fermer la session</button><button class="btn2" onclick="closeModal('countModal')">Annuler</button></div>
+<p id="countMsg" class="small"></p>
+</div></div>
+
+<script>
+var SB_URL='https://sybjnoddoxxlufingmkc.supabase.co';
+var SB_KEY='sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5';
+function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||localStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
+var S=sess();
+if(!S){location.href='../../login.html'}
+else if(S.must_change_password===true||S.must_change_password===1||String(S.must_change_password).toLowerCase()==='true'){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login.html'}
+else if(!(S.isAdmin===true&&String(S.role||'').toLowerCase()==='admin')){alert('Seul Admin peut voir Contrôle des caisses');location.href='banque-caisse.html'}
+var caisses=[],sessions=[],historique=[],utilisateurs=[],mvtsSessions=[];
+function $(id){return document.getElementById(id)}
+function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function fmtMoney(n){return Number(n||0).toFixed(2)+' DH'}
+function fmtDT(x){if(!x)return '-';var d=new Date(x);if(isNaN(d))return String(x);return d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+function datePart(x){return x?String(x).slice(0,10):''}
+function headers(extra){var h={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};if(extra)Object.assign(h,extra);return h}
+async function api(path,options){
+ var res=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/'+path,options||{headers:headers()});
+ var txt=await res.text(),data=null;try{data=txt?JSON.parse(txt):null}catch(e){}
+ if(!res.ok){var msg=(data&&(data.message||data.details))||txt||('Erreur '+res.status);if(data&&data.code)msg+=' ('+data.code+')';throw new Error(msg)}
+ return data;
+}
+function infoOf(r){try{var x=JSON.parse(r.adresse||'{}');return x&&typeof x==='object'?x:{}}catch(e){return{}}}
+function codeOf(c){return String((c.info&&c.info.code)||('PARAM_'+c.id))}
+function defaultControle(){return{mode:'obligatoire_souple',passation_obligatoire:true,comptage_detaille:false,validation_admin:true,heure_limite:'22:00',date_effet:todayStr(),utilisateurs_autorises:[]}}
+function controleOf(c){
+ var base=Object.assign(defaultControle(),(c.info&&c.info.controle)||{});
+ var futur=c.info&&c.info.controle_futur;
+ if(futur&&futur.date_effet&&futur.date_effet<=todayStr())base=Object.assign(base,futur);
+ return base;
+}
+function modeLabel(m){return{ouverte:'Ouverte',manuelle:'Manuelle',obligatoire_souple:'Session obligatoire souple',obligatoire_stricte:'Session obligatoire stricte'}[m]||m}
+function activeSession(code){return sessions.find(function(x){return x.compte_code===code&&(x.statut==='ouverte'||x.statut==='passation_attente')})||null}
+function lastSession(code){return sessions.filter(function(x){return x.compte_code===code}).sort(function(a,b){return String(b.ouverture_at).localeCompare(String(a.ouverture_at))})[0]||null}
+function theoriqueSession(s){
+ if(!s)return 0;var total=Number(s.fond_ouverture||0);
+ mvtsSessions.forEach(function(m){
+  if(String(m.session_id)!==String(s.id))return;
+  var me=m.methode||m.methode_paiement||'Especes';
+  if(me!=='Especes'&&me!=='Transfert')return;
+  total+=((m.type||m.type_mvt)==='Sortie'?-1:1)*Number(m.montant||0);
+ });
+ return total;
+}
+async function loadAll(){
+ $('msg').textContent='Chargement...';
+ try{
+  var rows=await api('parametres?type=eq.caisses&select=*&order=id.asc');
+  caisses=(rows||[]).map(function(r){return{id:r.id,valeur:r.valeur,responsable:r.responsable||'',telephone:r.telephone||'',info:infoOf(r)}});
+  var depuis=new Date();depuis.setDate(depuis.getDate()-30);
+  sessions=await api('caisse_sessions?select=*&ouverture_at=gte.'+encodeURIComponent(depuis.toISOString())+'&order=ouverture_at.desc')||[];
+  historique=await api('caisse_controle_historique?select=*&order=created_at.desc&limit=50')||[];
+  utilisateurs=await api('utilisateurs?select=id,code,username,nom,role,perms,actif,magasin,magasin_id&order=nom.asc')||[];
+  var ids=sessions.filter(function(s){return s.statut==='ouverte'||s.statut==='passation_attente'}).map(function(s){return s.id});
+  mvtsSessions=ids.length?await api('caisse_mouvements?select=*&session_id=in.('+ids.join(',')+')')||[]:[];
+  $('msg').textContent='Connecté à Supabase.';
+ }catch(e){
+  $('msg').innerHTML='<span style="color:#b91c1c">Erreur : '+esc(e.message)+'<br>Si les tables n’existent pas encore, exécute d’abord sql-controle-caisses.txt dans Supabase.</span>';
+ }
+ renderAll();
+}
+function renderAll(){renderSummary();renderCaisses();renderSessions();renderHistorique()}
+function renderSummary(){
+ $('sCaisses').textContent=caisses.filter(function(c){return c.info.actif!==false}).length;
+ $('sOuvertes').textContent=sessions.filter(function(s){return s.statut==='ouverte'}).length;
+ $('sPassations').textContent=sessions.filter(function(s){return s.statut==='passation_attente'}).length;
+ $('sEcarts').textContent=sessions.filter(function(s){return s.validation_statut==='en_attente'}).length;
+}
+function statutBadge(s){
+ if(!s)return '<span class="badge b-gray">Non ouverte</span>';
+ if(s.statut==='ouverte')return '<span class="badge b-green">Ouverte</span>';
+ if(s.statut==='passation_attente')return '<span class="badge b-orange">Passation en attente</span>';
+ if(s.statut==='fermee')return '<span class="badge b-blue">Fermée</span>';
+ return '<span class="badge b-gray">'+esc(s.statut)+'</span>';
+}
+function renderCaisses(){
+ var box=$('caisses');
+ if(!caisses.length){box.innerHTML='<p class="small">Aucune caisse dans Paramètres.</p>';return}
+ box.innerHTML=caisses.map(function(c){
+  var code=codeOf(c),ctrl=controleOf(c),s=activeSession(code),last=lastSession(code);
+  var futur=c.info.controle_futur&&c.info.controle_futur.date_effet>todayStr()?c.info.controle_futur:null;
+  var detail='';
+  if(s){
+   detail='<div class="small">👤 <b>'+esc(s.user_nom)+'</b> depuis '+esc(fmtDT(s.ouverture_at))+'<br>Fond ouverture : <b>'+fmtMoney(s.fond_ouverture)+'</b><br>Espèces théoriques : <b>'+fmtMoney(theoriqueSession(s))+'</b></div>';
+  }else if(last){
+   detail='<div class="small">Dernière session : <b>'+esc(last.user_nom)+'</b><br>'+esc(fmtDT(last.ouverture_at))+' → '+esc(fmtDT(last.fermeture_at))+'<br>Compté : <b>'+fmtMoney(last.montant_compte_fermeture)+'</b> • Écart : <b>'+fmtMoney(last.ecart_fermeture)+'</b></div>';
+  }else detail='<div class="small">Aucune session enregistrée.</div>';
+  return '<div class="caisseCard'+(c.info.actif===false?' inactif':'')+'">'
+   +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><b>'+esc(c.valeur)+'</b>'+statutBadge(s)+'</div>'
+   +'<div class="small">'+esc(c.info.magasin||'')+(c.responsable?' • Responsable : '+esc(c.responsable):'')+'<br>Code : '+esc(code)+'</div>'
+   +'<div style="margin:7px 0"><span class="badge b-purple">'+esc(modeLabel(ctrl.mode))+'</span> '
+   +(ctrl.passation_obligatoire?'<span class="badge b-blue">Passation obligatoire</span> ':'')
+   +(ctrl.comptage_detaille?'<span class="badge b-orange">Comptage détaillé</span> ':'')
+   +(ctrl.validation_admin?'<span class="badge b-red">Validation écart</span>':'')+'</div>'
+   +(futur?'<div class="small" style="color:#b45309">Nouveau réglage le '+esc(futur.date_effet)+' : '+esc(modeLabel(futur.mode))+'</div>':'')
+   +detail
+   +'<div class="actions"><button class="btn" onclick="openSettings(\''+esc(c.id)+'\')">Réglages</button>'
+   +(s?'<button class="btnR" onclick="openForceClose(\''+esc(s.id)+'\')">Forcer la fermeture</button>':'')
+   +(!s&&last&&last.statut==='fermee'&&!last.session_suivante_id?'<button class="btnO" onclick="reopenSession(\''+esc(last.id)+'\')">Réouvrir dernière</button>':'')
+   +'</div></div>';
+ }).join('');
+}
+function renderSessions(){
+ var d=$('dateSessions').value;
+ var list=sessions.filter(function(s){return !d||datePart(s.ouverture_at)===d||datePart(s.fermeture_at)===d});
+ $('sessionsBody').innerHTML=list.length?list.map(function(s){
+  var ecart=s.ecart_fermeture;
+  var actions='';
+  if(s.validation_statut==='en_attente')actions+='<button class="btnG" onclick="validerEcart(\''+esc(s.id)+'\',true)">Valider</button> <button class="btnR" onclick="validerEcart(\''+esc(s.id)+'\',false)">Refuser</button>';
+  if(s.statut==='ouverte'||s.statut==='passation_attente')actions+=' <button class="btnO" onclick="openForceClose(\''+esc(s.id)+'\')">Forcer fermeture</button>';
+  return '<tr><td><b>'+esc(s.compte_nom)+'</b><br><small>'+esc(s.magasin||'')+'</small></td>'
+   +'<td>'+esc(s.user_nom)+'<br><small>@'+esc(s.username)+'</small></td>'
+   +'<td>'+esc(fmtDT(s.ouverture_at))+(s.ecart_ouverture!=null?'<br><small>Écart ouverture : '+fmtMoney(s.ecart_ouverture)+'</small>':'')+'</td>'
+   +'<td class="right">'+fmtMoney(s.fond_ouverture)+'</td>'
+   +'<td>'+esc(fmtDT(s.fermeture_at))+(s.type_fermeture?'<br><small>'+esc(s.type_fermeture)+'</small>':'')+'</td>'
+   +'<td class="right">'+(s.fond_theorique_fermeture==null?'-':fmtMoney(s.fond_theorique_fermeture))+'</td>'
+   +'<td class="right">'+(s.montant_compte_fermeture==null?'-':fmtMoney(s.montant_compte_fermeture))+'</td>'
+   +'<td class="right" style="font-weight:800;color:'+(Number(ecart||0)===0?'#0a7a42':'#b91c1c')+'">'+(ecart==null?'-':fmtMoney(ecart))+'</td>'
+   +'<td>'+statutBadge(s)+(s.validation_statut==='en_attente'?'<br><span class="badge b-red">Écart à valider</span>':'')+(s.observation?'<br><small>'+esc(s.observation)+'</small>':'')+'</td>'
+   +'<td>'+actions+'</td></tr>';
+ }).join(''):'<tr><td colspan="10">Aucune session pour cette date.</td></tr>';
+}
+function toutSessions(){$('dateSessions').value='';renderSessions()}
+function renderHistorique(){
+ $('historique').innerHTML=historique.length?historique.map(function(h){
+  var n=h.nouveau||{};
+  return '<div style="border-bottom:1px solid #eee;padding:7px 0"><b>'+esc(h.compte_nom)+'</b> — '+esc(modeLabel(n.mode||''))+'<br>'
+   +esc(fmtDT(h.created_at))+' par '+esc(h.modifie_par_nom||h.modifie_par_username||'Admin')
+   +(h.date_effet?' • Effet : '+esc(h.date_effet):'')+(h.raison?' • '+esc(h.raison):'')+'</div>';
+ }).join(''):'Aucun changement de réglage enregistré.';
+}
+function userHasCaisse(u){
+ if(u.role==='admin'||u.role==='caissier')return true;
+ var p=u.perms||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}
+ return !!(p.caisse&&(p.caisse.voir||p.caisse.editer));
+}
+function openSettings(id){
+ var c=caisses.find(function(x){return String(x.id)===String(id)});if(!c)return;
+ var ctrl=controleOf(c);
+ $('setCompteId').value=c.id;$('settingsTitle').textContent='Réglages — '+c.valeur;
+ $('setMode').value=ctrl.mode;$('setDateEffet').value=todayStr();$('setHeureLimite').value=ctrl.heure_limite||'';
+ $('setRaison').value='';$('setPassation').checked=!!ctrl.passation_obligatoire;$('setDetail').checked=!!ctrl.comptage_detaille;
+ $('setValidation').checked=!!ctrl.validation_admin;$('setActif').checked=c.info.actif!==false;$('settingsMsg').textContent='';
+ var autorises=(ctrl.utilisateurs_autorises||[]).map(function(x){return String(x).toLowerCase()});
+ var list=utilisateurs.filter(function(u){return u.actif!==false&&userHasCaisse(u)});
+ $('setUsers').innerHTML=list.length?list.map(function(u){
+  return '<label class="check"><input type="checkbox" class="setUser" value="'+esc(u.username)+'" '+(autorises.indexOf(String(u.username).toLowerCase())>=0?'checked':'')+'> '+esc(u.nom)+' <small>@'+esc(u.username)+'</small></label>';
+ }).join(''):'<span class="small">Aucun utilisateur Caisse trouvé.</span>';
+ $('settingsModal').classList.add('open');
+}
+async function saveSettings(){
+ var c=caisses.find(function(x){return String(x.id)===String($('setCompteId').value)});if(!c)return;
+ var ancien=controleOf(c),dateEffet=$('setDateEffet').value||todayStr();
+ var nouveau={
+  mode:$('setMode').value,
+  passation_obligatoire:$('setPassation').checked,
+  comptage_detaille:$('setDetail').checked,
+  validation_admin:$('setValidation').checked,
+  heure_limite:$('setHeureLimite').value||null,
+  date_effet:dateEffet,
+  utilisateurs_autorises:Array.from(document.querySelectorAll('.setUser:checked')).map(function(x){return x.value})
+ };
+ var info=Object.assign({},c.info);info.actif=$('setActif').checked;
+ if(dateEffet>todayStr()){info.controle_futur=nouveau}else{info.controle=nouveau;delete info.controle_futur}
+ $('settingsMsg').textContent='Enregistrement...';
+ try{
+  await api('parametres?id=eq.'+encodeURIComponent(c.id),{method:'PATCH',headers:headers({'Prefer':'return=representation'}),body:JSON.stringify({adresse:JSON.stringify(info)})});
+  await api('caisse_controle_historique',{method:'POST',headers:headers({'Prefer':'return=minimal'}),body:JSON.stringify({
+   compte_id:String(c.id),compte_code:codeOf(c),compte_nom:c.valeur,ancien:ancien,nouveau:nouveau,date_effet:dateEffet,
+   raison:$('setRaison').value.trim()||null,modifie_par_code:S.code||null,modifie_par_username:S.username||null,modifie_par_nom:S.name||S.nom||S.username||'Admin'
+  })});
+  closeModal('settingsModal');await loadAll();alert('Réglages enregistrés');
+ }catch(e){$('settingsMsg').innerHTML='<span style="color:#b91c1c">Erreur : '+esc(e.message)+'</span>'}
+}
+function openAddCaisse(){
+ $('addNom').value='';$('addCode').value='';$('addResponsable').value='';$('addMsg').textContent='';
+ $('addModele').innerHTML=caisses.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.valeur)+(c.info.magasin?' — '+esc(c.info.magasin):'')+'</option>'}).join('')||'<option value="">Aucun modèle</option>';
+ $('addModal').classList.add('open');
+}
+function makeCode(nom){
+ return String(nom||'CAISSE').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+}
+async function saveAddCaisse(){
+ var nom=$('addNom').value.trim();if(!nom)return alert('Nom de la caisse obligatoire');
+ var modele=caisses.find(function(c){return String(c.id)===String($('addModele').value)})||{};
+ var mi=modele.info||{};
+ var code=makeCode($('addCode').value.trim()||nom);
+ if(caisses.some(function(c){return codeOf(c)===code}))return alert('Ce code existe déjà : '+code);
+ var info={
+  code:code,magasin:mi.magasin||'',magasin_id:mi.magasin_id||null,lieu:mi.lieu||'',
+  nature:$('addNature').value,actif:true,principal:false,caissiers:mi.caissiers||[],
+  controle:Object.assign(defaultControle(),{mode:$('addMode').value,date_effet:todayStr()})
+ };
+ $('addMsg').textContent='Création...';
+ try{
+  await api('parametres',{method:'POST',headers:headers({'Prefer':'return=representation'}),body:JSON.stringify({
+   type:'caisses',valeur:nom,responsable:$('addResponsable').value.trim(),telephone:'',adresse:JSON.stringify(info)
+  })});
+  closeModal('addModal');await loadAll();alert('Caisse créée : '+nom);
+ }catch(e){$('addMsg').innerHTML='<span style="color:#b91c1c">Erreur : '+esc(e.message)+'</span>'}
+}
+var DENOMS=[200,100,50,20,10,5,2,1,0.5,0.2,0.1];
+function renderDenoms(detail){
+ $('denomsBox').innerHTML='<p class="small"><b>Comptage détaillé</b> — quantité par billet / pièce</p><div class="denoms">'
+ +DENOMS.map(function(d){return '<div><label>'+d+' DH</label><input class="denom" data-val="'+d+'" type="number" min="0" step="1" value="0" oninput="calcDenoms()"></div>'}).join('')+'</div>';
+ $('denomsBox').style.display=detail?'':'none';
+}
+function calcDenoms(){
+ var total=0,detail={};
+ document.querySelectorAll('.denom').forEach(function(x){var q=Number(x.value||0);if(q){detail[x.dataset.val]=q;total+=q*Number(x.dataset.val)}});
+ $('countMontant').value=total.toFixed(2);return detail;
+}
+function openForceClose(id){
+ var s=sessions.find(function(x){return String(x.id)===String(id)});if(!s)return;
+ var c=caisses.find(function(x){return codeOf(x)===s.compte_code});
+ $('countSessionId').value=s.id;$('countTitle').textContent='Forcer la fermeture — '+s.compte_nom;
+ $('countInfo').innerHTML='Session de <b>'+esc(s.user_nom)+'</b> depuis '+esc(fmtDT(s.ouverture_at))+'<br>Espèces théoriques : <b>'+fmtMoney(theoriqueSession(s))+'</b>';
+ $('countMontant').value='';$('countObs').value='';$('countMsg').textContent='';
+ renderDenoms(!!(c&&controleOf(c).comptage_detaille));
+ $('countModal').classList.add('open');
+}
+async function saveForceClose(){
+ var s=sessions.find(function(x){return String(x.id)===String($('countSessionId').value)});if(!s)return;
+ var compte=parseFloat($('countMontant').value);if(isNaN(compte)||compte<0)return alert('Montant compté obligatoire');
+ var theo=theoriqueSession(s),ecart=Math.round((compte-theo)*100)/100,obs=$('countObs').value.trim();
+ if(ecart!==0&&!obs)return alert('Observation obligatoire si écart');
+ var c=caisses.find(function(x){return codeOf(x)===s.compte_code});
+ var detail=c&&controleOf(c).comptage_detaille?calcDenoms():null;
+ try{
+  await api('caisse_sessions?id=eq.'+encodeURIComponent(s.id),{method:'PATCH',headers:headers({'Prefer':'return=minimal'}),body:JSON.stringify({
+   statut:'fermee',fermeture_at:new Date().toISOString(),type_fermeture:'forcee',
+   fond_theorique_fermeture:theo,montant_compte_fermeture:compte,ecart_fermeture:ecart,
+   detail_fermeture:detail,observation:obs||s.observation||null,
+   validation_statut:ecart!==0&&c&&controleOf(c).validation_admin?'en_attente':'non_requise',
+   updated_at:new Date().toISOString()
+  })});
+  closeModal('countModal');await loadAll();alert('Session fermée. Écart : '+fmtMoney(ecart));
+ }catch(e){$('countMsg').innerHTML='<span style="color:#b91c1c">Erreur : '+esc(e.message)+'</span>'}
+}
+async function reopenSession(id){
+ var s=sessions.find(function(x){return String(x.id)===String(id)});if(!s)return;
+ if(activeSession(s.compte_code))return alert('Une session est déjà active sur cette caisse');
+ if(sessions.some(function(x){return String(x.username).toLowerCase()===String(s.username).toLowerCase()&&(x.statut==='ouverte'||x.statut==='passation_attente')}))return alert('Cet utilisateur a déjà une session active');
+ var raison=prompt('Réouvrir la session de '+s.user_nom+' ?\nRaison :','');if(raison===null)return;
+ try{
+  await api('caisse_sessions?id=eq.'+encodeURIComponent(s.id),{method:'PATCH',headers:headers({'Prefer':'return=minimal'}),body:JSON.stringify({
+   statut:'ouverte',fermeture_at:null,type_fermeture:null,fond_theorique_fermeture:null,
+   montant_compte_fermeture:null,ecart_fermeture:null,detail_fermeture:null,
+   observation:((s.observation||'')+' Réouverte par Admin : '+(raison||'sans raison')).trim(),
+   validation_statut:'non_requise',updated_at:new Date().toISOString()
+  })});
+  await loadAll();alert('Session réouverte');
+ }catch(e){alert('Erreur : '+e.message)}
+}
+async function validerEcart(id,ok){
+ var note=prompt((ok?'Valider':'Refuser')+' cet écart ?\nNote :','');if(note===null)return;
+ try{
+  await api('caisse_sessions?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:headers({'Prefer':'return=minimal'}),body:JSON.stringify({
+   validation_statut:ok?'validee':'refusee',validation_note:note||null,
+   valide_par_code:S.code||null,valide_par_username:S.username||null,valide_par_nom:S.name||S.nom||S.username||'Admin',
+   valide_at:new Date().toISOString(),updated_at:new Date().toISOString()
+  })});
+  await loadAll();
+ }catch(e){alert('Erreur : '+e.message)}
+}
+function closeModal(id){$(id).classList.remove('open')}
+function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login.html'}
+$('dateSessions').value=todayStr();
+loadAll();
+setInterval(loadAll,30000);
+</script>
+</body></html>

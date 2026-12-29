@@ -511,8 +511,7 @@ async function keepAliveCompte2(){
 
     // 👇👇👇 هنا حط URL ديالك - حيد هاد الجملة كاملة و حط URL 👇👇👇
     var URL_COMPTE2 = "https://xlonrnyphpjvmivxfnxn..supabase.co/auth/v1/health";
-    var r = await fetch(URL_COMPTE2, {
-      headers: {'apikey': KEY_COMPTE2, 'Authorization': 'Bearer ' + KEY_COMPTE2}
+    var r = await fetch(URL_COMPTE2);
     });
     if(r.ok){
       localStorage.setItem('keepalive_compte2_last', String(now));

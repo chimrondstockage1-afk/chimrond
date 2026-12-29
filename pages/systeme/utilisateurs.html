@@ -1,5 +1,26 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHIMROND - Utilisateurs</title>
 <style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
 header{background:#111;color:#fff;text-align:center;padding:14px 10px}header b{font-size:26px;letter-spacing:2px}
@@ -12,15 +33,37 @@ input:disabled{background:#f5f5f5;color:#777}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;overflow:auto}.modal>div{background:#fff;max-width:640px;margin:20px auto;border-radius:12px;padding:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;background:#eef2f5;margin-right:4px}
 .badge.on{background:#e6f4ea;color:#0f7a3d}.badge.off{background:#fdecea;color:#c0392b}.small{font-size:12px;color:#666}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;-webkit-overflow-scrolling:touch}
+.tab{flex:0 0 auto;border:1px solid #ddd;background:#fff;color:#333;padding:9px 12px;border-radius:20px;font-size:14px;cursor:pointer}
+.tab.active{background:#111;color:#fff;border-color:#111}
+.tab .count{display:inline-block;min-width:22px;text-align:center;background:#eef2f5;color:#333;border-radius:12px;padding:1px 6px;margin-left:5px;font-size:12px;font-weight:bold}
+.tab.active .count{background:#f39c12;color:#fff}
+.actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.actions .btn{width:auto;padding:8px 14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.danger-outline{background:#fff;color:#c0392b;border:1px solid #c0392b}
+.badge.protected{background:#fff3cd;color:#7a5a00}
+.badge.caisse{background:#e8f0fe;color:#174ea6}
+.delete-warning{background:#fdecea;border:1px solid #f2b8b5;color:#7b1d16;border-radius:8px;padding:10px;margin-top:10px;font-size:14px;line-height:1.45}
+.confirm-line{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:14px;line-height:1.4}
+.confirm-line input{width:auto;margin-top:3px}
 @media(max-width:700px){.perm,.grid{grid-template-columns:1fr}}
 </style></head>
-<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Utilisateurs & Permissions - Admin seulement • V3 Email</div></header>
+<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Utilisateurs & Permissions - Admin seulement • V4 Sections et suppression</div></header>
 <nav><a href="../../index.html">Accueil</a><a href="utilisateurs.html" class="active">Utilisateurs</a><a href="#" onclick="logout();return false">Déconnexion</a></nav>
 <div class="wrap">
 <button class="btn green" onclick="openNew()">+ Nouvel Utilisateur</button>
 <input id="search" placeholder="Rechercher : nom, username, code..." oninput="render()">
+<div class="tabs" id="sectionTabs">
+<button type="button" class="tab active" data-section="tous" onclick="setSection('tous')">Tous<span class="count" id="count-tous">0</span></button>
+<button type="button" class="tab" data-section="admin" onclick="setSection('admin')">Admin<span class="count" id="count-admin">0</span></button>
+<button type="button" class="tab" data-section="distributeurs" onclick="setSection('distributeurs')">Distributeurs<span class="count" id="count-distributeurs">0</span></button>
+<button type="button" class="tab" data-section="caisse" onclick="setSection('caisse')">Caisse<span class="count" id="count-caisse">0</span></button>
+<button type="button" class="tab" data-section="clients" onclick="setSection('clients')">Clients<span class="count" id="count-clients">0</span></button>
+<button type="button" class="tab" data-section="employes" onclick="setSection('employes')">Employés<span class="count" id="count-employes">0</span></button>
+</div>
 <div id="liste"><p style="text-align:center;color:#777">Chargement...</p></div>
-<p class="small" style="text-align:center">Un compte désactivé ne peut plus entrer, mais son historique reste conservé. Un compte Client doit être lié à une fiche client avec code.</p>
+<p class="small" style="text-align:center">Un compte désactivé ne peut plus entrer, mais son historique reste conservé. Pour supprimer un compte de test : désactivez-le d'abord, puis utilisez Supprimer. Un compte lié à un historique doit rester désactivé.</p>
 </div>
 
 <div class="modal" id="modal"><div><h3 style="margin:0" id="mTitle">Nouvel Utilisateur</h3>
@@ -60,6 +103,17 @@ input:disabled{background:#f5f5f5;color:#777}
 <button class="btn red" onclick="closeModal()">Fermer</button></div>
 </div></div>
 
+<div class="modal" id="deleteModal"><div>
+<h3 style="margin:0;color:#c0392b">Supprimer l'utilisateur</h3>
+<div id="deleteDetails" class="card" style="border:1px solid #eee"></div>
+<div class="delete-warning"><b>Attention :</b> cette suppression est définitive. Si ce compte a un historique à conserver, annulez et gardez-le simplement désactivé.</div>
+<label class="confirm-line"><input id="deleteConfirmCheck" type="checkbox" onchange="toggleDeleteButton()"><span>Je confirme que c'est un compte de test ou un compte sans historique à conserver.</span></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+<button class="btn grey" type="button" onclick="closeDelete()">Annuler</button>
+<button class="btn red" type="button" id="deleteBtn" disabled onclick="confirmDelete()">Supprimer définitivement</button>
+</div>
+</div></div>
+
 <script>
 var SB_URL='https://sybjnoddoxxlufingmkc.supabase.co';
 var SB_KEY='sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5';
@@ -78,7 +132,7 @@ else if(String(s.role||'').toLowerCase()==='client'){location.replace('../client
 else if(String(s.role||'').toLowerCase()==='distributeur'){location.replace('../distributeur/distributeur.html');}
 else if(!s.isAdmin){alert('Seul Admin peut voir cette page');location.href='../../index.html';}
 
-var users=[];var editId=null;var clientsChoix=[];var magasinsChoix=[];
+var users=[];var editId=null;var clientsChoix=[];var magasinsChoix=[];var currentSection='tous';var deleteId=null;
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){
  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function headers(extra){
@@ -89,7 +143,9 @@ async function api(path,options){
  var res=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/'+path,options||{headers:headers()});
  var txt=await res.text();var data=null;
  try{data=txt?JSON.parse(txt):null}catch(e){}
- if(!res.ok)throw new Error((data&&(data.message||data.details))||txt||('Erreur '+res.status));
+ if(!res.ok){var msg=(data&&(data.message||data.details))||txt||('Erreur '+res.status);
+  if(data&&data.message&&data.details&&data.details!==data.message)msg+=' - '+data.details;
+  if(data&&data.code)msg+=' ('+data.code+')';throw new Error(msg);}
  return data;
 }
 async function loadUsers(){
@@ -171,29 +227,108 @@ function permSummary(u){
   });
  return a.length?a.join(' | '):'Aucune permission';
 }
+
+function roleOf(u){return String((u&&u.role)||'').toLowerCase();}
+function roleLabel(u){
+ var r=roleOf(u);
+ if(r==='admin')return 'Admin';
+ if(r==='distributeur')return 'Distributeur';
+ if(r==='caissier')return 'Caissier';
+ if(r==='client')return 'Client';
+ if(r==='employe')return 'Employé';
+ return u.role||'Sans rôle';
+}
+function getPerms(u){
+ var p=u&&u.perms;
+ if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}
+ return p||{};
+}
+function hasCaisse(u){
+ if(roleOf(u)==='caissier')return true;
+ var c=getPerms(u).caisse||{};
+ return !!(c.voir||c.editer||c.supprimer);
+}
+function sectionOf(u){
+ var r=roleOf(u);
+ if(r==='admin')return 'admin';
+ if(r==='client')return 'clients';
+ if(r==='caissier')return 'caisse';
+ if(r==='distributeur')return 'distributeurs';
+ if(r==='employe')return hasCaisse(u)?'caisse':'employes';
+ return 'employes';
+}
+function updateTabs(){
+ var counts={tous:users.length,admin:0,distributeurs:0,caisse:0,clients:0,employes:0};
+ users.forEach(function(u){counts[sectionOf(u)]++;});
+ Object.keys(counts).forEach(function(k){
+  var el=document.getElementById('count-'+k);
+  if(el)el.textContent=counts[k];
+ });
+ document.querySelectorAll('#sectionTabs .tab').forEach(function(b){
+  b.classList.toggle('active',b.dataset.section===currentSection);
+ });
+}
+function setSection(section){currentSection=section;render();}
+function isCurrentUser(u){
+ if(!s||!u)return false;
+ if(s.id&&String(s.id)===String(u.id))return true;
+ if(s.user_id&&String(s.user_id)===String(u.id))return true;
+ if(s.utilisateur_id&&String(s.utilisateur_id)===String(u.id))return true;
+ if(s.username&&String(s.username).toLowerCase()===String(u.username||'').toLowerCase())return true;
+ if(s.code&&String(s.code).toUpperCase()===String(u.code||'').toUpperCase())return true;
+ return false;
+}
+function deleteBlockReason(u){
+ if(!u)return 'introuvable';
+ if(String(u.code||'').toUpperCase()==='ADMIN')return 'principal';
+ if(isCurrentUser(u))return 'current';
+ if(roleOf(u)==='admin'&&users.filter(function(x){return roleOf(x)==='admin';}).length<=1)return 'last-admin';
+ if(u.actif)return 'actif';
+ return '';
+}
 function render(){
+ updateTabs();
  var q=(document.getElementById('search').value||'').toLowerCase();
+ var order={admin:1,distributeurs:2,caisse:3,clients:4,employes:5};
  var list=users.filter(function(u){
-  return !q||(u.nom+' '+u.username+' '+u.code+' '+(u.client_code||'')+' '+(u.client_nom||'')).toLowerCase().indexOf(q)>=0;
+  if(currentSection!=='tous'&&sectionOf(u)!==currentSection)return false;
+  var hay=[u.nom,u.username,u.code,u.email,u.telephone,u.magasin,u.client_code,u.client_nom,roleLabel(u)]
+   .join(' ').toLowerCase();
+  return !q||hay.indexOf(q)>=0;
+ }).sort(function(a,b){
+  var d=order[sectionOf(a)]-order[sectionOf(b)];
+  return d||String(a.nom||'').localeCompare(String(b.nom||''),'fr');
  });
  var el=document.getElementById('liste');
- if(!list.length){el.innerHTML='<p style="text-align:center;color:#777">Aucun utilisateur</p>';return;}
+ if(!list.length){
+  el.innerHTML='<p style="text-align:center;color:#777">Aucun utilisateur dans cette section</p>';
+  return;
+ }
  el.innerHTML=list.map(function(u){
-  var type=u.role==='distributeur'?' - '+esc(u.type_distributeur||''):'';
+  var type=roleOf(u)==='distributeur'?' - '+esc(u.type_distributeur||''):'';
+  var reason=deleteBlockReason(u);
+  var protectedBadge=(reason==='principal'||reason==='current'||reason==='last-admin')
+   ?'<span class="badge protected">Protégé</span>':'';
+  var caisseBadge=(hasCaisse(u)&&roleOf(u)!=='admin'&&roleOf(u)!=='caissier')
+   ?'<span class="badge caisse">+ Caisse</span>':'';
+  var deleteBtn='';
+  if(!reason||reason==='actif'){
+   deleteBtn='<button class="btn danger-outline" onclick="openDelete(\''+esc(u.id)+'\')">Supprimer</button>';
+  }
   return '<div class="card"><b>'+esc(u.nom)+'</b> '+
    '<span class="badge">'+esc(u.code)+'</span>'+
-   '<span class="badge">'+esc(u.role)+type+'</span>'+
-   '<span class="badge '+(u.actif?'on':'off')+'">'+(u.actif?'Actif':'Inactif')+'</span>'+
+   '<span class="badge">'+esc(roleLabel(u))+type+'</span>'+caisseBadge+
+   '<span class="badge '+(u.actif?'on':'off')+'">'+(u.actif?'Actif':'Inactif')+'</span>'+protectedBadge+
    '<div class="small" style="margin-top:5px">@'+esc(u.username)+
    (u.telephone?' - '+esc(u.telephone):'')+'</div>'+
    (u.email?'<div class="small" style="margin-top:4px">Email : '+esc(u.email)+'</div>':'')+
-   (u.role==='caissier'?'<div class="small" style="margin-top:4px">Magasin : <b>'+esc(u.magasin||'Non lié')+'</b></div>':'')+
-    (u.role==='client'?'<div class="small" style="margin-top:4px">Client lié : <b>'+esc((u.client_code||'Non lié')+(u.client_nom?' - '+u.client_nom:''))+'</b></div>':'')+
+   (roleOf(u)==='caissier'?'<div class="small" style="margin-top:4px">Magasin : <b>'+esc(u.magasin||'Non lié')+'</b></div>':'')+
+   (roleOf(u)==='client'?'<div class="small" style="margin-top:4px">Client lié : <b>'+esc((u.client_code||'Non lié')+(u.client_nom?' - '+u.client_nom:''))+'</b></div>':'')+
    '<div class="small" style="margin-top:4px">'+esc(permSummary(u))+'</div>'+
-   '<div style="display:flex;gap:6px;margin-top:8px">'+
-   '<button class="btn orange" style="width:auto;padding:8px 14px" onclick="editU(\''+u.id+'\')">Modifier</button>'+
-   '<button class="btn '+(u.actif?'red':'green')+'" style="width:auto;padding:8px 14px" onclick="toggleActif(\''+u.id+'\')">'+
-   (u.actif?'Désactiver':'Activer')+'</button></div></div>';
+   '<div class="actions">'+
+   '<button class="btn orange" onclick="editU(\''+esc(u.id)+'\')">Modifier</button>'+
+   '<button class="btn '+(u.actif?'red':'green')+'" onclick="toggleActif(\''+esc(u.id)+'\')">'+
+   (u.actif?'Désactiver':'Activer')+'</button>'+deleteBtn+'</div></div>';
  }).join('');
 }
 function permHTML(perms){
@@ -233,6 +368,8 @@ function openNew(){
  document.getElementById('fUsername').disabled=false;
  document.getElementById('fNom').value='';
  document.getElementById('fRole').value='distributeur';
+ document.getElementById('fRole').disabled=false;
+ document.getElementById('fActif').disabled=false;
  document.getElementById('fType').value='interne';
  document.getElementById('fClientCode').value='';
  document.getElementById('fMagasin').value='';
@@ -272,6 +409,9 @@ function editU(id){
  document.getElementById('fPass').value='';
  document.getElementById('passHint').textContent='Laisser vide pour ne pas changer le mot de passe.';
  document.getElementById('fActif').checked=!!u.actif;
+ var compteProtege=String(u.code||'').toUpperCase()==='ADMIN';
+ document.getElementById('fRole').disabled=compteProtege;
+ document.getElementById('fActif').disabled=compteProtege;
  document.getElementById('permBox').innerHTML=permHTML(u.perms||{});
  onRoleChange();
  document.getElementById('modal').style.display='block';
@@ -289,6 +429,16 @@ async function saveUser(){
  var role=document.getElementById('fRole').value;
  var pass=document.getElementById('fPass').value;
  var email=document.getElementById('fEmail').value.trim().toLowerCase();
+ var editedUser=editId?users.find(function(x){return x.id===editId;}):null;
+ if(editedUser&&String(editedUser.code||'').toUpperCase()==='ADMIN'&&role!=='admin'){
+  alert('Le compte Admin principal doit rester Admin.');return;
+ }
+ if(editedUser&&isCurrentUser(editedUser)&&role!=='admin'){
+  alert('Vous ne pouvez pas retirer le rôle Admin de votre propre compte.');return;
+ }
+ if(editedUser&&isCurrentUser(editedUser)&&!document.getElementById('fActif').checked){
+  alert('Vous ne pouvez pas désactiver votre propre compte.');return;
+ }
  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){alert('Email invalide.');return;}
  if(!username||!nom){alert('Nom d\'utilisateur et nom affiché obligatoires.');return;}
  var clientLie=role==='client'?clientChoisi():null;
@@ -346,9 +496,74 @@ async function saveUser(){
      :(e.message.indexOf('magasin')>=0?'Exécute d\'abord le SQL cheques-caissier dans Supabase, puis réessaie.':'Erreur : '+e.message)));
  }finally{btn.disabled=false;btn.textContent='Enregistrer';}
 }
+
+function openDelete(id){
+ var u=users.find(function(x){return x.id===id;});
+ if(!u)return;
+ var reason=deleteBlockReason(u);
+ if(reason==='actif'){
+  alert('Désactivez d\'abord ce compte, puis revenez utiliser Supprimer.');
+  return;
+ }
+ if(reason){
+  alert('Ce compte est protégé et ne peut pas être supprimé ici.');
+  return;
+ }
+ deleteId=id;
+ document.getElementById('deleteDetails').innerHTML=
+  '<b>'+esc(u.nom)+'</b> <span class="badge">'+esc(u.code)+'</span>'+
+  '<span class="badge">'+esc(roleLabel(u))+'</span>'+
+  '<div class="small" style="margin-top:5px">@'+esc(u.username)+
+  (u.email?' - '+esc(u.email):'')+'</div>';
+ document.getElementById('deleteConfirmCheck').checked=false;
+ var btn=document.getElementById('deleteBtn');
+ btn.disabled=true;btn.textContent='Supprimer définitivement';
+ document.getElementById('deleteModal').style.display='block';
+}
+function closeDelete(){
+ deleteId=null;
+ document.getElementById('deleteModal').style.display='none';
+}
+function toggleDeleteButton(){
+ document.getElementById('deleteBtn').disabled=
+  !document.getElementById('deleteConfirmCheck').checked;
+}
+async function confirmDelete(){
+ var u=users.find(function(x){return x.id===deleteId;});
+ if(!u){closeDelete();return;}
+ if(deleteBlockReason(u)){
+  alert('Ce compte ne peut plus être supprimé. Actualisez la liste.');
+  closeDelete();await loadUsers();return;
+ }
+ if(!document.getElementById('deleteConfirmCheck').checked)return;
+ var btn=document.getElementById('deleteBtn');
+ btn.disabled=true;btn.textContent='Suppression...';
+ try{
+  var deleted=await api('utilisateurs?id=eq.'+encodeURIComponent(deleteId),{
+   method:'DELETE',headers:headers({'Prefer':'return=representation'})});
+  if(!deleted||!deleted.length){
+   throw new Error('Suppression non confirmée par Supabase. Le compte est toujours présent.');
+  }
+  closeDelete();
+  await loadUsers();
+  alert('Utilisateur supprimé définitivement.');
+ }catch(e){
+  var m=String(e.message||'').toLowerCase();
+  if(m.indexOf('foreign key')>=0||m.indexOf('23503')>=0||m.indexOf('still referenced')>=0){
+   alert('Suppression impossible : ce compte est lié à des données. Gardez-le désactivé pour conserver l\'historique.');
+  }else{
+   alert('Erreur : '+e.message);
+  }
+  btn.disabled=false;btn.textContent='Supprimer définitivement';
+ }
+}
 async function toggleActif(id){
  var u=users.find(function(x){return x.id===id;});if(!u)return;
- if(u.code==='ADMIN'&&u.actif){alert('Le compte Admin principal ne peut pas être désactivé ici.');return;}
+ if(String(u.code||'').toUpperCase()==='ADMIN'&&u.actif){alert('Le compte Admin principal ne peut pas être désactivé ici.');return;}
+ if(isCurrentUser(u)&&u.actif){alert('Vous ne pouvez pas désactiver votre propre compte.');return;}
+ if(roleOf(u)==='admin'&&u.actif&&users.filter(function(x){return roleOf(x)==='admin'&&x.actif;}).length<=1){
+  alert('Le dernier Admin actif ne peut pas être désactivé.');return;
+ }
  if(!confirm((u.actif?'Désactiver':'Activer')+' '+u.nom+' ?'))return;
  try{
   await api('utilisateurs?id=eq.'+encodeURIComponent(id),{
@@ -359,4 +574,4 @@ async function toggleActif(id){
 }
 function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login.html';}
 loadUsers();loadClientsChoix();loadMagasinsChoix();
-</script></body></html>
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

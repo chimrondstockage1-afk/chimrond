@@ -16,7 +16,7 @@ input{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:
 #changeMsg{font-size:13px;text-align:center;margin-top:10px;min-height:18px;line-height:1.5}#changeMsg.ok{color:#0f7a3d}#changeMsg.err{color:#c0392b}
 .account-line{font-size:13px;text-align:center;color:#555;margin:8px 0;font-weight:bold}
 </style></head>
-<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Gestion - Connexion • V7 Première connexion</div></header>
+<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Gestion - Connexion • V8 E-mail effacé</div></header>
 <div class="wrap"><div class="box" id="loginBox"><h3 style="margin:0;text-align:center">Connexion</h3>
 <label>Nom d'utilisateur<input id="uName" autocomplete="username" placeholder="Ex : admin"></label>
 <label>Mot de passe</label>
@@ -116,6 +116,8 @@ async function requestPasswordReset(){
     try{data=await res.json();}catch(e){data=null;}
     if(!res.ok||!data||data.ok!==true)throw new Error('reset-request');
     setForgotMsg("Si cet e-mail est enregistré, un lien vient d'être envoyé. Vérifiez votre boîte de réception et les spams. Le lien est valable 30 minutes.",true);
+    document.getElementById('forgotEmail').value='';
+    document.getElementById('forgotEmail').blur();
     forgotCooldownUntil=Date.now()+120000;
     updateForgotCooldown();
     if(forgotCooldownTimer)clearInterval(forgotCooldownTimer);

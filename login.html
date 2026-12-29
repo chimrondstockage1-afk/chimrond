@@ -1,26 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHIMROND - Connexion</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2a4a">
 <style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
 header{background:#111;color:#fff;text-align:center;padding:14px 10px}header b{font-size:26px;letter-spacing:2px}
@@ -34,9 +13,11 @@ input{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:
 .eye{margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px;padding:10px;cursor:pointer}
 .remember{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px}.remember input{width:auto;margin:0}
 #forgotMsg{font-size:13px;text-align:center;margin-top:10px;min-height:18px;line-height:1.5}#forgotMsg.ok{color:#0f7a3d}#forgotMsg.err{color:#c0392b}
+#changeMsg{font-size:13px;text-align:center;margin-top:10px;min-height:18px;line-height:1.5}#changeMsg.ok{color:#0f7a3d}#changeMsg.err{color:#c0392b}
+.account-line{font-size:13px;text-align:center;color:#555;margin:8px 0;font-weight:bold}
 </style></head>
-<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Gestion - Connexion • V6 Mot de passe oublié</div></header>
-<div class="wrap"><div class="box"><h3 style="margin:0;text-align:center">Connexion</h3>
+<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Gestion - Connexion • V7 Première connexion</div></header>
+<div class="wrap"><div class="box" id="loginBox"><h3 style="margin:0;text-align:center">Connexion</h3>
 <label>Nom d'utilisateur<input id="uName" autocomplete="username" placeholder="Ex : admin"></label>
 <label>Mot de passe</label>
 <div class="row"><input id="uPass" type="password" autocomplete="current-password" placeholder="Mot de passe">
@@ -51,11 +32,32 @@ input{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:
 <button class="btn green" id="forgotBtn" type="button" onclick="requestPasswordReset()">Envoyer le lien</button>
 <div id="forgotMsg" aria-live="polite"></div>
 <button class="btn btn-grey" type="button" onclick="hideForgot()">Fermer</button>
+</div>
+<div class="box" id="changeBox" style="display:none">
+<h3 style="margin:0;text-align:center">Nouveau mot de passe</h3>
+<p class="small">Pour protéger votre compte, choisissez maintenant votre mot de passe personnel. Après ce changement, le mot de passe temporaire ne fonctionnera plus.</p>
+<div class="account-line" id="changeAccount"></div>
+<input id="changeUsername" autocomplete="username" style="display:none">
+<label>Nouveau mot de passe</label>
+<div class="row"><input id="newPass" type="password" autocomplete="new-password" placeholder="12 caractères minimum">
+<button class="eye" type="button" id="changeEyeBtn" onclick="toggleChangePass()">Afficher</button></div>
+<label>Confirmer le nouveau mot de passe<input id="confirmPass" type="password" autocomplete="new-password" placeholder="Répétez le nouveau mot de passe"></label>
+<p class="small">Utilisez au moins 12 caractères, avec des lettres et des chiffres. Ne réutilisez pas le mot de passe temporaire.</p>
+<button class="btn green" id="changeBtn" type="button" onclick="enregistrerNouveauMotDePasse()">Enregistrer et entrer</button>
+<div id="changeMsg" aria-live="polite"></div>
+<button class="btn btn-grey" type="button" onclick="annulerChangement()">Retour à la connexion</button>
 </div></div>
 <script>
 var SB_URL='https://sybjnoddoxxlufingmkc.supabase.co';
 var SB_KEY='sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5';
 var KEY='chimrond_users_v1';
+try{
+  var ancienneSession=JSON.parse(sessionStorage.getItem('chimrond_session')||localStorage.getItem('chimrond_session')||'null');
+  if(ancienneSession&&(ancienneSession.must_change_password===true||ancienneSession.must_change_password===1||String(ancienneSession.must_change_password).toLowerCase()==='true')){
+    sessionStorage.removeItem('chimrond_session');
+    localStorage.removeItem('chimrond_session');
+  }
+}catch(e){}
 
 function togglePass(){
   var p=document.getElementById('uPass');
@@ -125,6 +127,124 @@ async function requestPasswordReset(){
   }
 }
 function setMsg(t){document.getElementById('msg').textContent=t||'';}
+var pendingUser=null;
+function doitChangerMotDePasse(u){
+  return !!u&&(u.must_change_password===true||u.must_change_password===1||String(u.must_change_password).toLowerCase()==='true');
+}
+function setChangeMsg(t,ok){
+  var m=document.getElementById('changeMsg');
+  m.textContent=t||'';
+  m.className=ok?'ok':'err';
+}
+function toggleChangePass(){
+  var p1=document.getElementById('newPass');
+  var p2=document.getElementById('confirmPass');
+  var b=document.getElementById('changeEyeBtn');
+  if(p1.type==='password'){p1.type='text';p2.type='text';b.textContent='Masquer';}
+  else{p1.type='password';p2.type='password';b.textContent='Afficher';}
+}
+function afficherChangementMotDePasse(u){
+  pendingUser=u;
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('forgotBox').style.display='none';
+  document.getElementById('changeBox').style.display='block';
+  document.getElementById('changeAccount').textContent='Compte : '+(u.nom||u.username||'')+' (@'+(u.username||'')+')';
+  document.getElementById('changeUsername').value=u.username||'';
+  document.getElementById('uPass').value='';
+  document.getElementById('newPass').value='';
+  document.getElementById('confirmPass').value='';
+  setChangeMsg('',false);
+  setTimeout(function(){document.getElementById('newPass').focus();},50);
+}
+function annulerChangement(){
+  pendingUser=null;
+  document.getElementById('newPass').value='';
+  document.getElementById('confirmPass').value='';
+  document.getElementById('changeBox').style.display='none';
+  document.getElementById('loginBox').style.display='block';
+  document.getElementById('uPass').value='';
+  setMsg('');
+  setTimeout(function(){document.getElementById('uPass').focus();},50);
+}
+async function enregistrerNouveauMotDePasse(){
+  if(!pendingUser){annulerChangement();return;}
+  var p1=document.getElementById('newPass').value;
+  var p2=document.getElementById('confirmPass').value;
+  var btn=document.getElementById('changeBtn');
+  setChangeMsg('',false);
+  if(!navigator.onLine){
+    setChangeMsg('Vous êtes hors ligne. Connectez-vous à Internet puis réessayez.',false);
+    return;
+  }
+  if(p1.length<12){
+    setChangeMsg('Le nouveau mot de passe doit contenir au moins 12 caractères.',false);
+    document.getElementById('newPass').focus();
+    return;
+  }
+  if(!/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(p1)||!/\d/.test(p1)){
+    setChangeMsg('Utilisez des lettres et des chiffres dans le nouveau mot de passe.',false);
+    document.getElementById('newPass').focus();
+    return;
+  }
+  var username=String(pendingUser.username||'').toLowerCase();
+  if(username.length>=3&&p1.toLowerCase().indexOf(username)>=0){
+    setChangeMsg('Ne mettez pas votre nom d\'utilisateur dans le mot de passe.',false);
+    document.getElementById('newPass').focus();
+    return;
+  }
+  if(p1!==p2){
+    setChangeMsg('Les deux mots de passe ne sont pas identiques.',false);
+    document.getElementById('confirmPass').focus();
+    return;
+  }
+  btn.disabled=true;
+  btn.textContent='Enregistrement...';
+  try{
+    var nouveauHash=await hashPass(pendingUser.code,p1);
+    if(nouveauHash===pendingUser.pass_hash){
+      setChangeMsg('Choisissez un mot de passe différent du mot de passe temporaire.',false);
+      return;
+    }
+    var url=SB_URL.replace(/\/$/,'')+'/rest/v1/utilisateurs?id=eq.'+encodeURIComponent(pendingUser.id);
+    var res=await fetch(url,{
+      method:'PATCH',
+      headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
+      body:JSON.stringify({pass_hash:nouveauHash,must_change_password:false,updated_at:new Date().toISOString()})
+    });
+    var txt=await res.text();
+    var data=null;
+    try{data=txt?JSON.parse(txt):null;}catch(e){data=null;}
+    if(!res.ok){
+      var detail=(data&&(data.message||data.details))||txt||('Erreur '+res.status);
+      throw new Error(detail);
+    }
+    var u=(Array.isArray(data)&&data.length)?data[0]:null;
+    if(!u){
+      var checkUrl=SB_URL.replace(/\/$/,'')+'/rest/v1/utilisateurs?username=eq.'+encodeURIComponent(username)+'&select=*';
+      var checkRes=await fetch(checkUrl,{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
+      if(checkRes.ok){
+        var rows=await checkRes.json();
+        if(rows&&rows.length&&rows[0].pass_hash===nouveauHash&&!doitChangerMotDePasse(rows[0]))u=rows[0];
+      }
+    }
+    if(!u)throw new Error('Changement non confirmé par Supabase. Réessayez.');
+    u.pass_hash=nouveauHash;
+    u.must_change_password=false;
+    pendingUser=null;
+    ouvrirSession(u);
+  }catch(e){
+    var m=String(e&&e.message||e||'');
+    if(m.indexOf('must_change_password')>=0){
+      setChangeMsg('La colonne must_change_password n\'existe pas encore dans Supabase. Prévenez l\'Admin.',false);
+    }else{
+      setChangeMsg('Changement impossible : '+m,false);
+    }
+  }finally{
+    btn.disabled=false;
+    btn.textContent='Enregistrer et entrer';
+  }
+}
+
 
 function hashPass(code,pass){
   return crypto.subtle.digest('SHA-256',new TextEncoder().encode(code+':'+pass))
@@ -155,11 +275,12 @@ function ouvrirSession(u){
     magasin:u.magasin||null,
     telephone:u.telephone||'',
     isAdmin:u.role==='admin',
+    must_change_password:doitChangerMotDePasse(u),
     perms:defaultPerms(u)
   };
   sessionStorage.setItem('chimrond_session',JSON.stringify(session));
   try{localStorage.setItem('chimrond_session',JSON.stringify(session));}catch(e){}
-  if(u.pass_hash){try{localStorage.setItem('chimrond_offline_user',JSON.stringify({id:u.id||null,code:u.code,username:u.username,nom:u.nom,role:u.role,type_distributeur:u.type_distributeur||null,client_code:u.client_code||null,client_nom:u.client_nom||null,magasin_id:u.magasin_id||null,magasin:u.magasin||null,telephone:u.telephone||'',perms:defaultPerms(u),pass_hash:u.pass_hash}));}catch(e){}}
+  if(u.pass_hash){try{localStorage.setItem('chimrond_offline_user',JSON.stringify({id:u.id||null,code:u.code,username:u.username,nom:u.nom,role:u.role,type_distributeur:u.type_distributeur||null,client_code:u.client_code||null,client_nom:u.client_nom||null,magasin_id:u.magasin_id||null,magasin:u.magasin||null,telephone:u.telephone||'',perms:defaultPerms(u),must_change_password:doitChangerMotDePasse(u),pass_hash:u.pass_hash}));}catch(e){}}
   var role=String(u.role||'').toLowerCase();
   location.replace(role==='distributeur'
     ? 'pages/distributeur/distributeur.html'
@@ -191,6 +312,10 @@ async function loginOffline(n,p){
     if(!u||String(u.username||'').toLowerCase()!==n||!u.pass_hash||!u.code)return false;
     var h=await hashPass(u.code,p);
     if(h!==u.pass_hash)return false;
+    if(doitChangerMotDePasse(u)){
+      setMsg('Mot de passe temporaire : connectez-vous à Internet pour choisir votre nouveau mot de passe.');
+      return true;
+    }
     ouvrirSession(u);
     return true;
   }catch(e){return false;}
@@ -235,6 +360,7 @@ async function doLogin(){
       if(!u.actif){setMsg('Ce compte est désactivé. Contacte l\'Admin.');return;}
       var h=await hashPass(u.code,p);
       if(h!==u.pass_hash){setMsg('Nom ou mot de passe incorrect.');return;}
+      if(doitChangerMotDePasse(u)){afficherChangementMotDePasse(u);return;}
       ouvrirSession(u);
       return;
     }
@@ -258,4 +384,10 @@ document.getElementById('uPass').addEventListener('keydown',function(e){
 document.getElementById('forgotEmail').addEventListener('keydown',function(e){
   if(e.key==='Enter')requestPasswordReset();
 });
-</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){return r.update()}).catch(function(){});});}</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+document.getElementById('newPass').addEventListener('keydown',function(e){
+  if(e.key==='Enter')document.getElementById('confirmPass').focus();
+});
+document.getElementById('confirmPass').addEventListener('keydown',function(e){
+  if(e.key==='Enter')enregistrerNouveauMotDePasse();
+});
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){return r.update()}).catch(function(){});});}</script></body></html>

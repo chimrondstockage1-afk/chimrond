@@ -7,6 +7,11 @@ try{
   var _s=JSON.parse(sessionStorage.getItem('chimrond_session')||localStorage.getItem('chimrond_session')||'null');
   if(_s){try{sessionStorage.setItem('chimrond_session',JSON.stringify(_s));localStorage.setItem('chimrond_session',JSON.stringify(_s));}catch(e){}}
   if(!_s){ location.replace('login.html'); }
+  else if(_s.must_change_password===true||_s.must_change_password===1||String(_s.must_change_password).toLowerCase()==='true'){
+    sessionStorage.removeItem('chimrond_session');
+    localStorage.removeItem('chimrond_session');
+    location.replace('login.html');
+  }
   else if(String(_s.role||'').toLowerCase()==='distributeur'){
     location.replace('pages/distributeur/distributeur.html');
   }
@@ -83,7 +88,7 @@ p{font-size:12.5px;color:#667085;margin:0 0 10px;line-height:1.4}
   .card,.card.wide{min-height:92px;padding:9px}
 }
 </style></head>
-<body><header><b>CHIMROND</b><div>Gestion - Choisis un module • V10 Notifications Push</div><div id="whoName" style="margin-top:3px;font-size:13px;opacity:1"></div></header>
+<body><header><b>CHIMROND</b><div>Gestion - Choisis un module • V11 Sécurité connexion</div><div id="whoName" style="margin-top:3px;font-size:13px;opacity:1"></div></header>
 <div class="topbar"><button type="button" class="push-btn" id="pushBtn" style="display:none" onclick="activerNotifications()">🔔 Activer les notifications</button><a href="#" class="logout" onclick="logout();return false">Déconnexion</a></div>
 <div class="notif-bar" id="notifBar" style="display:none">
 <button type="button" class="notif-box" id="notifMsg" onclick="goMessages()"><b id="notifMsgCount">…</b>✉️ Messages clients<small id="notifMsgNames">Chargement…</small></button>
@@ -110,6 +115,27 @@ function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')
 function can(mod,act){var s=sess();if(!s)return false;if(s.isAdmin)return true;var pr=(s.perms&&s.perms[mod])||{};return !!pr[act];}
 function show(id,ok){var el=document.getElementById(id);if(el)el.style.display=ok?'':'none';}
 function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='login.html';}
+async function verifierCompteActuel(){
+  var s=sess();
+  if(!s||!navigator.onLine)return;
+  var filtre=s.id?('id=eq.'+encodeURIComponent(s.id)):(s.username?('username=eq.'+encodeURIComponent(String(s.username).toLowerCase())):'');
+  if(!filtre)return;
+  try{
+    var c=sbCreds();
+    var res=await fetch(c.url+'/rest/v1/utilisateurs?'+filtre+'&select=id,username,actif,must_change_password',{headers:sbHeaders(c)});
+    if(!res.ok)return;
+    var rows=await res.json();
+    if(!rows||!rows.length)return;
+    var u=rows[0];
+    var doitChanger=u.must_change_password===true||u.must_change_password===1||String(u.must_change_password).toLowerCase()==='true';
+    if(doitChanger||u.actif===false){
+      sessionStorage.removeItem('chimrond_session');
+      localStorage.removeItem('chimrond_session');
+      location.replace('login.html');
+    }
+  }catch(e){}
+}
+
 
 /* ---------- Notifications : messages clients + déclarations distributeurs ---------- */
 var NOTIF={msgTable:null,declTable:null,msgClientId:null,lastMsg:null,lastDecl:null,lastLoad:0,loading:false};
@@ -471,6 +497,7 @@ function loadNotifications(){
   if(['client','clients'].indexOf(String(s.role||'').toLowerCase())>=0){
     location.replace('pages/clients/espace-client.html');return;
   }
+  verifierCompteActuel();
   var nameEl=document.getElementById('whoName');
   if(nameEl) nameEl.textContent="Connecté : "+(s.name||s.username||"")+(s.isAdmin?" (Admin)":"");
 

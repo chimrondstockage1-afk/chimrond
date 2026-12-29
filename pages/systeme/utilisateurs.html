@@ -1,26 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHIMROND - Utilisateurs</title>
 <style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
 header{background:#111;color:#fff;text-align:center;padding:14px 10px}header b{font-size:26px;letter-spacing:2px}
@@ -33,9 +12,6 @@ input:disabled{background:#f5f5f5;color:#777}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;overflow:auto}.modal>div{background:#fff;max-width:640px;margin:20px auto;border-radius:12px;padding:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;background:#eef2f5;margin-right:4px}
 .badge.on{background:#e6f4ea;color:#0f7a3d}.badge.off{background:#fdecea;color:#c0392b}.small{font-size:12px;color:#666}
-.search-wrap{position:relative;margin-top:4px}
-#search{margin-top:0;padding-right:44px}
-.clear-search{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:none;border-radius:50%;background:#eef2f5;color:#333;font-size:18px;line-height:30px;cursor:pointer;display:none;padding:0}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;-webkit-overflow-scrolling:touch}
 .tab{flex:0 0 auto;border:1px solid #ddd;background:#fff;color:#333;padding:9px 12px;border-radius:20px;font-size:14px;cursor:pointer}
 .tab.active{background:#111;color:#fff;border-color:#111}
@@ -47,19 +23,17 @@ input:disabled{background:#f5f5f5;color:#777}
 .btn.danger-outline{background:#fff;color:#c0392b;border:1px solid #c0392b}
 .badge.protected{background:#fff3cd;color:#7a5a00}
 .badge.caisse{background:#e8f0fe;color:#174ea6}
+.badge.temp{background:#fff3cd;color:#7a5a00}
 .delete-warning{background:#fdecea;border:1px solid #f2b8b5;color:#7b1d16;border-radius:8px;padding:10px;margin-top:10px;font-size:14px;line-height:1.45}
 .confirm-line{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:14px;line-height:1.4}
 .confirm-line input{width:auto;margin-top:3px}
 @media(max-width:700px){.perm,.grid{grid-template-columns:1fr}}
 </style></head>
-<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Utilisateurs & Permissions - Admin seulement • V5 Recherche et Admin protégé</div></header>
+<body><header><b>CHIMROND</b><div style="font-size:12px;opacity:.8">Utilisateurs & Permissions - Admin seulement • V6 Mot de passe temporaire</div></header>
 <nav><a href="../../index.html">Accueil</a><a href="utilisateurs.html" class="active">Utilisateurs</a><a href="#" onclick="logout();return false">Déconnexion</a></nav>
 <div class="wrap">
 <button class="btn green" onclick="openNew()">+ Nouvel Utilisateur</button>
-<div class="search-wrap">
-<input id="search" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Rechercher : nom, username, code..." oninput="this.dataset.touched='1';render()">
-<button type="button" class="clear-search" id="clearSearch" title="Effacer la recherche" onclick="clearSearch()">×</button>
-</div>
+<input id="search" placeholder="Rechercher : nom, username, code..." oninput="render()">
 <div class="tabs" id="sectionTabs">
 <button type="button" class="tab active" data-section="tous" onclick="setSection('tous')">Tous<span class="count" id="count-tous">0</span></button>
 <button type="button" class="tab" data-section="admin" onclick="setSection('admin')">Admin<span class="count" id="count-admin">0</span></button>
@@ -68,7 +42,6 @@ input:disabled{background:#f5f5f5;color:#777}
 <button type="button" class="tab" data-section="clients" onclick="setSection('clients')">Clients<span class="count" id="count-clients">0</span></button>
 <button type="button" class="tab" data-section="employes" onclick="setSection('employes')">Employés<span class="count" id="count-employes">0</span></button>
 </div>
-<div id="searchInfo" class="small" style="margin-top:6px"></div>
 <div id="liste"><p style="text-align:center;color:#777">Chargement...</p></div>
 <p class="small" style="text-align:center">Un compte désactivé ne peut plus entrer, mais son historique reste conservé. Pour supprimer un compte de test : désactivez-le d'abord, puis utilisez Supprimer. Un compte lié à un historique doit rester désactivé.</p>
 </div>
@@ -94,7 +67,7 @@ input:disabled{background:#f5f5f5;color:#777}
 <label>Email<input id="fEmail" type="email" placeholder="Ex : nom@gmail.com">
 <span class="small">Pour réinitialiser le mot de passe par email.</span></label>
 </div>
-<label>Mot de passe<input id="fPass" type="password" placeholder="Mot de passe">
+<label>Mot de passe<input id="fPass" type="password" autocomplete="new-password" placeholder="Mot de passe">
 <span class="small" id="passHint"></span></label>
 <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px">
 <input id="fActif" type="checkbox" style="width:auto" checked> Compte actif</label>
@@ -135,6 +108,9 @@ var MODS=[
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||localStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 var s=sess();
 if(!s){location.href='../../login.html';}
+else if(s.must_change_password===true||s.must_change_password===1||String(s.must_change_password).toLowerCase()==='true'){
+ sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login.html';
+}
 else if(String(s.role||'').toLowerCase()==='client'){location.replace('../clients/espace-client.html');}
 else if(String(s.role||'').toLowerCase()==='distributeur'){location.replace('../distributeur/distributeur.html');}
 else if(!s.isAdmin){alert('Seul Admin peut voir cette page');location.href='../../index.html';}
@@ -276,10 +252,6 @@ function updateTabs(){
  });
 }
 function setSection(section){currentSection=section;render();}
-function clearSearch(){
- var input=document.getElementById('search');
- input.value='';input.dataset.touched='1';render();input.focus();
-}
 function isCurrentUser(u){
  if(!s||!u)return false;
  if(s.id&&String(s.id)===String(u.id))return true;
@@ -299,8 +271,7 @@ function deleteBlockReason(u){
 }
 function render(){
  updateTabs();
- var qRaw=(document.getElementById('search').value||'').trim();
- var q=qRaw.toLowerCase();
+ var q=(document.getElementById('search').value||'').toLowerCase();
  var order={admin:1,distributeurs:2,caisse:3,clients:4,employes:5};
  var list=users.filter(function(u){
   if(currentSection!=='tous'&&sectionOf(u)!==currentSection)return false;
@@ -311,19 +282,9 @@ function render(){
   var d=order[sectionOf(a)]-order[sectionOf(b)];
   return d||String(a.nom||'').localeCompare(String(b.nom||''),'fr');
  });
- var clearBtn=document.getElementById('clearSearch');
- if(clearBtn)clearBtn.style.display=q?'block':'none';
- var info=document.getElementById('searchInfo');
- if(info){
-  info.innerHTML=q
-   ?'<b>'+list.length+' résultat(s)</b> pour « '+esc(qRaw)+' » dans cette section. Les compteurs des onglets restent les totaux.'
-   :'';
- }
  var el=document.getElementById('liste');
  if(!list.length){
-  el.innerHTML='<p style="text-align:center;color:#777">Aucun utilisateur dans cette section'+
-   (q?' pour « '+esc(qRaw)+' »':'')+'</p>'+
-   (q?'<button class="btn grey" type="button" onclick="clearSearch()">Effacer la recherche</button>':'');
+  el.innerHTML='<p style="text-align:center;color:#777">Aucun utilisateur dans cette section</p>';
   return;
  }
  el.innerHTML=list.map(function(u){
@@ -333,19 +294,16 @@ function render(){
    ?'<span class="badge protected">Protégé</span>':'';
   var caisseBadge=(hasCaisse(u)&&roleOf(u)!=='admin'&&roleOf(u)!=='caissier')
    ?'<span class="badge caisse">+ Caisse</span>':'';
+  var tempBadge=(u.must_change_password===true||u.must_change_password===1||String(u.must_change_password).toLowerCase()==='true')
+   ?'<span class="badge temp">Mot de passe temporaire</span>':'';
   var deleteBtn='';
-  var toggleBtn='';
-  if(!(u.actif&&(reason==='principal'||reason==='current'||reason==='last-admin'))){
-   toggleBtn='<button class="btn '+(u.actif?'red':'green')+'" onclick="toggleActif(\''+esc(u.id)+'\')">'+
-    (u.actif?'Désactiver':'Activer')+'</button>';
-  }
   if(!reason||reason==='actif'){
    deleteBtn='<button class="btn danger-outline" onclick="openDelete(\''+esc(u.id)+'\')">Supprimer</button>';
   }
   return '<div class="card"><b>'+esc(u.nom)+'</b> '+
    '<span class="badge">'+esc(u.code)+'</span>'+
    '<span class="badge">'+esc(roleLabel(u))+type+'</span>'+caisseBadge+
-   '<span class="badge '+(u.actif?'on':'off')+'">'+(u.actif?'Actif':'Inactif')+'</span>'+protectedBadge+
+   '<span class="badge '+(u.actif?'on':'off')+'">'+(u.actif?'Actif':'Inactif')+'</span>'+protectedBadge+tempBadge+
    '<div class="small" style="margin-top:5px">@'+esc(u.username)+
    (u.telephone?' - '+esc(u.telephone):'')+'</div>'+
    (u.email?'<div class="small" style="margin-top:4px">Email : '+esc(u.email)+'</div>':'')+
@@ -354,7 +312,8 @@ function render(){
    '<div class="small" style="margin-top:4px">'+esc(permSummary(u))+'</div>'+
    '<div class="actions">'+
    '<button class="btn orange" onclick="editU(\''+esc(u.id)+'\')">Modifier</button>'+
-   toggleBtn+deleteBtn+'</div></div>';
+   '<button class="btn '+(u.actif?'red':'green')+'" onclick="toggleActif(\''+esc(u.id)+'\')">'+
+   (u.actif?'Désactiver':'Activer')+'</button>'+deleteBtn+'</div></div>';
  }).join('');
 }
 function permHTML(perms){
@@ -402,7 +361,7 @@ function openNew(){
  document.getElementById('fTel').value='';
  document.getElementById('fEmail').value='';
  document.getElementById('fPass').value='';
- document.getElementById('passHint').textContent='Obligatoire pour un nouvel utilisateur.';
+ document.getElementById('passHint').textContent='Mot de passe temporaire obligatoire : 12 caractères minimum. L\'utilisateur devra le changer à sa première connexion.';
  document.getElementById('fActif').checked=true;
  document.getElementById('permBox').innerHTML=permHTML({});
  presetDistributeur();onRoleChange();
@@ -433,7 +392,7 @@ function editU(id){
  document.getElementById('fTel').value=u.telephone||'';
  document.getElementById('fEmail').value=u.email||'';
  document.getElementById('fPass').value='';
- document.getElementById('passHint').textContent='Laisser vide pour ne pas changer le mot de passe.';
+ document.getElementById('passHint').textContent=isCurrentUser(u)?'Laisser vide pour ne pas changer. Minimum 12 caractères si vous changez votre mot de passe.':'Laisser vide pour ne pas changer. Si vous écrivez un mot de passe, il sera temporaire : l\'utilisateur devra le changer à sa prochaine connexion.';
  document.getElementById('fActif').checked=!!u.actif;
  var compteProtege=String(u.code||'').toUpperCase()==='ADMIN';
  document.getElementById('fRole').disabled=compteProtege;
@@ -472,8 +431,8 @@ async function saveUser(){
   if(role==='caissier'&&!document.getElementById('fMagasin').value){alert('Choisis le magasin du caissier.');return;}
  if(!/^[a-z0-9._-]+$/.test(username)){
   alert('Nom d\'utilisateur : lettres sans accent, chiffres, point, tiret ou _ seulement.');return;}
- if(!editId&&pass.length<4){alert('Mot de passe : 4 caractères minimum.');return;}
- if(editId&&pass&&pass.length<4){alert('Mot de passe : 4 caractères minimum.');return;}
+ if(!editId&&pass.length<12){alert('Mot de passe temporaire : 12 caractères minimum.');return;}
+ if(editId&&pass&&pass.length<12){alert('Mot de passe : 12 caractères minimum.');return;}
 
  var payload={
   code:code,username:username,nom:nom,role:role,
@@ -488,7 +447,10 @@ async function saveUser(){
   perms:role==='admin'?{}:(role==='client'?{espace_client:{voir:1,editer:0,supprimer:0}}:collectPerms()),
   updated_at:new Date().toISOString()
  };
- if(pass)payload.pass_hash=await hashPass(code,pass);
+ if(pass){
+   payload.pass_hash=await hashPass(code,pass);
+   payload.must_change_password=!(editedUser&&isCurrentUser(editedUser));
+  }
 
  var btn=document.getElementById('saveBtn');
  btn.disabled=true;btn.textContent='Enregistrement...';
@@ -513,9 +475,14 @@ async function saveUser(){
     await enregistrer(sansClient);
    }else throw e1;
   }
-  closeModal();await loadUsers();alert('Utilisateur enregistré.');
+  closeModal();await loadUsers();
+   alert(pass&&payload.must_change_password
+    ?'Utilisateur enregistré. Mot de passe temporaire : il devra le changer à sa prochaine connexion.'
+    :(pass?'Utilisateur enregistré. Votre nouveau mot de passe est actif.':'Utilisateur enregistré.'));
  }catch(e){
-  alert(e.message.indexOf('duplicate')>=0||e.message.indexOf('unique')>=0
+  if(e.message.indexOf('must_change_password')>=0){
+   alert('Exécute d\'abord le SQL mot de passe temporaire dans Supabase, puis réessaie.');
+  }else alert(e.message.indexOf('duplicate')>=0||e.message.indexOf('unique')>=0
    ?'Ce nom d\'utilisateur ou ce code existe déjà.'
    :((e.message.indexOf('client_code')>=0||e.message.indexOf('client_nom')>=0)
      ?'Exécute d\'abord le SQL messages-clients dans Supabase, puis réessaie.'
@@ -599,10 +566,5 @@ async function toggleActif(id){
  }catch(e){alert('Erreur : '+e.message);}
 }
 function logout(){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login.html';}
-document.getElementById('search').value='';
-window.addEventListener('load',function(){
- var input=document.getElementById('search');
- if(input.value&&!input.dataset.touched){input.value='';render();}
-});
 loadUsers();loadClientsChoix();loadMagasinsChoix();
-</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+</script></body></html>

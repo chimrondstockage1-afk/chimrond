@@ -185,7 +185,7 @@ textarea{line-height:1.5;resize:vertical}
   button,.drawer,.jaugeBar{transition:none}
 }
 
-/* V25 : compte de destination (banque/caisse) + V24 : affectation des règlements aux factures, paiement direct déduit une seule fois, anti double-clic sur Enregistrer */
+/* V27 : destination confirmée à chaque validation, ordre stable des comptes, nettoyage des mouvements annulés/refusés + V26 : affectation automatique aux plus anciennes factures si aucune facture cochée + V25 : compte de destination (banque/caisse) + V24 : affectation des règlements aux factures, paiement direct déduit une seule fois, anti double-clic sur Enregistrer */
 .affectBox{border:1px solid #cfe3d6;background:#f4fbf7;border-radius:13px;padding:11px}
 .affectListe{max-height:320px;overflow:auto;display:grid;gap:7px;margin-top:8px}
 .affectRow{display:grid;grid-template-columns:30px 1fr 112px;gap:8px;align-items:center;background:#fff;border:1px solid #dfe7e2;border-radius:11px;padding:8px}
@@ -243,7 +243,7 @@ textarea{line-height:1.5;resize:vertical}
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V25 Compte de destination</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V27 Destination confirmée</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -349,7 +349,7 @@ Les chèques et traites déclarés, même validés comme reçus, ne sont affect�
 <div id="banqueWrap" style="display:none"><label id="rBanqueLabel">Banque</label><input id="rBanque" placeholder="Banque"></div>
 <div id="destinationWrap"><label id="rDestinationLabel">Compte de destination *</label><select id="rCompteDestination"></select></div>
 <div id="echeanceWrap" style="display:none"><label>Date d’échéance *</label><input id="rEcheance" type="date"></div>
-<div class="full affectBox"><label>Affectation aux factures</label><p class="formule" style="margin:0">Cochez la facture ou les factures réglées par ce paiement. Pour une vente à un client non enregistré, cochez les factures au nom du distributeur : c’est son compte client. La partie non affectée réduira seulement l’encours du distributeur.</p><div id="affectationsListe" class="affectListe"></div><p id="affectationsResume" class="affectResume"></p></div>
+<div class="full affectBox"><label>Affectation aux factures</label><p class="formule" style="margin:0">Cochez la facture ou les factures réglées par ce paiement. Si vous ne cochez aucune facture, le paiement sera affecté automatiquement aux plus anciennes factures ouvertes, de la plus ancienne à la plus récente. Si un client est saisi, seules ses factures seront utilisées. Pour une vente à un client non enregistré, les factures au nom du distributeur correspondent à son compte client.</p><div id="affectationsListe" class="affectListe"></div><p id="affectationsResume" class="affectResume"></p></div>
 <div class="full"><label>Note</label><input id="rNote" placeholder="Note (optionnel)"></div>
 <div class="full"><label>Photo du reçu (optionnel)</label><input id="rPhoto" type="file" accept="image/*" capture="environment"><img id="rPhotoPreview" class="photoPreview" alt="Photo du reçu"><p class="formule" id="rPhotoInfo"></p><button type="button" class="btn2" id="btnRetirerPhoto" style="display:none;margin-top:6px" onclick="retirerPhotoRecu()">Retirer la photo</button></div>
 </div>
@@ -422,6 +422,7 @@ var chargementEnCours=false, autoSyncTimer=null, autoSyncDemarre=false, derniere
 var idsAttentesPrecedentes=null, titrePageOriginal=document.title, toastTimer=null;
 var periodeMode='3mois';
 var messagesDistributeur=[], chargementMessagesEnCours=false, envoiMessageEnCours=false, marquageReponsesEnCours=false;
+var nettoyageAnnulesSignature='';
 function $(id){return document.getElementById(id)}
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 function can(m,a){var s=sess();if(!s)return false;if(s.isAdmin)return true;var p=(s.perms&&s.perms[m])||{};return !!p[a]}
@@ -1106,7 +1107,7 @@ function estDiffere(r){return r.type==='cheque'||r.type==='traite'}
 function estDeductible(r){return r.statut==='valide'&&!estDiffere(r)}
 function statutReglement(r){return r.statut==='valide'?'Validé':r.statut==='annule'?'Annulé':r.statut==='refuse'?'Refusé':'En attente'}
 function badgeReglement(r){var cl=r.statut==='valide'?(estDiffere(r)?'b-doc':'b-paye'):r.statut==='refuse'?'b-imp':r.statut==='annule'?'b-ann':'b-att';var txt=statutReglement(r)+(r.statut==='valide'&&estDiffere(r)?' • Non déduit':'');return '<span class="badge '+cl+'">'+txt+'</span>'}
-var affectationsSelection={}, reconciliationAffectationsEnCours=false, affectationsEchouees={}, ajoutReglementEnCours=false;
+var affectationsSelection={}, reconciliationAffectationsEnCours=false, affectationsEchouees={}, ajoutReglementEnCours=false, affectationAutoEnCours=false;
 function arrondi2(n){return Math.round((Number(n)||0)*100)/100}
 function affectationsDe(r){
   var a=r?r.affectations:null;
@@ -1144,7 +1145,7 @@ function statutDepuisPaiement(montant,paye){
 }
 function facturesOuvertesAffectation(){
   return ventes.filter(function(d){return d.type==='Facture'&&norm(d.statut)!=='annule'&&resteFacture(d)>0.005})
-    .sort(function(a,b){return String(a.date_vente||'').localeCompare(String(b.date_vente||''))||String(a.numero||'').localeCompare(String(b.numero||''))});
+    .sort(function(a,b){return String(a.date_vente||'9999-12-31').localeCompare(String(b.date_vente||'9999-12-31'))||String(a.numero||'').localeCompare(String(b.numero||''),undefined,{numeric:true})});
 }
 function majListeClientsAffectation(){
   var dl=$('clientsAffectation');if(!dl)return;
@@ -1166,7 +1167,7 @@ function rendreAffectations(){
     return client.indexOf(filtre)>=0||filtre.indexOf(client)>=0;
   });
   if(!liste.length){
-    box.innerHTML='<div class="vide" style="padding:12px">Aucune facture ouverte pour ce client. Le paiement pourra rester non affecté.</div>';
+    box.innerHTML='<div class="vide" style="padding:12px">Aucune facture ouverte pour ce client. Le paiement restera non affecté.</div>';
   }else{
     box.innerHTML=liste.map(function(d){
       var id=String(d.id),coche=Object.prototype.hasOwnProperty.call(affectationsSelection,id);
@@ -1202,6 +1203,36 @@ function affectationsSelectionnees(){
     return {vente_id:d.id,numero:d.numero||'',client:d.client||'',client_id:d.client_id||null,montant:montant};
   }).filter(Boolean);
 }
+function cleClientAffectation(s){return normEspace(s).split(' ').filter(Boolean).sort().join(' ')}
+function memeClientAffectation(a,b){var na=normEspace(a),nb=normEspace(b);return !!na&&!!nb&&(na===nb||cleClientAffectation(a)===cleClientAffectation(b))}
+function affectationsAutomatiques(montant,clientFiltre,clientIdFiltre){
+  var restant=arrondi2(montant);
+  if(restant<=0.005)return[];
+  var filtre=String(clientFiltre||'').trim();
+  if(memeClientAffectation(filtre,'Plusieurs clients'))filtre='';
+  var liste=facturesOuvertesAffectation();
+  if(clientIdFiltre!=null&&String(clientIdFiltre)!==''){
+    var parId=liste.filter(function(d){return String(d.client_id||'')===String(clientIdFiltre)});
+    if(parId.length)liste=parId;
+    else if(filtre){
+      var parNomId=liste.filter(function(d){return memeClientAffectation(d.client,filtre)});
+      liste=parNomId.length?parNomId:liste.filter(function(d){var c=normEspace(d.client||''),f=normEspace(filtre);return c.indexOf(f)>=0||f.indexOf(c)>=0});
+    }else liste=[];
+  }else if(filtre){
+    var parNom=liste.filter(function(d){return memeClientAffectation(d.client,filtre)});
+    liste=parNom.length?parNom:liste.filter(function(d){var c=normEspace(d.client||''),f=normEspace(filtre);return c.indexOf(f)>=0||f.indexOf(c)>=0});
+  }
+  var aff=[];
+  for(var i=0;i<liste.length&&restant>0.005;i++){
+    var d=liste[i],alloc=arrondi2(Math.min(restant,resteFacture(d)));
+    if(alloc<=0.005)continue;
+    aff.push({vente_id:d.id,numero:d.numero||'',client:d.client||'',client_id:d.client_id||null,montant:alloc,auto:true});
+    restant=arrondi2(restant-alloc);
+  }
+  return aff;
+}
+function affectationsSontAutomatiques(aff){return !!(aff&&aff.length&&aff.every(function(a){return a.auto===true}))}
+function lignesAffectationsTexte(aff){return (aff||[]).map(function(a){return '- Facture '+(a.numero?'N° '+a.numero:'')+(a.client?' • '+a.client:'')+' : '+fmt(a.montant)}).join('\n')}
 function majResumeAffectation(){
   var el=$('affectationsResume');if(!el)return;
   var aff=affectationsSelectionnees(),total=totalAffectations(aff);
@@ -1209,11 +1240,20 @@ function majResumeAffectation(){
   var nonAffecte=arrondi2(paiement-total);
   el.classList.toggle('erreur',total>paiement+0.005);
   if(!aff.length){
-    el.textContent='Aucune facture affectée : après validation, ce paiement réduira seulement l’encours du distributeur.';
+    if(paiement<=0.005){
+      el.textContent='Si aucune facture n’est cochée, l’affectation se fera automatiquement aux plus anciennes factures ouvertes, de la plus ancienne à la plus récente.';
+    }else{
+      var auto=affectationsAutomatiques(paiement,$('rClient')?$('rClient').value:'',null),totalAuto=totalAffectations(auto);
+      if(auto.length){
+        el.textContent='Aucune facture cochée : affectation automatique de '+fmt(totalAuto)+' aux plus anciennes factures ouvertes : '+listeAffectationsTexte({affectations:auto})+(totalAuto<paiement-0.005?' • Non affecté restant : '+fmt(paiement-totalAuto)+' (aucune autre facture ouverte)':'')+'.';
+      }else{
+        el.textContent='Aucune facture ouverte à affecter : après validation, ce paiement réduira seulement l’encours du distributeur.';
+      }
+    }
   }else if(total>paiement+0.005){
     el.textContent='Affecté aux factures : '+fmt(total)+' • C’est supérieur au paiement de '+fmt(paiement)+'. Corrigez les montants affectés.';
   }else{
-    el.textContent='Affecté aux factures : '+fmt(total)+' • Non affecté : '+fmt(Math.max(0,nonAffecte))+(nonAffecte>0.005?' (réduira seulement l’encours du distributeur)':'');
+    el.textContent='Affecté aux factures : '+fmt(total)+' • Non affecté : '+fmt(Math.max(0,nonAffecte))+(nonAffecte>0.005?' (choix manuel : cette partie réduira seulement l’encours du distributeur)':'');
   }
 }
 function listeAffectationsTexte(r){
@@ -1225,12 +1265,18 @@ function listeAffectationsTexte(r){
 }
 function texteAffectations(r){
   var aff=affectationsDe(r);
-  if(!aff.length)return '';
-  var etat=r.affectations_appliquees?'appliquée aux factures'
+  if(!aff.length){
+    if(r.statut==='en_attente')return '<br>Affectation automatique à la validation : plus anciennes factures ouvertes.';
+    if(r.statut==='valide'&&r.type==='cheque')return chequeLiePaye(r)?'<br>Affectation automatique non appliquée : cliquez sur « Affecter auto (plus anciennes) ».' : '<br>Affectation automatique après encaissement du chèque : plus anciennes factures ouvertes.';
+    if(r.statut==='valide'&&!estDiffere(r))return '<br>Affectation automatique non appliquée : cliquez sur « Affecter auto (plus anciennes) ».';
+    return '';
+  }
+  var etat=r.affectations_appliquees?(affectationsSontAutomatiques(aff)?'automatique appliquée aux factures':'appliquée aux factures')
     :r.statut==='annule'?'annulée'
     :r.statut==='refuse'?'refusée'
-    :r.statut==='en_attente'?'en attente de validation'
-    :estDiffere(r)?'en attente d’encaissement':'à appliquer';
+    :r.statut==='en_attente'?(affectationsSontAutomatiques(aff)?'automatique, en attente de validation':'en attente de validation')
+    :estDiffere(r)?(affectationsSontAutomatiques(aff)?'automatique, en attente d’encaissement':'en attente d’encaissement')
+    :(affectationsSontAutomatiques(aff)?'automatique, à appliquer':'à appliquer');
   var total=totalAffectations(aff);
   var nonAffecte=r.statut==='valide'?arrondi2(Math.max(0,montantValide(r)-total)):null;
   return '<br>Affectation ('+etat+') : '+esc(listeAffectationsTexte(r))
@@ -1262,7 +1308,7 @@ async function appliquerAffectationsReglement(r,montantMax){
       var upd=await supa.from('ventes').update({montant_paye:nouveauPaye,statut:nouveauStatut}).eq('id',d.id);
       if(upd.error)throw new Error(upd.error.message);
       modifications.push({id:d.id,ancien_paye:ancienPaye,ancien_statut:d.statut,nouveau_paye:nouveauPaye,nouveau_statut:nouveauStatut});
-      appliquees.push({vente_id:d.id,numero:d.numero||a.numero||'',client:d.client||a.client||'',client_id:d.client_id||a.client_id||null,montant:alloc});
+      appliquees.push({vente_id:d.id,numero:d.numero||a.numero||'',client:d.client||a.client||'',client_id:d.client_id||a.client_id||null,montant:alloc,auto:a.auto===true});
       restant=arrondi2(restant-alloc);
     }
     var total=totalAffectations(appliquees);
@@ -1325,10 +1371,38 @@ async function appliquerAffectationManuelle(id){
   var r=reglements.find(function(x){return String(x.id)===String(id)});if(!r)return;
   if(r.type==='traite')return alert('La traite n’est pas encore reliée à une page d’encaissement : affectation non appliquée.');
   if(r.type==='cheque'&&!chequeLiePaye(r))return alert('Ce chèque n’est pas encore Payé dans Chèques Clients : affectation non appliquée.');
+  if(!affectationsDe(r).length||affectationsSontAutomatiques(affectationsDe(r)))return appliquerAffectationAutomatique(id);
   var res=await appliquerAffectationsReglement(r,montantValide(r));
   if(!res.ok)return alert('Affectation non appliquée : '+res.message);
   await chargerDonnees();
   alert('Affectation appliquée aux factures : '+fmt(res.montant_affecte));
+}
+async function appliquerAffectationAutomatique(id){
+  var s=sess();if(!s||!s.isAdmin||affectationAutoEnCours)return;
+  var r=reglements.find(function(x){return String(x.id)===String(id)});if(!r)return;
+  if(r.statut!=='valide')return alert('Ce règlement n’est pas encore validé.');
+  if(r.type==='traite')return alert('La traite n’est pas encore reliée à une page d’encaissement : affectation non appliquée.');
+  if(r.type==='cheque'&&!chequeLiePaye(r))return alert('Ce chèque n’est pas encore Payé dans Chèques Clients : affectation non appliquée.');
+  if(affectationsDe(r).length&&!affectationsSontAutomatiques(affectationsDe(r)))return alert('Ce règlement a déjà une affectation manuelle.');
+  var montant=montantValide(r);
+  var aff=affectationsAutomatiques(montant,r.client,r.client_id);
+  if(!aff.length)return alert('Aucune facture ouverte à affecter pour ce règlement.');
+  var total=totalAffectations(aff);
+  var texte='Affecter automatiquement ce règlement aux plus anciennes factures ouvertes ?\n\n'+lignesAffectationsTexte(aff)+'\n\nTotal affecté : '+fmt(total)+(total<montant-0.005?'\nNon affecté restant : '+fmt(montant-total)+' (aucune autre facture ouverte)':'')+'\n\nL’encours du distributeur et la caisse/banque ne changeront pas : ils ont déjà été mis à jour à la validation.';
+  if(!confirm(texte))return;
+  affectationAutoEnCours=true;
+  try{
+    r.affectations=aff;
+    r.affectations_appliquees=false;
+    var res=await appliquerAffectationsReglement(r,montant);
+    if(!res.ok){
+      await chargerDonnees();
+      alert('Affectation automatique non appliquée : '+res.message);
+      return;
+    }
+    await chargerDonnees();
+    alert('Affectation automatique appliquée : '+fmt(res.montant_affecte)+'. Le solde client a diminué du même montant.');
+  }finally{affectationAutoEnCours=false}
 }
 async function reconcilierAffectationsCheques(){
   var s=sess();
@@ -1338,9 +1412,14 @@ async function reconcilierAffectationsCheques(){
     var liste=reglements.slice();
     for(var i=0;i<liste.length;i++){
       var r=liste[i];
-      if(r.type!=='cheque'||r.statut!=='valide'||!affectationsDe(r).length)continue;
+      if(r.type!=='cheque'||r.statut!=='valide')continue;
       var c=chequeLieReglement(r);if(!c)continue;
       if(statutCheque(c)==='Payé'&&!r.affectations_appliquees&&!affectationsEchouees['apply-'+r.id]){
+        var affCheque=affectationsDe(r);
+        if(!affCheque.length||affectationsSontAutomatiques(affCheque)){
+          r.affectations=affectationsAutomatiques(montantValide(r),r.client,r.client_id);
+          if(!r.affectations.length)continue;
+        }
         var res=await appliquerAffectationsReglement(r,montantValide(r));
         if(!res.ok)affectationsEchouees['apply-'+r.id]=res.message;
       }else if(statutCheque(c)!=='Payé'&&r.affectations_appliquees&&!affectationsEchouees['remove-'+r.id]){
@@ -1485,9 +1564,24 @@ function codeCompteDest(c){return (c.info&&c.info.code)||c.valeur}
 function natureCompteDest(c){if(c.info&&c.info.nature)return c.info.nature;if(c.info&&typeof c.info.officiel==='boolean')return c.info.officiel?'officiel':'non_officiel';if(/personnel|personel/i.test(c.valeur))return 'non_officiel';return c.type==='caisse'?'mixte':'officiel'}
 function labelNatureDest(n){return n==='officiel'?'Officiel':(n==='mixte'?'Mixte':'Non officiel')}
 function labelCompteDest(code){if(!code)return '';var c=comptesDestination.find(function(x){return codeCompteDest(x)===code||x.valeur===code||(x.info.aliases||[]).indexOf(code)>=0});return c?c.valeur+' ('+labelNatureDest(natureCompteDest(c))+')':code}
-function comptesPourType(type){var list=comptesDestination.filter(function(c){return c.info.actif!==false});if(type==='especes')return list.filter(function(c){return c.type==='caisse'});if(type==='virement'||type==='versement')return list.filter(function(c){return c.type==='banque'});if(type==='autre')return list;return[]}
+function rangNatureDest(c){var n=natureCompteDest(c);return n==='officiel'?0:(n==='mixte'?1:2)}
+function comptesPourType(type){var list=comptesDestination.filter(function(c){return c.info.actif!==false});if(type==='especes')list=list.filter(function(c){return c.type==='caisse'});else if(type==='virement'||type==='versement')list=list.filter(function(c){return c.type==='banque'});else if(type!=='autre')return[];return list.slice().sort(function(a,b){var d=rangNatureDest(a)-rangNatureDest(b);if(d)return d;d=(b.info.principal?1:0)-(a.info.principal?1:0);if(d)return d;d=(Number(a.id)||0)-(Number(b.id)||0);if(d)return d;return String(a.valeur).localeCompare(String(b.valeur))})}
 function remplirDestination(){var sel=$('rCompteDestination');if(!sel)return;var type=$('rType').value,list=comptesPourType(type);$('destinationWrap').style.display=list.length?'':'none';$('rDestinationLabel').textContent=type==='especes'?'Caisse de destination *':'Compte bancaire de destination *';var avant=sel.value;sel.innerHTML=list.map(function(c){return '<option value="'+esc(codeCompteDest(c))+'">'+esc(c.valeur)+' - '+labelNatureDest(natureCompteDest(c))+(c.info.principal?' - Principal':'')+'</option>'}).join('');var princ=list.find(function(c){return c.info.principal});sel.value=list.some(function(c){return codeCompteDest(c)===avant})?avant:(princ?codeCompteDest(princ):(list[0]?codeCompteDest(list[0]):''))}
-function choisirDestination(r){var list=comptesPourType(r.type);if(!list.length)return r.type==='especes'?'Caisse Principale':'Banque';if(list.length===1)return codeCompteDest(list[0]);var txt='Dans quel compte est entré ce '+labelReglement(r).toLowerCase()+' ?\n\n'+list.map(function(c,i){return (i+1)+'. '+c.valeur+' ('+labelNatureDest(natureCompteDest(c))+')'}).join('\n')+'\n\nÉcrivez le numéro :';var saisie=prompt(txt,'1');if(saisie===null)return null;var n=parseInt(saisie,10);if(!n||n<1||n>list.length){alert('Numéro invalide. Validation annulée.');return null}return codeCompteDest(list[n-1])}
+function choisirDestination(r,destinationActuelle){
+  var list=comptesPourType(r.type);
+  if(!list.length)return r.type==='especes'?'Caisse Principale':'Banque';
+  if(list.length===1)return codeCompteDest(list[0]);
+  var indexActuel=list.findIndex(function(c){return destinationActuelle&&(codeCompteDest(c)===destinationActuelle||c.valeur===destinationActuelle||(c.info.aliases||[]).indexOf(destinationActuelle)>=0)});
+  var indexPrincipal=list.findIndex(function(c){return c.info.principal});
+  var defaut=indexActuel>=0?indexActuel+1:(indexPrincipal>=0?indexPrincipal+1:1);
+  var question=r.type==='especes'?'Dans quelle caisse est entré ce règlement en espèces ?':(r.type==='virement'||r.type==='versement'?'Dans quel compte bancaire est entré ce '+labelReglement(r).toLowerCase()+' ?':'Dans quel compte est entré ce règlement ?');
+  var txt=question+'\n\n'+list.map(function(c,i){return (i+1)+'. '+c.valeur+' ('+labelNatureDest(natureCompteDest(c))+')'+(i===indexActuel?' ← destination déclarée':'')+(c.info.principal?' - Principal':'')}).join('\n')+'\n\nÉcrivez le numéro du compte :';
+  var saisie=prompt(txt,String(defaut));
+  if(saisie===null)return null;
+  var n=parseInt(saisie,10);
+  if(!n||n<1||n>list.length){alert('Numéro invalide. Validation annulée.');return null}
+  return codeCompteDest(list[n-1]);
+}
 function majFormulaireType(){
   var t=$('rType').value, differe=(t==='cheque'||t==='traite');
   $('banqueWrap').style.display=(t==='especes')?'none':'';
@@ -1626,6 +1720,7 @@ async function chargerDonnees(silencieux){
     reglements=resultats[4].data||[];
      if(resultats[5]&&!resultats[5].error&&resultats[5].data)comptesDestination=resultats[5].data.map(function(r){return{id:r.id,valeur:r.valeur,type:r.type==='comptes_bancaires'?'banque':'caisse',info:infoCompteDest(r)}});
      remplirDestination();
+    await nettoyerMouvementsAnnules();
     await reconcilierAffectationsCheques();
     attentesAdmin=[];
     if(sess()&&sess().isAdmin){
@@ -1776,6 +1871,7 @@ function actionsReglement(r){
   if(s.isAdmin&&r.statut==='en_attente')actions+='<button class="btnG" onclick="validerReglement('+r.id+')">Valider</button><button class="btnR" onclick="refuserReglement('+r.id+')">Refuser</button>';
   if(s.isAdmin&&r.statut==='valide')actions+='<button class="btnW" onclick="envoyerWhatsAppReglement('+r.id+')">WhatsApp</button>';
   if(s.isAdmin&&r.type==='cheque'&&r.statut==='valide'&&!chequeLieExiste(r))actions+='<button class="btn" onclick="lierChequeReglement('+r.id+')">Créer dans Chèques Clients</button>';
+  if(s.isAdmin&&r.statut==='valide'&&!affectationsDe(r).length&&(!estDiffere(r)||(r.type==='cheque'&&chequeLiePaye(r))))actions+='<button class="btnG" onclick="appliquerAffectationAutomatique('+r.id+')">⚡ Affecter auto (plus anciennes)</button>';
   if(s.isAdmin&&r.statut==='valide'&&affectationsDe(r).length&&!r.affectations_appliquees&&(!estDiffere(r)||(r.type==='cheque'&&chequeLiePaye(r))))actions+='<button class="btnG" onclick="appliquerAffectationManuelle('+r.id+')">Appliquer aux factures</button>';
   if((s.isAdmin&&r.statut!=='annule'&&r.statut!=='refuse')||(!s.isAdmin&&r.statut==='en_attente'))actions+='<button class="btn2" onclick="annulerReglement('+r.id+')">'+(s.isAdmin?'Annuler':'Annuler ma déclaration')+'</button>';
   return actions;
@@ -1866,6 +1962,11 @@ async function ajouterReglement(){
   if(differe&&!$('rEcheance').value)return alert('Date d’échéance obligatoire pour un chèque / une traite.');
   if(type==='autre'&&!$('rNote').value.trim())return alert('Précisez le mode de paiement dans la note.');
   var affectations=affectationsSelectionnees();
+  var affectationAuto=false;
+  if(!affectations.length){
+    affectations=affectationsAutomatiques(montant,$('rClient').value.trim(),null);
+    affectationAuto=affectations.length>0;
+  }
   var totalAffecte=totalAffectations(affectations);
   for(var ia=0;ia<affectations.length;ia++){
     var factureAff=ventes.find(function(x){return String(x.id)===String(affectations[ia].vente_id)});
@@ -1878,7 +1979,7 @@ async function ajouterReglement(){
     if(a.client_id!=null&&clientIdsAff.indexOf(String(a.client_id))<0)clientIdsAff.push(String(a.client_id));
   });
   var clientSaisi=$('rClient').value.trim();
-  if(clientsAff.length===1&&clientSaisi&&normEspace(clientSaisi)!==normEspace(clientsAff[0]))return alert('Le client saisi ne correspond pas aux factures cochées. Corrigez le client ou les factures affectées.');
+  if(!affectationAuto&&clientsAff.length===1&&clientSaisi&&!memeClientAffectation(clientSaisi,clientsAff[0]))return alert('Le client saisi ne correspond pas aux factures cochées. Corrigez le client ou les factures affectées.');
   var statut=s.isAdmin?$('rStatut').value:'en_attente';
    var destination=differe?null:($('rCompteDestination')?$('rCompteDestination').value:'');
    if(!differe&&!destination)return alert('Choisissez le compte de destination (banque ou caisse).');
@@ -1888,8 +1989,8 @@ async function ajouterReglement(){
     date_reglement:dateReg,
     montant:montant,
     montant_valide:statut==='valide'?montant:null,
-    client:clientSaisi||(clientsAff.length===1?clientsAff[0]:(clientsAff.length>1?'Plusieurs clients':null)),
-    client_id:clientIdsAff.length===1?String(affectations[0].client_id):null,
+    client:clientsAff.length===1?clientsAff[0]:(clientSaisi||(clientsAff.length>1?'Plusieurs clients':null)),
+    client_id:clientIdsAff.length===1?clientIdsAff[0]:null,
     affectations:affectations,
     montant_affecte:totalAffecte,
     affectations_appliquees:false,
@@ -1918,10 +2019,12 @@ async function ajouterReglement(){
   var messageAffectation='';
   if(statut==='valide'&&!differe){
     var resAff=await appliquerAffectationsReglement(cree,montant);
-    if(resAff.ok)messageAffectation=resAff.montant_affecte>0.005?'Affecté aux factures : '+fmt(resAff.montant_affecte)+'. Le solde client a diminué du même montant.':'Aucune facture affectée : seul l’encours du distributeur a diminué.';
-    else messageAffectation='Règlement enregistré et déduit de l’encours, mais affectation aux factures non appliquée : '+resAff.message+' Utilisez le bouton Appliquer aux factures.';
+    if(resAff.ok)messageAffectation=resAff.montant_affecte>0.005?(affectationAuto?'Affectation automatique aux plus anciennes factures : ':'Affecté aux factures : ')+fmt(resAff.montant_affecte)+'. Le solde client a diminué du même montant.':'Aucune facture ouverte à affecter : seul l’encours du distributeur a diminué.';
+    else messageAffectation='Règlement enregistré et déduit de l’encours, mais affectation aux factures non appliquée : '+resAff.message+(affectationAuto?' Utilisez le bouton Affecter auto (plus anciennes).':' Utilisez le bouton Appliquer aux factures.');
   }else if(affectations.length){
-    messageAffectation=differe?'Affectation enregistrée : elle sera appliquée aux factures après encaissement.':'Affectation enregistrée : elle sera appliquée après validation par l’Admin.';
+    messageAffectation=differe?(affectationAuto?'Affectation automatique enregistrée : elle sera recalculée sur les plus anciennes factures ouvertes après encaissement.':'Affectation enregistrée : elle sera appliquée aux factures après encaissement.'):(affectationAuto?'Affectation automatique enregistrée : elle sera recalculée sur les plus anciennes factures ouvertes après validation par l’Admin.':'Affectation enregistrée : elle sera appliquée après validation par l’Admin.');
+  }else{
+    messageAffectation=differe?'Aucune facture ouverte pour le moment : l’affectation automatique sera réessayée après encaissement.':'Aucune facture ouverte pour le moment : l’affectation automatique sera réessayée après validation par l’Admin.';
   }
   if(statut==='valide'){
     var resCaisse2=await syncCaisseReglement(cree,montant);
@@ -1967,6 +2070,17 @@ async function retirerCaisseReglement(id){
     return{ok:true};
   }catch(e){return{ok:false,message:e.message};}
 }
+async function nettoyerMouvementsAnnules(){
+  var s=sess();if(!supa||!s||!s.isAdmin)return;
+  var refs=reglements.filter(function(r){return r.statut==='annule'||r.statut==='refuse'}).map(function(r){return 'DIST-REG-'+r.id});
+  var signature=selectedCode+'|'+refs.join(',');
+  if(!refs.length||signature===nettoyageAnnulesSignature)return;
+  nettoyageAnnulesSignature=signature;
+  try{
+    var del=await supa.from('caisse_mouvements').delete().in('reference',refs);
+    if(del.error)nettoyageAnnulesSignature='';
+  }catch(e){nettoyageAnnulesSignature=''}
+}
 async function validerReglement(id){
   var s=sess(); if(!s.isAdmin)return;
   var r=reglements.find(function(x){return String(x.id)===String(id)});
@@ -1976,9 +2090,13 @@ async function validerReglement(id){
   var recu=parseFloat(String(saisie).replace(/\s/g,'').replace(',','.'));
   if(!recu||recu<=0)return alert('Montant reçu invalide.');
   var destination=r.compte_destination||null;
-   if(!estDiffere(r)&&!destination){destination=choisirDestination(r);if(!destination)return;}
+   if(!estDiffere(r)){destination=choisirDestination(r,destination);if(!destination)return;}
+  var affExistantes=affectationsDe(r);
+  var affectationAutoValidation=!estDiffere(r)&&(!affExistantes.length||affectationsSontAutomatiques(affExistantes));
+  var affAutoPreview=affectationAutoValidation?affectationsAutomatiques(recu,r.client,r.client_id):[];
+  var totalAutoPreview=totalAffectations(affAutoPreview);
    var encoursApres=estDiffere(r)?totaux().encoursTotal:totaux().encoursTotal-recu;
-  var texteConfirm=estDiffere(r)?'Valider la réception de ce '+labelReglement(r).toLowerCase()+' ?\nDéclaré : '+fmt(r.montant)+'\nReçu : '+fmt(recu)+'\nEncours inchangé pour le moment : '+fmt(encoursApres)+'\nIl sera déduit après encaissement, pas maintenant.'+(r.type==='cheque'?'\nIl sera créé dans Chèques Clients (En attente), apporté par '+selectedName+'.':'\nAttention : la traite n’est pas encore reliée à une page Traites.'):'Valider ce versement ?\nDéclaré : '+fmt(r.montant)+'\nReçu : '+fmt(recu)+'\nDestination : '+labelCompteDest(destination)+'\nEncours après validation : '+fmt(encoursApres);
+  var texteConfirm=estDiffere(r)?'Valider la réception de ce '+labelReglement(r).toLowerCase()+' ?\nDéclaré : '+fmt(r.montant)+'\nReçu : '+fmt(recu)+'\nEncours inchangé pour le moment : '+fmt(encoursApres)+'\nIl sera déduit après encaissement, pas maintenant.'+(r.type==='cheque'?'\nIl sera créé dans Chèques Clients (En attente), apporté par '+selectedName+'.':'\nAttention : la traite n’est pas encore reliée à une page Traites.'):'Valider ce versement ?\nDéclaré : '+fmt(r.montant)+'\nReçu : '+fmt(recu)+'\nDestination : '+labelCompteDest(destination)+'\nEncours après validation : '+fmt(encoursApres)+(affectationAutoValidation?(affAutoPreview.length?'\n\nAffectation automatique aux plus anciennes factures ouvertes :\n'+lignesAffectationsTexte(affAutoPreview)+'\nTotal affecté : '+fmt(totalAutoPreview)+(totalAutoPreview<recu-0.005?'\nNon affecté restant : '+fmt(recu-totalAutoPreview)+' (aucune autre facture ouverte)':''):'\n\nAucune facture ouverte : seul l’encours du distributeur diminuera.'):'');
   if(!confirm(texteConfirm))return;
   var messageCheque='';
   if(r.type==='cheque'){
@@ -1991,11 +2109,14 @@ async function validerReglement(id){
   r.statut='valide';r.montant_valide=recu;r.compte_destination=destination;
   var messageAffectation='';
   if(!estDiffere(r)){
+    if(affectationAutoValidation)r.affectations=affAutoPreview;
     var resAff=await appliquerAffectationsReglement(r,recu);
-    if(resAff.ok)messageAffectation=resAff.montant_affecte>0.005?'Affecté aux factures : '+fmt(resAff.montant_affecte)+'. Le solde client a diminué du même montant.':'Aucune facture affectée : seul l’encours du distributeur a diminué.';
-    else messageAffectation='Versement validé et déduit de l’encours, mais affectation aux factures non appliquée : '+resAff.message+' Utilisez le bouton Appliquer aux factures.';
+    if(resAff.ok)messageAffectation=resAff.montant_affecte>0.005?(affectationAutoValidation?'Affectation automatique aux plus anciennes factures : ':'Affecté aux factures : ')+fmt(resAff.montant_affecte)+'. Le solde client a diminué du même montant.':'Aucune facture ouverte à affecter : seul l’encours du distributeur a diminué.';
+    else messageAffectation='Versement validé et déduit de l’encours, mais affectation aux factures non appliquée : '+resAff.message+(affectationAutoValidation?' Utilisez le bouton Affecter auto (plus anciennes).':' Utilisez le bouton Appliquer aux factures.');
   }else if(affectationsDe(r).length){
-    messageAffectation='Affectation enregistrée : elle sera appliquée aux factures après encaissement.';
+    messageAffectation=affectationsSontAutomatiques(affectationsDe(r))?'Affectation automatique enregistrée : elle sera recalculée sur les plus anciennes factures ouvertes après encaissement.':'Affectation enregistrée : elle sera appliquée aux factures après encaissement.';
+  }else if(r.type==='cheque'){
+    messageAffectation='Aucune facture affectée pour le moment : l’affectation automatique se fera aux plus anciennes factures ouvertes après encaissement du chèque.';
   }
   var resCaisse=await syncCaisseReglement(r,recu);
   if(!resCaisse.ok)alert('Règlement validé, mais l’entrée Banque n’a pas été créée : '+resCaisse.message);
@@ -2037,10 +2158,13 @@ async function annulerReglement(id){
     var majCh=await supa.from('cheques_clients').update({statut:'Annule',date_statut:todayStr(),date_encaissement:null}).eq('id',chequeLie.id);
     if(majCh.error)return alert('Erreur annulation du chèque lié : '+majCh.error.message);
   }
-  var res=await supa.from('reglements_distributeur').update({statut:'annule'}).eq('id',id);
-  if(res.error)return alert('Erreur : '+res.error.message);
   var resRetrait=await retirerCaisseReglement(id);
-  if(!resRetrait.ok)alert('Règlement annulé, mais l’entrée Banque n’a pas été retirée : '+resRetrait.message);
+  if(!resRetrait.ok)return alert('Annulation arrêtée : l’entrée Banque/Caisse n’a pas été retirée : '+resRetrait.message);
+  var res=await supa.from('reglements_distributeur').update({statut:'annule'}).eq('id',id);
+  if(res.error){
+    if(r.statut==='valide'&&!estDiffere(r))await syncCaisseReglement(r,montantValide(r));
+    return alert('Erreur : '+res.error.message);
+  }
   await chargerDonnees();
 }
 async function charger(){

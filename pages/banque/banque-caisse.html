@@ -34,12 +34,27 @@ td.date{white-space:nowrap}td.montant,th.montant{text-align:right;white-space:no
 .drawer a{display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;color:#111;text-decoration:none;font-weight:700;font-size:14px;background:#f8fafc;border:1px solid #eef2f7}
 .drawer a.active{background:#0f3b5e;color:#fff;border-color:#0f3b5e}
 .drawer a.logout{color:#b91c1c;margin-top:10px}
-.comptesGroupes{display:flex;flex-direction:column;gap:10px;padding:6px 14px}
-.compteGroupe{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:10px}
-.compteGroupeTitre{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 8px;font-size:15px;font-weight:900;color:#0f3b5e}
-.compteGroupeTitre small{color:#64748b;font-size:12px;font-weight:700;white-space:nowrap}
-.compteGroupeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media(max-width:900px){.groupeCaisses .compteGroupeGrid,.groupeLegacy .compteGroupeGrid{grid-template-columns:1fr}}
+.comptesWrap{display:flex;flex-direction:column;gap:10px;padding:6px 14px}
+.comptesLigne{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+.comptesLigne--1{grid-template-columns:minmax(0,1fr)}
+.comptesLigne--2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.comptesLigne--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.banquesBox{background:#eef4fa;border:1px solid #cbd5e1;border-top:4px solid #0f3b5e;border-radius:14px;padding:10px;height:100%;display:flex;flex-direction:column;min-width:0}
+.banquesTitre{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;font-weight:900;color:#0f3b5e;margin:0 2px 8px}
+.banquesTitre small{color:#64748b;font-size:12px;font-weight:700;white-space:nowrap}
+.banquesGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;flex:1}
+.compteCard.miniBanque{padding:9px;border-radius:11px;border-top-width:3px;min-width:0;overflow:hidden}
+.compteCard.miniBanque>b{font-size:16px}
+.compteCard.miniBanque small{font-size:11px;line-height:1.4}
+.miniBanque .badge{font-size:9px;padding:2px 6px}
+.banqueVide{border:2px dashed #b6c4d4;border-radius:11px;background:#ffffff88;color:#7c8da0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:9px;min-width:0}
+.banqueVide b{font-size:13px}.banqueVide small{font-size:11px}
+.legacyGroupe{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:10px}
+.legacyTitre{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;font-weight:900;color:#9a3412;margin:0 2px 8px}
+.legacyTitre small{color:#9a3412;font-size:12px;font-weight:700;white-space:nowrap}
+.legacyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:980px){.comptesLigne,.comptesLigne--3,.comptesLigne--4{grid-template-columns:repeat(2,minmax(0,1fr))}.banquesBox{grid-column:1/-1}}
+@media(max-width:640px){.comptesLigne,.comptesLigne--2,.comptesLigne--3,.comptesLigne--4{grid-template-columns:minmax(0,1fr)}.banquesBox{grid-column:auto}.legacyGrid{grid-template-columns:1fr}.compteCard.miniBanque>b{font-size:15px}}
 .statsBar{display:flex;flex-wrap:wrap;gap:6px;padding:4px 14px}
 .statsBar div{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:6px 12px;font-size:12px;color:#555}
 .statsBar b{color:#111;font-size:13px}
@@ -47,7 +62,7 @@ td.date{white-space:nowrap}td.montant,th.montant{text-align:right;white-space:no
 .badgesRow{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 #filtreResume{background:#eef2f7;border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0}
 td{vertical-align:middle}.montantCell{text-align:right}.actions button{padding:6px 9px;font-size:12px;margin:1px}
-.compteCard{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px #0001;border-top:4px solid #64748b;cursor:pointer;text-align:left;width:100%}
+.compteCard{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px #0001;border-top:4px solid #64748b;cursor:pointer;text-align:left;width:100%;height:100%}
 .compteCard.banque{border-top-color:#0f3b5e}.compteCard.caisse{border-top-color:#0a7a42}.compteCard.inactif{opacity:.55}
 .compteCard b{font-size:20px;display:block;margin:4px 0}.compteCard small{color:#666;line-height:1.5}
 .badgeSessionOuverte{background:#d8f3e3;color:#0a7a42}.badgeSessionPassation{background:#ffedd5;color:#b45309}.badgeSessionFermee{background:#e5e7eb;color:#475569}.sessionBox b{display:inline!important;font-size:inherit!important;margin:0!important}.sessionBox{margin-top:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;font-size:12px;line-height:1.5}.sessionActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.sessionActions button{padding:7px 10px;font-size:12px}.denoms{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px}.denoms input{width:100%}.badgePrincipal{background:#dbeafe;color:#1d4ed8}.badgeOfficiel{background:#e0e7ff;color:#3730a3}.badgeNonOfficiel{background:#ffedd5;color:#9a3412}.badgeMixte{background:#fef9c3;color:#854d0e}.badgeActif{background:#d8f3e3;color:#0a7a42}.badgeInactif{background:#eee;color:#777}
@@ -84,7 +99,7 @@ td{vertical-align:middle}.montantCell{text-align:right}.actions button{padding:6
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V12.9 Banques groupées 2x2 • BP-ChimRond / BP-Personnel : Entrée clients • Sortie fournisseurs</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.0 2 caisses + 4 banques en une ligne • BP-ChimRond / BP-Personnel</p></div></div>
 <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="syncPending()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button></div></div><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div></header>
 <div style="margin:10px 14px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;font-size:11px"><span id="netStatus">Hors connexion</span> • Supabase : <b id="syncStatus">Mode local</b> • <span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div>
 <div class="top">
@@ -100,7 +115,7 @@ td{vertical-align:middle}.montantCell{text-align:right}.actions button{padding:6
 <div>Total entrées <b id="tInTot">0,00</b></div>
 <div>Total sorties <b id="tOutTot">0,00</b></div>
 </div>
-<div id="comptesCards" class="comptesGroupes"></div>
+<div id="comptesCards" class="comptesWrap"></div>
 <main><section class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h2 style="margin:0">Banque &amp; Caisse - Mouvements</h2><p style="margin:2px 0 0;color:#666;font-size:13px">Entrées / Sorties • Espèces • Chèque • Virement • TPE • Transfert interne • Photo</p></div>
 <div class="row" style="margin:0"><div><label>Du</label><input id="dateDe" type="date" onchange="show()"></div><div><label>Au</label><input id="dateAu" type="date" onchange="show()"></div></div>
 <div class="row" style="margin:0"><button class="btn2" style="background:#0f766e;color:#fff" onclick="openTransfert()">⇄ Transfert interne</button><button class="btnG" onclick="openForm()">+ Nouveau Mouvement</button></div></div>
@@ -529,33 +544,43 @@ function remplirComptesUI(){
  sel.value=[...sel.options].some(function(o){return o.value===oldSel})?oldSel:compteCode(principalCompte('caisse')||principalCompte('banque')||comptes[0]||{id:'',info:{}});
 }
 function filtrerCompte(code){$('fCaisse').value=code;show();window.scrollTo({top:document.querySelector('main').offsetTop-10,behavior:'smooth'})}
-function carteCompteHTML(c,fsel){
+function carteCompteHTML(c,fsel,mini){
  var t=totauxCompte(c),solde=soldeCompte(c),att=attenteCompte(c);
  var nomAffiche=nomCompte(c);
  var banqueDetail=(c.info.banque&&normTxt(c.info.banque)!==normTxt(nomAffiche)&&normTxt(nomAffiche).indexOf(normTxt(c.info.banque))<0)?c.info.banque:'';
  var agence=c.info.agence?String(c.info.agence).charAt(0).toUpperCase()+String(c.info.agence).slice(1):'';
  var details=c.type==='banque'?[banqueDetail,agence?'Agence: '+agence:''].filter(Boolean).join(' • '):[c.info.magasin?'🏬 '+c.info.magasin:'',c.info.lieu,c.responsable?'👤 '+c.responsable:'',caissiersCompte(c).length?'Caissiers: '+caissiersCompte(c).map(function(x){return x.nom}).join(', '):''].filter(Boolean).join(' • ');
- return '<div class="compteCard '+c.type+(c.info.actif===false?' inactif':'')+(fsel===compteCode(c)?' selected':'')+'" onclick="filtrerCompte(\''+esc(compteCode(c))+'\')"><span>'+(c.type==='banque'?'🏦':'💵')+' <b style="display:inline;font-size:14px">'+esc(nomAffiche)+'</b></span><span class="badgesRow">'+(c.info.principal?'<span class="badge badgePrincipal">Principal</span>':'')+'<span class="badge '+(natureCompte(c)==='officiel'?'badgeOfficiel':(natureCompte(c)==='mixte'?'badgeMixte':'badgeNonOfficiel'))+'">'+natureLabel(natureCompte(c))+'</span><span class="badge '+(c.info.actif===false?'badgeInactif':'badgeActif')+'">'+(c.info.actif===false?'Inactif':'Actif')+'</span></span><b'+(solde<0?' style="color:#b91c1c"':'')+'>'+solde.toFixed(2)+' DH</b><small>'+esc(details||'')+(details?'<br>':'')+((Number(c.info.solde_initial||0)!==0||c.info.date_solde_initial)?'Ouverture: '+Number(c.info.solde_initial||0).toFixed(2)+' DH'+(c.info.date_solde_initial?' le '+fmtDate(c.info.date_solde_initial):'')+'<br>':'')+(att.net!==0?'Chèques en attente: +'+att.plus.toFixed(2)+' / -'+att.moins.toFixed(2)+' DH<br><b style="display:inline">Solde prévu: '+(solde+att.net).toFixed(2)+' DH</b><br>':'')+'Ce mois: +'+t.inn.toFixed(2)+' / '+(t.out>0?'-':'')+t.out.toFixed(2)+' DH</small>'+resumeJourHTML(c,solde)+sessionBoxHTML(c)+'</div>';
+ return '<div class="compteCard '+(mini?'miniBanque ':'')+c.type+(c.info.actif===false?' inactif':'')+(fsel===compteCode(c)?' selected':'')+'" onclick="filtrerCompte(\''+esc(compteCode(c))+'\')"><span>'+(c.type==='banque'?'🏦':'💵')+' <b style="display:inline;font-size:'+(mini?'13':'14')+'px">'+esc(nomAffiche)+'</b></span><span class="badgesRow">'+(c.info.principal?'<span class="badge badgePrincipal">Principal</span>':'')+'<span class="badge '+(natureCompte(c)==='officiel'?'badgeOfficiel':(natureCompte(c)==='mixte'?'badgeMixte':'badgeNonOfficiel'))+'">'+natureLabel(natureCompte(c))+'</span><span class="badge '+(c.info.actif===false?'badgeInactif':'badgeActif')+'">'+(c.info.actif===false?'Inactif':'Actif')+'</span></span><b'+(solde<0?' style="color:#b91c1c"':'')+'>'+solde.toFixed(2)+' DH</b><small>'+esc(details||'')+(details?'<br>':'')+((Number(c.info.solde_initial||0)!==0||c.info.date_solde_initial)?'Ouverture: '+Number(c.info.solde_initial||0).toFixed(2)+' DH'+(c.info.date_solde_initial?' le '+fmtDate(c.info.date_solde_initial):'')+'<br>':'')+(att.net!==0?'Chèques en attente: +'+att.plus.toFixed(2)+' / -'+att.moins.toFixed(2)+' DH<br><b style="display:inline">Solde prévu: '+(solde+att.net).toFixed(2)+' DH</b><br>':'')+'Ce mois: +'+t.inn.toFixed(2)+' / '+(t.out>0?'-':'')+t.out.toFixed(2)+' DH</small>'+resumeJourHTML(c,solde)+sessionBoxHTML(c)+'</div>';
 }
-function groupeComptesHTML(classe,titre,list,fsel){
- if(!list.length)return '';
- var total=list.reduce(function(s,c){return s+soldeCompte(c)},0);
- return '<section class="compteGroupe '+classe+'"><div class="compteGroupeTitre"><span>'+titre+' ('+list.length+')</span><small>'+total.toFixed(2)+' DH</small></div><div class="compteGroupeGrid">'+list.map(function(c){return carteCompteHTML(c,fsel)}).join('')+'</div></section>';
+function banquesBoxHTML(banques,fsel){
+ if(!banques.length)return '';
+ var total=banques.reduce(function(s,c){return s+soldeCompte(c)},0);
+ var cellules=banques.map(function(c){return carteCompteHTML(c,fsel,true)}).join('');
+ for(var i=banques.length;i<4;i++){
+  cellules+='<div class="banqueVide"><b>🏦 Banque '+(i+1)+'</b><small>Emplacement libre</small></div>';
+ }
+ return '<section class="banquesBox"><div class="banquesTitre"><span>🏦 Comptes bancaires ('+banques.length+')</span><small>'+total.toFixed(2)+' DH</small></div><div class="banquesGrid">'+cellules+'</div></section>';
 }
 function renderComptesCards(){
  var box=$('comptesCards');if(!box)return;
  var fsel=$('fCaisse')?$('fCaisse').value:'tout';
  var banques=trierBanques(comptes.filter(function(c){return c.type==='banque'}));
  var caisses=comptes.filter(function(c){return c.type!=='banque'});
- var html=groupeComptesHTML('groupeBanques','🏦 Comptes bancaires',banques,fsel)
-        +groupeComptesHTML('groupeCaisses','💵 Caisses',caisses,fsel);
+ var nb=caisses.length+(banques.length?1:0);
+ var html='';
+ if(nb){
+  html='<div class="comptesLigne comptesLigne--'+Math.min(Math.max(nb,1),4)+'">'
+   +caisses.map(function(c){return carteCompteHTML(c,fsel,false)}).join('')
+   +banquesBoxHTML(banques,fsel)
+   +'</div>';
+ }
  var legacy={};if(!estUtilisateurCaisseSeulement())mvts.forEach(function(m){if(!compteForMvt(m)){var raw=caisseOf(m);legacy[raw]=(legacy[raw]||0)+(typeOf(m)==='Sortie'?-1:1)*Number(m.montant||0)}});
  var legacyKeys=Object.keys(legacy);
  if(legacyKeys.length){
   var totalLegacy=legacyKeys.reduce(function(s,raw){return s+legacy[raw]},0);
-  html+='<section class="compteGroupe groupeLegacy"><div class="compteGroupeTitre"><span>⚠️ Anciens noms non classés ('+legacyKeys.length+')</span><small>'+totalLegacy.toFixed(2)+' DH</small></div><div class="compteGroupeGrid">'
-  +legacyKeys.map(function(raw){return '<button class="compteCard'+(fsel==='LEGACY:'+raw?' selected':'')+'" onclick="filtrerCompte(\'LEGACY:'+esc(raw)+'\')"><span>⚠️ <b style="display:inline;font-size:14px">'+esc(nomCompteTexte(raw))+'</b></span><b>'+legacy[raw].toFixed(2)+' DH</b><small>Ancien nom non classé dans Paramètres</small></button>'}).join('')
-  +'</div></section>';
+  html+='<section class="legacyGroupe"><div class="legacyTitre"><span>⚠️ Anciens noms non classés ('+legacyKeys.length+')</span><small>'+totalLegacy.toFixed(2)+' DH</small></div><div class="legacyGrid">'
+   +legacyKeys.map(function(raw){return '<button class="compteCard'+(fsel==='LEGACY:'+raw?' selected':'')+'" onclick="filtrerCompte(\'LEGACY:'+esc(raw)+'\')"><span>⚠️ <b style="display:inline;font-size:14px">'+esc(nomCompteTexte(raw))+'</b></span><b>'+legacy[raw].toFixed(2)+' DH</b><small>Ancien nom non classé dans Paramètres</small></button>'}).join('')
+   +'</div></section>';
  }
  box.innerHTML=html;
 }

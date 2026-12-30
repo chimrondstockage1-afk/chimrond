@@ -71,7 +71,7 @@
 </style></head><body>
 
 <div class="stickyHead">
-<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V11.1 Règlement client protégé</p></div></div></div>
+<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V11.2 Excédent → ancien solde</p></div></div></div>
 <div class="topBar"><button onclick="history.back()">Retour</button><button onclick="location.href='../../index.html'">Sortie</button><button class="bImp" onclick="printList()">Imprimer</button><button onclick="exportCSV()">CSV</button><button onclick="syncQueue(true)">Sauver</button></div>
 <div class="syncBar"><span>● <span id="netStatus"></span> • Supabase : <b id="syncStatus">...</b> <span id="pendingBadge" style="display:none;background:#f59e0b;color:#fff;border-radius:20px;padding:2px 10px;font-weight:800"></span></span><button class="btn btn2" onclick="syncQueue(true)">↻</button></div>
 </div>
@@ -270,6 +270,101 @@ function tranchesCaisse(rec){if(!rec)return[];if(Array.isArray(rec.tranches))ret
 function totalLieCaisse(rec){return Math.round(tranchesCaisse(rec).reduce(function(s,x){return s+(+x.montant||0)},0)*100)/100}
 function reglementsClientEx(ex){return ex&&Array.isArray(ex.reglements_client)?ex.reglements_client:[]}
 function totalReglementsClient(ex,methode){return Math.round(reglementsClientEx(ex).filter(function(r){return !methode||r.methode===methode}).reduce(function(s,r){return s+(+r.montant||0)},0)*100)/100}
+
+function excedentAllocationsEx(ex){return ex&&ex.excedent_solde&&Array.isArray(ex.excedent_solde.allocations)?ex.excedent_solde.allocations:[]}
+function totalExcedentAllocations(ex){return Math.round(excedentAllocationsEx(ex).reduce(function(s,a){return s+(+a.montant||0)},0)*100)/100}
+function descriptionAvecExtraVente(d,ex){var base=String((d&&d.description)||'').split(' ||JSON||')[0];return base+' ||JSON||'+JSON.stringify(ex)}
+function planExcedentSolde(nm,codeClient,ancienDoc,ancienEx,t,docUid){
+ var recu=Math.round((+t.paye||0)*100)/100;
+ var excedent=$('typeDoc').value==='Facture'?Math.max(0,Math.round((recu-(+t.total||0))*100)/100):0;
+ var anciennes=excedentAllocationsEx(ancienEx).map(function(a){return{doc_id:a.doc_id,numero:a.numero||'',montant:+a.montant||0}});
+ var ancienParDoc={};anciennes.forEach(function(a){ancienParDoc[String(a.doc_id)]=(ancienParDoc[String(a.doc_id)]||0)+a.montant});
+ var candidates=docs.filter(function(d){
+   if(ancienDoc&&String(d.id)===String(ancienDoc.id))return false;
+   if(typeOf(d)!=='Facture'||statutOf(d)==='Annule')return false;
+   var ex=extraOf(d);
+   var match=(codeClient&&ex.client_code&&String(ex.client_code)===String(codeClient))||normaliser(nom(d))===normaliser(nm);
+   if(!match)return false;
+   var resteVirtuel=Math.round(((+d.montant||0)-(+d.montant_paye||0)+(ancienParDoc[String(d.id)]||0))*100)/100;
+   return resteVirtuel>0.004;
+  }).map(function(d){
+   return{doc:d,reste:Math.round(((+d.montant||0)-(+d.montant_paye||0)+(ancienParDoc[String(d.id)]||0))*100)/100};
+  }).sort(function(a,b){return String(dateOf(a.doc)).localeCompare(String(dateOf(b.doc)))||String(a.doc.created_at||'').localeCompare(String(b.doc.created_at||''))});
+ var allocations=[],resteExcedent=excedent;
+ candidates.forEach(function(c){
+   if(resteExcedent<=0.004)return;
+   var mt=Math.min(resteExcedent,c.reste);
+   if(mt>0.004){allocations.push({doc_id:c.doc.id,numero:c.doc.numero||'',montant:Math.round(mt*100)/100});
+    resteExcedent=Math.round((resteExcedent-mt)*100)/100}
+ });
+ var alloue=Math.round(allocations.reduce(function(s,a){return s+a.montant},0)*100)/100;
+ var payeFacture=Math.round((recu-alloue)*100)/100;
+ return{
+  montant_recu:recu,excedent:excedent,alloue:alloue,paye_facture:payeFacture,
+  trop_percu_restant:Math.max(0,Math.round((payeFacture-(+t.total||0))*100)/100),
+  allocations:allocations,anciennes:anciennes,
+  op:{op:'excedent_solde',reference:'EXC-'+docUid,source_numero:$('numero').value.trim(),
+      source_doc_uid:docUid,methode:$('methode').value,date:$('dateDoc').value||todayStr(),
+      allocations:allocations,anciennes:anciennes}
+ };
+}
+async function appliquerExcedentSolde(op){
+ if(!op||!op.reference)return;
+ var ids={};
+ (op.allocations||[]).forEach(function(a){ids[String(a.doc_id)]=a});
+ (op.anciennes||[]).forEach(function(a){if(!ids[String(a.doc_id)])ids[String(a.doc_id)]=null});
+ for(var id in ids){
+   var cible=ids[id]?+ids[id].montant||0:0;
+   var rd=await supa.from('ventes').select('*').eq('id',id).limit(1);
+   if(rd.error)throw new Error(rd.error.message);
+   var d=rd.data&&rd.data[0];
+   if(!d)continue;
+   var ex=extraOf(d),regs=reglementsClientEx(ex);
+   var actuel=Math.round(regs.filter(function(r){return r.reference===op.reference})
+     .reduce(function(s,r){return s+(+r.montant||0)},0)*100)/100;
+   var delta=Math.round((cible-actuel)*100)/100;
+   if(Math.abs(delta)<0.004)continue;
+   var nouveaux=regs.filter(function(r){return r.reference!==op.reference});
+   if(cible>0.004)nouveaux.push({reference:op.reference,source_excedent:true,
+     source_numero:op.source_numero||'',date:op.date||todayStr(),montant:cible,
+     methode:op.methode||'Especes',caissier:'',saisie_par_nom:''});
+   ex.reglements_client=nouveaux;
+   var paye=Math.round(((+d.montant_paye||0)+delta)*100)/100;
+   var ru=await supa.from('ventes').update({
+     montant_paye:paye,
+     statut:paye>=(+d.montant||0)-0.004?'Paye':(paye>0?'Partiel':'En attente'),
+     description:descriptionAvecExtraVente(d,ex)
+   }).eq('id',id).select();
+   if(ru.error)throw new Error(ru.error.message);
+   if(!ru.data||!ru.data.length)throw new Error('Facture '+(d.numero||'')+' non modifiée (0 ligne) pour la répartition de l’excédent.');
+ }
+}
+function queueExcedentSolde(op){
+ if(!op)return;
+ var q=queueGet().filter(function(it){return !(it.op==='excedent_solde'&&it.reference===op.reference)});
+ q.push(op);queueSet(q);
+}
+function appliquerExcedentLocal(op){
+ if(!op)return;
+ var ancienParDoc={},nouveauParDoc={};
+ (op.anciennes||[]).forEach(function(a){ancienParDoc[String(a.doc_id)]=(ancienParDoc[String(a.doc_id)]||0)+(+a.montant||0)});
+ (op.allocations||[]).forEach(function(a){nouveauParDoc[String(a.doc_id)]=(nouveauParDoc[String(a.doc_id)]||0)+(+a.montant||0)});
+ var ids={};Object.keys(ancienParDoc).concat(Object.keys(nouveauParDoc)).forEach(function(id){ids[id]=1});
+ Object.keys(ids).forEach(function(id){
+   var d=docs.find(function(x){return String(x.id)===id});if(!d)return;
+   var delta=Math.round(((nouveauParDoc[id]||0)-(ancienParDoc[id]||0))*100)/100;
+   if(Math.abs(delta)<0.004)return;
+   var ex=extraOf(d);
+   var regs=reglementsClientEx(ex).filter(function(r){return r.reference!==op.reference});
+   if((nouveauParDoc[id]||0)>0.004)regs.push({reference:op.reference,source_excedent:true,
+     source_numero:op.source_numero||'',date:op.date||todayStr(),montant:nouveauParDoc[id],methode:op.methode||'Especes'});
+   ex.reglements_client=regs;
+   d.montant_paye=Math.round(((+d.montant_paye||0)+delta)*100)/100;
+   d.statut=d.montant_paye>=(+d.montant||0)-0.004?'Paye':(d.montant_paye>0?'Partiel':'En attente');
+   d.description=descriptionAvecExtraVente(d,ex);
+ });
+}
+
 function mouvementCaisseDepuisVente(payload,ex,tranche){
  var rec=ex&&ex.caisse_reception;
  var tr=tranche||tranchesCaisse(rec)[0];
@@ -447,6 +542,8 @@ function majSoldeClientFormulaire(resteNet,ttc){
   return {ancien:null,nouveau:null};
  }
  var ancien=Math.round(soldeClientDocs(cli.nom,cli.code)*100)/100;
+ if(editId){var docEditeSolde=docs.find(function(d){return String(d.id)===String(editId)});
+  if(docEditeSolde)ancien=Math.round((ancien+totalExcedentAllocations(extraOf(docEditeSolde)))*100)/100}
  var contribution=(type==='Facture')?resteNet:-ttc;
  var nouveau=Math.round((ancien+contribution)*100)/100;
  rowA.style.display='';rowN.style.display='';
@@ -526,6 +623,7 @@ function show(){sortDocs();var fil=filtered(),tot=0,paye=0,reste=0,par={};
   +(ex.saisie_par_nom&&normaliser(ex.saisie_par_nom)!==normaliser(com)?'<span class="badge badge-saisie">✍️ Saisie : '+esc(ex.saisie_par_nom)+'</span>':'')
   +(tranchesCaisse(recVente).length?'<span class="badge badge-caissevente">💰 '+tranchesCaisse(recVente).map(function(x){return esc(x.compte_nom||x.compte_code||'Caisse')+' • '+esc(x.user_nom||'')}).join(' + ')+(recVente.statut==='partiellement_liee'?' ('+fmt(totalLieCaisse(recVente))+' lié)':'')+'</span>':(typeOf(d)==='Facture'&&methodeOf(d)==='Especes'&&p>0&&ex.caisse_reception?'<span class="badge badge-sanscaisse">⚠️ Espèces sans caisse</span>':''))
   +(reglementsClientEx(ex).length?'<span class="badge badge-caissevente">🧾 Règlement client : '+fmt(totalReglementsClient(ex))+'</span>':'')
+  +(excedentAllocationsEx(ex).length?'<span class="badge badge-caissevente">↪️ Excédent '+fmt(totalExcedentAllocations(ex))+' → '+excedentAllocationsEx(ex).map(function(a){return esc(a.numero||'ancien solde')}).join(', ')+'</span>':'')
   +(ex.depot?'<span class="badge badge-depot">🏭 '+esc(ex.depot)+'</span>':'')
   +'<span class="badge badge-mode">Prix '+(ex.prix_mode||'HT')+'</span></div>'
   +(p>0?'<div class="payBar"><i style="width:'+pct+'%"></i></div>':'')
@@ -672,10 +770,10 @@ function calcTotals(){
  $('totSous').textContent=fmt(sous);$('totHT').textContent=fmt(ht);
  $('totTva').textContent=fmt(tva);$('totTimbre').textContent=fmt(timbre);$('totTTC').textContent=fmt(ttc);
  var resteNet=Math.round((ttc-pay)*100)/100,tropPercu=Math.max(0,-resteNet);
- $('totResteLabel').textContent=tropPercu>0?'Trop-perçu (avance client)':'Reste à payer';
+ var soldesClient=majSoldeClientFormulaire(resteNet,ttc);
+ $('totResteLabel').textContent=tropPercu>0?((soldesClient.ancien||0)>0.004?'Excédent → ancien solde':'Trop-perçu (avance client)'):'Reste à payer';
  $('totReste').textContent=fmt(tropPercu>0?tropPercu:Math.max(0,resteNet));
  $('totReste').style.color=tropPercu>0?'#86efac':'#fde68a';
- var soldesClient=majSoldeClientFormulaire(resteNet,ttc);
  var s=pay>=ttc&&ttc>0?'Paye':pay>0?'Partiel':'En attente';
  $('statutAuto').textContent=s;$('statutAuto').className='badge '+(s==='Paye'?'b-paye':s==='Partiel'?'b-part':'b-att');
  if(typeof majInfoSaisieCaisse==='function')majInfoSaisieCaisse();
@@ -706,7 +804,7 @@ function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;
  afficherInfosClient(cliVoir?Object.assign({},cliVoir,{tel:ex.tel||cliVoir.tel,ice:ex.ice||cliVoir.ice,adresse:ex.adresse||cliVoir.adresse,depot:ex.depot||cliVoir.depot,distributeur_code:ex.distributeur_code||cliVoir.distributeur_code,apporte_par:ex.commercial||cliVoir.apporte_par}):null);
  prixMode=ex.prix_mode||'HT';
  $('remiseG').value=valOuVide(ex.remise_globale);$('timbreOn').checked=(+ex.timbre||0)>0||curLines.some(l=>normaliser(l.produit).includes('timbre'));
- $('tvaP').value=valOuVide(ex.tva_pourcent);$('montantPaye').value=valOuVide(d.montant_paye);
+ $('tvaP').value=valOuVide(ex.tva_pourcent);$('montantPaye').value=valOuVide(ex.montant_recu!=null?ex.montant_recu:d.montant_paye);
  setReadonly(true);rendreOptionsCaisseReception(null);chargerSessionsCaisseVentes(null);calcTotals();$('formModal').classList.add('open')}
 function closeForm(){$('formModal').classList.remove('open');editId=null;voirMode=false}
 
@@ -763,6 +861,10 @@ async function syncQueue(manuel){
   try{
    if(it.op==='caisse_vente'){
      await appliquerMouvementCaisseVente(it.payload||{},it.extra||extraOf(it.payload||{}));
+     continue;
+   }
+   if(it.op==='excedent_solde'){
+     await appliquerExcedentSolde(it);
      continue;
    }
    if(it.op==='stock'){
@@ -931,10 +1033,11 @@ async function saveDocInterne(){
  var motifStock=($('typeDoc').value==='Facture'?'Vente ':($('typeDoc').value==="Bon d'avoir"?"Bon d'avoir ":$('typeDoc').value+' '))+$('numero').value.trim()+' — '+nm+(ancienDoc?' (modification)':'');
  var uSave=utilisateurVentes();
  var refCaisse='FAC-VENTE-'+docUid;
+ var excedentPlan=planExcedentSolde(nm,cliInfo.code,ancienDoc,ancienEx,t,docUid);
  var ancienneReception=ancienEx.caisse_reception||null;
  var anciennesTranches=tranchesCaisse(ancienneReception).map(function(x){return Object.assign({},x)});
  var totalAncienLie=Math.round((totalLieCaisse(ancienneReception)+totalReglementsClient(ancienEx,'Especes'))*100)/100;
- if(ancienDoc&&(+t.paye||0)<totalReglementsClient(ancienEx)-0.004)return alert('⛔ Montant payé bloqué.\n\nCette facture a déjà un règlement client de '+fmt(totalReglementsClient(ancienEx))+' enregistré depuis Banque & Caisse.\nLe Montant payé ne peut pas descendre en dessous. Pour corriger, l’Admin supprime d’abord le règlement dans Banque & Caisse.');
+ if(ancienDoc&&(+t.paye||0)<totalReglementsClient(ancienEx)-0.004)return alert('⛔ Montant payé bloqué.\n\nCette facture a déjà un règlement de '+fmt(totalReglementsClient(ancienEx))+' (Banque & Caisse ou excédent d’une autre facture).\nLe Montant payé ne peut pas descendre en dessous. Pour corriger, modifiez d’abord la source du règlement.');
  var montantEspeces=($('typeDoc').value==='Facture'&&$('methode').value==='Especes'&&!estDistributeurVentes(uSave))?Math.round((+t.paye||0)*100)/100:0;
  var deltaEspeces=Math.round((montantEspeces-totalAncienLie)*100)/100;
  var tranchesCaisseSave=anciennesTranches.map(function(x){return Object.assign({},x)});
@@ -1010,14 +1113,15 @@ async function saveDocInterne(){
   saisie_par_id:ancienEx.saisie_par_id||(ancienDoc?null:uSave.id),saisie_par_code:ancienEx.saisie_par_code||(ancienDoc?'':uSave.code),saisie_par_username:ancienEx.saisie_par_username||(ancienDoc?'':uSave.username),saisie_par_nom:ancienEx.saisie_par_nom||(ancienDoc?'':uSave.nom),saisie_par_at:ancienEx.saisie_par_at||(ancienDoc?'':new Date().toISOString()),
   modifie_par_id:ancienDoc?uSave.id:undefined,modifie_par_code:ancienDoc?uSave.code:undefined,modifie_par_username:ancienDoc?uSave.username:undefined,modifie_par_nom:ancienDoc?uSave.nom:undefined,modifie_par_at:ancienDoc?new Date().toISOString():undefined,
   caisse_reception:receptionCaisse,caisse_suppressions:suppressionsCaisse,reglements_client:ancienEx.reglements_client||undefined,
-  remise_globale:t.remG,reste:t.reste||0,trop_percu:t.trop_percu||0,timbre:t.timbre||0,tva_pourcent:t.tvaP,prix_mode:t.prixMode,sous_total:t.sous,total_ht:t.ht,tva_montant:t.tva,total_ttc:t.total,lignes:lignesPropres,doc_uid:docUid,stock_version:6,stock_lignes:cibleStock,stock_base:planBase.snapshot.length?planBase.snapshot:undefined};
+  montant_recu:excedentPlan.montant_recu,excedent_solde:excedentPlan.allocations.length?{montant:excedentPlan.alloue,reference:excedentPlan.op.reference,allocations:excedentPlan.allocations}:undefined,
+  remise_globale:t.remG,reste:Math.max(0,Math.round((t.total-excedentPlan.paye_facture)*100)/100),trop_percu:excedentPlan.trop_percu_restant,timbre:t.timbre||0,tva_pourcent:t.tvaP,prix_mode:t.prixMode,sous_total:t.sous,total_ht:t.ht,tva_montant:t.tva,total_ttc:t.total,lignes:lignesPropres,doc_uid:docUid,stock_version:6,stock_lignes:cibleStock,stock_base:planBase.snapshot.length?planBase.snapshot:undefined};
  var cliSel=clients.find(c=>String(c.id)===String($('cliSelect').value)||String(c.code)===String($('cliSelect').value));
  var clientId=cliSel&&isUuid(cliSel.id)?cliSel.id:null;
  var payload={client:nm,client_id:clientId,type:$('typeDoc').value,numero:$('numero').value.trim(),
-  date_vente:$('dateDoc').value||todayStr(),methode:$('methode').value,montant:t.total,montant_paye:t.paye,
+  date_vente:$('dateDoc').value||todayStr(),methode:$('methode').value,montant:t.total,montant_paye:excedentPlan.paye_facture,
   produit:lignesPropres.map(l=>l.produit).join(', '),
   description:lignesPropres.map(l=>l.produit+' x'+l.qte+' = '+lineTotal(l).toFixed(2)).join(' | ')+' ||JSON||'+JSON.stringify(ex),
-  statut:t.statut,distributeur_code:ex.distributeur_code};
+  statut:excedentPlan.paye_facture>=t.total-0.004?'Paye':(excedentPlan.paye_facture>0?'Partiel':'En attente'),distributeur_code:ex.distributeur_code};
  var wasEdit=editId;
  var btnSave=$('btnSave');
  if(btnSave){btnSave.disabled=true;btnSave.textContent='Enregistrement...'}
@@ -1032,6 +1136,10 @@ async function saveDocInterne(){
    if(ancienOk)queueSet(queueGet().filter(it=>!(it.op==='save'&&it.payload&&it.payload.numero===ancienOk.numero&&it.payload.client===ancienOk.client)))}
   queueSet(queueGet().filter(it=>!(it.op==='caisse_vente'&&it.reference===refCaisse)));
   try{await appliquerMouvementCaisseVente(payload,ex)}catch(eCaisse){queueCaisseVente(payload,ex);alert('Facture enregistrée, mais l’entrée caisse est en attente d’envoi :\n\n'+eCaisse.message)}
+  if(excedentPlan.allocations.length||excedentPlan.anciennes.length){
+   try{await appliquerExcedentSolde(excedentPlan.op)}
+   catch(eExc){queueExcedentSolde(excedentPlan.op);alert('Facture enregistrée, mais la répartition de l’excédent sur l’ancien solde est en attente d’envoi :\n\n'+eExc.message)}
+  }
   queueStock(mouvementsStock,motifStock,docUid);
   closeForm();await load();openSend(payload);
  }catch(e){
@@ -1042,6 +1150,7 @@ async function saveDocInterne(){
   q.push({op:'save',editId:isLocalId(wasEdit)?null:wasEdit,payload:payload,erreur:e.message});
   queueSet(q);
   queueCaisseVente(payload,ex);
+  if(excedentPlan.allocations.length||excedentPlan.anciennes.length)queueExcedentSolde(excedentPlan.op);
   queueStock(mouvementsStock,motifStock,docUid);
   if(!wasEdit||isLocalId(wasEdit)){
     payload.id=isLocalId(wasEdit)?wasEdit:('local-'+Date.now());
@@ -1053,6 +1162,7 @@ async function saveDocInterne(){
     if(i>=0)docs[i]=Object.assign({},docs[i],payload);
     payload.id=wasEdit;
   }
+  appliquerExcedentLocal(excedentPlan.op);
   localStorage.setItem('ventes_cache',JSON.stringify(docs));
   $('syncStatus').textContent='Non synchronisé';
   closeForm();show();openSend(payload);
@@ -1063,16 +1173,21 @@ async function saveDocInterne(){
 
 async function delDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;
  var exDel=extraOf(d);
- if(reglementsClientEx(exDel).length)return alert('⛔ Suppression bloquée.\n\nCette facture a un règlement client de '+fmt(totalReglementsClient(exDel))+' enregistré depuis Banque & Caisse.\nL’Admin doit d’abord supprimer le règlement dans Banque & Caisse, puis supprimer la facture.');
+ if(reglementsClientEx(exDel).length){var srcExc=reglementsClientEx(exDel).find(function(r){return r.source_excedent});
+  return alert('⛔ Suppression bloquée.\n\nCette facture a un règlement de '+fmt(totalReglementsClient(exDel))+(srcExc?' venant de l’excédent de la facture '+(srcExc.source_numero||'')+'.\nModifiez ou supprimez d’abord cette facture source.':' enregistré depuis Banque & Caisse.\nL’Admin doit d’abord supprimer le règlement dans Banque & Caisse, puis supprimer la facture.'));}
+ var allocDel=excedentAllocationsEx(exDel);
+ var opDelExcedent=allocDel.length?{op:'excedent_solde',reference:(exDel.excedent_solde&&exDel.excedent_solde.reference)||('EXC-'+(exDel.doc_uid||'')),source_numero:d.numero||'',methode:methodeOf(d),date:dateOf(d),allocations:[],anciennes:allocDel}:null;
  var retourStock=exDel.stock_version===6?deltaStock(exDel.stock_lignes||[],[]):[];
  var recDel=exDel.caisse_reception||null;
  var tranchesDel=tranchesCaisse(recDel);
  var refDel=(recDel&&recDel.reference)||(exDel.doc_uid?'FAC-VENTE-'+exDel.doc_uid:'');
  var texteCaisse=tranchesDel.length?'\n\nEntrées caisse liées ('+fmt(totalLieCaisse(recDel))+') :\n'+tranchesDel.map(function(x){return '• '+fmt(x.montant)+' sur '+(x.compte_nom||x.compte_code||'caisse')+' ('+(x.user_nom||'')+')'}).join('\n')+'\nElles seront aussi supprimées.':'';
- if(!confirm('Supprimer ? '+nom(d)+(retourStock.length?'\n\nLe stock de ce document sera remis en place.':'')+texteCaisse))return;
+ var texteExcedent=allocDel.length?'\n\nExcédent réparti sur ancien solde ('+fmt(totalExcedentAllocations(exDel))+' → '+allocDel.map(function(a){return a.numero||''}).join(', ')+') : il redeviendra un reste à payer.':'';
+ if(!confirm('Supprimer ? '+nom(d)+(retourStock.length?'\n\nLe stock de ce document sera remis en place.':'')+texteCaisse+texteExcedent))return;
  var motifDel='Suppression '+typeOf(d)+' '+(d.numero||'')+' — '+nom(d);
  if(isLocalId(id)){
-   queueSet(queueGet().filter(it=>!((it.payload&&it.payload.numero===d.numero&&it.payload.client===d.client)||(it.op==='stock'&&exDel.doc_uid&&it.doc_uid===exDel.doc_uid)||(it.op==='caisse_vente'&&refDel&&it.reference===refDel))));
+   queueSet(queueGet().filter(it=>!((it.payload&&it.payload.numero===d.numero&&it.payload.client===d.client)||(it.op==='stock'&&exDel.doc_uid&&it.doc_uid===exDel.doc_uid)||(it.op==='caisse_vente'&&refDel&&it.reference===refDel)||(opDelExcedent&&it.op==='excedent_solde'&&it.reference===opDelExcedent.reference))));
+   appliquerExcedentLocal(opDelExcedent);
    docs=docs.filter(x=>String(x.id)!==String(id));show();return;
  }
  var uDel=utilisateurVentes();
@@ -1103,6 +1218,7 @@ async function delDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)re
  try{
   if(!navigator.onLine)throw new Error('offline');
   if(!await waitSupa())throw new Error('Supabase non chargé');
+  if(opDelExcedent){try{await appliquerExcedentSolde(opDelExcedent)}catch(eExcDel){queueExcedentSolde(opDelExcedent);alert('Répartition de l’excédent en attente d’envoi :\n\n'+eExcDel.message)}}
   var r=await supa.from('ventes').delete().eq('id',id);
   if(r.error)throw new Error(r.error.message);
   if(refDel){
@@ -1113,6 +1229,7 @@ async function delDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)re
   load();
  }catch(e){
   var q=queueGet();q.push({op:'delete',id:id});queueSet(q);
+  if(opDelExcedent){queueExcedentSolde(opDelExcedent);appliquerExcedentLocal(opDelExcedent)}
   if(refDel)queueCaisseVente({client:nom(d),numero:d.numero||'',date_vente:dateOf(d)},exCaisseDel);
   queueStock(retourStock,motifDel,exDel.doc_uid||'');
   docs=docs.filter(x=>String(x.id)!==String(id));show();

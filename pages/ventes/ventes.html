@@ -28,7 +28,7 @@
 .docPay{font-size:11px;color:#64748b;margin-top:3px;line-height:1.5}
 .docBadges{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;color:#fff}.b-paye{background:#0a7a42}.b-part{background:#0f3b5e}.b-att{background:#e67e22}.b-ann{background:#64748b}
-.badge-dist{background:#6b21a8}.badge-depot{background:#dcfce7;color:#166534}.badge-mode{background:#e0f2fe;color:#075985}.badge-pending{background:#f59e0b}
+.badge-dist{background:#6b21a8}.badge-depot{background:#dcfce7;color:#166534}.badge-mode{background:#e0f2fe;color:#075985}.badge-pending{background:#f59e0b}.badge-saisie{background:#fef3c7;color:#92400e}.badge-caissevente{background:#dcfce7;color:#166534}.badge-sanscaisse{background:#fee2e2;color:#991b1b}
 .payBar{height:6px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:9px}.payBar i{display:block;height:100%;background:linear-gradient(90deg,#0ea5e9,#0a7a42);border-radius:20px}
 .docSummary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:#475569;font-size:12px;font-weight:700}
 .docToggle{border:0;background:#eef6ff;color:#075985;border-radius:20px;padding:7px 13px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap}
@@ -71,7 +71,7 @@
 </style></head><body>
 
 <div class="stickyHead">
-<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V10 Solde client</p></div></div></div>
+<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V11 Saisie + session caisse</p></div></div></div>
 <div class="topBar"><button onclick="history.back()">Retour</button><button onclick="location.href='../../index.html'">Sortie</button><button class="bImp" onclick="printList()">Imprimer</button><button onclick="exportCSV()">CSV</button><button onclick="syncQueue(true)">Sauver</button></div>
 <div class="syncBar"><span>● <span id="netStatus"></span> • Supabase : <b id="syncStatus">...</b> <span id="pendingBadge" style="display:none;background:#f59e0b;color:#fff;border-radius:20px;padding:2px 10px;font-weight:800"></span></span><button class="btn btn2" onclick="syncQueue(true)">↻</button></div>
 </div>
@@ -127,10 +127,11 @@
 <div><label>Type *</label><select id="typeDoc" onchange="typeChange()"><option>Facture</option><option>Bon de livraison</option><option>Commande</option><option>Devis</option><option>Bon d'avoir</option></select></div>
 <div><label id="numeroLabel">N° Facture</label><input id="numero"></div>
 <div><label>Date *</label><input id="dateDoc" type="date" onchange="typeChange()"></div>
-<div><label>Méthode *</label><select id="methode"><option>Especes</option><option>Cheque</option><option>Virement</option><option>TPE</option><option>Autre</option></select></div>
+<div><label>Méthode *</label><select id="methode" onchange="calcTotals()"><option>Especes</option><option>Cheque</option><option>Virement</option><option>TPE</option><option>Autre</option></select></div>
 <div><label>Échéance (si crédit)</label><input id="echeance" type="date"></div>
 <div><label>Dépôt</label><select id="depot" onchange="depotManuel=true"><option>Dépôt principal</option><option>Ouislan</option><option>Sabaa Ayoun</option></select></div>
-<div><label>Commercial / Distributeur</label><select id="commercial"><option value="">Admin (vente directe)</option></select></div>
+<div><label>Commercial / Distributeur</label><select id="commercial"><option value="">Vente directe (sans distributeur)</option></select></div>
+<div class="full" id="saisieCaisseBox" style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 11px"><div id="saisieInfo" style="font-size:13px;line-height:1.6"></div><div id="caisseReceptionWrap" style="display:none;margin-top:8px"><label>Réception des espèces</label><select id="caisseReception" onchange="majInfoSaisieCaisse()"></select><small id="caisseReceptionInfo" style="display:block;margin-top:5px;color:#475569;line-height:1.45"></small></div></div>
 <div class="full"><label>Note</label><input id="noteDoc" placeholder="Note..."></div>
 </div>
 <h4>Produits / Lignes</h4>
@@ -180,7 +181,7 @@ function initSupa(){try{if(window.supabase){supa=window.supabase.createClient(SU
 initSupa();
 function waitSupa(){return new Promise(r=>{if(supa||initSupa())return r(true);let n=0,iv=setInterval(()=>{if(initSupa()||++n>20){clearInterval(iv);r(!!supa)}},300)})}
 
-var docs=[],clients=[],produits=[],distributeurs=[],curLines=[],editId=null,voirMode=false,lastSavedDoc=null,prixMode='TTC',saveEnCours=false,clientDistributeurCode='',depotManuel=false;
+var docs=[],clients=[],produits=[],distributeurs=[],curLines=[],editId=null,voirMode=false,lastSavedDoc=null,prixMode='TTC',saveEnCours=false,clientDistributeurCode='',depotManuel=false,sessionsCaisseVentes=[],caisseReceptionInitiale=null;
 function $(id){return document.getElementById(id)}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function normaliser(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
@@ -202,6 +203,110 @@ function isLocalId(id){return String(id||'').startsWith('local-')||String(id||''
 function isUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||''))}
 function sessVentes(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||localStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 function deconnexionVentes(){try{sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session')}catch(e){}location.href='../../login.html'}
+function utilisateurVentes(){var s=sessVentes()||{};return{id:s.id||null,code:s.code||'',username:s.username||'',nom:s.name||s.nom||s.username||'Utilisateur',role:s.role||'',isAdmin:!!s.isAdmin,perms:s.perms||{}}}
+function estDistributeurVentes(u){u=u||utilisateurVentes();return normaliser(u.role)==='distributeur'}
+function peutCaisseVentes(u){u=u||utilisateurVentes();if(u.isAdmin||normaliser(u.role)==='caissier')return true;var p=u.perms||{};return ['caisse','banque_caisse','caisses','banque'].some(function(k){return p[k]===true||!!(p[k]&&(p[k].voir||p[k].editer))})}
+function sessionsVisiblesVentes(){var u=utilisateurVentes();if(u.isAdmin)return sessionsCaisseVentes.slice();return sessionsCaisseVentes.filter(function(x){return normaliser(x.username)===normaliser(u.username)})}
+function sessionCaisseParId(id){return sessionsCaisseVentes.find(function(x){return String(x.id)===String(id)})||null}
+function libelleSessionCaisse(x){return (x.compte_nom||x.compte_code||'Caisse')+' — '+(x.user_nom||x.username||'')}
+function chargerSessionsCacheVentes(){try{sessionsCaisseVentes=JSON.parse(localStorage.getItem('ventes_sessions_caisse_cache')||'[]')}catch(e){sessionsCaisseVentes=[]}if(!Array.isArray(sessionsCaisseVentes))sessionsCaisseVentes=[]}
+function rendreOptionsCaisseReception(selectionId){
+ var sel=$('caisseReception');if(!sel)return;
+ var u=utilisateurVentes(),visibles=sessionsVisiblesVentes();
+ var propre=visibles.find(function(x){return normaliser(x.username)===normaliser(u.username)})||null;
+ var html='<option value="">Sans entrée caisse</option>'+visibles.map(function(x){return '<option value="'+esc(x.id)+'">💰 '+esc(libelleSessionCaisse(x))+'</option>'}).join('');
+ sel.innerHTML=html;
+ if(selectionId==null)sel.value=propre?String(propre.id):'';
+ else sel.value=[].slice.call(sel.options).some(function(o){return o.value===String(selectionId)})?String(selectionId):'';
+ majInfoSaisieCaisse();
+}
+async function chargerSessionsCaisseVentes(selectionId){
+ try{
+  if(!navigator.onLine)throw new Error('offline');
+  if(!await waitSupa())throw new Error('Supabase non chargé');
+  var r=await supa.from('caisse_sessions').select('*').eq('statut','ouverte').order('ouverture_at',{ascending:false});
+  if(r.error)throw new Error(r.error.message);
+  sessionsCaisseVentes=r.data||[];
+  try{localStorage.setItem('ventes_sessions_caisse_cache',JSON.stringify(sessionsCaisseVentes))}catch(e){}
+ }catch(e){chargerSessionsCacheVentes()}
+ rendreOptionsCaisseReception(selectionId);
+ return sessionsVisiblesVentes();
+}
+function majInfoSaisieCaisse(){
+ var info=$('saisieInfo'),wrap=$('caisseReceptionWrap'),sel=$('caisseReception'),detail=$('caisseReceptionInfo');
+ if(!info||!wrap||!sel)return;
+ var u=utilisateurVentes();
+ var doc=editId?docs.find(function(d){return String(d.id)===String(editId)}):null;
+ var ex=doc?extraOf(doc):{};
+ var saisie=ex.saisie_par_nom||u.nom;
+ var parts=['✍️ <b>Saisie par : '+esc(saisie)+'</b>'];
+ if(ex.modifie_par_nom&&normaliser(ex.modifie_par_nom)!==normaliser(saisie))parts.push('Modifié par : <b>'+esc(ex.modifie_par_nom)+'</b>');
+ info.innerHTML=parts.join(' &nbsp;•&nbsp; ');
+ var paye=parseFloat(($('montantPaye')||{}).value)||0;
+ var especesFacture=$('typeDoc')&&$('typeDoc').value==='Facture'&&$('methode')&&$('methode').value==='Especes'&&!estDistributeurVentes(u);
+ var montantEspeces=especesFacture?Math.round(paye*100)/100:0;
+ var tranches=tranchesCaisse(ex.caisse_reception);
+ var dejaLie=totalLieCaisse(ex.caisse_reception);
+ var delta=Math.round((montantEspeces-dejaLie)*100)/100;
+ var showBox=especesFacture&&(montantEspeces>0||dejaLie>0);
+ wrap.style.display=showBox?'block':'none';
+ sel.disabled=voirMode;
+ sel.style.display=delta>0?'block':'none';
+ if(!showBox){if(detail)detail.textContent='';return}
+ var dejaTxt=tranches.length?'Déjà lié : <b>'+fmt(dejaLie)+'</b> ('+tranches.map(function(x){return esc(x.compte_nom||x.compte_code||'Caisse')+' • '+esc(x.user_nom||'')+' : '+fmt(x.montant)}).join(' ; ')+')<br>':'';
+ if(delta>0){
+  var sx=sessionCaisseParId(sel.value);
+  if(sx)detail.innerHTML=dejaTxt+'<span style="color:#166534;font-weight:800">Nouveau montant espèces '+fmt(delta)+' → session de '+esc(sx.user_nom||sx.username||'')+' sur '+esc(sx.compte_nom||sx.compte_code||'la caisse')+'.</span>';
+  else detail.innerHTML=dejaTxt+'<span style="color:#991b1b;font-weight:800">⚠️ Nouveau montant espèces '+fmt(delta)+' sans entrée caisse : il ne sera pas ajouté à la session d’un autre utilisateur.</span>';
+ }else if(delta<0){
+  detail.innerHTML=dejaTxt+'<span style="color:#92400e;font-weight:800">Réduction espèces de '+fmt(Math.abs(delta))+' : elle sera retirée de la dernière tranche liée, avec contrôle de session.</span>';
+ }else{
+  detail.innerHTML=dejaTxt+'<span style="color:#166534;font-weight:800">Montant espèces déjà entièrement lié à la caisse.</span>';
+ }
+}
+function tranchesCaisse(rec){if(!rec)return[];if(Array.isArray(rec.tranches))return rec.tranches;return rec.statut==='liee'&&rec.session_id?[{reference:rec.reference,session_id:rec.session_id,compte_code:rec.compte_code,compte_nom:rec.compte_nom,user_nom:rec.user_nom,username:rec.username,montant:+rec.montant||0,date_reception:rec.date_reception||''}]:[]}
+function totalLieCaisse(rec){return Math.round(tranchesCaisse(rec).reduce(function(s,x){return s+(+x.montant||0)},0)*100)/100}
+function mouvementCaisseDepuisVente(payload,ex,tranche){
+ var rec=ex&&ex.caisse_reception;
+ var tr=tranche||tranchesCaisse(rec)[0];
+ if(!tr||!(+tr.montant>0))return null;
+ return{type:'Entree',type_mvt:'Entree',methode:'Especes',methode_paiement:'Especes',caisse:tr.compte_code,
+  date_mvt:tr.date_reception||payload.date_vente,libelle:'Vente '+payload.numero+' — '+payload.client,tiers:payload.client,
+  montant:+tr.montant,reference:tr.reference,photo:null,caissier:tr.user_nom||null,session_id:tr.session_id,
+  user_code:ex.saisie_par_code||null,username:ex.saisie_par_username||tr.username||null,
+  saisi_at:ex.saisie_par_at||new Date().toISOString()};
+}
+async function appliquerMouvementCaisseVente(payload,ex){
+ var rec=ex&&ex.caisse_reception;
+ if(!rec)return;
+ if(!await waitSupa())throw new Error('Supabase non chargé');
+ var suppressions=(ex.caisse_suppressions||[]).slice();
+ if(!tranchesCaisse(rec).length&&rec.reference&&rec.statut!=='liee'&&suppressions.indexOf(rec.reference)<0)suppressions.push(rec.reference);
+ for(var i=0;i<suppressions.length;i++){
+  var rd=await supa.from('caisse_mouvements').delete().eq('reference',suppressions[i]);
+  if(rd.error)throw new Error(rd.error.message);
+ }
+ var tranches=tranchesCaisse(rec);
+ for(var k=0;k<tranches.length;k++){
+  var mv=mouvementCaisseDepuisVente(payload,ex,tranches[k]);
+  if(!mv)continue;
+  var r=await supa.from('caisse_mouvements').select('id').eq('reference',mv.reference).limit(1);
+  if(r.error)throw new Error(r.error.message);
+  var old=r.data&&r.data[0];
+  var rr=old?await supa.from('caisse_mouvements').update(mv).eq('id',old.id).select()
+             :await supa.from('caisse_mouvements').insert([mv]).select();
+  if(rr.error)throw new Error(rr.error.message);
+  if(!rr.data||!rr.data.length)throw new Error('Entrée caisse refusée : 0 ligne modifiée');
+ }
+}
+function queueCaisseVente(payload,ex){
+ var rec=ex&&ex.caisse_reception;
+ if(!rec||!rec.reference)return;
+ var q=queueGet().filter(function(it){return !(it.op==='caisse_vente'&&it.reference===rec.reference)});
+ q.push({op:'caisse_vente',reference:rec.reference,payload:payload,extra:ex});
+ queueSet(q);
+}
+
 function chargerDistributeursCache(){
  try{distributeurs=JSON.parse(localStorage.getItem('distributeurs_cache')||'[]')}catch(e){distributeurs=[]}
  if(!Array.isArray(distributeurs)||!distributeurs.length)distributeurs=[{code:'DIST-001',nom:'Sellam'}];
@@ -215,7 +320,7 @@ function renderCommercialOptions(selected){
    var parNom=codeDistributeurParNom(val);
    if(parNom)val=parNom;
  }
- var html='<option value="">Admin (vente directe)</option>'
+ var html='<option value="">Vente directe (sans distributeur)</option>'
   +distributeurs.map(d=>'<option value="'+esc(d.code)+'">'+esc(d.nom)+' ('+esc(d.code)+')</option>').join('');
  if(val&&!distributeurs.some(d=>String(d.code)===String(val)))
    html+='<option value="'+esc(val)+'">'+esc(val)+'</option>';
@@ -226,9 +331,9 @@ function renderCommercialOptions(selected){
 }
 function commercialSelection(){
  var s=sessVentes();
- if(s&&normaliser(s.role)==='distributeur'&&s.code)return{code:s.code,nom:s.nom||nomDistributeur(s.code)};
+ if(s&&normaliser(s.role)==='distributeur'&&s.code)return{code:s.code,nom:s.name||s.nom||nomDistributeur(s.code)};
  var code=$('commercial').value||null;
- return{code:code,nom:code?nomDistributeur(code):'Admin'};
+ return{code:code,nom:code?nomDistributeur(code):'Vente directe'};
 }
 function distributeurDuClient(c){
  if(!c)return'';
@@ -405,7 +510,7 @@ function show(){sortDocs();var fil=filtered(),tot=0,paye=0,reste=0,par={};
   var p=+d.montant_paye||0,m=+d.montant||0,r=m-p;
   var ls=linesOf(d),nbArt=ls.reduce((s,l)=>s+(+l.qte||0),0);
   var lg=ls.map(l=>'<div class="lrow"><span class="lname">'+esc(l.produit)+'<span class="lqty">× '+esc(l.qte)+'</span></span><b class="lamt">'+fmt(lineTotal(l))+'</b></div>').join('');
-  var ex=extraOf(d),com=d.distributeur_code?nomDistributeur(d.distributeur_code):(ex.commercial||'');
+  var ex=extraOf(d),com=d.distributeur_code?nomDistributeur(d.distributeur_code):(ex.commercial||''),recVente=ex.caisse_reception||{};
   var pct=m>0?Math.min(100,Math.round(p/m*100)):0;
   return '<div class="doc"><div class="docTop">'
   +'<div style="min-width:0"><div class="docClient">'+esc(nom(d))+'</div>'
@@ -413,7 +518,9 @@ function show(){sortDocs();var fil=filtered(),tot=0,paye=0,reste=0,par={};
   +'<div class="docAmount"><b>'+fmt(m)+'</b><div class="docPay">Payé : '+fmt(p)+'<br>'+(r>=0?'Reste : '+fmt(r):'Trop-perçu : '+fmt(-r))+'</div></div></div>'
   +'<div class="docBadges">'+badge(statutOf(d))
   +(isLocalId(d.id)?'<span class="badge badge-pending">Non envoyé</span>':'')
-  +(com&&normaliser(com)!=='admin'?'<span class="badge badge-dist">👤 '+esc(com)+'</span>':'')
+  +(com&&normaliser(com)!=='admin'&&normaliser(com)!=='vente directe'?'<span class="badge badge-dist">👤 '+esc(com)+'</span>':'')
+  +(ex.saisie_par_nom&&normaliser(ex.saisie_par_nom)!==normaliser(com)?'<span class="badge badge-saisie">✍️ Saisie : '+esc(ex.saisie_par_nom)+'</span>':'')
+  +(tranchesCaisse(recVente).length?'<span class="badge badge-caissevente">💰 '+tranchesCaisse(recVente).map(function(x){return esc(x.compte_nom||x.compte_code||'Caisse')+' • '+esc(x.user_nom||'')}).join(' + ')+(recVente.statut==='partiellement_liee'?' ('+fmt(totalLieCaisse(recVente))+' lié)':'')+'</span>':(typeOf(d)==='Facture'&&methodeOf(d)==='Especes'&&p>0&&ex.caisse_reception?'<span class="badge badge-sanscaisse">⚠️ Espèces sans caisse</span>':''))
   +(ex.depot?'<span class="badge badge-depot">🏭 '+esc(ex.depot)+'</span>':'')
   +'<span class="badge badge-mode">Prix '+(ex.prix_mode||'HT')+'</span></div>'
   +(p>0?'<div class="payBar"><i style="width:'+pct+'%"></i></div>':'')
@@ -566,6 +673,7 @@ function calcTotals(){
  var soldesClient=majSoldeClientFormulaire(resteNet,ttc);
  var s=pay>=ttc&&ttc>0?'Paye':pay>0?'Partiel':'En attente';
  $('statutAuto').textContent=s;$('statutAuto').className='badge '+(s==='Paye'?'b-paye':s==='Partiel'?'b-part':'b-att');
+ if(typeof majInfoSaisieCaisse==='function')majInfoSaisieCaisse();
  return{sous:sous,remG:remG,tvaP:tvaP,ht:ht,tva:tva,timbre:timbre,total:ttc,paye:pay,reste:Math.max(0,resteNet),reste_net:resteNet,trop_percu:tropPercu,ancien_solde:soldesClient.ancien,nouveau_solde:soldesClient.nouveau,statut:s,prixMode:prixMode}
 }
 
@@ -576,15 +684,15 @@ function setReadonly(ro){voirMode=ro;
  $('btnAddLine').style.display=ro?'none':'';$('btnModifier').style.display=ro?'':'none';
  $('btnPrint').style.display=ro?'':'none';$('btnSave').disabled=ro;updatePrixModeUI();renderLines()}
 function unlockForm(){setReadonly(false);$('formTitle').textContent='Modifier';calcTotals()}
-function openForm(type,titre){editId=null;curLines=[];$('formTitle').textContent=titre;
+function openForm(type,titre){editId=null;caisseReceptionInitiale=null;curLines=[];$('formTitle').textContent=titre;
  $('cliNom').value='';$('cliSelect').value='';$('tel').value='';clientDistributeurCode='';depotManuel=false;afficherInfosClient(null);$('typeDoc').value=type;
  $('dateDoc').value=todayStr();$('numero').value=nextNumero(type);$('numeroLabel').textContent='N° '+type;
  $('methode').value='Especes';$('echeance').value='';$('noteDoc').value='';
  setDepot('');renderCommercialOptions('');
  $('remiseG').value='';$('timbreOn').checked=false;$('tvaP').value='';$('montantPaye').value='';prixMode='TTC';
- setReadonly(false);addLine();$('formModal').classList.add('open')}
+ setReadonly(false);addLine();rendreOptionsCaisseReception(null);chargerSessionsCaisseVentes(null);$('formModal').classList.add('open')}
 function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;var ex=extraOf(d);
- editId=d.id;curLines=linesOf(d);$('formTitle').textContent='Voir — '+nom(d);
+ editId=d.id;caisseReceptionInitiale=ex.caisse_reception||null;curLines=linesOf(d);$('formTitle').textContent='Voir — '+nom(d);
  $('cliNom').value=nom(d);$('cliSelect').value=d.client_id||'';$('tel').value=ex.tel||'';
  $('typeDoc').value=typeOf(d);$('numero').value=d.numero||'';$('dateDoc').value=dateOf(d)||todayStr();
  $('methode').value=methodeOf(d);$('echeance').value=ex.echeance||'';$('noteDoc').value=ex.note||'';
@@ -594,7 +702,7 @@ function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;
  prixMode=ex.prix_mode||'HT';
  $('remiseG').value=valOuVide(ex.remise_globale);$('timbreOn').checked=(+ex.timbre||0)>0||curLines.some(l=>normaliser(l.produit).includes('timbre'));
  $('tvaP').value=valOuVide(ex.tva_pourcent);$('montantPaye').value=valOuVide(d.montant_paye);
- setReadonly(true);calcTotals();$('formModal').classList.add('open')}
+ setReadonly(true);rendreOptionsCaisseReception(null);chargerSessionsCaisseVentes(null);calcTotals();$('formModal').classList.add('open')}
 function closeForm(){$('formModal').classList.remove('open');editId=null;voirMode=false}
 
 /* ===== SYNC SUPABASE ===== */
@@ -648,6 +756,10 @@ async function syncQueue(manuel){
   /* Ancien format (sans distributeur_code) : ne pas envoyer avant de verifier le distributeur */
   if(it.op==='save'&&it.payload&&!('distributeur_code' in it.payload)){enAttenteVerif++;reste.push(it);continue}
   try{
+   if(it.op==='caisse_vente'){
+     await appliquerMouvementCaisseVente(it.payload||{},it.extra||extraOf(it.payload||{}));
+     continue;
+   }
    if(it.op==='stock'){
      await appliquerStockOp(it,function(){queueSet(reste.concat(q.slice(idx)))});
      continue;
@@ -812,8 +924,86 @@ async function saveDocInterne(){
  if(insuffisants.length&&!confirm('⚠️ Stock insuffisant :\n\n'+insuffisants.join('\n')+'\n\nEnregistrer quand même ?'))return;
  var docUid=ancienEx.doc_uid||('doc-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));
  var motifStock=($('typeDoc').value==='Facture'?'Vente ':($('typeDoc').value==="Bon d'avoir"?"Bon d'avoir ":$('typeDoc').value+' '))+$('numero').value.trim()+' — '+nm+(ancienDoc?' (modification)':'');
+ var uSave=utilisateurVentes();
+ var refCaisse='FAC-VENTE-'+docUid;
+ var ancienneReception=ancienEx.caisse_reception||null;
+ var anciennesTranches=tranchesCaisse(ancienneReception).map(function(x){return Object.assign({},x)});
+ var totalAncienLie=totalLieCaisse(ancienneReception);
+ var montantEspeces=($('typeDoc').value==='Facture'&&$('methode').value==='Especes'&&!estDistributeurVentes(uSave))?Math.round((+t.paye||0)*100)/100:0;
+ var deltaEspeces=Math.round((montantEspeces-totalAncienLie)*100)/100;
+ var tranchesCaisseSave=anciennesTranches.map(function(x){return Object.assign({},x)});
+ var suppressionsCaisse=[];
+ if(deltaEspeces>0){
+  var selCaisseAvant=$('caisseReception')?$('caisseReception').value:'';
+  if(navigator.onLine)await chargerSessionsCaisseVentes(selCaisseAvant);
+  if(selCaisseAvant&&$('caisseReception').value!==selCaisseAvant){
+   alert('⛔ La session caisse sélectionnée vient de se fermer ou d’être en passation.\n\nVérifiez la réception des espèces, puis cliquez sur Enregistrer.');return;
+  }
+  var sxCaisse=sessionCaisseParId($('caisseReception').value);
+  if(sxCaisse&&!uSave.isAdmin&&normaliser(sxCaisse.username)!==normaliser(uSave.username))
+   return alert('⛔ Vous ne pouvez pas mettre les espèces dans la session d’un autre utilisateur.');
+  if(sxCaisse){
+   if($('dateDoc').value&&$('dateDoc').value!==todayStr()&&!confirm('Date de la facture : '+dateFR($('dateDoc').value)+'\n\nLe nouveau montant espèces '+fmt(deltaEspeces)+' sera mis dans la session ouverte aujourd’hui : '+libelleSessionCaisse(sxCaisse)+'.\n\nContinuer ?'))return;
+   tranchesCaisseSave.push({reference:refCaisse+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    session_id:sxCaisse.id,compte_code:sxCaisse.compte_code,compte_nom:sxCaisse.compte_nom||sxCaisse.compte_code,
+    user_nom:sxCaisse.user_nom||sxCaisse.username||'',username:sxCaisse.username||'',montant:deltaEspeces,date_reception:todayStr()});
+  }else if(peutCaisseVentes(uSave)&&!confirm('⚠️ Aucune session caisse ouverte à votre nom n’est sélectionnée.\n\nLe nouveau montant espèces '+fmt(deltaEspeces)+' ne sera ajouté à aucune caisse, et surtout pas à la session d’un autre utilisateur.\n\nEnregistrer quand même ?'))return;
+ }else if(deltaEspeces<0){
+  if(!navigator.onLine&&anciennesTranches.length&&!confirm('Hors ligne : la réduction espèces de '+fmt(Math.abs(deltaEspeces))+' sera envoyée à la caisse dès le retour de la connexion.\n\nContinuer ?'))return;
+  var resteRetrait=Math.abs(deltaEspeces);
+  for(var ti=tranchesCaisseSave.length-1;ti>=0&&resteRetrait>0.004;ti--){
+   var trRetrait=tranchesCaisseSave[ti],mtTranche=+trRetrait.montant||0;
+   if(mtTranche<=resteRetrait+0.004){
+    suppressionsCaisse.push(trRetrait.reference);
+    resteRetrait=Math.round((resteRetrait-mtTranche)*100)/100;
+    tranchesCaisseSave.splice(ti,1);
+   }else{
+    trRetrait.montant=Math.round((mtTranche-resteRetrait)*100)/100;
+    resteRetrait=0;
+   }
+  }
+ }
+ var totalLieSave=Math.round(tranchesCaisseSave.reduce(function(s,x){return s+(+x.montant||0)},0)*100)/100;
+ var derniereTranche=tranchesCaisseSave[tranchesCaisseSave.length-1]||null;
+ var receptionCaisse={
+  statut:montantEspeces>0?(totalLieSave>=montantEspeces-0.004?'liee':(totalLieSave>0?'partiellement_liee':'sans_session')):(totalLieSave>0?'liee':($('typeDoc').value==='Facture'&&$('methode').value==='Especes'?'sans_montant':'non_especes')),
+  reference:refCaisse,montant:montantEspeces,total_lie:totalLieSave,tranches:tranchesCaisseSave,
+  compte_code:derniereTranche?derniereTranche.compte_code:'',compte_nom:derniereTranche?derniereTranche.compte_nom:'',
+  user_nom:derniereTranche?derniereTranche.user_nom:'',username:derniereTranche?derniereTranche.username:''};
+ if(ancienDoc&&navigator.onLine&&(anciennesTranches.length||suppressionsCaisse.length)){
+  if(!await waitSupa())return alert('Supabase non chargé : impossible de vérifier les entrées caisse liées.');
+  var refsAnciennes=anciennesTranches.map(function(x){return x.reference});
+  var rmCaisse=await supa.from('caisse_mouvements').select('*').in('reference',refsAnciennes);
+  if(rmCaisse.error)return alert('Impossible de vérifier les entrées caisse liées :\n\n'+rmCaisse.error.message);
+  var mvtsAnciens=rmCaisse.data||[];
+  for(var mi=0;mi<anciennesTranches.length;mi++){
+   var ancTr=anciennesTranches[mi];
+   var nouvTr=tranchesCaisseSave.find(function(x){return x.reference===ancTr.reference})||null;
+   var supprimee=suppressionsCaisse.indexOf(ancTr.reference)>=0;
+   var changee=supprimee||!nouvTr||Math.abs((+nouvTr.montant||0)-(+ancTr.montant||0))>=0.005
+    ||String(nouvTr.session_id||'')!==String(ancTr.session_id||'')
+    ||String(nouvTr.compte_code||'')!==String(ancTr.compte_code||'');
+   if(!changee)continue;
+   var mvtAnc=mvtsAnciens.find(function(x){return x.reference===ancTr.reference})||null;
+   if(!mvtAnc)continue;
+   var sessAnc=null;
+   if(ancTr.session_id){
+    var rsCaisse=await supa.from('caisse_sessions').select('*').eq('id',ancTr.session_id).limit(1);
+    if(!rsCaisse.error)sessAnc=rsCaisse.data&&rsCaisse.data[0];
+   }
+   var sessionOuverte=!!(sessAnc&&sessAnc.statut==='ouverte');
+   var sessionMienne=!!(sessAnc&&normaliser(sessAnc.username)===normaliser(uSave.username));
+   var nomSessionAncienne=sessAnc?libelleSessionCaisse(sessAnc):((ancTr.compte_nom||ancTr.compte_code||'Caisse')+' — '+(ancTr.user_nom||''));
+   if(!uSave.isAdmin&&(!sessionOuverte||!sessionMienne))
+    return alert('⛔ Réduction espèces bloquée.\n\nLa tranche de '+fmt(ancTr.montant)+' est liée à : '+nomSessionAncienne+'\nStatut session : '+(sessAnc?sessAnc.statut:'inconnue')+'\n\nOn ne retire pas d’argent d’une session fermée ou d’un autre utilisateur. Contactez l’Admin.');
+   if(uSave.isAdmin&&(!sessionOuverte||!sessionMienne)&&!confirm('⚠️ Admin : vous allez réduire/supprimer une tranche espèces de '+fmt(ancTr.montant)+' liée à '+nomSessionAncienne+' (session '+(sessAnc?sessAnc.statut:'inconnue')+').\n\nContinuer ?'))return;
+  }
+ }
  var ex={tel:$('tel').value.trim(),ice:cliInfo.ice||'',adresse:cliInfo.adresse||'',client_code:cliInfo.code||'',type_prix:cliInfo.type_prix||'detail',echeance:$('echeance').value,
   note:$('noteDoc').value.trim(),depot:$('depot').value,commercial:commercialSelection().nom,distributeur_code:commercialSelection().code,
+  saisie_par_id:ancienEx.saisie_par_id||(ancienDoc?null:uSave.id),saisie_par_code:ancienEx.saisie_par_code||(ancienDoc?'':uSave.code),saisie_par_username:ancienEx.saisie_par_username||(ancienDoc?'':uSave.username),saisie_par_nom:ancienEx.saisie_par_nom||(ancienDoc?'':uSave.nom),saisie_par_at:ancienEx.saisie_par_at||(ancienDoc?'':new Date().toISOString()),
+  modifie_par_id:ancienDoc?uSave.id:undefined,modifie_par_code:ancienDoc?uSave.code:undefined,modifie_par_username:ancienDoc?uSave.username:undefined,modifie_par_nom:ancienDoc?uSave.nom:undefined,modifie_par_at:ancienDoc?new Date().toISOString():undefined,
+  caisse_reception:receptionCaisse,caisse_suppressions:suppressionsCaisse,
   remise_globale:t.remG,reste:t.reste||0,trop_percu:t.trop_percu||0,timbre:t.timbre||0,tva_pourcent:t.tvaP,prix_mode:t.prixMode,sous_total:t.sous,total_ht:t.ht,tva_montant:t.tva,total_ttc:t.total,lignes:lignesPropres,doc_uid:docUid,stock_version:6,stock_lignes:cibleStock,stock_base:planBase.snapshot.length?planBase.snapshot:undefined};
  var cliSel=clients.find(c=>String(c.id)===String($('cliSelect').value)||String(c.code)===String($('cliSelect').value));
  var clientId=cliSel&&isUuid(cliSel.id)?cliSel.id:null;
@@ -834,6 +1024,8 @@ async function saveDocInterne(){
   payload.created_at=new Date().toISOString();
   if(wasEdit&&isLocalId(wasEdit)){var ancienOk=docs.find(d=>String(d.id)===String(wasEdit));
    if(ancienOk)queueSet(queueGet().filter(it=>!(it.op==='save'&&it.payload&&it.payload.numero===ancienOk.numero&&it.payload.client===ancienOk.client)))}
+  queueSet(queueGet().filter(it=>!(it.op==='caisse_vente'&&it.reference===refCaisse)));
+  try{await appliquerMouvementCaisseVente(payload,ex)}catch(eCaisse){queueCaisseVente(payload,ex);alert('Facture enregistrée, mais l’entrée caisse est en attente d’envoi :\n\n'+eCaisse.message)}
   queueStock(mouvementsStock,motifStock,docUid);
   closeForm();await load();openSend(payload);
  }catch(e){
@@ -843,6 +1035,7 @@ async function saveDocInterne(){
   q=q.filter(it=>!(it.op==='save'&&((wasEdit&&!isLocalId(wasEdit)&&String(it.editId)===String(wasEdit))||(ancien&&it.payload&&it.payload.numero===ancien.numero&&it.payload.client===ancien.client))));
   q.push({op:'save',editId:isLocalId(wasEdit)?null:wasEdit,payload:payload,erreur:e.message});
   queueSet(q);
+  queueCaisseVente(payload,ex);
   queueStock(mouvementsStock,motifStock,docUid);
   if(!wasEdit||isLocalId(wasEdit)){
     payload.id=isLocalId(wasEdit)?wasEdit:('local-'+Date.now());
@@ -865,21 +1058,55 @@ async function saveDocInterne(){
 async function delDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;
  var exDel=extraOf(d);
  var retourStock=exDel.stock_version===6?deltaStock(exDel.stock_lignes||[],[]):[];
- if(!confirm('Supprimer ? '+nom(d)+(retourStock.length?'\n\nLe stock de ce document sera remis en place.':'')))return;
+ var recDel=exDel.caisse_reception||null;
+ var tranchesDel=tranchesCaisse(recDel);
+ var refDel=(recDel&&recDel.reference)||(exDel.doc_uid?'FAC-VENTE-'+exDel.doc_uid:'');
+ var texteCaisse=tranchesDel.length?'\n\nEntrées caisse liées ('+fmt(totalLieCaisse(recDel))+') :\n'+tranchesDel.map(function(x){return '• '+fmt(x.montant)+' sur '+(x.compte_nom||x.compte_code||'caisse')+' ('+(x.user_nom||'')+')'}).join('\n')+'\nElles seront aussi supprimées.':'';
+ if(!confirm('Supprimer ? '+nom(d)+(retourStock.length?'\n\nLe stock de ce document sera remis en place.':'')+texteCaisse))return;
  var motifDel='Suppression '+typeOf(d)+' '+(d.numero||'')+' — '+nom(d);
  if(isLocalId(id)){
-   queueSet(queueGet().filter(it=>!((it.payload&&it.payload.numero===d.numero&&it.payload.client===d.client)||(it.op==='stock'&&exDel.doc_uid&&it.doc_uid===exDel.doc_uid))));
+   queueSet(queueGet().filter(it=>!((it.payload&&it.payload.numero===d.numero&&it.payload.client===d.client)||(it.op==='stock'&&exDel.doc_uid&&it.doc_uid===exDel.doc_uid)||(it.op==='caisse_vente'&&refDel&&it.reference===refDel))));
    docs=docs.filter(x=>String(x.id)!==String(id));show();return;
  }
+ var uDel=utilisateurVentes();
+ if(navigator.onLine&&tranchesDel.length){
+  if(!await waitSupa())return alert('Supabase non chargé : impossible de vérifier les entrées caisse liées.');
+  var refsDel=tranchesDel.map(function(x){return x.reference});
+  var rmDel=await supa.from('caisse_mouvements').select('*').in('reference',refsDel);
+  if(rmDel.error)return alert('Impossible de vérifier les entrées caisse liées :\n\n'+rmDel.error.message);
+  var mvtsDel=rmDel.data||[];
+  for(var di=0;di<tranchesDel.length;di++){
+   var trDel=tranchesDel[di];
+   if(!mvtsDel.some(function(x){return x.reference===trDel.reference}))continue;
+   var sessDel=null;
+   if(trDel.session_id){
+    var rsDel=await supa.from('caisse_sessions').select('*').eq('id',trDel.session_id).limit(1);
+    if(!rsDel.error)sessDel=rsDel.data&&rsDel.data[0];
+   }
+   var ouverteDel=!!(sessDel&&sessDel.statut==='ouverte');
+   var mienneDel=!!(sessDel&&normaliser(sessDel.username)===normaliser(uDel.username));
+   var nomSessDel=sessDel?libelleSessionCaisse(sessDel):((trDel.compte_nom||trDel.compte_code||'Caisse')+' — '+(trDel.user_nom||''));
+   if(!uDel.isAdmin&&(!ouverteDel||!mienneDel))
+    return alert('⛔ Suppression bloquée.\n\nUne tranche espèces de '+fmt(trDel.montant)+' est liée à : '+nomSessDel+'\nStatut session : '+(sessDel?sessDel.statut:'inconnue')+'\n\nContactez l’Admin.');
+   if(uDel.isAdmin&&(!ouverteDel||!mienneDel)&&!confirm('⚠️ Admin : supprimer aussi la tranche espèces de '+fmt(trDel.montant)+' liée à '+nomSessDel+' (session '+(sessDel?sessDel.statut:'inconnue')+') ?'))return;
+  }
+ }
+ var exCaisseDel={caisse_reception:{statut:'sans_session',reference:refDel,montant:0,tranches:[]},
+  caisse_suppressions:tranchesDel.map(function(x){return x.reference})};
  try{
   if(!navigator.onLine)throw new Error('offline');
   if(!await waitSupa())throw new Error('Supabase non chargé');
   var r=await supa.from('ventes').delete().eq('id',id);
   if(r.error)throw new Error(r.error.message);
+  if(refDel){
+   try{await appliquerMouvementCaisseVente({client:nom(d),numero:d.numero||'',date_vente:dateOf(d)},exCaisseDel)}
+   catch(eCaisseDel){queueCaisseVente({client:nom(d),numero:d.numero||'',date_vente:dateOf(d)},exCaisseDel);alert('Facture supprimée, mais la suppression des entrées caisse est en attente d’envoi :\n\n'+eCaisseDel.message)}
+  }
   queueStock(retourStock,motifDel,exDel.doc_uid||'');
   load();
  }catch(e){
   var q=queueGet();q.push({op:'delete',id:id});queueSet(q);
+  if(refDel)queueCaisseVente({client:nom(d),numero:d.numero||'',date_vente:dateOf(d)},exCaisseDel);
   queueStock(retourStock,motifDel,exDel.doc_uid||'');
   docs=docs.filter(x=>String(x.id)!==String(id));show();
  }}
@@ -942,6 +1169,7 @@ function docHTML(d){var ex=extraOf(d),lignes=linesOf(d);
  +(timbrePrint>0?'<tr><td style="border:1px solid #333;padding:7px">Droit de timbre (0,25%)</td><td style="border:1px solid #333;padding:7px;text-align:right">'+fmtN(timbrePrint)+'</td></tr>':'')
  +'<tr><td style="background:#d9d9d9;border:1px solid #333;padding:8px;font-weight:900">NET A PAYER</td><td style="background:#d9d9d9;border:1px solid #333;padding:8px;text-align:right;font-weight:900">'+fmtN(ttc)+'</td></tr>'
  +'</table></div>'
+ +((ex.saisie_par_nom||tranchesCaisse(ex.caisse_reception).length)?'<div style="margin-top:26px;color:#555;font-size:12px">'+(ex.saisie_par_nom?'Saisie par : '+esc(ex.saisie_par_nom):'')+(tranchesCaisse(ex.caisse_reception).length?' &nbsp;•&nbsp; Espèces : '+tranchesCaisse(ex.caisse_reception).map(function(x){return esc(x.compte_nom||x.compte_code||'')+' — '+esc(x.user_nom||'')}).join(' + '):'')+'</div>':'')
  +'<div style="text-align:center;margin-top:70px;font-size:14px"><b>Signature</b></div></div>'}
 function printHTML(d){$('printArea').innerHTML=docHTML(d);setTimeout(()=>window.print(),100)}
 function printDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(d)printHTML(d)}
@@ -986,8 +1214,8 @@ function openMenu(){$('drawer').classList.add('open')}
 function closeMenu(){$('drawer').classList.remove('open')}
 function filtreType(t){$('fType').value=t;show()}
 function exportCSV(){var fil=filtered();if(!fil.length)return alert('Aucun document');
- var rows=[['Date','Type','Numero','Client','Methode','Produits','Total','Paye','Reste','Statut']];
- fil.forEach(d=>{var p=+d.montant_paye||0;rows.push([dateOf(d),typeOf(d),d.numero||'',nom(d),methodeOf(d),d.produit||'',(+d.montant||0).toFixed(2),p.toFixed(2),Math.max(0,(+d.montant||0)-p).toFixed(2),statutOf(d)])});
+ var rows=[['Date','Type','Numero','Client','Methode','Produits','Total','Paye','Reste','Statut','Saisie par','Caisse reception']];
+ fil.forEach(d=>{var p=+d.montant_paye||0,exCsv=extraOf(d),recCsv=exCsv.caisse_reception||{};rows.push([dateOf(d),typeOf(d),d.numero||'',nom(d),methodeOf(d),d.produit||'',(+d.montant||0).toFixed(2),p.toFixed(2),Math.max(0,(+d.montant||0)-p).toFixed(2),statutOf(d),exCsv.saisie_par_nom||'',tranchesCaisse(recCsv).map(function(x){return (x.compte_nom||x.compte_code||'')+' - '+(x.user_nom||'')+' : '+(+x.montant||0).toFixed(2)}).join(' + ')])});
  var csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
  a.download='ventes-'+todayStr()+'.csv';a.click()}
@@ -1048,11 +1276,12 @@ async function load(){
  }
  show();
  await loadRefs();
+ await chargerSessionsCaisseVentes($('formModal').classList.contains('open')?$('caisseReception').value:null);
  ouvrirClientDemande();
  majPending();
  syncQueue(false);
 }
-chargerDistributeursCache();renderCommercialOptions('');
+chargerDistributeursCache();renderCommercialOptions('');chargerSessionsCacheVentes();rendreOptionsCaisseReception(null);
 window.onload=load;
 window.addEventListener('online',load);
 setInterval(()=>syncQueue(false),15000);

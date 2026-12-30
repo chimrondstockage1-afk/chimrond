@@ -22,7 +22,7 @@ button{padding:9px 14px;border:0;border-radius:9px;cursor:pointer;font-weight:70
 </style></head><body>
 <header>
 <h1>CHIMROND SARL — Contrôle des caisses</h1>
-<p>Sessions • Passations aveugles • Écarts • Réglages Admin — V1</p>
+<p>Sessions • Passations aveugles • Écarts • Réglages Admin — V1.2 Responsable modifiable</p>
 <div class="row"><button class="btn2" onclick="location.href='banque-caisse.html'">← Banque &amp; Caisse</button><button class="btn2" onclick="location.href='../../index.html'">Dashboard</button><button class="btnG" onclick="loadAll()">Actualiser</button><button class="btnR" onclick="logout()">Déconnexion</button></div>
 </header>
 <main>
@@ -58,6 +58,7 @@ button{padding:9px 14px;border:0;border-radius:9px;cursor:pointer;font-weight:70
 <h3 id="settingsTitle">Réglages caisse</h3>
 <input type="hidden" id="setCompteId">
 <div class="modalGrid">
+<div><label>Responsable de caisse</label><input id="setResponsable" placeholder="Ex: Mme Zerrouk"></div>
 <div><label>Mode de session</label><select id="setMode">
 <option value="ouverte">Ouverte — aucune session exigée</option>
 <option value="manuelle">Manuelle — session facultative</option>
@@ -111,9 +112,17 @@ var SB_URL='https://sybjnoddoxxlufingmkc.supabase.co';
 var SB_KEY='sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5';
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||localStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 var S=sess();
-if(!S){location.href='../../login.html'}
-else if(S.must_change_password===true||S.must_change_password===1||String(S.must_change_password).toLowerCase()==='true'){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session');location.href='../../login.html'}
-else if(!(S.isAdmin===true&&String(S.role||'').toLowerCase()==='admin')){alert('Seul Admin peut voir Contrôle des caisses');location.href='banque-caisse.html'}
+var mustChange=S&&(S.must_change_password===true||S.must_change_password===1||String(S.must_change_password).toLowerCase()==='true');
+if(mustChange){sessionStorage.removeItem('chimrond_session');localStorage.removeItem('chimrond_session')}
+if(!S||mustChange||!(S.isAdmin===true&&String(S.role||'').toLowerCase()==='admin')){
+ document.body.innerHTML='<div style="font-family:Arial,sans-serif;max-width:520px;margin:40px auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 10px #0002;text-align:center">'
+  +'<h2 style="color:#0f3b5e;margin-top:0">🎛️ Contrôle des caisses</h2>'
+  +'<p>Seul <b>Admin</b> peut voir cette page.</p>'
+  +'<p style="color:#666;font-size:13px">Connectez-vous en Admin, puis ouvrez cette page depuis le bouton Contrôle des caisses.</p>'
+  +'<button onclick="location.href=\'../../login.html\'" style="background:#0f3b5e;color:#fff;border:0;border-radius:9px;padding:11px 18px;font-weight:700;cursor:pointer">Login Admin</button> '
+  +'<button onclick="location.href=\'banque-caisse.html\'" style="background:#e5e7eb;border:0;border-radius:9px;padding:11px 18px;font-weight:700;cursor:pointer">← Banque &amp; Caisse</button></div>';
+ throw new Error('Accès Admin requis pour Contrôle des caisses');
+}
 var caisses=[],sessions=[],historique=[],utilisateurs=[],mvtsSessions=[];
 function $(id){return document.getElementById(id)}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
@@ -246,6 +255,7 @@ function openSettings(id){
  var c=caisses.find(function(x){return String(x.id)===String(id)});if(!c)return;
  var ctrl=controleOf(c);
  $('setCompteId').value=c.id;$('settingsTitle').textContent='Réglages — '+c.valeur;
+ $('setResponsable').value=c.responsable||'';
  $('setMode').value=ctrl.mode;$('setDateEffet').value=todayStr();$('setHeureLimite').value=ctrl.heure_limite||'';
  $('setRaison').value='';$('setPassation').checked=!!ctrl.passation_obligatoire;$('setDetail').checked=!!ctrl.comptage_detaille;
  $('setValidation').checked=!!ctrl.validation_admin;$('setActif').checked=c.info.actif!==false;$('settingsMsg').textContent='';
@@ -266,15 +276,16 @@ async function saveSettings(){
   validation_admin:$('setValidation').checked,
   heure_limite:$('setHeureLimite').value||null,
   date_effet:dateEffet,
-  utilisateurs_autorises:Array.from(document.querySelectorAll('.setUser:checked')).map(function(x){return x.value})
+  utilisateurs_autorises:Array.from(document.querySelectorAll('.setUser:checked')).map(function(x){return x.value}),
+  responsable:$('setResponsable').value.trim()
  };
  var info=Object.assign({},c.info);info.actif=$('setActif').checked;
  if(dateEffet>todayStr()){info.controle_futur=nouveau}else{info.controle=nouveau;delete info.controle_futur}
  $('settingsMsg').textContent='Enregistrement...';
  try{
-  await api('parametres?id=eq.'+encodeURIComponent(c.id),{method:'PATCH',headers:headers({'Prefer':'return=representation'}),body:JSON.stringify({adresse:JSON.stringify(info)})});
+  await api('parametres?id=eq.'+encodeURIComponent(c.id),{method:'PATCH',headers:headers({'Prefer':'return=representation'}),body:JSON.stringify({adresse:JSON.stringify(info),responsable:$('setResponsable').value.trim()})});
   await api('caisse_controle_historique',{method:'POST',headers:headers({'Prefer':'return=minimal'}),body:JSON.stringify({
-   compte_id:String(c.id),compte_code:codeOf(c),compte_nom:c.valeur,ancien:ancien,nouveau:nouveau,date_effet:dateEffet,
+   compte_id:String(c.id),compte_code:codeOf(c),compte_nom:c.valeur,ancien:Object.assign({},ancien,{responsable:c.responsable||''}),nouveau:nouveau,date_effet:dateEffet,
    raison:$('setRaison').value.trim()||null,modifie_par_code:S.code||null,modifie_par_username:S.username||null,modifie_par_nom:S.name||S.nom||S.username||'Admin'
   })});
   closeModal('settingsModal');await loadAll();alert('Réglages enregistrés');

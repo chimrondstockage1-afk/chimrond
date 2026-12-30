@@ -78,9 +78,8 @@ td{vertical-align:middle}.montantCell{text-align:right}.actions button{padding:6
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header><div style="display:flex;gap:10px;align-items:center"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V12.3 Utilisateur connecté visible</p></div></div>
+<header><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V12.4 Utilisateur en haut à droite</p></div></div><div id="utilisateurConnecte" style="background:#ffffff22;border:1px solid #ffffff55;border-radius:999px;padding:6px 7px 6px 13px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%">👤 Chargement...</div></div>
 <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="window.print()">Imprimer</button><button class="btn2" style="padding:8px 18px" onclick="syncPending()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button></div></header>
-<div id="utilisateurConnecte" style="position:sticky;top:0;z-index:60;margin:10px 14px 0;padding:10px 14px;background:#ecfdf5;border:1.5px solid #0a7a42;border-radius:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 2px 8px #0001">👤 Chargement utilisateur...</div>
 <div style="margin:10px 14px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;font-size:11px"><span id="netStatus">Hors connexion</span> • Supabase : <b id="syncStatus">Mode local</b> • <span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -426,21 +425,22 @@ function nomSession(){var s=sess();return (s&&(s.name||s.nom||s.username))||''}
 function afficherUtilisateurConnecte(){
  var box=$('utilisateurConnecte');if(!box)return;
  var s=sess();
- if(!s){box.innerHTML='⚠️ <b>Aucun utilisateur connecté</b>';return}
+ if(!s){box.innerHTML='<span style="font-size:13px;font-weight:800">⚠️ Aucun utilisateur</span><button onclick="logout()" style="background:#fff;color:#0f3b5e;border:0;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer">Login</button>';return}
  var nom=s.name||s.nom||s.username||'Utilisateur';
  var roles={admin:'Admin',caissier:'Caissier',employe:'Employé',distributeur:'Distributeur',client:'Client'};
- var details=[s.username?'@'+s.username:'',roles[String(s.role||'').toLowerCase()]||s.role||'',s.magasin?'🏬 '+s.magasin:''].filter(Boolean).join(' • ');
+ var details=[roles[String(s.role||'').toLowerCase()]||s.role||'',s.magasin?'🏬 '+s.magasin:''].filter(Boolean).join(' • ');
  var sessionTxt='';
  try{
   var x=(typeof sessionActiveUser==='function')?sessionActiveUser():null;
-  if(x)sessionTxt='<div style="font-size:12px;color:#065f46;margin-top:2px">🟢 Session caisse ouverte : <b>'+esc(x.compte_nom||x.compte_code||'')+'</b>'+(x.statut==='passation_attente'?' — passation en attente':'')+'</div>';
+  if(x)sessionTxt='🟢 '+(x.compte_nom||x.compte_code||'')+(x.statut==='passation_attente'?' — passation en attente':'');
  }catch(e){}
- box.innerHTML='<div style="flex:1;min-width:200px">'
-  +'<div style="font-size:11px;font-weight:800;letter-spacing:1px;color:#0a7a42">👤 UTILISATEUR CONNECTÉ</div>'
-  +'<div style="font-size:20px;font-weight:900;color:#0f3b5e;line-height:1.2">'+esc(nom)+'</div>'
-  +(details?'<div style="font-size:12px;color:#555">'+esc(details)+'</div>':'')
-  +sessionTxt+'</div>'
-  +'<button onclick="logout()" style="background:#fff;color:#b91c1c;border:1.5px solid #b91c1c;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer">⇄ Changer d’utilisateur</button>';
+ var sousLigne=[details,sessionTxt].filter(Boolean).join(' • ');
+ box.title=s.username?'@'+s.username:'';
+ box.innerHTML='<div style="line-height:1.15;min-width:0">'
+  +'<div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px">👤 '+esc(nom)+'</div>'
+  +(sousLigne?'<div style="font-size:11px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px">'+esc(sousLigne)+'</div>':'')
+  +'</div>'
+  +'<button onclick="logout()" title="Changer d’utilisateur" style="background:#fff;color:#b91c1c;border:0;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;flex:none">⇄ Changer</button>';
 }
 
 function remplirCaissiers(selected){var sel=$('caissierMvt'),wrap=$('caissierWrap');if(!sel)return;var c=compteByCode($('caisse').value);var _sx=c&&c.type==='caisse'?sessionActiveCompte(compteCode(c)):null;var _info=$('sessionInfoMvt');if(_info){_info.innerHTML=!c||c.type!=='caisse'?'':(_sx?(_sx.statut==='passation_attente'?'<span style="color:#b45309">⏳ Passation en attente</span>':'<span style="color:#0a7a42">● Session : '+esc(_sx.user_nom)+'</span>'):'<span style="color:#b45309">○ Aucune session ouverte</span>')}var list=caissiersCompte(c);var moi=nomSession();var noms=list.map(function(x){return x.nom});if(moi&&noms.indexOf(moi)<0)noms.push(moi);if(selected&&noms.indexOf(selected)<0)noms.push(selected);sel.innerHTML='<option value="">— Caissier —</option>'+noms.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('');sel.value=selected||(_sx?_sx.user_nom:(moi&&noms.indexOf(moi)>=0?moi:''));sel.disabled=!!_sx;if(wrap)wrap.style.display=(c&&c.type==='caisse')?'':'none'}

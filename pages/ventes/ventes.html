@@ -71,7 +71,7 @@
 </style></head><body>
 
 <div class="stickyHead">
-<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V11 Saisie + session caisse</p></div></div></div>
+<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="openMenu()">☰</button><div><h1>CHIMROND SARL — Ventes</h1><p>Dashboard Vente • Commandes • Factures • Clients • Analyse • V11.1 Règlement client protégé</p></div></div></div>
 <div class="topBar"><button onclick="history.back()">Retour</button><button onclick="location.href='../../index.html'">Sortie</button><button class="bImp" onclick="printList()">Imprimer</button><button onclick="exportCSV()">CSV</button><button onclick="syncQueue(true)">Sauver</button></div>
 <div class="syncBar"><span>● <span id="netStatus"></span> • Supabase : <b id="syncStatus">...</b> <span id="pendingBadge" style="display:none;background:#f59e0b;color:#fff;border-radius:20px;padding:2px 10px;font-weight:800"></span></span><button class="btn btn2" onclick="syncQueue(true)">↻</button></div>
 </div>
@@ -246,14 +246,16 @@ function majInfoSaisieCaisse(){
  var especesFacture=$('typeDoc')&&$('typeDoc').value==='Facture'&&$('methode')&&$('methode').value==='Especes'&&!estDistributeurVentes(u);
  var montantEspeces=especesFacture?Math.round(paye*100)/100:0;
  var tranches=tranchesCaisse(ex.caisse_reception);
- var dejaLie=totalLieCaisse(ex.caisse_reception);
+ var regEspeces=reglementsClientEx(ex).filter(function(r){return r.methode==='Especes'});
+ var dejaLie=Math.round((totalLieCaisse(ex.caisse_reception)+totalReglementsClient(ex,'Especes'))*100)/100;
  var delta=Math.round((montantEspeces-dejaLie)*100)/100;
  var showBox=especesFacture&&(montantEspeces>0||dejaLie>0);
  wrap.style.display=showBox?'block':'none';
  sel.disabled=voirMode;
  sel.style.display=delta>0?'block':'none';
  if(!showBox){if(detail)detail.textContent='';return}
- var dejaTxt=tranches.length?'Déjà lié : <b>'+fmt(dejaLie)+'</b> ('+tranches.map(function(x){return esc(x.compte_nom||x.compte_code||'Caisse')+' • '+esc(x.user_nom||'')+' : '+fmt(x.montant)}).join(' ; ')+')<br>':'';
+ var dejaParts=tranches.map(function(x){return esc(x.compte_nom||x.compte_code||'Caisse')+' • '+esc(x.user_nom||'')+' : '+fmt(x.montant)}).concat(regEspeces.map(function(r){return 'Règlement client '+esc(r.compte_nom||r.compte_code||'Caisse')+' • '+esc(r.caissier||'')+' : '+fmt(r.montant)}));
+ var dejaTxt=dejaParts.length?'Déjà lié : <b>'+fmt(dejaLie)+'</b> ('+dejaParts.join(' ; ')+')<br>':'';
  if(delta>0){
   var sx=sessionCaisseParId(sel.value);
   if(sx)detail.innerHTML=dejaTxt+'<span style="color:#166534;font-weight:800">Nouveau montant espèces '+fmt(delta)+' → session de '+esc(sx.user_nom||sx.username||'')+' sur '+esc(sx.compte_nom||sx.compte_code||'la caisse')+'.</span>';
@@ -266,6 +268,8 @@ function majInfoSaisieCaisse(){
 }
 function tranchesCaisse(rec){if(!rec)return[];if(Array.isArray(rec.tranches))return rec.tranches;return rec.statut==='liee'&&rec.session_id?[{reference:rec.reference,session_id:rec.session_id,compte_code:rec.compte_code,compte_nom:rec.compte_nom,user_nom:rec.user_nom,username:rec.username,montant:+rec.montant||0,date_reception:rec.date_reception||''}]:[]}
 function totalLieCaisse(rec){return Math.round(tranchesCaisse(rec).reduce(function(s,x){return s+(+x.montant||0)},0)*100)/100}
+function reglementsClientEx(ex){return ex&&Array.isArray(ex.reglements_client)?ex.reglements_client:[]}
+function totalReglementsClient(ex,methode){return Math.round(reglementsClientEx(ex).filter(function(r){return !methode||r.methode===methode}).reduce(function(s,r){return s+(+r.montant||0)},0)*100)/100}
 function mouvementCaisseDepuisVente(payload,ex,tranche){
  var rec=ex&&ex.caisse_reception;
  var tr=tranche||tranchesCaisse(rec)[0];
@@ -521,6 +525,7 @@ function show(){sortDocs();var fil=filtered(),tot=0,paye=0,reste=0,par={};
   +(com&&normaliser(com)!=='admin'&&normaliser(com)!=='vente directe'?'<span class="badge badge-dist">👤 '+esc(com)+'</span>':'')
   +(ex.saisie_par_nom&&normaliser(ex.saisie_par_nom)!==normaliser(com)?'<span class="badge badge-saisie">✍️ Saisie : '+esc(ex.saisie_par_nom)+'</span>':'')
   +(tranchesCaisse(recVente).length?'<span class="badge badge-caissevente">💰 '+tranchesCaisse(recVente).map(function(x){return esc(x.compte_nom||x.compte_code||'Caisse')+' • '+esc(x.user_nom||'')}).join(' + ')+(recVente.statut==='partiellement_liee'?' ('+fmt(totalLieCaisse(recVente))+' lié)':'')+'</span>':(typeOf(d)==='Facture'&&methodeOf(d)==='Especes'&&p>0&&ex.caisse_reception?'<span class="badge badge-sanscaisse">⚠️ Espèces sans caisse</span>':''))
+  +(reglementsClientEx(ex).length?'<span class="badge badge-caissevente">🧾 Règlement client : '+fmt(totalReglementsClient(ex))+'</span>':'')
   +(ex.depot?'<span class="badge badge-depot">🏭 '+esc(ex.depot)+'</span>':'')
   +'<span class="badge badge-mode">Prix '+(ex.prix_mode||'HT')+'</span></div>'
   +(p>0?'<div class="payBar"><i style="width:'+pct+'%"></i></div>':'')
@@ -928,7 +933,8 @@ async function saveDocInterne(){
  var refCaisse='FAC-VENTE-'+docUid;
  var ancienneReception=ancienEx.caisse_reception||null;
  var anciennesTranches=tranchesCaisse(ancienneReception).map(function(x){return Object.assign({},x)});
- var totalAncienLie=totalLieCaisse(ancienneReception);
+ var totalAncienLie=Math.round((totalLieCaisse(ancienneReception)+totalReglementsClient(ancienEx,'Especes'))*100)/100;
+ if(ancienDoc&&(+t.paye||0)<totalReglementsClient(ancienEx)-0.004)return alert('⛔ Montant payé bloqué.\n\nCette facture a déjà un règlement client de '+fmt(totalReglementsClient(ancienEx))+' enregistré depuis Banque & Caisse.\nLe Montant payé ne peut pas descendre en dessous. Pour corriger, l’Admin supprime d’abord le règlement dans Banque & Caisse.');
  var montantEspeces=($('typeDoc').value==='Facture'&&$('methode').value==='Especes'&&!estDistributeurVentes(uSave))?Math.round((+t.paye||0)*100)/100:0;
  var deltaEspeces=Math.round((montantEspeces-totalAncienLie)*100)/100;
  var tranchesCaisseSave=anciennesTranches.map(function(x){return Object.assign({},x)});
@@ -1003,7 +1009,7 @@ async function saveDocInterne(){
   note:$('noteDoc').value.trim(),depot:$('depot').value,commercial:commercialSelection().nom,distributeur_code:commercialSelection().code,
   saisie_par_id:ancienEx.saisie_par_id||(ancienDoc?null:uSave.id),saisie_par_code:ancienEx.saisie_par_code||(ancienDoc?'':uSave.code),saisie_par_username:ancienEx.saisie_par_username||(ancienDoc?'':uSave.username),saisie_par_nom:ancienEx.saisie_par_nom||(ancienDoc?'':uSave.nom),saisie_par_at:ancienEx.saisie_par_at||(ancienDoc?'':new Date().toISOString()),
   modifie_par_id:ancienDoc?uSave.id:undefined,modifie_par_code:ancienDoc?uSave.code:undefined,modifie_par_username:ancienDoc?uSave.username:undefined,modifie_par_nom:ancienDoc?uSave.nom:undefined,modifie_par_at:ancienDoc?new Date().toISOString():undefined,
-  caisse_reception:receptionCaisse,caisse_suppressions:suppressionsCaisse,
+  caisse_reception:receptionCaisse,caisse_suppressions:suppressionsCaisse,reglements_client:ancienEx.reglements_client||undefined,
   remise_globale:t.remG,reste:t.reste||0,trop_percu:t.trop_percu||0,timbre:t.timbre||0,tva_pourcent:t.tvaP,prix_mode:t.prixMode,sous_total:t.sous,total_ht:t.ht,tva_montant:t.tva,total_ttc:t.total,lignes:lignesPropres,doc_uid:docUid,stock_version:6,stock_lignes:cibleStock,stock_base:planBase.snapshot.length?planBase.snapshot:undefined};
  var cliSel=clients.find(c=>String(c.id)===String($('cliSelect').value)||String(c.code)===String($('cliSelect').value));
  var clientId=cliSel&&isUuid(cliSel.id)?cliSel.id:null;
@@ -1057,6 +1063,7 @@ async function saveDocInterne(){
 
 async function delDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;
  var exDel=extraOf(d);
+ if(reglementsClientEx(exDel).length)return alert('⛔ Suppression bloquée.\n\nCette facture a un règlement client de '+fmt(totalReglementsClient(exDel))+' enregistré depuis Banque & Caisse.\nL’Admin doit d’abord supprimer le règlement dans Banque & Caisse, puis supprimer la facture.');
  var retourStock=exDel.stock_version===6?deltaStock(exDel.stock_lignes||[],[]):[];
  var recDel=exDel.caisse_reception||null;
  var tranchesDel=tranchesCaisse(recDel);

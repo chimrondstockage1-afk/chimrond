@@ -185,7 +185,7 @@ textarea{line-height:1.5;resize:vertical}
   button,.drawer,.jaugeBar{transition:none}
 }
 
-/* V29 : BP-ChimRond (1) / BP-Personnel (2, par défaut pour virement/versement distributeur), section repliée Opérations annulées/refusées hors listes actives, aucun compte générique « Banque » + V28 : destination rechargée à chaque changement de mode de paiement + V27 : destination confirmée à chaque validation, ordre stable des comptes, nettoyage des mouvements annulés/refusés + V26 : affectation automatique aux plus anciennes factures si aucune facture cochée + V25 : compte de destination (banque/caisse) + V24 : affectation des règlements aux factures, paiement direct déduit une seule fois, anti double-clic sur Enregistrer */
+/* V30 : affichage BMCE Banque + V29 : BP-ChimRond (1) / BP-Personnel (2, par défaut pour virement/versement distributeur), section repliée Opérations annulées/refusées hors listes actives, aucun compte générique « Banque » + V28 : destination rechargée à chaque changement de mode de paiement + V27 : destination confirmée à chaque validation, ordre stable des comptes, nettoyage des mouvements annulés/refusés + V26 : affectation automatique aux plus anciennes factures si aucune facture cochée + V25 : compte de destination (banque/caisse) + V24 : affectation des règlements aux factures, paiement direct déduit une seule fois, anti double-clic sur Enregistrer */
 .affectBox{border:1px solid #cfe3d6;background:#f4fbf7;border-radius:13px;padding:11px}
 .affectListe{max-height:320px;overflow:auto;display:grid;gap:7px;margin-top:8px}
 .affectRow{display:grid;grid-template-columns:30px 1fr 112px;gap:8px;align-items:center;background:#fff;border:1px solid #dfe7e2;border-radius:11px;padding:8px}
@@ -249,7 +249,7 @@ textarea{line-height:1.5;resize:vertical}
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V29 BP-Personnel par défaut • Opérations annulées</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V30 BP-Personnel par défaut • BMCE Banque</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -1580,12 +1580,14 @@ function nomCompteDest(c){
   if(/(personnel|personel)/.test(n)&&(estNomBPDest(n)||n==='personnel'||n==='personel'))return 'BP-Personnel';
   if(n.indexOf('chimrond')>=0&&(estNomBPDest(n)||n==='chimrond'))return 'BP-ChimRond';
   if(c&&c.type==='banque'&&estNomBPDest(n))return natureCompteDest(c)==='non_officiel'?'BP-Personnel':'BP-ChimRond';
+  if(/^bmce\b/.test(n))return v.replace(/^bmce/i,'BMCE').replace(/\bbanque\b/i,'Banque');
   return v;
 }
 function nomCompteDestTexte(code){
   var v=String(code||'').trim(),n=norm(v);
   if(/(personnel|personel)/.test(n)&&(estNomBPDest(n)||n==='personnel'||n==='personel'))return 'BP-Personnel';
   if(n.indexOf('chimrond')>=0&&(estNomBPDest(n)||n==='chimrond'))return 'BP-ChimRond';
+  if(/^bmce\b/.test(n))return v.replace(/^bmce/i,'BMCE').replace(/\bbanque\b/i,'Banque');
   return v;
 }
 function labelCompteDest(code){if(!code)return '';var c=comptesDestination.find(function(x){return codeCompteDest(x)===code||x.valeur===code||(x.info.aliases||[]).indexOf(code)>=0});return c?nomCompteDest(c)+' ('+labelNatureDest(natureCompteDest(c))+')':nomCompteDestTexte(code)}

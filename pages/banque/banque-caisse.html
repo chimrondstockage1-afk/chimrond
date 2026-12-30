@@ -46,6 +46,7 @@ td{vertical-align:middle}.montantCell{text-align:right}.actions button{padding:6
 .compteCard.banque{border-top-color:#0f3b5e}.compteCard.caisse{border-top-color:#0a7a42}.compteCard.inactif{opacity:.55}
 .compteCard b{font-size:20px;display:block;margin:4px 0}.compteCard small{color:#666;line-height:1.5}
 .badgeSessionOuverte{background:#d8f3e3;color:#0a7a42}.badgeSessionPassation{background:#ffedd5;color:#b45309}.badgeSessionFermee{background:#e5e7eb;color:#475569}.sessionBox b{display:inline!important;font-size:inherit!important;margin:0!important}.sessionBox{margin-top:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;font-size:12px;line-height:1.5}.sessionActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.sessionActions button{padding:7px 10px;font-size:12px}.denoms{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px}.denoms input{width:100%}.badgePrincipal{background:#dbeafe;color:#1d4ed8}.badgeOfficiel{background:#e0e7ff;color:#3730a3}.badgeNonOfficiel{background:#ffedd5;color:#9a3412}.badgeMixte{background:#fef9c3;color:#854d0e}.badgeActif{background:#d8f3e3;color:#0a7a42}.badgeInactif{background:#eee;color:#777}
+.quickBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.quickBar .sep{flex:1}.quickBar button{padding:8px 11px;font-size:12px}.btnQuickReg{background:#145a8a;color:#fff}.btnQuickDep{background:#b45309;color:#fff}.btnQuickVers{background:#0f766e;color:#fff}.jourBox{margin-top:7px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:7px 8px;font-size:12px;line-height:1.5}.jourBox b{display:inline!important;font-size:inherit!important;margin:0!important}.alerteCaisse{margin-top:5px;background:#fef2f2;border:1px solid #fecaca;color:#991b1c;border-radius:8px;padding:5px 7px;font-weight:700}.alerteCaisse.orange{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
 </style></head><body>
 <script>
 (function(){
@@ -78,8 +79,8 @@ td{vertical-align:middle}.montantCell{text-align:right}.actions button{padding:6
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V12.5 Utilisateur centré dans l’en-tête</p></div></div>
-<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="window.print()">Imprimer</button><button class="btn2" style="padding:8px 18px" onclick="syncPending()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button></div></div><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div></header>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V12.6 Rapport session • résumé du jour • actions rapides • CSV</p></div></div>
+<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="syncPending()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button></div></div><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div></header>
 <div style="margin:10px 14px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;font-size:11px"><span id="netStatus">Hors connexion</span> • Supabase : <b id="syncStatus">Mode local</b> • <span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -98,8 +99,8 @@ td{vertical-align:middle}.montantCell{text-align:right}.actions button{padding:6
 <main><section class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h2 style="margin:0">Banque &amp; Caisse - Mouvements</h2><p style="margin:2px 0 0;color:#666;font-size:13px">Entrées / Sorties • Espèces • Chèque • Virement • TPE • Transfert interne • Photo</p></div>
 <div class="row" style="margin:0"><div><label>Du</label><input id="dateDe" type="date" onchange="show()"></div><div><label>Au</label><input id="dateAu" type="date" onchange="show()"></div></div>
 <div class="row" style="margin:0"><button class="btn2" style="background:#0f766e;color:#fff" onclick="openTransfert()">⇄ Transfert interne</button><button class="btnG" onclick="openForm()">+ Nouveau Mouvement</button></div></div>
-<div class="row"><input id="rech" placeholder="Rechercher libelle / client / fournisseur / référence..." oninput="show()" style="flex:2 1 280px"><select id="fType" onchange="setFType(this.value)"><option value="tout">Tous types</option><option value="Entree">Entree</option><option value="Sortie">Sortie</option></select><select id="fMethode" onchange="show()"><option value="tout">Toutes methodes</option><option value="Especes">Especes</option><option value="Cheque">Cheque</option><option value="Virement">Virement</option><option value="TPE">TPE / Carte</option><option value="Autre">Autre</option><option value="Transfert">Transfert interne</option></select><select id="fCaisse" onchange="show()"><option value="tout">Tous les comptes</option></select></div>
-<div id="filtreResume"></div>
+<div class="quickBar"><b style="font-size:12px;color:#475569">Actions rapides :</b><button type="button" class="btnQuickReg" onclick="actionReglementClient()">💰 Règlement client</button><button type="button" class="btnQuickDep" onclick="actionDepense()">🧾 Dépense</button><button type="button" class="btnQuickVers" onclick="actionVersementBanque()">🏦 Versement banque</button></div><div class="row"><input id="rech" placeholder="Rechercher libelle / client / fournisseur / référence..." oninput="show()" style="flex:2 1 280px"><select id="fType" onchange="setFType(this.value)"><option value="tout">Tous types</option><option value="Entree">Entree</option><option value="Sortie">Sortie</option></select><select id="fMethode" onchange="show()"><option value="tout">Toutes methodes</option><option value="Especes">Especes</option><option value="Cheque">Cheque</option><option value="Virement">Virement</option><option value="TPE">TPE / Carte</option><option value="Autre">Autre</option><option value="Transfert">Transfert interne</option></select><select id="fCaisse" onchange="show()"><option value="tout">Tous les comptes</option></select></div>
+<div class="quickBar"><b style="font-size:12px;color:#475569">Période :</b><button type="button" class="btn2" onclick="filtreRapide('aujourdhui')">Aujourd’hui</button><button type="button" class="btn2" onclick="filtreRapide('hier')">Hier</button><button type="button" class="btn2" onclick="filtreRapide('mois')">Ce mois</button><button type="button" class="btn2" onclick="filtreRapide('tout')">Tout</button><span class="sep"></span><button type="button" class="btn2" style="background:#145a8a;color:#fff" onclick="exportCSV()">⬇ CSV</button><button type="button" class="btnG" onclick="imprimerRapport()">🖨 Imprimer rapport</button></div><div id="filtreResume"></div>
 <div class="tableWrap"><table><colgroup><col style="width:9%"><col style="width:29%"><col style="width:12%"><col style="width:12%"><col style="width:6%"><col style="width:16%"><col style="width:16%"></colgroup><thead><tr><th>Date</th><th>Libelle / Tiers</th><th>Type / Methode</th><th class="montant">Montant</th><th>Photo</th><th>Compte</th><th>Action</th></tr></thead><tbody id="liste"></tbody></table></div>
 <div class="row"><button class="btn2" onclick="showJournal()">Mouvements supprimes (historique)</button><button class="btn2" onclick="resetDates()">Tout afficher (effacer dates)</button></div><div id="journalCard" style="display:none"></div></section></main>
 <div class="modal" id="formCard"><div class="modalBox"><button onclick="closeForm()" style="position:absolute;top:10px;right:12px;background:#eef2f7">X</button>
@@ -149,7 +150,7 @@ td{vertical-align:middle}.montantCell{text-align:right}.actions button{padding:6
 const SUPABASE_URL="https://sybjnoddoxxlufingmkc.supabase.co";
 const SUPABASE_KEY="sb_publishable_0qkszVBL-9QgQA_hsOdCkA_mCSc0dG5";
 let supa=null; try{ if(window.supabase) supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
-var mvts=[],comptes=[],comptesTous=[],photoData="",editId=null,oldPhoto="",filtreType="tout",busy={},transfertRef=null,regClients=[],regVentes=[],regCharge=false;
+var mvts=[],comptes=[],comptesTous=[],photoData="",editId=null,oldPhoto="",filtreType="tout",busy={},transfertRef=null,regClients=[],regVentes=[],regCharge=false,mouvementsFiltres=[];
 function $(id){return document.getElementById(id)}
 function sess(){try{return JSON.parse(sessionStorage.getItem('chimrond_session')||localStorage.getItem('chimrond_session')||'null')}catch(e){return null}}
 function estAdminReel(s){s=s||sess();return !!s&&s.isAdmin===true&&String(s.role||'').toLowerCase()==='admin'}
@@ -238,7 +239,7 @@ function sessionBoxHTML(c){
  if(x&&x.statut==='ouverte'){badge='<span class="badge badgeSessionOuverte">Session ouverte</span>';detail='👤 <b>'+esc(x.user_nom)+'</b> depuis '+esc(heureSession(x.ouverture_at))+'<br>Fond : '+Number(x.fond_ouverture||0).toFixed(2)+' DH • Théorique espèces : '+theoriqueSession(x).toFixed(2)+' DH'}
  else if(x){badge='<span class="badge badgeSessionPassation">Passation en attente</span>';detail='Sortie de <b>'+esc(x.user_nom)+'</b> à '+esc(heureSession(x.fermeture_at))+'<br>Le repreneur doit compter sans voir le montant.'}
  else{badge='<span class="badge badgeSessionFermee">Non ouverte</span>';detail=last&&last.statut==='fermee'?'Dernière clôture : '+esc(last.user_nom)+' • '+esc(heureSession(last.fermeture_at))+'<br>Compté : '+Number(last.montant_compte_fermeture||0).toFixed(2)+' DH':'Aucune session pour le moment.'}
- return '<div class="sessionBox">'+badge+' <span class="badge" style="background:#6b21a8">'+esc(modeSessionLabel(ctrl.mode))+'</span><br>'+detail+sessionActionsHTML(c,x)+'</div>';
+ return '<div class="sessionBox">'+badge+' <span class="badge" style="background:#6b21a8">'+esc(modeSessionLabel(ctrl.mode))+'</span><br>'+detail+sessionActionsHTML(c,x)+rapportSessionBtnHTML(c,x,last)+'</div>';
 }
 function sessionActionsHTML(c,x){
  if(c.info.actif===false)return '';
@@ -377,7 +378,7 @@ async function saveSessionAction(){
    }).eq('id',x.id).eq('statut','ouverte');
    if(upd.error)throw upd.error;
    closeSessionModal();await load();
-   alert(sessionAction==='passation_sortie'?'Passation enregistrée. Le repreneur doit maintenant compter à l’aveugle.':'Session clôturée.'+'\nÉcart : '+ecart.toFixed(2)+' DH');
+   var _msgFerm=(sessionAction==='passation_sortie'?'Passation enregistrée. Le repreneur doit maintenant compter à l’aveugle.':'Session clôturée.')+'\nÉcart : '+ecart.toFixed(2)+' DH';if(confirm(_msgFerm+'\n\nImprimer le rapport de session ?'))imprimerRapportSession(x.id);
   }
   else if(sessionAction==='passation_entree'){
    if(!x||x.statut!=='passation_attente')throw new Error('Aucune passation en attente');
@@ -397,7 +398,7 @@ async function saveSessionAction(){
    if(ins2.error)throw new Error('Ancienne session fermée, mais nouvelle session non créée : '+ins2.error.message+'\nOuvrez une session normalement.');
    await supa.from('caisse_sessions').update({session_suivante_id:ins2.data.id,updated_at:new Date().toISOString()}).eq('id',x.id);
    closeSessionModal();await load();
-   alert('Passation terminée. Session ouverte.'+'\nDifférence entre les deux comptages : '+ecart2.toFixed(2)+' DH');
+   if(confirm('Passation terminée. Session ouverte.'+'\nDifférence entre les deux comptages : '+ecart2.toFixed(2)+' DH'+'\n\nImprimer le rapport de passation ?'))imprimerRapportSession(x.id);
   }
  }catch(e){
   $('sessionMsg').innerHTML='<span style="color:#b91c1c">Erreur : '+esc(e.message||e)+'</span>';
@@ -510,7 +511,7 @@ function renderComptesCards(){
  var fsel=$('fCaisse')?$('fCaisse').value:'tout';var html=comptes.map(function(c){
   var t=totauxCompte(c),solde=soldeCompte(c),att=attenteCompte(c);
   var details=c.type==='banque'?[c.info.banque,c.info.agence?'Agence: '+c.info.agence:''].filter(Boolean).join(' • '):[c.info.magasin?'🏬 '+c.info.magasin:'',c.info.lieu,c.responsable?'👤 '+c.responsable:'',caissiersCompte(c).length?'Caissiers: '+caissiersCompte(c).map(function(x){return x.nom}).join(', '):''].filter(Boolean).join(' • ');
-  return '<div class="compteCard '+c.type+(c.info.actif===false?' inactif':'')+(fsel===compteCode(c)?' selected':'')+'" onclick="filtrerCompte(\''+esc(compteCode(c))+'\')"><span>'+(c.type==='banque'?'🏦':'💵')+' <b style="display:inline;font-size:14px">'+esc(c.valeur)+'</b></span><span class="badgesRow">'+(c.info.principal?'<span class="badge badgePrincipal">Principal</span>':'')+'<span class="badge '+(natureCompte(c)==='officiel'?'badgeOfficiel':(natureCompte(c)==='mixte'?'badgeMixte':'badgeNonOfficiel'))+'">'+natureLabel(natureCompte(c))+'</span><span class="badge '+(c.info.actif===false?'badgeInactif':'badgeActif')+'">'+(c.info.actif===false?'Inactif':'Actif')+'</span></span><b'+(solde<0?' style="color:#b91c1c"':'')+'>'+solde.toFixed(2)+' DH</b><small>'+esc(details||'')+(details?'<br>':'')+((Number(c.info.solde_initial||0)!==0||c.info.date_solde_initial)?'Ouverture: '+Number(c.info.solde_initial||0).toFixed(2)+' DH'+(c.info.date_solde_initial?' le '+fmtDate(c.info.date_solde_initial):'')+'<br>':'')+(att.net!==0?'Chèques en attente: +'+att.plus.toFixed(2)+' / -'+att.moins.toFixed(2)+' DH<br><b style="display:inline">Solde prévu: '+(solde+att.net).toFixed(2)+' DH</b><br>':'')+'Ce mois: +'+t.inn.toFixed(2)+' / '+(t.out>0?'-':'')+t.out.toFixed(2)+' DH</small>'+sessionBoxHTML(c)+'</div>';
+  return '<div class="compteCard '+c.type+(c.info.actif===false?' inactif':'')+(fsel===compteCode(c)?' selected':'')+'" onclick="filtrerCompte(\''+esc(compteCode(c))+'\')"><span>'+(c.type==='banque'?'🏦':'💵')+' <b style="display:inline;font-size:14px">'+esc(c.valeur)+'</b></span><span class="badgesRow">'+(c.info.principal?'<span class="badge badgePrincipal">Principal</span>':'')+'<span class="badge '+(natureCompte(c)==='officiel'?'badgeOfficiel':(natureCompte(c)==='mixte'?'badgeMixte':'badgeNonOfficiel'))+'">'+natureLabel(natureCompte(c))+'</span><span class="badge '+(c.info.actif===false?'badgeInactif':'badgeActif')+'">'+(c.info.actif===false?'Inactif':'Actif')+'</span></span><b'+(solde<0?' style="color:#b91c1c"':'')+'>'+solde.toFixed(2)+' DH</b><small>'+esc(details||'')+(details?'<br>':'')+((Number(c.info.solde_initial||0)!==0||c.info.date_solde_initial)?'Ouverture: '+Number(c.info.solde_initial||0).toFixed(2)+' DH'+(c.info.date_solde_initial?' le '+fmtDate(c.info.date_solde_initial):'')+'<br>':'')+(att.net!==0?'Chèques en attente: +'+att.plus.toFixed(2)+' / -'+att.moins.toFixed(2)+' DH<br><b style="display:inline">Solde prévu: '+(solde+att.net).toFixed(2)+' DH</b><br>':'')+'Ce mois: +'+t.inn.toFixed(2)+' / '+(t.out>0?'-':'')+t.out.toFixed(2)+' DH</small>'+resumeJourHTML(c,solde)+sessionBoxHTML(c)+'</div>';
  }).join('');
  var legacy={};if(!estUtilisateurCaisseSeulement())mvts.forEach(function(m){if(!compteForMvt(m)){var raw=caisseOf(m);legacy[raw]=(legacy[raw]||0)+(typeOf(m)==='Sortie'?-1:1)*Number(m.montant||0)}});
  Object.keys(legacy).forEach(function(raw){html+='<button class="compteCard'+(fsel==='LEGACY:'+raw?' selected':'')+'" onclick="filtrerCompte(\'LEGACY:'+esc(raw)+'\')"><span>⚠️ <b style="display:inline;font-size:14px">'+esc(raw)+'</b></span><b>'+legacy[raw].toFixed(2)+' DH</b><small>Ancien nom non classé dans Paramètres</small></button>'});
@@ -537,9 +538,150 @@ $('photoInput').addEventListener('change',function(e){var f=e.target.files[0];if
 async function load(){if(!peutVoirCaisses())return;await loadSessionsCaisse();await loadComptes();if(!supa){loadCache();refreshSyncBar();return}try{var r=await supa.from('caisse_mouvements').select('*').order('date_mvt',{ascending:false});if(r.error)throw r.error;var pend=getPending(),db=r.data||[];if(pend.length)pend.forEach(op=>{if(op.type==='insert'){if(!db.find(x=>String(x.id)===String(op.tempId)))db.push(op.data)}else if(op.type==='delete')db=db.filter(x=>String(x.id)!==String(op.id));else if(op.type==='update'){var idx=db.findIndex(x=>String(x.id)===String(op.id));if(idx>=0)for(var k in op.data)db[idx][k]=op.data[k]}});mvts=db;saveCache();await loadChequesAttente();remplirComptesUI();$('syncStatus').textContent='Connecte';refreshSyncBar();show()}catch(e){$('syncStatus').textContent='Erreur: '+(e.message||e);if(!loadCache())$('liste').innerHTML='<tr><td colspan="7">Erreur: '+esc(e.message||e)+'</td></tr>';refreshSyncBar()}}
 function setFType(f){filtreType=f;var s=$('fType');if(s)s.value=f;show()}
 function resetDates(){$('dateDe').value="";$('dateAu').value="";show()}
+/* V12.6 — actions rapides, résumé du jour, rapport session, CSV (aucun changement de données) */
+function dateLocaleStr(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function dateOffsetStr(n){var d=new Date();d.setDate(d.getDate()+n);return dateLocaleStr(d)}
+function filtreRapide(mode){
+ if(mode==='tout'){resetDates();return}
+ if(mode==='aujourdhui'){$('dateDe').value=todayStr();$('dateAu').value=todayStr()}
+ else if(mode==='hier'){$('dateDe').value=dateOffsetStr(-1);$('dateAu').value=dateOffsetStr(-1)}
+ else if(mode==='mois'){$('dateDe').value=todayStr().slice(0,8)+'01';$('dateAu').value=todayStr()}
+ show();
+}
+function actionReglementClient(){
+ openForm();$('typeMvt').value='Entree';$('methode').value='Especes';
+ var pc=principalCompte('caisse');if(pc)$('caisse').value=compteCode(pc);remplirCaissiers();
+ if($('regClientOn')){$('regClientOn').checked=true;majReglementClient()}
+ setTimeout(function(){var r=$('regClientRech');if(r)r.focus()},300);
+}
+function actionDepense(){
+ openForm();$('typeMvt').value='Sortie';$('methode').value='Especes';
+ var pc=principalCompte('caisse');if(pc)$('caisse').value=compteCode(pc);remplirCaissiers();
+ $('formTitle').textContent='Nouvelle dépense';$('btnSave').textContent='Enregistrer la dépense';majReglementClient();
+ setTimeout(function(){var r=$('libelle');if(r)r.focus()},250);
+}
+function actionVersementBanque(){
+ if(!peutVoirCaisses())return alert('Accès non autorisé');
+ var pb=principalCompte('banque');if(!pb)return alert('Aucun compte banque actif dans Paramètres.');
+ openTransfert();var pc=principalCompte('caisse');
+ if(pc)$('trDe').value=compteCode(pc);$('trVers').value=compteCode(pb);
+ $('trNote').value='Versement espèces à la banque';$('transfertTitle').textContent='Versement banque';
+ setTimeout(function(){var r=$('trMontant');if(r)r.focus()},250);
+}
+function totauxJourCompte(c){
+ var td=todayStr(),inn=0,out=0,n=0;
+ mvts.forEach(function(m){var mc=compteForMvt(m);if(!mc||String(mc.id)!==String(c.id))return;if(String(m.date_mvt||'')!==td)return;n++;var a=Number(m.montant||0);if(typeOf(m)==='Sortie')out+=a;else inn+=a});
+ return{inn:Math.round(inn*100)/100,out:Math.round(out*100)/100,n:n};
+}
+function dernierEcartCompte(c){
+ var code=compteCode(c);
+ var list=sessionsCaisse.filter(function(s){
+  if(s.compte_code!==code||s.ecart_fermeture==null)return false;
+  if(s.statut==='passation_attente'&&!estSessionMienne(s)&&!estAdminReel())return false;
+  return true;
+ }).sort(function(a,b){return String(b.fermeture_at||b.ouverture_at||'').localeCompare(String(a.fermeture_at||a.ouverture_at||''))});
+ return list[0]||null;
+}
+function resumeJourHTML(c,solde){
+ if(c.type!=='caisse')return '';
+ var j=totauxJourCompte(c),x=sessionActiveCompte(compteCode(c)),alertes=[];
+ if(solde<0)alertes.push({cls:'',txt:'⚠ Solde négatif : '+solde.toFixed(2)+' DH'});
+ if(x&&x.statut==='ouverte'&&x.ouverture_at&&dateLocaleStr(new Date(x.ouverture_at))<todayStr())alertes.push({cls:'orange',txt:'⚠ Session ouverte depuis le '+heureSession(x.ouverture_at)});
+ if(x&&x.statut==='passation_attente')alertes.push({cls:'orange',txt:'⏳ Passation en attente de reprise'});
+ var le=dernierEcartCompte(c),ec='';
+ if(le){var ev=Number(le.ecart_fermeture||0);ec=' • Dernier écart : <b style="color:'+(ev!==0?'#b91c1c':'#0a7a42')+'">'+(ev>0?'+':'')+ev.toFixed(2)+' DH</b>'}
+ return '<div class="jourBox">📅 <b>Aujourd’hui :</b> <span style="color:#0a7a42;font-weight:700">+'+j.inn.toFixed(2)+' DH</span> / <span style="color:#b91c1c;font-weight:700">-'+j.out.toFixed(2)+' DH</span> ('+j.n+' mvt)'+ec+alertes.map(function(a){return '<div class="alerteCaisse '+a.cls+'">'+esc(a.txt)+'</div>'}).join('')+'</div>';
+}
+function peutVoirRapportSession(x){
+ if(!x)return false;
+ if(x.statut==='passation_attente')return estSessionMienne(x)||estAdminReel();
+ if(x.statut==='ouverte')return estSessionMienne(x)||estAdminReel();
+ return true;
+}
+function rapportSessionBtnHTML(c,x,last){
+ var s=x||last;if(!s||!peutVoirRapportSession(s))return '';
+ var label=(x&&x.statut==='ouverte')?'🖨 Rapport provisoire':'🖨 Rapport session';
+ return '<div class="sessionActions"><button type="button" class="btn2" onclick="event.stopPropagation();imprimerRapportSession(\''+esc(s.id)+'\')">'+label+'</button></div>';
+}
+function totauxSession(x){
+ var inn=0,out=0,n=0;
+ mvts.forEach(function(m){
+  if(String(m.session_id||'')!==String(x.id))return;
+  var me=methodeOf(m);if(me!=='Especes'&&me!=='Transfert')return;
+  n++;var a=Number(m.montant||0);if(typeOf(m)==='Sortie')out+=a;else inn+=a;
+ });
+ return{inn:Math.round(inn*100)/100,out:Math.round(out*100)/100,n:n};
+}
+function ouvrirFenetreRapport(html){
+ var w=window.open('','_blank');
+ if(!w){alert('Fenêtre d’impression bloquée par le navigateur. Utilisez le bouton Rapport sur la carte de la caisse.');return}
+ w.document.write(html);w.document.close();
+ setTimeout(function(){try{w.print()}catch(e){}},400);
+}
+function imprimerRapportSession(id){
+ var x=sessionsCaisse.find(function(s){return String(s.id)===String(id)});
+ if(!x)return alert('Session introuvable. Actualisez la page.');
+ if(!peutVoirRapportSession(x))return alert('Rapport non disponible avant le comptage du repreneur.');
+ var tot=totauxSession(x),fond=Number(x.fond_ouverture||0),theo=theoriqueSession(x);
+ var compte=(x.montant_compte_fermeture==null?null:Number(x.montant_compte_fermeture));
+ var ecart=(x.ecart_fermeture==null?(compte==null?null:Math.round((compte-theo)*100)/100):Number(x.ecart_fermeture));
+ var next=x.session_suivante_id?sessionsCaisse.find(function(s){return String(s.id)===String(x.session_suivante_id)}):null;
+ var entrant=next?(next.user_nom||next.username||''):'';
+ var titre=x.statut==='ouverte'?'Rapport provisoire de session':((x.type_fermeture==='passation'||x.statut==='passation_attente'||next)?'Rapport de passation de caisse':'Rapport de clôture de caisse');
+ function row(k,v,fort){return '<div class="row"><span>'+esc(k)+'</span><'+(fort?'b':'span')+'>'+esc(v)+'</'+(fort?'b':'span')+'></div>'}
+ var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+esc(titre)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,sans-serif;color:#111}h1{font-size:20px;margin:0}h2{font-size:16px;margin:4px 0 14px;color:#0b2a4a}.box{border:2px solid #0b2a4a;border-radius:12px;padding:20px}.row{display:flex;justify-content:space-between;gap:20px;padding:8px 0;border-bottom:1px solid #e5e7eb}.row b{text-align:right}.ecart{font-size:18px}.sign{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:34px}.sign div{border-top:1px solid #111;padding-top:8px;min-height:58px}.note{margin-top:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px}button{width:100%;padding:12px;margin-top:16px;background:#0b2a4a;color:#fff;border:0;border-radius:8px;font-weight:700}@media print{button{display:none}}</style></head><body><div class="box">'
+ +'<h1>CHIMROND SARL</h1><h2>'+esc(titre)+'</h2>'
+ +row('Caisse',x.compte_nom||x.compte_code||'-',1)
+ +row('Magasin',x.magasin||'-')
+ +row('Ouverture',(x.user_nom||x.username||'-')+' • '+heureSession(x.ouverture_at))
+ +row('Fermeture / passation',x.fermeture_at?heureSession(x.fermeture_at):'Session encore ouverte')
+ +row('Fond d’ouverture',fond.toFixed(2)+' DH')
+ +row('Entrées espèces / transferts ('+tot.n+' mvt)','+'+tot.inn.toFixed(2)+' DH')
+ +row('Sorties espèces / transferts','-'+tot.out.toFixed(2)+' DH')
+ +row('Théorique espèces',theo.toFixed(2)+' DH',1)
+ +row('Montant compté',compte==null?'Non compté':compte.toFixed(2)+' DH',1)
+ +'<div class="row ecart"><span><b>Écart</b></span><b style="color:'+(ecart!==null&&ecart!==0?'#b91c1c':'#0a7a42')+'">'+(ecart==null?'-':((ecart>0?'+':'')+ecart.toFixed(2)+' DH'))+'</b></div>'
+ +(x.observation?'<div class="note"><b>Observation :</b> '+esc(x.observation)+'</div>':'')
+ +'<div class="sign"><div>Sortant : <b>'+esc(x.user_nom||x.username||'')+'</b><br><br>Signature</div><div>Entrant : <b>'+esc(entrant)+'</b><br><br>Signature</div></div>'
+ +'<button onclick="window.print()">Imprimer</button></div></body></html>';
+ ouvrirFenetreRapport(html);
+}
+function texteSelection(id){var e=$(id);if(!e)return '';var o=e.options&&e.selectedIndex>=0?e.options[e.selectedIndex]:null;return o?o.textContent:e.value}
+function imprimerRapport(){
+ var fil=mouvementsFiltres||[],fIn=0,fOut=0;
+ fil.forEach(function(m){var a=Number(m.montant||0);if(typeOf(m)==='Sortie')fOut+=a;else fIn+=a});
+ var periode=($('dateDe').value?fmtDate($('dateDe').value):'Début')+' → '+($('dateAu').value?fmtDate($('dateAu').value):'Aujourd’hui');
+ var filtres=[texteSelection('fCaisse'),texteSelection('fType'),texteSelection('fMethode')].filter(Boolean).join(' • ');
+ var rech=($('rech').value||'').trim();if(rech)filtres+=' • Recherche : '+rech;
+ var rows=fil.map(function(m){
+  var t=typeOf(m),sign=t==='Sortie'?'-':'+';
+  return '<tr><td>'+esc(fmtDate(m.date_mvt))+'</td><td><b>'+esc(m.libelle||'-')+'</b>'+(m.tiers?'<br><small>'+esc(m.tiers)+'</small>':'')+(m.reference||m.ref?'<br><small>Réf : '+esc(m.reference||m.ref)+'</small>':'')+'</td><td>'+esc(t)+'<br><small>'+esc(methodeOf(m))+'</small></td><td>'+esc(compteLabel(m))+(m.caissier?'<br><small>'+esc(m.caissier)+'</small>':'')+'</td><td class="r" style="color:'+(t==='Sortie'?'#b91c1c':'#0a7a42')+'"><b>'+sign+' '+Number(m.montant||0).toFixed(2)+'</b></td></tr>';
+ }).join('');
+ var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rapport Banque et Caisse</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;color:#111}h1{font-size:20px;margin:0}h2{font-size:15px;margin:4px 0;color:#0b2a4a}.meta{color:#475569;font-size:12px;margin:8px 0 14px;line-height:1.6}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #e5e7eb;padding:6px;text-align:left;vertical-align:top}th{background:#eef2f7}.r{text-align:right;white-space:nowrap}.tot{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px}button{width:100%;padding:12px;margin-top:14px;background:#0b2a4a;color:#fff;border:0;border-radius:8px;font-weight:700}@media print{button{display:none}}</style></head><body>'
+ +'<h1>CHIMROND SARL</h1><h2>Rapport Banque &amp; Caisse</h2><div class="meta">Période : <b>'+esc(periode)+'</b><br>Filtres : '+esc(filtres||'-')+'<br>Édité le '+esc(new Date().toLocaleString('fr-FR'))+'</div>'
+ +'<div class="tot"><span><b>'+fil.length+'</b> mouvement(s)</span><span>Entrées : <b style="color:#0a7a42">+'+fIn.toFixed(2)+' DH</b></span><span>Sorties : <b style="color:#b91c1c">-'+fOut.toFixed(2)+' DH</b></span><span>Net : <b>'+(fIn-fOut).toFixed(2)+' DH</b></span></div>'
+ +'<table><thead><tr><th>Date</th><th>Libellé / Tiers</th><th>Type / Méthode</th><th>Compte</th><th class="r">Montant DH</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5">Aucun mouvement pour ces filtres.</td></tr>')+'</tbody></table>'
+ +'<button onclick="window.print()">Imprimer</button></body></html>';
+ ouvrirFenetreRapport(html);
+}
+function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
+function exportCSV(){
+ var fil=mouvementsFiltres||[];
+ if(!fil.length)return alert('Aucun mouvement affiché à exporter.');
+ var lines=[['Date','Libelle','Tiers','Type','Methode','Compte','Caissier','Reference','Montant DH'].map(csvCell).join(';')];
+ fil.forEach(function(m){
+  var montant=(typeOf(m)==='Sortie'?-1:1)*Number(m.montant||0);
+  lines.push([m.date_mvt||'',m.libelle||'',m.tiers||'',typeOf(m),methodeOf(m),compteLabel(m),m.caissier||'',m.reference||m.ref||'',montant.toFixed(2).replace('.',',')].map(csvCell).join(';'));
+ });
+ var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='banque-caisse_'+todayStr()+'.csv';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+
 function openPhoto(id){var c=mvts.find(x=>String(x.id)===String(id));if(!c||!c.photo)return;$('photoBig').src=c.photo;$('photoModal').classList.add('open')}
 function closePhoto(){$('photoModal').classList.remove('open');$('photoBig').src=""}
-function show(){afficherUtilisateurConnecte();var q=($('rech').value||'').toLowerCase(),L=$('liste'),cm=monthStr();var dDe=$('dateDe').value,dAu=$('dateAu').value;var solde=comptes.reduce(function(s,c){return s+soldeCompte(c)},0),soldeOfficiel=comptes.filter(function(c){return natureCompte(c)==='officiel'}).reduce(function(s,c){return s+soldeCompte(c)},0),soldeNonOfficiel=comptes.filter(function(c){return natureCompte(c)==='non_officiel'}).reduce(function(s,c){return s+soldeCompte(c)},0),soldeMixte=comptes.filter(function(c){return natureCompte(c)==='mixte'}).reduce(function(s,c){return s+soldeCompte(c)},0),inTot=0,outTot=0,inMois=0,outMois=0;mvts.forEach(m=>{if(estUtilisateurCaisseSeulement()&&!compteForMvt(m))return;var amt=Number(m.montant||0);if(!compteForMvt(m)){var _d=(typeOf(m)==='Sortie'?-amt:amt);solde+=_d;soldeMixte+=_d}if(!estTransfert(m)){if(typeOf(m)==='Sortie'){outTot+=amt;if(monthStr(m.date_mvt)===cm)outMois+=amt}else{inTot+=amt;if(monthStr(m.date_mvt)===cm)inMois+=amt}}});renderComptesCards();$('tSolde').textContent=solde.toFixed(2)+' DH';$('tSoldeOfficiel').textContent=soldeOfficiel.toFixed(2)+' DH';$('tSoldeNonOfficiel').textContent=soldeNonOfficiel.toFixed(2)+' DH';$('tSoldeMixte').textContent=soldeMixte.toFixed(2)+' DH';$('tIn').textContent=inMois.toFixed(2)+' DH';$('tOut').textContent=outMois.toFixed(2)+' DH';$('tNb').textContent=estUtilisateurCaisseSeulement()?mvts.filter(function(m){return !!compteForMvt(m)}).length:mvts.length;[['tSolde',solde],['tSoldeOfficiel',soldeOfficiel],['tSoldeNonOfficiel',soldeNonOfficiel],['tSoldeMixte',soldeMixte]].forEach(function(x){$(x[0]).style.color=x[1]<0?'#b91c1c':''});$('tInTot').textContent=inTot.toFixed(2)+' DH';$('tOutTot').textContent=outTot.toFixed(2)+' DH';var fMeth=$('fMethode').value,fCai=$('fCaisse').value;var fil=mvts.filter(m=>(!estUtilisateurCaisseSeulement()||!!compteForMvt(m))&&((m.libelle||"")+" "+(m.tiers||"")+" "+(m.reference||m.ref||"")+" "+(m.caissier||"")).toLowerCase().includes(q));if(dDe)fil=fil.filter(m=>m.date_mvt&&m.date_mvt>=dDe);if(dAu)fil=fil.filter(m=>m.date_mvt&&m.date_mvt<=dAu);if(filtreType!=='tout')fil=fil.filter(m=>typeOf(m)===filtreType);if(fMeth!=='tout')fil=fil.filter(m=>methodeOf(m)===fMeth);if(fCai!=='tout')fil=fil.filter(m=>{if(fCai.indexOf('LEGACY:')===0)return !compteForMvt(m)&&caisseOf(m)===fCai.slice(7);var c=compteForMvt(m);return c&&compteCode(c)===fCai});var fIn=0,fOut=0;fil.forEach(function(m){var a=Number(m.montant||0);if(typeOf(m)==='Sortie')fOut+=a;else fIn+=a});
+function show(){afficherUtilisateurConnecte();var q=($('rech').value||'').toLowerCase(),L=$('liste'),cm=monthStr();var dDe=$('dateDe').value,dAu=$('dateAu').value;var solde=comptes.reduce(function(s,c){return s+soldeCompte(c)},0),soldeOfficiel=comptes.filter(function(c){return natureCompte(c)==='officiel'}).reduce(function(s,c){return s+soldeCompte(c)},0),soldeNonOfficiel=comptes.filter(function(c){return natureCompte(c)==='non_officiel'}).reduce(function(s,c){return s+soldeCompte(c)},0),soldeMixte=comptes.filter(function(c){return natureCompte(c)==='mixte'}).reduce(function(s,c){return s+soldeCompte(c)},0),inTot=0,outTot=0,inMois=0,outMois=0;mvts.forEach(m=>{if(estUtilisateurCaisseSeulement()&&!compteForMvt(m))return;var amt=Number(m.montant||0);if(!compteForMvt(m)){var _d=(typeOf(m)==='Sortie'?-amt:amt);solde+=_d;soldeMixte+=_d}if(!estTransfert(m)){if(typeOf(m)==='Sortie'){outTot+=amt;if(monthStr(m.date_mvt)===cm)outMois+=amt}else{inTot+=amt;if(monthStr(m.date_mvt)===cm)inMois+=amt}}});renderComptesCards();$('tSolde').textContent=solde.toFixed(2)+' DH';$('tSoldeOfficiel').textContent=soldeOfficiel.toFixed(2)+' DH';$('tSoldeNonOfficiel').textContent=soldeNonOfficiel.toFixed(2)+' DH';$('tSoldeMixte').textContent=soldeMixte.toFixed(2)+' DH';$('tIn').textContent=inMois.toFixed(2)+' DH';$('tOut').textContent=outMois.toFixed(2)+' DH';$('tNb').textContent=estUtilisateurCaisseSeulement()?mvts.filter(function(m){return !!compteForMvt(m)}).length:mvts.length;[['tSolde',solde],['tSoldeOfficiel',soldeOfficiel],['tSoldeNonOfficiel',soldeNonOfficiel],['tSoldeMixte',soldeMixte]].forEach(function(x){$(x[0]).style.color=x[1]<0?'#b91c1c':''});$('tInTot').textContent=inTot.toFixed(2)+' DH';$('tOutTot').textContent=outTot.toFixed(2)+' DH';var fMeth=$('fMethode').value,fCai=$('fCaisse').value;var fil=mvts.filter(m=>(!estUtilisateurCaisseSeulement()||!!compteForMvt(m))&&((m.libelle||"")+" "+(m.tiers||"")+" "+(m.reference||m.ref||"")+" "+(m.caissier||"")).toLowerCase().includes(q));if(dDe)fil=fil.filter(m=>m.date_mvt&&m.date_mvt>=dDe);if(dAu)fil=fil.filter(m=>m.date_mvt&&m.date_mvt<=dAu);if(filtreType!=='tout')fil=fil.filter(m=>typeOf(m)===filtreType);if(fMeth!=='tout')fil=fil.filter(m=>methodeOf(m)===fMeth);if(fCai!=='tout')fil=fil.filter(m=>{if(fCai.indexOf('LEGACY:')===0)return !compteForMvt(m)&&caisseOf(m)===fCai.slice(7);var c=compteForMvt(m);return c&&compteCode(c)===fCai});var fIn=0,fOut=0;fil.forEach(function(m){var a=Number(m.montant||0);if(typeOf(m)==='Sortie')fOut+=a;else fIn+=a});mouvementsFiltres=fil;
 $('filtreResume').innerHTML='<b>'+fil.length+' mouvement(s) affiché(s)</b> &nbsp;•&nbsp; Entrées: <b style="color:#0a7a42">+'+fIn.toFixed(2)+' DH</b> &nbsp;•&nbsp; Sorties: <b style="color:#b91c1c">-'+fOut.toFixed(2)+' DH</b> &nbsp;•&nbsp; Net: <b>'+(fIn-fOut).toFixed(2)+' DH</b>';
 if(!fil.length){L.innerHTML='<tr><td colspan="7">Aucun mouvement.</td></tr>';return}L.innerHTML=fil.map(m=>{var t=typeOf(m),me=methodeOf(m),pend=isPendingId(m.id)?' <span class="badge" style="background:#e67e22">Non envoye</span>':'';var sign=t==='Sortie'?'-':'+';var col=t==='Sortie'?'#b91c1c':'#0a7a42';var src=sourceMvt(m);var actions;if(src){actions='<span class="badge" style="background:#475569">🔒 '+esc(src)+'</span> <button class="btn2" style="background:#6b21a8;color:#fff" onclick="printMvt(\''+m.id+'\')">Imprimer</button>'+(src==='Règlement client'&&estAdminReel()?' <button class="btnR" onclick="delMvt(\''+m.id+'\')">Supprimer</button>':'')}else if(estTransfert(m)){actions='<button class="btn2" onclick="editTransfert(\''+m.id+'\')">Modifier</button> <button class="btn2" style="background:#6b21a8;color:#fff" onclick="printMvt(\''+m.id+'\')">Imprimer</button> '+(estCaissier()?'':'<button class="btnR" onclick="delTransfert(\''+m.id+'\')">Supprimer</button>')+''}else{actions='<button class="btn2" onclick="editMvt(\''+m.id+'\')">Modifier</button> <button class="btn2" style="background:#6b21a8;color:#fff" onclick="printMvt(\''+m.id+'\')">Imprimer</button> '+(estCaissier()?'':'<button class="btnR" onclick="delMvt(\''+m.id+'\')">Supprimer</button>')+''}return '<tr><td class="date">'+esc(fmtDate(m.date_mvt))+'</td><td><b>'+esc(m.libelle||'-')+'</b><br><small>'+esc(m.tiers||'')+(m.caissier?'<br>👤 Caissier: '+esc(m.caissier):'')+(m.reference||m.ref?'<br>Ref: '+esc(m.reference||m.ref):'')+'</small></td><td>'+badgeType(t)+'<br>'+badgeMethode(me)+'</td><td class="montant"><b style="color:'+col+'">'+sign+' '+Number(m.montant||0).toFixed(2)+' DH</b></td><td>'+(m.photo?'<img src="'+m.photo+'" onclick="openPhoto(\''+m.id+'\')" style="width:70px;height:45px;object-fit:cover;border-radius:6px;cursor:zoom-in">':'-')+'</td><td><span class="badge b-caisse">'+esc(compteLabel(m))+'</span>'+pend+'</td><td class="actions">'+actions+'</td></tr>'}).join('')}
 function paireTransfert(ref){return mvts.filter(function(m){return refMvt(m)===ref})}

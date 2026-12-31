@@ -99,6 +99,19 @@ button:disabled{opacity:.55;cursor:wait}
 @media(max-width:980px){.toolExport{margin-left:auto}.mvtFilters{grid-template-columns:1fr 1fr}.mvtFilters #rech{grid-column:1/-1}}
 @media(max-width:640px){.mouvementsCard{padding:10px}.mvtTitle{flex-basis:100%}.mvtDates{flex:1}.mvtDates label{flex:1}.mvtDates input{width:100%}.mvtMainActions{width:100%}.mvtMainActions button{flex:1}.toolGroup{width:100%}.toolGroup+.toolGroup{border-left:0;padding-left:0}.toolGroup button{flex:1}.toolExport{margin-left:0}.mvtFilters{grid-template-columns:1fr}.mvtFilters #rech{grid-column:auto}}
 .jourBox{margin-top:7px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:7px 8px;font-size:12px;line-height:1.5}.jourBox b{display:inline!important;font-size:inherit!important;margin:0!important}.alerteCaisse{margin-top:5px;background:#fef2f2;border:1px solid #fecaca;color:#991b1c;border-radius:8px;padding:5px 7px;font-weight:700}.alerteCaisse.orange{background:#fff7ed;border-color:#fed7aa;color:#9a3412}.tiersWrap{position:relative}.tiersList{position:absolute;left:0;right:0;top:58px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);z-index:600;overflow:hidden;display:none;max-height:300px;overflow-y:auto}.tiersItem{padding:12px 13px;border-bottom:1px solid #eef2f7;cursor:pointer;font-size:15px;line-height:1.35}.tiersItem:active,.tiersItem:hover{background:#eff6ff}.tiersItem small{display:block;color:#64748b;font-size:12px;margin-top:2px}.tiersEmpty{padding:12px 13px;color:#64748b;font-size:13px;line-height:1.45}
+.btnSoldes{background:#6b21a8;color:#fff}
+#soldesPeriodeCard{display:none;margin:8px 0;border:1px solid #ddd6fe;background:#faf5ff;border-radius:12px;padding:10px}
+#soldesPeriodeCard .spHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+#soldesPeriodeCard h3{margin:0;font-size:16px;color:#3b0764}
+#soldesPeriodeCard .spNote{font-size:12px;color:#64748b;line-height:1.5;margin:5px 0 8px}
+.spWrap{overflow:auto}
+.spTable{min-width:820px!important}
+.spTable th,.spTable td{white-space:nowrap}
+.spTable td.r,.spTable th.r{text-align:right}
+.spTable tr.spTotal td{background:#ede9fe;font-weight:800;border-top:2px solid #6b21a8}
+.spNeg{color:#b91c1c;font-weight:800}
+.spPos{color:#0a7a42;font-weight:700}
+@media(max-width:640px){#soldesPeriodeCard{padding:8px}.spTable{min-width:760px!important}}
 </style></head><body>
 <script>
 (function(){
@@ -131,7 +144,7 @@ button:disabled{opacity:.55;cursor:wait}
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.7 Filtre caissier • Recherche montant/compte • Photo à la demande • 2 caisses + 4 banques</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.8 Soldes début/fin par compte • Filtre caissier • Photo à la demande • 2 caisses + 4 banques</p></div></div>
 <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -156,10 +169,11 @@ button:disabled{opacity:.55;cursor:wait}
 <div class="mvtToolbar">
  <div class="toolGroup toolActions"><span>Actions</span><button type="button" class="btnQuickReg" onclick="actionReglementClient()">💰 Règlement client</button><button type="button" class="btnQuickDep" onclick="actionDepense()">🧾 Dépense</button><button type="button" class="btnQuickVers" onclick="actionVersementBanque()">🏦 Versement banque</button></div>
  <div class="toolGroup toolPeriod"><span>Période</span><button type="button" class="btn2" data-periode="aujourdhui" onclick="filtreRapide('aujourdhui')">Aujourd’hui</button><button type="button" class="btn2" data-periode="hier" onclick="filtreRapide('hier')">Hier</button><button type="button" class="btn2" data-periode="mois" onclick="filtreRapide('mois')">Ce mois</button><button type="button" class="btn2" data-periode="tout" onclick="filtreRapide('tout')">Tout</button></div>
- <div class="toolGroup toolExport"><button type="button" class="btnCSV" onclick="exportCSV()">⬇ CSV</button><button type="button" class="btnG" onclick="imprimerRapport()">🖨 Imprimer rapport</button></div>
+ <div class="toolGroup toolExport"><button type="button" class="btnSoldes" onclick="toggleSoldesPeriode()">📊 Soldes période</button><button type="button" class="btnCSV" onclick="exportCSV()">⬇ CSV</button><button type="button" class="btnG" onclick="imprimerRapport()">🖨 Imprimer rapport</button></div>
 </div>
 <div class="mvtFilters"><input id="rech" placeholder="🔎 Rechercher libellé, tiers, référence, montant, compte, caissier..." oninput="show()"><select id="fType" onchange="setFType(this.value)"><option value="tout">Tous types</option><option value="Entree">Entree</option><option value="Sortie">Sortie</option></select><select id="fMethode" onchange="show()"><option value="tout">Toutes methodes</option><option value="Especes">Especes</option><option value="Cheque">Cheque</option><option value="Virement">Virement</option><option value="TPE">TPE / Carte</option><option value="Autre">Autre</option><option value="Transfert">Transfert interne</option></select><select id="fCaisse" onchange="show()"><option value="tout">Tous les comptes</option></select><select id="fCaissier" onchange="show()"><option value="tout">Tous caissiers</option></select></div>
 <div id="filtreResume"></div>
+<div id="soldesPeriodeCard"></div>
 <div class="tableWrap"><table><colgroup><col style="width:9%"><col style="width:29%"><col style="width:12%"><col style="width:12%"><col style="width:6%"><col style="width:16%"><col style="width:16%"></colgroup><thead><tr><th>Date</th><th>Libelle / Tiers</th><th>Type / Methode</th><th class="montant">Montant</th><th>Photo</th><th>Compte</th><th>Action</th></tr></thead><tbody id="liste"></tbody></table></div>
 <div class="row"><button class="btn2" onclick="showJournal()">🗂 Opérations annulées / supprimées (historique)</button><button class="btn2" onclick="toutAfficher()">Tout afficher (effacer filtres)</button></div><div id="journalCard" style="display:none"></div></section></main>
 <div class="modal" id="formCard"><div class="modalBox"><button onclick="closeForm()" style="position:absolute;top:10px;right:12px;background:#eef2f7">X</button>
@@ -775,19 +789,100 @@ function imprimerRapportSession(id){
  ouvrirFenetreRapport(html);
 }
 function texteSelection(id){var e=$(id);if(!e)return '';var o=e.options&&e.selectedIndex>=0?e.options[e.selectedIndex]:null;return o?o.textContent:e.value}
+
+/* V13.8 — soldes début/fin par compte (lecture seule, aucun changement de données) */
+function arrondi2(x){return Math.round(Number(x||0)*100)/100}
+function soldesPeriodeData(){
+ var dDe=$('dateDe')?$('dateDe').value:'',dAu=$('dateAu')?$('dateAu').value:'';
+ var fCai=$('fCaisse')?$('fCaisse').value:'tout';
+ var lignes=[];
+ var ordonnes=comptes.filter(function(c){return c.type!=='banque'}).concat(trierBanques(comptes.filter(function(c){return c.type==='banque'})));
+ ordonnes.forEach(function(c){
+  if(fCai!=='tout'&&compteCode(c)!==fCai)return;
+  var debut=Number(c.info.solde_initial||0),dateInit=c.info.date_solde_initial||'',inn=0,out=0,n=0;
+  mvts.forEach(function(m){
+   var mc=compteForMvt(m);if(!mc||String(mc.id)!==String(c.id))return;
+   var d=String(m.date_mvt||'');if(!d)return;
+   if(dateInit&&d<dateInit)return;
+   var amt=Number(m.montant||0),signe=typeOf(m)==='Sortie'?-amt:amt;
+   if(dDe&&d<dDe){debut+=signe;return}
+   if(dAu&&d>dAu)return;
+   n++;if(typeOf(m)==='Sortie')out+=amt;else inn+=amt;
+  });
+  debut=arrondi2(debut);inn=arrondi2(inn);out=arrondi2(out);
+  lignes.push({compte:nomCompte(c),detail:(c.type==='banque'?'Banque':'Caisse')+' • '+natureLabel(natureCompte(c))+(c.info.actif===false?' • Inactif':''),debut:debut,inn:inn,out:out,net:arrondi2(inn-out),fin:arrondi2(debut+inn-out),n:n,legacy:false});
+ });
+ if(!estUtilisateurCaisseSeulement()&&(fCai==='tout'||fCai.indexOf('LEGACY:')===0)){
+  var legacy={};
+  mvts.forEach(function(m){
+   if(compteForMvt(m))return;
+   var raw=caisseOf(m);
+   if(fCai.indexOf('LEGACY:')===0&&raw!==fCai.slice(7))return;
+   var d=String(m.date_mvt||'');if(!d)return;
+   if(!legacy[raw])legacy[raw]={debut:0,inn:0,out:0,n:0};
+   var x=legacy[raw],amt=Number(m.montant||0),signe=typeOf(m)==='Sortie'?-amt:amt;
+   if(dDe&&d<dDe){x.debut+=signe;return}
+   if(dAu&&d>dAu)return;
+   x.n++;if(typeOf(m)==='Sortie')x.out+=amt;else x.inn+=amt;
+  });
+  Object.keys(legacy).sort().forEach(function(raw){
+   var x=legacy[raw];x.debut=arrondi2(x.debut);x.inn=arrondi2(x.inn);x.out=arrondi2(x.out);
+   if(x.debut===0&&x.n===0)return;
+   lignes.push({compte:nomCompteTexte(raw),detail:'Ancien nom non classé',debut:x.debut,inn:x.inn,out:x.out,net:arrondi2(x.inn-x.out),fin:arrondi2(x.debut+x.inn-x.out),n:x.n,legacy:true});
+  });
+ }
+ var total={debut:0,inn:0,out:0,net:0,fin:0,n:0};
+ lignes.forEach(function(x){total.debut+=x.debut;total.inn+=x.inn;total.out+=x.out;total.net+=x.net;total.fin+=x.fin;total.n+=x.n});
+ total.debut=arrondi2(total.debut);total.inn=arrondi2(total.inn);total.out=arrondi2(total.out);total.net=arrondi2(total.net);total.fin=arrondi2(total.fin);
+ return{dDe:dDe,dAu:dAu,fCai:fCai,lignes:lignes,total:total};
+}
+function soldesPeriodeTableHTML(sp,pourImpression){
+ var labelDebut=sp.dDe?'Solde début':'Solde ouverture';
+ var labelFin=sp.dAu?'Solde fin':'Solde actuel';
+ function montant(v,cls){return '<td class="r '+(v<0?'spNeg':(cls||''))+'">'+v.toFixed(2)+'</td>'}
+ var rows=sp.lignes.map(function(x){
+  return '<tr><td><b>'+esc(x.compte)+'</b><br><small>'+esc(x.detail)+'</small></td>'
+   +montant(x.debut)
+   +'<td class="r spPos">+'+x.inn.toFixed(2)+'</td>'
+   +'<td class="r" style="color:#b91c1c">-'+x.out.toFixed(2)+'</td>'
+   +montant(x.net)
+   +montant(x.fin)
+   +'<td class="r">'+x.n+'</td></tr>';
+ }).join('');
+ var t=sp.total;
+ var totalRow='<tr class="spTotal"><td>Total (comptes affichés)</td>'+montant(t.debut)+'<td class="r">+'+t.inn.toFixed(2)+'</td><td class="r">-'+t.out.toFixed(2)+'</td>'+montant(t.net)+montant(t.fin)+'<td class="r">'+t.n+'</td></tr>';
+ return '<table class="'+(pourImpression?'':'spTable')+'"><thead><tr><th>Compte</th><th class="r">'+labelDebut+(sp.dDe?'<br><small>avant '+esc(fmtDate(sp.dDe))+'</small>':'')+'</th><th class="r">Entrées</th><th class="r">Sorties</th><th class="r">Net</th><th class="r">'+labelFin+(sp.dAu?'<br><small>au '+esc(fmtDate(sp.dAu))+'</small>':'')+'</th><th class="r">Mvt</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">Aucun compte affiché.</td></tr>')+(sp.lignes.length>1?totalRow:'')+'</tbody></table>';
+}
+function renderSoldesPeriode(){
+ var card=$('soldesPeriodeCard');if(!card||card.style.display!=='block')return;
+ var sp=soldesPeriodeData();
+ var periode=(sp.dDe?fmtDate(sp.dDe):'Début')+' → '+(sp.dAu?fmtDate(sp.dAu):'Aujourd’hui');
+ card.innerHTML='<div class="spHead"><h3>📊 Soldes par compte — '+esc(periode)+'</h3><button type="button" class="btn2" onclick="toggleSoldesPeriode()">Fermer</button></div>'
+  +'<div class="spNote">Calcul sur <b>tous les mouvements de la période</b> pour le(s) compte(s) affiché(s), hors recherche, type, méthode et caissier. Le solde début tient compte du solde initial et des mouvements avant la période. Les transferts internes sont comptés dans chaque compte concerné. Montants en DH.</div>'
+  +'<div class="spWrap">'+soldesPeriodeTableHTML(sp,false)+'</div>';
+}
+function toggleSoldesPeriode(){
+ var card=$('soldesPeriodeCard');if(!card)return;
+ if(card.style.display==='block'){card.style.display='none';card.innerHTML='';return}
+ card.style.display='block';renderSoldesPeriode();
+ card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 function imprimerRapport(){
  var fil=mouvementsFiltres||[],fIn=0,fOut=0;
  fil.forEach(function(m){var a=Number(m.montant||0);if(typeOf(m)==='Sortie')fOut+=a;else fIn+=a});
  var periode=($('dateDe').value?fmtDate($('dateDe').value):'Début')+' → '+($('dateAu').value?fmtDate($('dateAu').value):'Aujourd’hui');
- var filtres=[texteSelection('fCaisse'),texteSelection('fType'),texteSelection('fMethode')].filter(Boolean).join(' • ');
+ var filtres=[texteSelection('fCaisse'),texteSelection('fType'),texteSelection('fMethode'),texteSelection('fCaissier')].filter(Boolean).join(' • ');
  var rech=($('rech').value||'').trim();if(rech)filtres+=' • Recherche : '+rech;
  var rows=fil.map(function(m){
   var t=typeOf(m),sign=t==='Sortie'?'-':'+';
   return '<tr><td>'+esc(fmtDate(m.date_mvt))+'</td><td><b>'+esc(m.libelle||'-')+'</b>'+(m.tiers?'<br><small>'+esc(m.tiers)+'</small>':'')+(m.reference||m.ref?'<br><small>Réf : '+esc(m.reference||m.ref)+'</small>':'')+'</td><td>'+esc(t)+'<br><small>'+esc(methodeOf(m))+'</small></td><td>'+esc(compteLabel(m))+(m.caissier?'<br><small>'+esc(m.caissier)+'</small>':'')+'</td><td class="r" style="color:'+(t==='Sortie'?'#b91c1c':'#0a7a42')+'"><b>'+sign+' '+Number(m.montant||0).toFixed(2)+'</b></td></tr>';
  }).join('');
- var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rapport Banque et Caisse</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;color:#111}h1{font-size:20px;margin:0}h2{font-size:15px;margin:4px 0;color:#0b2a4a}.meta{color:#475569;font-size:12px;margin:8px 0 14px;line-height:1.6}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #e5e7eb;padding:6px;text-align:left;vertical-align:top}th{background:#eef2f7}.r{text-align:right;white-space:nowrap}.tot{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px}button{width:100%;padding:12px;margin-top:14px;background:#0b2a4a;color:#fff;border:0;border-radius:8px;font-weight:700}@media print{button{display:none}}</style></head><body>'
+ var sp=soldesPeriodeData();
+ var spHtml='<h3>Soldes par compte (période complète)</h3><div class="meta" style="margin:2px 0 8px">Hors recherche, type, méthode et caissier. Le solde début tient compte du solde initial et des mouvements avant la période. Montants en DH.</div>'+soldesPeriodeTableHTML(sp,true)+'<h3>Mouvements filtrés</h3>';
+ var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rapport Banque et Caisse</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;color:#111}h1{font-size:20px;margin:0}h2{font-size:15px;margin:4px 0;color:#0b2a4a}h3{font-size:14px;margin:16px 0 8px;color:#0b2a4a}.spNeg{color:#b91c1c;font-weight:700}.spPos{color:#0a7a42;font-weight:700}tr.spTotal td{background:#ede9fe;font-weight:700}.meta{color:#475569;font-size:12px;margin:8px 0 14px;line-height:1.6}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #e5e7eb;padding:6px;text-align:left;vertical-align:top}th{background:#eef2f7}.r{text-align:right;white-space:nowrap}.tot{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px}button{width:100%;padding:12px;margin-top:14px;background:#0b2a4a;color:#fff;border:0;border-radius:8px;font-weight:700}@media print{button{display:none}}</style></head><body>'
  +'<h1>CHIMROND SARL</h1><h2>Rapport Banque &amp; Caisse</h2><div class="meta">Période : <b>'+esc(periode)+'</b><br>Filtres : '+esc(filtres||'-')+'<br>Édité le '+esc(new Date().toLocaleString('fr-FR'))+'</div>'
  +'<div class="tot"><span><b>'+fil.length+'</b> mouvement(s)</span><span>Entrées : <b style="color:#0a7a42">+'+fIn.toFixed(2)+' DH</b></span><span>Sorties : <b style="color:#b91c1c">-'+fOut.toFixed(2)+' DH</b></span><span>Net : <b>'+(fIn-fOut).toFixed(2)+' DH</b></span></div>'
+ +spHtml
  +'<table><thead><tr><th>Date</th><th>Libellé / Tiers</th><th>Type / Méthode</th><th>Compte</th><th class="r">Montant DH</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5">Aucun mouvement pour ces filtres.</td></tr>')+'</tbody></table>'
  +'<button onclick="window.print()">Imprimer</button></body></html>';
  ouvrirFenetreRapport(html);
@@ -864,6 +959,7 @@ function toutAfficher(){
 }
 function show(){afficherUtilisateurConnecte();var q=($('rech').value||'').toLowerCase(),L=$('liste'),cm=monthStr();var dDe=$('dateDe').value,dAu=$('dateAu').value;var solde=comptes.reduce(function(s,c){return s+soldeCompte(c)},0),soldeOfficiel=comptes.filter(function(c){return natureCompte(c)==='officiel'}).reduce(function(s,c){return s+soldeCompte(c)},0),soldeNonOfficiel=comptes.filter(function(c){return natureCompte(c)==='non_officiel'}).reduce(function(s,c){return s+soldeCompte(c)},0),soldeMixte=comptes.filter(function(c){return natureCompte(c)==='mixte'}).reduce(function(s,c){return s+soldeCompte(c)},0),inTot=0,outTot=0,inMois=0,outMois=0;mvts.forEach(m=>{if(estUtilisateurCaisseSeulement()&&!compteForMvt(m))return;var amt=Number(m.montant||0);if(!compteForMvt(m)){var _d=(typeOf(m)==='Sortie'?-amt:amt);solde+=_d;soldeMixte+=_d}if(!estTransfert(m)){if(typeOf(m)==='Sortie'){outTot+=amt;if(monthStr(m.date_mvt)===cm)outMois+=amt}else{inTot+=amt;if(monthStr(m.date_mvt)===cm)inMois+=amt}}});renderComptesCards();$('tSolde').textContent=solde.toFixed(2)+' DH';$('tSoldeOfficiel').textContent=soldeOfficiel.toFixed(2)+' DH';$('tSoldeNonOfficiel').textContent=soldeNonOfficiel.toFixed(2)+' DH';$('tSoldeMixte').textContent=soldeMixte.toFixed(2)+' DH';$('tIn').textContent=inMois.toFixed(2)+' DH';$('tOut').textContent=outMois.toFixed(2)+' DH';$('tNb').textContent=estUtilisateurCaisseSeulement()?mvts.filter(function(m){return !!compteForMvt(m)}).length:mvts.length;[['tSolde',solde],['tSoldeOfficiel',soldeOfficiel],['tSoldeNonOfficiel',soldeNonOfficiel],['tSoldeMixte',soldeMixte]].forEach(function(x){$(x[0]).style.color=x[1]<0?'#b91c1c':''});$('tInTot').textContent=inTot.toFixed(2)+' DH';$('tOutTot').textContent=outTot.toFixed(2)+' DH';remplirFiltreCaissiers();var fMeth=$('fMethode').value,fCai=$('fCaisse').value,fCaissierVal=$('fCaissier')?$('fCaissier').value:'tout';var _sig=[q,dDe,dAu,filtreType,fMeth,fCai,fCaissierVal].join('|');if(_sig!==_dernierFiltreSig){_dernierFiltreSig=_sig;limiteAffichage=100}var fil=mvts.filter(m=>(!estUtilisateurCaisseSeulement()||!!compteForMvt(m))&&matchRechercheMvt(m,q));if(fCaissierVal!=='tout')fil=fil.filter(m=>fCaissierVal==='__sans__'?!caissierMvt(m):normTxt(caissierMvt(m))===normTxt(fCaissierVal));if(dDe)fil=fil.filter(m=>m.date_mvt&&m.date_mvt>=dDe);if(dAu)fil=fil.filter(m=>m.date_mvt&&m.date_mvt<=dAu);if(filtreType!=='tout')fil=fil.filter(m=>typeOf(m)===filtreType);if(fMeth!=='tout')fil=fil.filter(m=>methodeOf(m)===fMeth);if(fCai!=='tout')fil=fil.filter(m=>{if(fCai.indexOf('LEGACY:')===0)return !compteForMvt(m)&&caisseOf(m)===fCai.slice(7);var c=compteForMvt(m);return c&&compteCode(c)===fCai});var fIn=0,fOut=0;fil.forEach(function(m){var a=Number(m.montant||0);if(typeOf(m)==='Sortie')fOut+=a;else fIn+=a});mouvementsFiltres=fil;
 $('filtreResume').innerHTML='<b>'+Math.min(fil.length,limiteAffichage)+' sur '+fil.length+' mouvement(s)</b> &nbsp;•&nbsp; Entrées: <b style="color:#0a7a42">+'+fIn.toFixed(2)+' DH</b> &nbsp;•&nbsp; Sorties: <b style="color:#b91c1c">-'+fOut.toFixed(2)+' DH</b> &nbsp;•&nbsp; Net: <b>'+(fIn-fOut).toFixed(2)+' DH</b>'+(fCaissierVal!=='tout'?' &nbsp;•&nbsp; Caissier: <b>'+esc(fCaissierVal==='__sans__'?'Sans caissier':fCaissierVal)+'</b>':'');
+renderSoldesPeriode();
 if(!fil.length){L.innerHTML='<tr><td colspan="7">Aucun mouvement.</td></tr>';return}L.innerHTML=fil.slice(0,limiteAffichage).map(m=>{var t=typeOf(m),me=methodeOf(m),pend=isPendingId(m.id)?' <span class="badge" style="background:#e67e22">Non envoye</span>':'';var sign=t==='Sortie'?'-':'+';var col=t==='Sortie'?'#b91c1c':'#0a7a42';var src=sourceMvt(m);var estNouveau=_nouveauxMvts[String(m.id)]&&(Date.now()-_nouveauxMvts[String(m.id)]<90000);var heureSaisie='';if(m.saisi_at){var _hs=new Date(m.saisi_at);if(!isNaN(_hs))heureSaisie='<br><small>🕐 '+_hs.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</small>'}var actions;if(src){actions='<span class="badge" style="background:#475569">🔒 '+esc(src)+'</span> <button class="btn2" style="background:#6b21a8;color:#fff" onclick="printMvt(\''+m.id+'\')">Imprimer</button>'+(src==='Règlement client'&&estAdminReel()?' <button class="btnR" onclick="delMvt(\''+m.id+'\')">Supprimer</button>':'')}else if(estTransfert(m)){actions='<button class="btn2" onclick="editTransfert(\''+m.id+'\')">Modifier</button> <button class="btn2" style="background:#6b21a8;color:#fff" onclick="printMvt(\''+m.id+'\')">Imprimer</button> '+(estCaissier()?'':'<button class="btnR" onclick="delTransfert(\''+m.id+'\')">Supprimer</button>')+''}else{actions='<button class="btn2" onclick="editMvt(\''+m.id+'\')">Modifier</button> <button class="btn2" style="background:#6b21a8;color:#fff" onclick="printMvt(\''+m.id+'\')">Imprimer</button> '+(estCaissier()?'':'<button class="btnR" onclick="delMvt(\''+m.id+'\')">Supprimer</button>')+''}return '<tr'+(estNouveau?' style="background:#fff3c4"':'')+'><td class="date">'+esc(fmtDate(m.date_mvt))+heureSaisie+'</td><td><b>'+esc(m.libelle||'-')+'</b>'+(estNouveau?' <span class="badge" style="background:#b45309">Nouveau</span>':'')+'<br><small>'+esc(m.tiers||'')+(m.caissier?'<br>👤 Caissier: '+esc(m.caissier):'')+(m.reference||m.ref?'<br>Ref: '+esc(m.reference||m.ref):'')+'</small></td><td>'+badgeType(t)+'<br>'+badgeMethode(me)+'</td><td class="montant"><b style="color:'+col+'">'+sign+' '+Number(m.montant||0).toFixed(2)+' DH</b></td><td>'+(m.photo?'<img src="'+m.photo+'" onclick="openPhoto(\''+m.id+'\')" style="width:70px;height:45px;object-fit:cover;border-radius:6px;cursor:zoom-in">':(photoIds[String(m.id)]?'<button class="btn2" onclick="openPhoto(\''+m.id+'\')" title="Voir la photo">📷 Voir</button>':'-'))+'</td><td><span class="badge b-caisse">'+esc(compteLabel(m))+'</span>'+pend+'</td><td class="actions">'+actions+'</td></tr>'}).join('')+(fil.length>limiteAffichage?'<tr><td colspan="7" style="text-align:center;padding:12px"><button class="btn2" onclick="afficherPlusMouvements()">Afficher plus ('+(fil.length-limiteAffichage)+' restants)</button></td></tr>':'')}
 function paireTransfert(ref){return mvts.filter(function(m){return refMvt(m)===ref})}
 function payloadsTransfert(de,vers,date,montant,note,ref){

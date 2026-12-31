@@ -137,6 +137,18 @@ tr.mvtProgramme{background:#fffbeb}
 .hsTable td:first-child{white-space:normal;min-width:180px}
 .spTable{table-layout:auto}
 .spTable td:first-child{white-space:normal;min-width:170px}
+/* V13.11 — cartes compactes : chaque carte prend la hauteur de son contenu */
+.comptesLigne{align-items:start}
+.comptesLigne>.compteCard{height:auto}
+.banquesBox{height:auto}
+.banquesGrid{flex:none;grid-auto-rows:auto}
+.banquesGrid>.compteCard,.banquesGrid>.banqueVide{height:100%}
+.compteCard small{line-height:1.45}
+.jourBox{line-height:1.45}
+.sessionBox{line-height:1.45}
+.sessionMeta{display:flex;flex-wrap:wrap;gap:1px 10px;margin:2px 0}
+.sessionActions{margin-top:6px}
+.sessionActions button{padding:6px 9px}
 </style></head><body>
 <script>
 (function(){
@@ -169,7 +181,7 @@ tr.mvtProgramme{background:#fffbeb}
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.10 Opérations programmées • Historique sessions • Soldes période • 2 caisses + 4 banques</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.11 Cartes compactes • Opérations programmées • Historique sessions • 2 caisses + 4 banques</p></div></div>
 <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -353,10 +365,10 @@ function sessionBoxHTML(c){
  if(c.type!=='caisse')return '';
  var ctrl=controleCaisse(c),x=sessionActiveCompte(compteCode(c)),last=derniereSessionCompte(compteCode(c));
  var badge,detail='';
- if(x&&x.statut==='ouverte'){badge='<span class="badge badgeSessionOuverte">Session ouverte</span>';var _totS=totauxSession(x),_theoS=theoriqueSession(x),_ecartSolde=Math.round((_theoS-soldeCompte(c))*100)/100;detail='👤 <b>'+esc(x.user_nom)+'</b> depuis '+esc(heureSession(x.ouverture_at))+'<br>Fond ouverture : '+Number(x.fond_ouverture||0).toFixed(2)+' DH<br>Session : <span style="color:#0a7a42;font-weight:700">+'+_totS.inn.toFixed(2)+'</span> / <span style="color:#b91c1c;font-weight:700">-'+_totS.out.toFixed(2)+' DH</span><br><b>Théorique en caisse : '+_theoS.toFixed(2)+' DH</b>'+(Math.abs(_ecartSolde)>0.005?'<br><span style="color:#b45309;font-weight:700">⚠ Écart avec solde compte : '+(_ecartSolde>0?'+':'')+_ecartSolde.toFixed(2)+' DH</span>':'')+((estAdminReel()&&Number(x.fond_ouverture||0)>0&&Math.abs(_ecartSolde-Number(x.fond_ouverture||0))<0.005)?'<br><button type="button" class="btn2" style="margin-top:6px;background:#b45309;color:#fff" onclick="event.stopPropagation();alignerSoldeInitialFond(\''+esc(compteCode(c))+'\')">🛠 Aligner le solde initial sur le fond</button>':'')}
+ if(x&&x.statut==='ouverte'){badge='<span class="badge badgeSessionOuverte">Session ouverte</span>';var _totS=totauxSession(x),_theoS=theoriqueSession(x),_ecartSolde=Math.round((_theoS-soldeCompte(c))*100)/100;detail='👤 <b>'+esc(x.user_nom)+'</b> • depuis '+esc(heureSession(x.ouverture_at))+'<span class="sessionMeta"><span>Fond : <b>'+Number(x.fond_ouverture||0).toFixed(2)+' DH</b></span><span>Session : <span style="color:#0a7a42;font-weight:700">+'+_totS.inn.toFixed(2)+'</span> / <span style="color:#b91c1c;font-weight:700">-'+_totS.out.toFixed(2)+' DH</span></span></span><b>Théorique en caisse : '+_theoS.toFixed(2)+' DH</b>'+(Math.abs(_ecartSolde)>0.005?'<br><span style="color:#b45309;font-weight:700">⚠ Écart avec solde compte : '+(_ecartSolde>0?'+':'')+_ecartSolde.toFixed(2)+' DH</span>':'')+((estAdminReel()&&Number(x.fond_ouverture||0)>0&&Math.abs(_ecartSolde-Number(x.fond_ouverture||0))<0.005)?'<br><button type="button" class="btn2" style="margin-top:6px;background:#b45309;color:#fff" onclick="event.stopPropagation();alignerSoldeInitialFond(\''+esc(compteCode(c))+'\')">🛠 Aligner le solde initial sur le fond</button>':'')}
  else if(x){badge='<span class="badge badgeSessionPassation">Passation en attente</span>';detail='Sortie de <b>'+esc(x.user_nom)+'</b> à '+esc(heureSession(x.fermeture_at))+'<br>Le repreneur doit compter sans voir le montant.'}
- else{badge='<span class="badge badgeSessionFermee">Non ouverte</span>';detail=last&&last.statut==='fermee'?'Dernière clôture : '+esc(last.user_nom)+' • '+esc(heureSession(last.fermeture_at))+'<br>Compté : '+Number(last.montant_compte_fermeture||0).toFixed(2)+' DH':'Aucune session pour le moment.'}
- return '<div class="sessionBox">'+badge+' <span class="badge" style="background:#6b21a8">'+esc(modeSessionLabel(ctrl.mode))+'</span><br>'+detail+sessionActionsHTML(c,x)+rapportSessionBtnHTML(c,x,last)+'</div>';
+ else{badge='<span class="badge badgeSessionFermee">Non ouverte</span>';detail=last&&last.statut==='fermee'?'Dernière clôture : '+esc(last.user_nom)+' • '+esc(heureSession(last.fermeture_at))+' • Compté : <b>'+Number(last.montant_compte_fermeture||0).toFixed(2)+' DH</b>':'Aucune session pour le moment.'}
+ var actions=sessionActionsHTML(c,x)+rapportSessionBtnHTML(c,x,last);return '<div class="sessionBox">'+badge+' <span class="badge" style="background:#6b21a8">'+esc(modeSessionLabel(ctrl.mode))+'</span><br>'+detail+(actions?'<div class="sessionActions">'+actions+'</div>':'')+'</div>';
 }
 function sessionActionsHTML(c,x){
  if(c.info.actif===false)return '';
@@ -364,15 +376,15 @@ function sessionActionsHTML(c,x){
  if(!x){
   if(!peutTenirCaisse(c))return '';
   var autre=sessionActiveUser();
-  if(autre)return '<div class="sessionActions"><small>Vous tenez déjà '+esc(autre.compte_nom)+'.</small></div>';
-  return '<div class="sessionActions"><button class="btnG" onclick="event.stopPropagation();openSessionModal(\'ouvrir\',\''+code+'\')">▶ Ouvrir session</button></div>';
+  if(autre)return '<small>Vous tenez déjà '+esc(autre.compte_nom)+'.</small>';
+  return '<button class="btnG" onclick="event.stopPropagation();openSessionModal(\'ouvrir\',\''+code+'\')">▶ Ouvrir session</button>';
  }
  if(x.statut==='ouverte'&&(mine||admin)){
-  return '<div class="sessionActions"><button class="btnO" onclick="event.stopPropagation();openSessionModal(\'passation_sortie\',\''+code+'\')">⇄ Passation</button><button class="btnR" onclick="event.stopPropagation();openSessionModal(\'cloturer\',\''+code+'\')">■ Clôturer</button></div>';
+  return '<button class="btnO" onclick="event.stopPropagation();openSessionModal(\'passation_sortie\',\''+code+'\')">⇄ Passation</button><button class="btnR" onclick="event.stopPropagation();openSessionModal(\'cloturer\',\''+code+'\')">■ Clôturer</button>';
  }
  if(x.statut==='passation_attente'){
-  if(mine||admin)return '<div class="sessionActions"><button class="btn2" onclick="event.stopPropagation();annulerPassation(\''+code+'\')">Annuler passation</button></div>';
-  if(peutTenirCaisse(c))return '<div class="sessionActions"><button class="btnG" onclick="event.stopPropagation();openSessionModal(\'passation_entree\',\''+code+'\')">▶ Prendre la passation</button></div>';
+  if(mine||admin)return '<button class="btn2" onclick="event.stopPropagation();annulerPassation(\''+code+'\')">Annuler passation</button>';
+  if(peutTenirCaisse(c))return '<button class="btnG" onclick="event.stopPropagation();openSessionModal(\'passation_entree\',\''+code+'\')">▶ Prendre la passation</button>';
  }
  return '';
 }
@@ -769,7 +781,7 @@ function peutVoirRapportSession(x){
 function rapportSessionBtnHTML(c,x,last){
  var s=x||last;if(!s||!peutVoirRapportSession(s))return '';
  var label=(x&&x.statut==='ouverte')?'🖨 Rapport provisoire':'🖨 Rapport session';
- return '<div class="sessionActions"><button type="button" class="btn2" onclick="event.stopPropagation();imprimerRapportSession(\''+esc(s.id)+'\')">'+label+'</button></div>';
+ return '<button type="button" class="btn2" onclick="event.stopPropagation();imprimerRapportSession(\''+esc(s.id)+'\')">'+label+'</button>';
 }
 function totauxSession(x){
  var inn=0,out=0,n=0;

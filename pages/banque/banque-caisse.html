@@ -149,6 +149,16 @@ tr.mvtProgramme{background:#fffbeb}
 .sessionMeta{display:flex;flex-wrap:wrap;gap:1px 10px;margin:2px 0}
 .sessionActions{margin-top:6px}
 .sessionActions button{padding:6px 9px}
+/* V13.12 — grande boite commune : caisses et banques a la meme hauteur */
+.comptesGroupe{background:#e8eef5;border:1px solid #c3d0de;border-radius:16px;padding:10px;box-shadow:0 2px 10px #0001}
+.comptesLigne{align-items:stretch}
+.comptesLigne>.compteCard{height:100%;display:flex;flex-direction:column}
+.comptesLigne>.compteCard .jourBox{margin-top:auto}
+.comptesLigne>.compteCard .sessionBox{margin-top:8px}
+.banquesBox{height:100%}
+.banquesGrid{flex:1;grid-auto-rows:1fr}
+.banquesGrid>.compteCard{display:flex;flex-direction:column}
+.banquesGrid>.compteCard>small{margin-top:auto}
 </style></head><body>
 <script>
 (function(){
@@ -181,7 +191,7 @@ tr.mvtProgramme{background:#fffbeb}
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.11 Cartes compactes • Opérations programmées • Historique sessions • 2 caisses + 4 banques</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.12 Comptes regroupés • Opérations programmées • Historique sessions • 2 caisses + 4 banques</p></div></div>
 <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -678,10 +688,10 @@ function renderComptesCards(){
  var nb=caisses.length+(banques.length?1:0);
  var html='';
  if(nb){
-  html='<div class="comptesLigne comptesLigne--'+Math.min(Math.max(nb,1),4)+'">'
+  html='<section class="comptesGroupe"><div class="comptesLigne comptesLigne--'+Math.min(Math.max(nb,1),4)+'">'
    +caisses.map(function(c){return carteCompteHTML(c,fsel,false)}).join('')
    +banquesBoxHTML(banques,fsel)
-   +'</div>';
+   +'</div></section>';
  }
  var legacy={};if(!estUtilisateurCaisseSeulement())mvts.forEach(function(m){if(!estProgramme(m)&&!compteForMvt(m)){var raw=caisseOf(m);legacy[raw]=(legacy[raw]||0)+(typeOf(m)==='Sortie'?-1:1)*Number(m.montant||0)}});
  var legacyKeys=Object.keys(legacy);

@@ -1,5 +1,5 @@
-// CHIMROND SW v10 - offline + notifications push - offline pages, Espace Client, session persistante, HTML avec ou sans .html
-var CACHE = 'chimrond-v10';
+// CHIMROND SW v11 - offline + notifications push - offline pages, Espace Client, session persistante, HTML avec ou sans .html
+var CACHE = 'chimrond-v11';
 var SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
 var FILES = [
@@ -164,7 +164,7 @@ self.addEventListener('fetch', function(e){
       return res;
     }).catch(function(){ return null; });
     var timeout = new Promise(function(resolve){
-      setTimeout(function(){ resolve(null); }, 2500);
+      setTimeout(function(){ resolve(null); }, 800);
     });
     e.respondWith(
       Promise.race([networkFetch, timeout]).then(function(res){

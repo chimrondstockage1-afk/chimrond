@@ -112,6 +112,24 @@ button:disabled{opacity:.55;cursor:wait}
 .spNeg{color:#b91c1c;font-weight:800}
 .spPos{color:#0a7a42;font-weight:700}
 @media(max-width:640px){#soldesPeriodeCard{padding:8px}.spTable{min-width:760px!important}}
+.btnHistSessions{background:#334155;color:#fff}
+#historiqueSessionsCard{display:none;margin:8px 0;border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px;padding:10px}
+#historiqueSessionsCard .hsHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+#historiqueSessionsCard h3{margin:0;font-size:16px;color:#172554}
+#historiqueSessionsCard .hsNote{font-size:12px;color:#64748b;line-height:1.5;margin:5px 0 8px}
+.hsFilters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.hsFilters select{padding:7px 8px}
+.hsFilters label{display:flex;gap:5px;align-items:center;font-size:13px;font-weight:700;color:#334155}
+.hsResume{font-size:13px;margin:6px 0}
+.hsWrap{overflow:auto}
+.hsTable{min-width:1120px!important}
+.hsTable th,.hsTable td{white-space:nowrap;vertical-align:top}
+.hsTable td.r,.hsTable th.r{text-align:right}
+.hsEcart{color:#b91c1c;font-weight:800}
+.hsOk{color:#0a7a42;font-weight:700}
+.hsLock{color:#64748b}
+.hsObs{display:block;white-space:normal;max-width:230px;color:#475569}
+@media(max-width:640px){#historiqueSessionsCard{padding:8px}.hsTable{min-width:1040px!important}.hsFilters select{flex:1}}
 </style></head><body>
 <script>
 (function(){
@@ -144,7 +162,7 @@ button:disabled{opacity:.55;cursor:wait}
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.8 Soldes début/fin par compte • Filtre caissier • Photo à la demande • 2 caisses + 4 banques</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.9 Historique sessions • Soldes période • Filtre caissier • 2 caisses + 4 banques</p></div></div>
 <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -169,11 +187,12 @@ button:disabled{opacity:.55;cursor:wait}
 <div class="mvtToolbar">
  <div class="toolGroup toolActions"><span>Actions</span><button type="button" class="btnQuickReg" onclick="actionReglementClient()">💰 Règlement client</button><button type="button" class="btnQuickDep" onclick="actionDepense()">🧾 Dépense</button><button type="button" class="btnQuickVers" onclick="actionVersementBanque()">🏦 Versement banque</button></div>
  <div class="toolGroup toolPeriod"><span>Période</span><button type="button" class="btn2" data-periode="aujourdhui" onclick="filtreRapide('aujourdhui')">Aujourd’hui</button><button type="button" class="btn2" data-periode="hier" onclick="filtreRapide('hier')">Hier</button><button type="button" class="btn2" data-periode="mois" onclick="filtreRapide('mois')">Ce mois</button><button type="button" class="btn2" data-periode="tout" onclick="filtreRapide('tout')">Tout</button></div>
- <div class="toolGroup toolExport"><button type="button" class="btnSoldes" onclick="toggleSoldesPeriode()">📊 Soldes période</button><button type="button" class="btnCSV" onclick="exportCSV()">⬇ CSV</button><button type="button" class="btnG" onclick="imprimerRapport()">🖨 Imprimer rapport</button></div>
+ <div class="toolGroup toolExport"><button type="button" class="btnHistSessions" onclick="toggleHistoriqueSessions()">🕘 Historique sessions</button><button type="button" class="btnSoldes" onclick="toggleSoldesPeriode()">📊 Soldes période</button><button type="button" class="btnCSV" onclick="exportCSV()">⬇ CSV</button><button type="button" class="btnG" onclick="imprimerRapport()">🖨 Imprimer rapport</button></div>
 </div>
 <div class="mvtFilters"><input id="rech" placeholder="🔎 Rechercher libellé, tiers, référence, montant, compte, caissier..." oninput="show()"><select id="fType" onchange="setFType(this.value)"><option value="tout">Tous types</option><option value="Entree">Entree</option><option value="Sortie">Sortie</option></select><select id="fMethode" onchange="show()"><option value="tout">Toutes methodes</option><option value="Especes">Especes</option><option value="Cheque">Cheque</option><option value="Virement">Virement</option><option value="TPE">TPE / Carte</option><option value="Autre">Autre</option><option value="Transfert">Transfert interne</option></select><select id="fCaisse" onchange="show()"><option value="tout">Tous les comptes</option></select><select id="fCaissier" onchange="show()"><option value="tout">Tous caissiers</option></select></div>
 <div id="filtreResume"></div>
 <div id="soldesPeriodeCard"></div>
+<div id="historiqueSessionsCard"></div>
 <div class="tableWrap"><table><colgroup><col style="width:9%"><col style="width:29%"><col style="width:12%"><col style="width:12%"><col style="width:6%"><col style="width:16%"><col style="width:16%"></colgroup><thead><tr><th>Date</th><th>Libelle / Tiers</th><th>Type / Methode</th><th class="montant">Montant</th><th>Photo</th><th>Compte</th><th>Action</th></tr></thead><tbody id="liste"></tbody></table></div>
 <div class="row"><button class="btn2" onclick="showJournal()">🗂 Opérations annulées / supprimées (historique)</button><button class="btn2" onclick="toutAfficher()">Tout afficher (effacer filtres)</button></div><div id="journalCard" style="display:none"></div></section></main>
 <div class="modal" id="formCard"><div class="modalBox"><button onclick="closeForm()" style="position:absolute;top:10px;right:12px;background:#eef2f7">X</button>
@@ -269,7 +288,7 @@ function appliquerVisibiliteComptes(){
  comptes=liees.length?liees:caisses;
 }
 
-var sessionsCaisse=[],sessionAction=null,sessionCompteCode=null;
+var sessionsCaisse=[],sessionAction=null,sessionCompteCode=null,_sessionsJours=45,_histSessionFiltres={caisse:'tout',caissier:'tout',statut:'tout',ecarts:false};
 function controleCaisse(c){
  var base={mode:'obligatoire_souple',passation_obligatoire:true,comptage_detaille:false,validation_admin:true,heure_limite:'22:00',date_effet:todayStr(),utilisateurs_autorises:[]};
  if(!c||c.type!=='caisse')return base;
@@ -354,7 +373,7 @@ async function loadSessionsCaisse(){
  sessionsCaisse=[];
  if(!supa||!navigator.onLine)return;
  try{
-  var depuis=new Date();depuis.setDate(depuis.getDate()-45);
+  var depuis=new Date();depuis.setDate(depuis.getDate()-_sessionsJours);
   var r=await supa.from('caisse_sessions').select('*').gte('ouverture_at',depuis.toISOString()).order('ouverture_at',{ascending:false});
   if(r.error)throw r.error;
   sessionsCaisse=r.data||[];
@@ -867,6 +886,128 @@ function toggleSoldesPeriode(){
  card.style.display='block';renderSoldesPeriode();
  card.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+
+/* V13.9 — historique des sessions (lecture seule, montants masqués en passation aveugle) */
+function statutSessionLabel(x){
+ if(!x)return '-';
+ if(x.statut==='ouverte')return '🟢 Ouverte';
+ if(x.statut==='passation_attente')return '⏳ Passation en attente';
+ if(x.statut==='fermee')return x.type_fermeture==='passation'?'🔁 Fermée (passation)':'■ Fermée (clôture)';
+ return x.statut||'-';
+}
+function totauxSessionsMap(){
+ var map={};
+ mvts.forEach(function(m){
+  var sid=String(m.session_id||'');if(!sid)return;
+  var me=methodeOf(m);if(me!=='Especes'&&me!=='Transfert')return;
+  if(!map[sid])map[sid]={inn:0,out:0,n:0};
+  var a=Number(m.montant||0);map[sid].n++;
+  if(typeOf(m)==='Sortie')map[sid].out+=a;else map[sid].inn+=a;
+ });
+ Object.keys(map).forEach(function(k){map[k].inn=arrondi2(map[k].inn);map[k].out=arrondi2(map[k].out)});
+ return map;
+}
+function sessionsVisiblesHistorique(){
+ var list=(sessionsCaisse||[]).slice();
+ if(estUtilisateurCaisseSeulement()){
+  var codes=comptes.filter(function(c){return c.type==='caisse'}).map(function(c){return compteCode(c)});
+  list=list.filter(function(x){return codes.indexOf(x.compte_code)>=0});
+ }
+ return list.sort(function(a,b){return String(b.ouverture_at||'').localeCompare(String(a.ouverture_at||''))});
+}
+function ecartFermetureSession(x,tot){
+ if(x.ecart_fermeture!=null)return Number(x.ecart_fermeture);
+ if(x.montant_compte_fermeture==null)return null;
+ var theo=x.fond_theorique_fermeture!=null?Number(x.fond_theorique_fermeture):arrondi2(Number(x.fond_ouverture||0)+(tot?tot.inn-tot.out:0));
+ return arrondi2(Number(x.montant_compte_fermeture)-theo);
+}
+function renderHistoriqueSessions(){
+ var card=$('historiqueSessionsCard');if(!card||card.style.display!=='block')return;
+ var f=_histSessionFiltres,base=sessionsVisiblesHistorique(),totMap=totauxSessionsMap();
+ var caissesMap={};
+ comptes.filter(function(c){return c.type==='caisse'}).forEach(function(c){caissesMap[compteCode(c)]=nomCompte(c)});
+ base.forEach(function(x){if(x.compte_code&&!caissesMap[x.compte_code])caissesMap[x.compte_code]=x.compte_nom||x.compte_code});
+ var caissiersMap={};
+ base.forEach(function(x){var v=x.username||x.user_nom||'';if(v&&!caissiersMap[v])caissiersMap[v]=x.user_nom||x.username});
+ var list=base.filter(function(x){
+  if(f.caisse!=='tout'&&x.compte_code!==f.caisse)return false;
+  if(f.caissier!=='tout'&&String(x.username||x.user_nom||'').toLowerCase()!==String(f.caissier).toLowerCase())return false;
+  if(f.statut!=='tout'&&x.statut!==f.statut)return false;
+  if(f.ecarts){
+   if(!peutVoirRapportSession(x))return false;
+   var ef=ecartFermetureSession(x,totMap[String(x.id)]);
+   var eo=x.ecart_ouverture==null?0:Number(x.ecart_ouverture);
+   if(!((ef!==null&&ef!==0)||eo!==0))return false;
+  }
+  return true;
+ });
+ var nbEcarts=0,sommeEcarts=0,nbValidation=0;
+ list.forEach(function(x){
+  if(x.validation_statut==='en_attente')nbValidation++;
+  if(!peutVoirRapportSession(x))return;
+  var ef=ecartFermetureSession(x,totMap[String(x.id)]);
+  if(ef!==null&&ef!==0){nbEcarts++;sommeEcarts+=ef}
+ });
+ sommeEcarts=arrondi2(sommeEcarts);
+ function options(map,toutLabel,valeur){
+  return '<option value="tout"'+(valeur==='tout'?' selected':'')+'>'+esc(toutLabel)+'</option>'
+   +Object.keys(map).sort(function(a,b){return String(map[a]).localeCompare(String(map[b]))}).map(function(k){
+     return '<option value="'+esc(k)+'"'+(String(valeur)===String(k)?' selected':'')+'>'+esc(map[k])+'</option>';
+    }).join('');
+ }
+ var rows=list.map(function(x){
+  var visible=peutVoirRapportSession(x),tot=totMap[String(x.id)]||{inn:0,out:0,n:0};
+  var fond=Number(x.fond_ouverture||0);
+  var theo=x.fond_theorique_fermeture!=null?Number(x.fond_theorique_fermeture):arrondi2(fond+tot.inn-tot.out);
+  var compte=x.montant_compte_fermeture==null?null:Number(x.montant_compte_fermeture);
+  var ecart=ecartFermetureSession(x,tot);
+  var ecartOuv=x.ecart_ouverture==null?null:Number(x.ecart_ouverture);
+  function cell(v){return '<td class="r">'+(visible?v:'<span class="hsLock">🔒</span>')+'</td>'}
+  return '<tr>'
+   +'<td><b>'+esc(x.compte_nom||x.compte_code||'-')+'</b><br><small>👤 '+esc(x.user_nom||x.username||'-')+'</small>'+(visible&&x.observation?'<small class="hsObs">📝 '+esc(x.observation)+'</small>':'')+'</td>'
+   +'<td>'+esc(heureSession(x.ouverture_at)||'-')+'</td>'
+   +'<td>'+esc(x.fermeture_at?heureSession(x.fermeture_at):(x.statut==='ouverte'?'En cours':'-'))+'</td>'
+   +cell(fond.toFixed(2)+(ecartOuv!==null&&ecartOuv!==0?'<br><small class="hsEcart">Écart ouv. '+(ecartOuv>0?'+':'')+ecartOuv.toFixed(2)+'</small>':''))
+   +cell('<span class="hsOk">+'+tot.inn.toFixed(2)+'</span><br><small>'+tot.n+' mvt</small>')
+   +cell('<span style="color:#b91c1c">-'+tot.out.toFixed(2)+'</span>')
+   +cell('<b>'+theo.toFixed(2)+'</b>')
+   +cell(compte==null?'Non compté':'<b>'+compte.toFixed(2)+'</b>')
+   +cell(ecart==null?'—':'<span class="'+(ecart!==0?'hsEcart':'hsOk')+'">'+(ecart>0?'+':'')+ecart.toFixed(2)+'</span>')
+   +'<td>'+esc(statutSessionLabel(x))+(x.validation_statut==='en_attente'?'<br><small class="hsEcart">⚠ Validation admin</small>':'')+'</td>'
+   +'<td>'+(visible?'<button type="button" class="btn2" onclick="imprimerRapportSession(\''+esc(x.id)+'\')">🖨 Rapport</button>':'<span class="hsLock">🔒</span>')+'</td>'
+   +'</tr>';
+ }).join('');
+ card.innerHTML='<div class="hsHead"><h3>🕘 Historique des sessions — '+(_sessionsJours>=180?'6 derniers mois':'45 derniers jours')+'</h3><span><button type="button" class="btn2" onclick="toggleHistoriqueSessions()">Fermer</button></span></div>'
+  +'<div class="hsNote">Entrées/sorties espèces et transferts de chaque session. En passation en attente, les montants restent masqués pour le repreneur jusqu’à son comptage. Montants en DH.</div>'
+  +'<div class="hsFilters">'
+  +'<select onchange="setHistSessionFiltre(\'caisse\',this.value)">'+options(caissesMap,'Toutes les caisses',f.caisse)+'</select>'
+  +'<select onchange="setHistSessionFiltre(\'caissier\',this.value)">'+options(caissiersMap,'Tous les caissiers',f.caissier)+'</select>'
+  +'<select onchange="setHistSessionFiltre(\'statut\',this.value)">'
+  +'<option value="tout"'+(f.statut==='tout'?' selected':'')+'>Tous statuts</option>'
+  +'<option value="ouverte"'+(f.statut==='ouverte'?' selected':'')+'>Ouvertes</option>'
+  +'<option value="passation_attente"'+(f.statut==='passation_attente'?' selected':'')+'>Passations en attente</option>'
+  +'<option value="fermee"'+(f.statut==='fermee'?' selected':'')+'>Fermées</option></select>'
+  +'<label><input type="checkbox" onchange="setHistSessionFiltre(\'ecarts\',this.checked)"'+(f.ecarts?' checked':'')+'> Écarts seulement</label>'
+  +(_sessionsJours<180?'<button type="button" class="btn2" onclick="chargerHistoriqueSessionsPlus()">Charger 6 mois</button>':'<small>6 mois chargés</small>')
+  +'</div>'
+  +'<div class="hsResume"><b>'+list.length+' sur '+base.length+' session(s)</b> &nbsp;•&nbsp; Écarts de fermeture : <b class="'+(nbEcarts?'hsEcart':'hsOk')+'">'+nbEcarts+'</b>'+(nbEcarts?' (total '+(sommeEcarts>0?'+':'')+sommeEcarts.toFixed(2)+' DH)':'')+(nbValidation?' &nbsp;•&nbsp; <b class="hsEcart">⚠ '+nbValidation+' validation(s) admin en attente</b>':'')+'</div>'
+  +'<div class="hsWrap"><table class="hsTable"><thead><tr><th>Caisse / Caissier</th><th>Ouverture</th><th>Fermeture</th><th class="r">Fond</th><th class="r">Entrées esp.</th><th class="r">Sorties esp.</th><th class="r">Théorique</th><th class="r">Compté</th><th class="r">Écart</th><th>Statut</th><th>Rapport</th></tr></thead><tbody>'
+  +(rows||'<tr><td colspan="11">Aucune session pour ces filtres.</td></tr>')
+  +'</tbody></table></div>';
+}
+function toggleHistoriqueSessions(){
+ var card=$('historiqueSessionsCard');if(!card)return;
+ if(card.style.display==='block'){card.style.display='none';card.innerHTML='';return}
+ card.style.display='block';renderHistoriqueSessions();
+ card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function setHistSessionFiltre(champ,valeur){_histSessionFiltres[champ]=valeur;renderHistoriqueSessions()}
+async function chargerHistoriqueSessionsPlus(){
+ if(_sessionsJours>=180)return;
+ _sessionsJours=180;
+ await loadSessionsCaisse();
+ renderHistoriqueSessions();show();
+}
 function imprimerRapport(){
  var fil=mouvementsFiltres||[],fIn=0,fOut=0;
  fil.forEach(function(m){var a=Number(m.montant||0);if(typeOf(m)==='Sortie')fOut+=a;else fIn+=a});
@@ -959,7 +1100,7 @@ function toutAfficher(){
 }
 function show(){afficherUtilisateurConnecte();var q=($('rech').value||'').toLowerCase(),L=$('liste'),cm=monthStr();var dDe=$('dateDe').value,dAu=$('dateAu').value;var solde=comptes.reduce(function(s,c){return s+soldeCompte(c)},0),soldeOfficiel=comptes.filter(function(c){return natureCompte(c)==='officiel'}).reduce(function(s,c){return s+soldeCompte(c)},0),soldeNonOfficiel=comptes.filter(function(c){return natureCompte(c)==='non_officiel'}).reduce(function(s,c){return s+soldeCompte(c)},0),soldeMixte=comptes.filter(function(c){return natureCompte(c)==='mixte'}).reduce(function(s,c){return s+soldeCompte(c)},0),inTot=0,outTot=0,inMois=0,outMois=0;mvts.forEach(m=>{if(estUtilisateurCaisseSeulement()&&!compteForMvt(m))return;var amt=Number(m.montant||0);if(!compteForMvt(m)){var _d=(typeOf(m)==='Sortie'?-amt:amt);solde+=_d;soldeMixte+=_d}if(!estTransfert(m)){if(typeOf(m)==='Sortie'){outTot+=amt;if(monthStr(m.date_mvt)===cm)outMois+=amt}else{inTot+=amt;if(monthStr(m.date_mvt)===cm)inMois+=amt}}});renderComptesCards();$('tSolde').textContent=solde.toFixed(2)+' DH';$('tSoldeOfficiel').textContent=soldeOfficiel.toFixed(2)+' DH';$('tSoldeNonOfficiel').textContent=soldeNonOfficiel.toFixed(2)+' DH';$('tSoldeMixte').textContent=soldeMixte.toFixed(2)+' DH';$('tIn').textContent=inMois.toFixed(2)+' DH';$('tOut').textContent=outMois.toFixed(2)+' DH';$('tNb').textContent=estUtilisateurCaisseSeulement()?mvts.filter(function(m){return !!compteForMvt(m)}).length:mvts.length;[['tSolde',solde],['tSoldeOfficiel',soldeOfficiel],['tSoldeNonOfficiel',soldeNonOfficiel],['tSoldeMixte',soldeMixte]].forEach(function(x){$(x[0]).style.color=x[1]<0?'#b91c1c':''});$('tInTot').textContent=inTot.toFixed(2)+' DH';$('tOutTot').textContent=outTot.toFixed(2)+' DH';remplirFiltreCaissiers();var fMeth=$('fMethode').value,fCai=$('fCaisse').value,fCaissierVal=$('fCaissier')?$('fCaissier').value:'tout';var _sig=[q,dDe,dAu,filtreType,fMeth,fCai,fCaissierVal].join('|');if(_sig!==_dernierFiltreSig){_dernierFiltreSig=_sig;limiteAffichage=100}var fil=mvts.filter(m=>(!estUtilisateurCaisseSeulement()||!!compteForMvt(m))&&matchRechercheMvt(m,q));if(fCaissierVal!=='tout')fil=fil.filter(m=>fCaissierVal==='__sans__'?!caissierMvt(m):normTxt(caissierMvt(m))===normTxt(fCaissierVal));if(dDe)fil=fil.filter(m=>m.date_mvt&&m.date_mvt>=dDe);if(dAu)fil=fil.filter(m=>m.date_mvt&&m.date_mvt<=dAu);if(filtreType!=='tout')fil=fil.filter(m=>typeOf(m)===filtreType);if(fMeth!=='tout')fil=fil.filter(m=>methodeOf(m)===fMeth);if(fCai!=='tout')fil=fil.filter(m=>{if(fCai.indexOf('LEGACY:')===0)return !compteForMvt(m)&&caisseOf(m)===fCai.slice(7);var c=compteForMvt(m);return c&&compteCode(c)===fCai});var fIn=0,fOut=0;fil.forEach(function(m){var a=Number(m.montant||0);if(typeOf(m)==='Sortie')fOut+=a;else fIn+=a});mouvementsFiltres=fil;
 $('filtreResume').innerHTML='<b>'+Math.min(fil.length,limiteAffichage)+' sur '+fil.length+' mouvement(s)</b> &nbsp;•&nbsp; Entrées: <b style="color:#0a7a42">+'+fIn.toFixed(2)+' DH</b> &nbsp;•&nbsp; Sorties: <b style="color:#b91c1c">-'+fOut.toFixed(2)+' DH</b> &nbsp;•&nbsp; Net: <b>'+(fIn-fOut).toFixed(2)+' DH</b>'+(fCaissierVal!=='tout'?' &nbsp;•&nbsp; Caissier: <b>'+esc(fCaissierVal==='__sans__'?'Sans caissier':fCaissierVal)+'</b>':'');
-renderSoldesPeriode();
+renderSoldesPeriode();renderHistoriqueSessions();
 if(!fil.length){L.innerHTML='<tr><td colspan="7">Aucun mouvement.</td></tr>';return}L.innerHTML=fil.slice(0,limiteAffichage).map(m=>{var t=typeOf(m),me=methodeOf(m),pend=isPendingId(m.id)?' <span class="badge" style="background:#e67e22">Non envoye</span>':'';var sign=t==='Sortie'?'-':'+';var col=t==='Sortie'?'#b91c1c':'#0a7a42';var src=sourceMvt(m);var estNouveau=_nouveauxMvts[String(m.id)]&&(Date.now()-_nouveauxMvts[String(m.id)]<90000);var heureSaisie='';if(m.saisi_at){var _hs=new Date(m.saisi_at);if(!isNaN(_hs))heureSaisie='<br><small>🕐 '+_hs.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</small>'}var actions;if(src){actions='<span class="badge" style="background:#475569">🔒 '+esc(src)+'</span> <button class="btn2" style="background:#6b21a8;color:#fff" onclick="printMvt(\''+m.id+'\')">Imprimer</button>'+(src==='Règlement client'&&estAdminReel()?' <button class="btnR" onclick="delMvt(\''+m.id+'\')">Supprimer</button>':'')}else if(estTransfert(m)){actions='<button class="btn2" onclick="editTransfert(\''+m.id+'\')">Modifier</button> <button class="btn2" style="background:#6b21a8;color:#fff" onclick="printMvt(\''+m.id+'\')">Imprimer</button> '+(estCaissier()?'':'<button class="btnR" onclick="delTransfert(\''+m.id+'\')">Supprimer</button>')+''}else{actions='<button class="btn2" onclick="editMvt(\''+m.id+'\')">Modifier</button> <button class="btn2" style="background:#6b21a8;color:#fff" onclick="printMvt(\''+m.id+'\')">Imprimer</button> '+(estCaissier()?'':'<button class="btnR" onclick="delMvt(\''+m.id+'\')">Supprimer</button>')+''}return '<tr'+(estNouveau?' style="background:#fff3c4"':'')+'><td class="date">'+esc(fmtDate(m.date_mvt))+heureSaisie+'</td><td><b>'+esc(m.libelle||'-')+'</b>'+(estNouveau?' <span class="badge" style="background:#b45309">Nouveau</span>':'')+'<br><small>'+esc(m.tiers||'')+(m.caissier?'<br>👤 Caissier: '+esc(m.caissier):'')+(m.reference||m.ref?'<br>Ref: '+esc(m.reference||m.ref):'')+'</small></td><td>'+badgeType(t)+'<br>'+badgeMethode(me)+'</td><td class="montant"><b style="color:'+col+'">'+sign+' '+Number(m.montant||0).toFixed(2)+' DH</b></td><td>'+(m.photo?'<img src="'+m.photo+'" onclick="openPhoto(\''+m.id+'\')" style="width:70px;height:45px;object-fit:cover;border-radius:6px;cursor:zoom-in">':(photoIds[String(m.id)]?'<button class="btn2" onclick="openPhoto(\''+m.id+'\')" title="Voir la photo">📷 Voir</button>':'-'))+'</td><td><span class="badge b-caisse">'+esc(compteLabel(m))+'</span>'+pend+'</td><td class="actions">'+actions+'</td></tr>'}).join('')+(fil.length>limiteAffichage?'<tr><td colspan="7" style="text-align:center;padding:12px"><button class="btn2" onclick="afficherPlusMouvements()">Afficher plus ('+(fil.length-limiteAffichage)+' restants)</button></td></tr>':'')}
 function paireTransfert(ref){return mvts.filter(function(m){return refMvt(m)===ref})}
 function payloadsTransfert(de,vers,date,montant,note,ref){

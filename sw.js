@@ -1,5 +1,5 @@
-// CHIMROND SW v9 - offline + notifications push - offline pages, Espace Client, session persistante, HTML avec ou sans .html
-var CACHE = 'chimrond-v9';
+// CHIMROND SW v10 - offline + notifications push - offline pages, Espace Client, session persistante, HTML avec ou sans .html
+var CACHE = 'chimrond-v10';
 var SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
 var FILES = [
@@ -9,12 +9,17 @@ var FILES = [
   './login.html',
   './login',
   './manifest.json',
+  './dashboard.html',
+  './nouveau-mot-de-passe.html',
   './icon-192.png',
   './icon-512.png',
   './icon-512-maskable.png',
 
   './pages/ventes/ventes.html',
   './pages/ventes/clients.html',
+  './pages/ventes/factures-clients.html',
+  './pages/ventes/bons-livraison.html',
+  './pages/ventes/devis.html',
   './pages/achats/achats.html',
   './pages/produits/produits-stock.html',
   './pages/produits/produits-stock',
@@ -22,6 +27,8 @@ var FILES = [
   './pages/banque/banque-caisse.html',
   './pages/banque/cheques-clients.html',
   './pages/banque/cheques-fournisseurs.html',
+  './pages/banque/controle-caisses.html',
+  './pages/banque/impression-cheque.html',
   './pages/distributeur/distributeur.html',
   './pages/clients/espace-client.html',
 

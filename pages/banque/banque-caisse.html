@@ -209,6 +209,28 @@ table.mvtTable td.montant{font-size:12px}
 table.mvtTable td.actions .badge{display:block;white-space:normal;text-align:center;line-height:1.25;padding:4px 3px;margin-bottom:3px}
 .dateSlash{display:none}
 }
+/* V13.19 — verrouillage automatique par PIN */
+#verrouOverlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:linear-gradient(160deg,#0b2a4a,#0f3b5e 55%,#123f63);padding:16px}
+#verrouOverlay.open{display:flex}
+.verrouBox{background:#fff;border-radius:20px;padding:24px 22px;width:min(340px,100%);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.verrouIcon{font-size:40px;line-height:1}
+.verrouBox h2{margin:8px 0 4px;color:#0b2a4a;font-size:21px}
+.verrouBox p{margin:0 0 6px;color:#475467;font-size:14px}
+#verrouPoints{font-size:30px;letter-spacing:12px;color:#0f3b5e;margin:10px 0 2px;min-height:38px}
+#verrouMsg{min-height:20px;color:#b91c1c;font-weight:700;font-size:13px;margin-bottom:8px}
+.verrouPad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 14px}
+.verrouPad button{font-size:22px;font-weight:800;padding:14px 0;border-radius:14px;border:1.5px solid #d7e3ef;background:#f4f8fc;color:#0b2a4a;cursor:pointer}
+.verrouPad button:active{background:#dcebf7}
+#verrouAction2{background:none;border:0;color:#b91c1c;font-weight:800;font-size:14px;cursor:pointer;padding:6px}
+#verrouAvertissement{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9998;display:none;background:#b45309;color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px);text-align:center}
+#verrouAvertissement.open{display:block}
+#verrouAvertissement button{background:#fff;color:#92400e;border:0;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;margin-left:8px}
+#pinBanner{position:fixed;left:12px;right:12px;bottom:12px;z-index:9997;display:none;background:#0b2a4a;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#pinBanner.open{display:block}
+#pinBanner button{border:0;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;margin:8px 6px 0 0}
+#pinBanner .pinOui{background:#f59e0b;color:#111}
+#pinBanner .pinNon{background:#ffffff2e;color:#fff}
+
 </style></head><body>
 <script>
 (function(){
@@ -238,11 +260,12 @@ table.mvtTable td.actions .badge{display:block;white-space:normal;text-align:cen
 <a href="cheques-clients.html">🧾 Chèques Clients</a>
 <a href="cheques-fournisseurs.html">🧾 Chèques Fournisseurs</a>
 <a href="../distributeur/distributeur.html">🚚 Compte Distributeur</a>
+<a href="#" id="drawerPin" onclick="changerPin();return false">🔑 Mon PIN de verrouillage</a>
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.18 Chargement limité</p></div></div>
-<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="btnRetour" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.19 Verrouillage auto</p></div></div>
+<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="btnRetour" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button><button class="btn2" id="btnVerrouiller" style="padding:8px 18px" onclick="verrouillerManuel()">🔒 Verrouiller</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
 <div><span>Solde officiel</span><b id="tSoldeOfficiel">0,00</b></div>
@@ -426,7 +449,7 @@ function appliquerVisibiliteUI(){
  vis('[onclick="showJournal()"]',!restreint||mode==='session'||mode==='passation');
  vis('.btnHistSessions',!restreint||mode==='session'||mode==='passation');
  vis('[onclick="inverserTransfert()"]',!restreint);
- document.querySelectorAll('#drawer nav a').forEach(function(a){var h=a.getAttribute('href')||'';if(restreint&&h!=='banque-caisse.html'&&!a.classList.contains('logout'))a.style.display='none';else if(!restreint&&a.id!=='drawerControle')a.style.display=''});
+ document.querySelectorAll('#drawer nav a').forEach(function(a){var h=a.getAttribute('href')||'';if(restreint&&h!=='banque-caisse.html'&&!a.classList.contains('logout')&&a.id!=='drawerPin')a.style.display='none';else if(!restreint&&a.id!=='drawerControle')a.style.display=''});
  document.querySelectorAll('#methode option').forEach(function(o){o.style.display=(restreint&&(o.value==='Cheque'||o.value==='Autre'))?'none':''});
  var stats=document.querySelector('.statsBar');
  if(stats)stats.style.display=(restreint&&mode!=='session'&&mode!=='passation')?'none':'';
@@ -438,8 +461,8 @@ function appliquerVisibiliteUI(){
  if(h1)h1.textContent=restreint?'CHIMROND SARL — Ma Caisse':'CHIMROND SARL — Banque & Caisse';
  var sub=document.querySelector('header p');
  if(sub)sub.textContent=restreint
-  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.18':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.18')
-  :'Comptes multiples • Entrées / Sorties • Photo — V13.18 Chargement limité';
+  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.19':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.19')
+  :'Comptes multiples • Entrées / Sorties • Photo — V13.19 Verrouillage auto';
 }
 function tokensNom(x){return normTxt(x).replace(/\b(mr|mme|mlle|monsieur|madame)\b/g,' ').split(/[^a-z0-9]+/).filter(Boolean)}
 function nomsCorrespondent(a,b){var ta=tokensNom(a),tb=tokensNom(b);if(!ta.length||!tb.length)return false;if(ta.join(' ')===tb.join(' '))return true;var petit=ta.length<=tb.length?ta:tb,grand=ta.length<=tb.length?tb:ta;return petit.every(function(x){return grand.indexOf(x)>=0})}
@@ -1943,6 +1966,7 @@ function saisieEnCours(){
  return false;
 }
 async function actualisationAuto(force){
+ if(typeof _verrouille!=='undefined'&&_verrouille)return;
  if(_autoRefreshEnCours||_syncing||document.hidden)return;
  if(!peutVoirCaisses())return;
  if(!navigator.onLine){majAutoRefresh('hors connexion');return}
@@ -1962,8 +1986,208 @@ function actualiserMaintenant(){actualisationAuto(true)}
 
 function openMenu(){$('drawer').classList.add('open');$('drawerOverlay').classList.add('open')}
 function closeMenu(){$('drawer').classList.remove('open');$('drawerOverlay').classList.remove('open')}
+
+/* ===== V13.19 — Verrouillage automatique par PIN (par utilisateur et par appareil) =====
+   Caissier : 3 minutes sans activité. Admin : 10 minutes. Avertissement 30 s avant.
+   Le PIN est stocké haché (SHA-256 + sel) dans localStorage, jamais en clair.
+   Sans PIN défini, le verrouillage automatique fait une déconnexion complète.
+   La session de caisse (ouverte/passation) n'est pas touchée par le verrouillage. */
+var _verrouille=false,_pinOverlayOuvert=false,_pinMode='verrouiller',_pinSaisi='',_pinTemp='',_pinEssais=0;
+var _dernierActivite=Date.now(),_dernierActiviteDouce=0,_verrouInitFait=false;
+function delaiVerrouillageSecondes(){return estAdminReel()?600:180}
+function pinKey(){var s=sess();return 'chimrond_pin_'+String((s&&(s.username||s.code||s.name))||'utilisateur').toLowerCase().replace(/[^a-z0-9_-]+/g,'_')}
+function pinExiste(){try{return !!localStorage.getItem(pinKey())}catch(e){return false}}
+function pinResetDemande(){try{return !!localStorage.getItem(pinKey()+'_reset')}catch(e){return false}}
+function pinOublie(){
+ /* PIN oublié : on déconnecte, et après reconnexion avec le mot de passe du compte,
+    la bannière proposera de redéfinir un nouveau PIN sans l'ancien. */
+ try{localStorage.setItem(pinKey()+'_reset','1')}catch(e){}
+ logout();
+}
+async function pinHash(pin,salt){
+ var txt=salt+'|'+pinKey()+'|'+pin;
+ try{
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){
+   var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));
+   return Array.from(new Uint8Array(buf)).map(function(b){return ('0'+b.toString(16)).slice(-2)}).join('');
+  }
+ }catch(e){}
+ var h1=0x811c9dc5,h2=0x01000193;
+ for(var r=0;r<50;r++)for(var i=0;i<txt.length;i++){h1^=txt.charCodeAt(i);h1=Math.imul(h1,0x01000193);h2=Math.imul(h2^txt.charCodeAt(i),0x85ebca6b)}
+ return 'fb'+(h1>>>0).toString(16)+(h2>>>0).toString(16);
+}
+async function definirPin(pin){
+ var salt=Math.random().toString(16).slice(2)+Date.now().toString(16);
+ var hash=await pinHash(pin,salt);
+ try{localStorage.setItem(pinKey(),JSON.stringify({salt:salt,hash:hash,at:new Date().toISOString()}));localStorage.removeItem(pinKey()+'_reset')}catch(e){}
+}
+async function verifierPin(pin){
+ try{
+  var d=JSON.parse(localStorage.getItem(pinKey())||'null');
+  if(!d||!d.salt||!d.hash)return false;
+  return (await pinHash(pin,d.salt))===d.hash;
+ }catch(e){return false}
+}
+function creerVerrouOverlay(){
+ if($('verrouOverlay'))return;
+ var pad=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(function(d){
+  if(d==='')return '<span></span>';
+  if(d==='⌫')return '<button type="button" onclick="pinEffacer()">⌫</button>';
+  return '<button type="button" onclick="pinDigit(\''+d+'\')">'+d+'</button>';
+ }).join('');
+ var div=document.createElement('div');
+ div.innerHTML=
+  '<div id="verrouOverlay"><div class="verrouBox">'
+  +'<div class="verrouIcon">🔒</div>'
+  +'<h2 id="verrouTitre">Écran verrouillé</h2>'
+  +'<p id="verrouSous"></p>'
+  +'<div id="verrouPoints">○○○○</div>'
+  +'<div id="verrouMsg"></div>'
+  +'<div class="verrouPad">'+pad+'</div>'
+  +'<button type="button" id="verrouAction2" onclick="verrouAction2()">Déconnexion / Changer d’utilisateur</button>'
+  +'<br><button type="button" id="verrouOublie" style="background:none;border:0;color:#667085;font-weight:700;font-size:13px;cursor:pointer;padding:4px" onclick="pinOublie()">PIN oublié ?</button>'
+  +'</div></div>'
+  +'<div id="verrouAvertissement">🔒 Verrouillage dans <span id="verrouCompte">30</span> s'
+  +'<button type="button" onclick="activiteUtilisateur()">Je suis là</button></div>'
+  +'<div id="pinBanner"><b>🔑 Définissez votre PIN de verrouillage</b><br>'
+  +'Sans PIN, l’écran se déconnectera automatiquement après '+(estAdminReel()?'10':'3')+' minutes sans activité. Avec un PIN, vous rouvrez en 4 chiffres et votre saisie en cours est conservée.'
+  +'<br><button type="button" class="pinOui" onclick="ouvrirDefinirPin()">Définir mon PIN</button>'
+  +'<button type="button" class="pinNon" onclick="cacherPinBanner()">Plus tard</button></div>';
+ document.body.appendChild(div);
+}
+function majBoutonVerrou(){
+ var b=$('btnVerrouiller');if(!b)return;
+ b.textContent=pinResetDemande()?'🔒 Redéfinir PIN':(pinExiste()?'🔒 Verrouiller':'🔒 Définir PIN');
+}
+function cacherPinBanner(){var b=$('pinBanner');if(b)b.classList.remove('open')}
+function majVerrouUI(msg){
+ var titre=$('verrouTitre'),sous=$('verrouSous'),points=$('verrouPoints'),m=$('verrouMsg'),a2=$('verrouAction2');
+ if(!titre)return;
+ var nom=nomSession()||'';
+ if(_pinMode==='verrouiller'){titre.textContent='Écran verrouillé';sous.textContent=nom?('Bonjour '+nom+' — entrez votre PIN'):'Entrez votre PIN';a2.textContent='Déconnexion / Changer d’utilisateur'}
+ else if(_pinMode==='changer1'){titre.textContent='PIN actuel';sous.textContent='Entrez votre PIN actuel pour le changer';a2.textContent='Annuler'}
+ else if(_pinMode==='definir1'){titre.textContent='Nouveau PIN';sous.textContent='Choisissez 4 chiffres faciles à retenir, pas 1234';a2.textContent='Annuler'}
+ else{titre.textContent='Confirmez le PIN';sous.textContent='Entrez le même PIN une deuxième fois';a2.textContent='Annuler'}
+ var oublie=$('verrouOublie');if(oublie)oublie.style.display=(_pinMode==='verrouiller')?'':'none';
+ points.textContent='●'.repeat(_pinSaisi.length)+'○'.repeat(Math.max(0,4-_pinSaisi.length));
+ m.textContent=msg||'';
+}
+function ouvrirVerrouOverlay(mode){
+ creerVerrouOverlay();
+ _pinMode=mode;_pinSaisi='';_pinTemp='';_pinOverlayOuvert=true;
+ $('verrouOverlay').classList.add('open');
+ majVerrouUI();
+}
+function fermerVerrouOverlay(){
+ _pinOverlayOuvert=false;_pinSaisi='';_pinTemp='';
+ var o=$('verrouOverlay');if(o)o.classList.remove('open');
+}
+function ouvrirDefinirPin(){cacherPinBanner();closeMenu();ouvrirVerrouOverlay('definir1')}
+function changerPin(){
+ closeMenu();
+ if(!pinExiste()||pinResetDemande()){ouvrirDefinirPin();return}
+ _pinEssais=0;ouvrirVerrouOverlay('changer1');
+}
+function verrouillerManuel(){
+ if(!pinExiste()||pinResetDemande()){ouvrirDefinirPin();return}
+ verrouillerEcran();
+}
+function verrouillerEcran(){
+ if(_verrouille||_pinOverlayOuvert)return;
+ if(!pinExiste()){logout();return}
+ _verrouille=true;_pinEssais=0;
+ closeMenu();
+ var av=$('verrouAvertissement');if(av)av.classList.remove('open');
+ ouvrirVerrouOverlay('verrouiller');
+}
+function verrouAction2(){
+ if(_pinMode==='verrouiller'){logout();return}
+ fermerVerrouOverlay();_dernierActivite=Date.now();
+}
+function pinDigit(d){
+ if(!_pinOverlayOuvert||_pinSaisi.length>=4)return;
+ _pinSaisi+=d;majVerrouUI();
+ if(_pinSaisi.length===4)setTimeout(traiterPin,120);
+}
+function pinEffacer(){
+ if(!_pinOverlayOuvert)return;
+ _pinSaisi=_pinSaisi.slice(0,-1);majVerrouUI();
+}
+async function traiterPin(){
+ var pin=_pinSaisi;
+ if(_pinMode==='definir1'){_pinTemp=pin;_pinSaisi='';_pinMode='definir2';majVerrouUI();return}
+ if(_pinMode==='definir2'){
+  if(pin!==_pinTemp){_pinTemp='';_pinSaisi='';_pinMode='definir1';majVerrouUI('Les deux PIN ne correspondent pas. Recommencez.');return}
+  await definirPin(pin);
+  fermerVerrouOverlay();majBoutonVerrou();cacherPinBanner();_dernierActivite=Date.now();
+  alert('PIN défini ✅\nVerrouillage automatique après '+(estAdminReel()?'10':'3')+' minutes sans activité.\nBouton 🔒 en haut pour verrouiller tout de suite.');
+  return;
+ }
+ var ok=await verifierPin(pin);
+ if(ok){
+  _pinEssais=0;_pinSaisi='';
+  if(_pinMode==='changer1'){_pinMode='definir1';majVerrouUI();return}
+  _verrouille=false;fermerVerrouOverlay();_dernierActivite=Date.now();
+  setTimeout(function(){actualisationAuto(true)},300);
+  return;
+ }
+ _pinEssais++;_pinSaisi='';
+ if(_pinMode==='verrouiller'&&_pinEssais>=5){alert('5 PIN incorrects : déconnexion complète.');logout();return}
+ if(_pinMode==='changer1'&&_pinEssais>=5){fermerVerrouOverlay();_dernierActivite=Date.now();alert('Trop de PIN incorrects. Réessayez plus tard.');return}
+ majVerrouUI('PIN incorrect'+(_pinMode==='verrouiller'?' — essais restants : '+(5-_pinEssais):''));
+}
+function activiteUtilisateur(){
+ if(_verrouille||_pinOverlayOuvert)return;
+ _dernierActivite=Date.now();
+ var av=$('verrouAvertissement');if(av)av.classList.remove('open');
+}
+function activiteDouce(){
+ var now=Date.now();
+ if(now-_dernierActiviteDouce<1000)return;
+ _dernierActiviteDouce=now;activiteUtilisateur();
+}
+function tickVerrouillage(){
+ if(_verrouille||_pinOverlayOuvert||document.hidden)return;
+ var delai=delaiVerrouillageSecondes();
+ var ecoule=(Date.now()-_dernierActivite)/1000;
+ var av=$('verrouAvertissement');
+ if(ecoule>=delai){
+  var occupe=(typeof _syncing!=='undefined'&&_syncing)||(typeof _savingMvt!=='undefined'&&_savingMvt)||(typeof busy!=='undefined'&&Object.keys(busy).length>0);
+  if(occupe){_dernierActivite=Date.now()-(delai-10)*1000;return}
+  verrouillerEcran();return;
+ }
+ if(ecoule>=delai-30){
+  if(av){av.classList.add('open');var c=$('verrouCompte');if(c)c.textContent=Math.max(1,Math.ceil(delai-ecoule))}
+ }else if(av)av.classList.remove('open');
+}
+function initVerrouillageAuto(){
+ if(_verrouInitFait)return;_verrouInitFait=true;
+ creerVerrouOverlay();majBoutonVerrou();
+ _dernierActivite=Date.now();
+ ['pointerdown','keydown','touchstart','input','change'].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+   if(_pinOverlayOuvert){
+    if(ev==='keydown'){
+     if(/^[0-9]$/.test(e.key))pinDigit(e.key);
+     else if(e.key==='Backspace')pinEffacer();
+    }
+    return;
+   }
+   activiteUtilisateur();
+  },{passive:true});
+ });
+ ['mousemove','wheel','scroll'].forEach(function(ev){
+  window.addEventListener(ev,activiteDouce,{passive:true});
+ });
+ document.addEventListener('visibilitychange',function(){
+  if(document.hidden)return;
+  if(!_verrouille&&!_pinOverlayOuvert&&(Date.now()-_dernierActivite)/1000>=delaiVerrouillageSecondes())verrouillerEcran();
+ });
+ setInterval(tickVerrouillage,1000);
+ if(!pinExiste()||pinResetDemande()){var b=$('pinBanner');if(b)b.classList.add('open')}
+}
 function logout(){try{sessionStorage.removeItem('chimrond_session')}catch(e){}try{localStorage.removeItem('chimrond_session')}catch(e){}location.href='../../login.html'}
-window.onload=function(){if(bloquerAccesCaisses())return;afficherUtilisateurConnecte();var _s=sess();var _b=$('btnControleCaisses');var _d=$('drawerControle');var _r=$('btnRetour');if(estAdminReel(_s)){if(_b)_b.style.display='';if(_d)_d.style.display='';if(_r)_r.style.display=''}else{if(_b)_b.style.display='none';if(_d)_d.style.display='none';if(_r)_r.style.display='none'}majNet();majFiltresUI();if(!$('dateDe').value&&!$('dateAu').value){var _d=new Date();$('dateAu').value=todayStr();_d.setMonth(_d.getMonth()-3);$('dateDe').value=_d.getFullYear()+'-'+('0'+(_d.getMonth()+1)).slice(-2)+'-'+('0'+_d.getDate()).slice(-2)}if(supa){load();setTimeout(tryAutoSync,1500)}else{loadCache();$('syncStatus').textContent='Mode local — pas de Supabase'}refreshSyncBar();setTimeout(function(){chargerTiers(false)},900);setInterval(tryAutoSync,15000);setInterval(actualisationAuto,20000)};
+window.onload=function(){if(bloquerAccesCaisses())return;afficherUtilisateurConnecte();initVerrouillageAuto();var _s=sess();var _b=$('btnControleCaisses');var _d=$('drawerControle');var _r=$('btnRetour');if(estAdminReel(_s)){if(_b)_b.style.display='';if(_d)_d.style.display='';if(_r)_r.style.display=''}else{if(_b)_b.style.display='none';if(_d)_d.style.display='none';if(_r)_r.style.display='none'}majNet();majFiltresUI();if(!$('dateDe').value&&!$('dateAu').value){var _d=new Date();$('dateAu').value=todayStr();_d.setMonth(_d.getMonth()-3);$('dateDe').value=_d.getFullYear()+'-'+('0'+(_d.getMonth()+1)).slice(-2)+'-'+('0'+_d.getDate()).slice(-2)}if(supa){load();setTimeout(tryAutoSync,1500)}else{loadCache();$('syncStatus').textContent='Mode local — pas de Supabase'}refreshSyncBar();setTimeout(function(){chargerTiers(false)},900);setInterval(tryAutoSync,15000);setInterval(actualisationAuto,20000)};
 window.addEventListener('online',function(){majNet();setTimeout(actualisationAuto,800);chargerTiers(true)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){majNet();setTimeout(actualisationAuto,300)}});
 </script>

@@ -340,7 +340,7 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.24</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.25</p></div></div>
 <div class="headerActions" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="btnRetour" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button><button class="btn2" id="btnVerrouiller" style="padding:8px 18px" onclick="verrouillerManuel()">🔒 Verrouiller</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -555,8 +555,8 @@ function appliquerVisibiliteUI(){
  if(h1)h1.textContent=restreint?'CHIMROND SARL — Ma Caisse':'CHIMROND SARL — Banque & Caisse';
  var sub=document.querySelector('header p');
  if(sub)sub.textContent=restreint
-  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.24':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.24')
-  :'Comptes multiples • Entrées / Sorties • V13.24';
+  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.25':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.25')
+  :'Comptes multiples • Entrées / Sorties • V13.25';
 }
 function tokensNom(x){return normTxt(x).replace(/\b(mr|mme|mlle|monsieur|madame)\b/g,' ').split(/[^a-z0-9]+/).filter(Boolean)}
 function nomsCorrespondent(a,b){var ta=tokensNom(a),tb=tokensNom(b);if(!ta.length||!tb.length)return false;if(ta.join(' ')===tb.join(' '))return true;var petit=ta.length<=tb.length?ta:tb,grand=ta.length<=tb.length?tb:ta;return petit.every(function(x){return grand.indexOf(x)>=0})}
@@ -1125,8 +1125,17 @@ function actionDepense(){
  setTimeout(function(){var r=$('libelle');if(r)r.focus()},250);
 }
 function actionVersementBanque(){
+ if(!peutVoirCaisses())return alert('Accès non autorisé');
+ if(estUtilisateurCaisseSeulement()&&modeVisibiliteCaisse()!=='session')return alert('Ouvrez d’abord votre session pour faire un versement banque.');
+ var pb=estUtilisateurCaisseSeulement()?principalBanqueTous():principalCompte('banque');
+ if(!pb)return alert('Aucun compte banque actif dans Paramètres.');
+ openTransfert(true);var pc=principalCompte('caisse');
+ if(pc)$('trDe').value=compteCode(pc);$('trVers').value=compteCode(pb);
+ $('trNote').value='Versement espèces à la banque';$('transfertTitle').textContent='Versement banque';
+ setTimeout(function(){var r=$('trMontant');if(r)r.focus()},250);
+}
 
-/* ===== V13.24 — Règlement distributeur depuis Banque & Caisse =====
+/* ===== V13.25 — Règlement distributeur depuis Banque & Caisse =====
    Même logique que distributeur.html : encours total toutes dates, affectation
    automatique aux plus anciennes factures ouvertes si aucun choix manuel,
    chèque non déduit avant encaissement (statut Payé dans Chèques Clients),
@@ -1588,15 +1597,6 @@ async function saveReglementDistributeurInterne(){
  alert(final);
 }
 
- if(!peutVoirCaisses())return alert('Accès non autorisé');
- if(estUtilisateurCaisseSeulement()&&modeVisibiliteCaisse()!=='session')return alert('Ouvrez d’abord votre session pour faire un versement banque.');
- var pb=estUtilisateurCaisseSeulement()?principalBanqueTous():principalCompte('banque');
- if(!pb)return alert('Aucun compte banque actif dans Paramètres.');
- openTransfert(true);var pc=principalCompte('caisse');
- if(pc)$('trDe').value=compteCode(pc);$('trVers').value=compteCode(pb);
- $('trNote').value='Versement espèces à la banque';$('transfertTitle').textContent='Versement banque';
- setTimeout(function(){var r=$('trMontant');if(r)r.focus()},250);
-}
 function totauxJourCompte(c){
  var td=todayStr(),inn=0,out=0,n=0;
  mvts.forEach(function(m){var mc=compteForMvt(m);if(!mc||String(mc.id)!==String(c.id))return;if(estProgramme(m))return;if(String(m.date_mvt||'')!==td)return;n++;var a=Number(m.montant||0);if(typeOf(m)==='Sortie')out+=a;else inn+=a});

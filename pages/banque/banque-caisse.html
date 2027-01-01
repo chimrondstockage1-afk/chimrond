@@ -67,7 +67,7 @@ td{vertical-align:middle}.montantCell{text-align:right}.actions button{padding:6
 .compteCard.banque{border-top-color:#0f3b5e}.compteCard.caisse{border-top-color:#0a7a42}.compteCard.inactif{opacity:.55}
 .compteCard b{font-size:20px;display:block;margin:4px 0}.compteCard small{color:#666;line-height:1.5}
 .badgeSessionOuverte{background:#d8f3e3;color:#0a7a42}.badgeSessionPassation{background:#ffedd5;color:#b45309}.badgeSessionFermee{background:#e5e7eb;color:#475569}.sessionBox b{display:inline!important;font-size:inherit!important;margin:0!important}.sessionBox{margin-top:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;font-size:12px;line-height:1.5}.sessionActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.sessionActions button{padding:7px 10px;font-size:12px}.denoms{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px}.denoms input{width:100%}.badgePrincipal{background:#dbeafe;color:#1d4ed8}.badgeOfficiel{background:#e0e7ff;color:#3730a3}.badgeNonOfficiel{background:#ffedd5;color:#9a3412}.badgeMixte{background:#fef9c3;color:#854d0e}.badgeActif{background:#d8f3e3;color:#0a7a42}.badgeInactif{background:#eee;color:#777}
-.quickBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.quickBar .sep{flex:1}.quickBar button{padding:8px 11px;font-size:12px}.btnQuickReg{background:#145a8a;color:#fff}.btnQuickDep{background:#b45309;color:#fff}.btnQuickVers{background:#0f766e;color:#fff}.headerUserWrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+.quickBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.quickBar .sep{flex:1}.quickBar button{padding:8px 11px;font-size:12px}.btnQuickReg{background:#145a8a;color:#fff}.btnQuickDep{background:#b45309;color:#fff}.btnQuickVers{background:#0f766e;color:#fff}.btnQuickDist{background:#6d28d9;color:#fff}.headerUserWrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
 .syncBadge{background:#ffffff22;border:1px solid #ffffff66;color:#fff;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;white-space:nowrap}
 .syncBadge b{font-weight:900}
 button:disabled{opacity:.55;cursor:wait}
@@ -338,7 +338,7 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.23</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.24</p></div></div>
 <div class="headerActions" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="btnRetour" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button><button class="btn2" id="btnVerrouiller" style="padding:8px 18px" onclick="verrouillerManuel()">🔒 Verrouiller</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -361,7 +361,7 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
  <div class="mvtMainActions"><button class="btnTransfert" onclick="openTransfert()">⇄ Transfert interne</button><button class="btnG" onclick="openForm()">+ Nouveau Mouvement</button></div>
 </div>
 <div class="mvtToolbar">
- <div class="toolGroup toolActions"><span>Actions</span><button type="button" class="btnQuickReg" onclick="actionReglementClient()">💰 Règlement client</button><button type="button" class="btnQuickDep" onclick="actionDepense()">🧾 Dépense</button><button type="button" class="btnQuickVers" onclick="actionVersementBanque()">🏦 Versement banque</button></div>
+ <div class="toolGroup toolActions"><span>Actions</span><button type="button" class="btnQuickReg" onclick="actionReglementClient()">💰 Règlement client</button><button type="button" class="btnQuickDist" onclick="actionReglementDistributeur()">🚚 Règlement distributeur</button><button type="button" class="btnQuickDep" onclick="actionDepense()">🧾 Dépense</button><button type="button" class="btnQuickVers" onclick="actionVersementBanque()">🏦 Versement banque</button></div>
  <div class="toolGroup toolPeriod"><span>Période</span><button type="button" class="btn2" data-periode="aujourdhui" onclick="filtreRapide('aujourdhui')">Aujourd’hui</button><button type="button" class="btn2" data-periode="hier" onclick="filtreRapide('hier')">Hier</button><button type="button" class="btn2" data-periode="mois" onclick="filtreRapide('mois')">Ce mois</button><button type="button" class="btn2" data-periode="tout" onclick="filtreRapide('tout')">Tout</button></div>
  <div class="toolGroup toolExport"><button type="button" class="btnHistSessions" onclick="toggleHistoriqueSessions()">🕘 Historique sessions</button><button type="button" class="btnSoldes" onclick="toggleSoldesPeriode()">📊 Soldes période</button><button type="button" class="btnCSV" onclick="exportCSV()">⬇ CSV</button><button type="button" class="btnG" onclick="imprimerRapport()">🖨 Imprimer rapport</button></div>
 </div>
@@ -387,6 +387,25 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 </div>
 <img id="photoPreview" style="display:none;width:100%;max-height:170px;object-fit:cover;border-radius:8px;margin-top:8px"><p id="photoInfo" style="font-size:12px;color:#666"></p>
 <div class="row"><button class="btnG" id="btnSave" style="flex:1" onclick="saveMvt()">Ajouter Mouvement</button><button class="btn2" id="btnDelPhoto" style="display:none" onclick="delPhoto()">Supprimer photo</button><button class="btnR" id="btnDel" style="display:none" onclick="delFromForm()">Supprimer ce mouvement</button><button class="btn2" onclick="closeForm()">Fermer</button></div><p id="msgAdd" style="font-size:12px;color:#666"></p></div></div>
+
+<div class="modal" id="regDistCard"><div class="modalBox"><button onclick="closeReglementDistributeur()" style="position:absolute;top:10px;right:12px;background:#eef2f7">X</button>
+<h3>🚚 Règlement distributeur</h3>
+<p style="font-size:12px;color:#64748b;line-height:1.45;margin:4px 0 10px">Espèces, virement ou versement bancaire reçus directement. Le règlement sera <b>validé immédiatement</b>, déduit de l’encours, affecté aux plus anciennes factures ouvertes et ajouté au compte choisi. Chèque / traite : passez par la page Distributeur.</p>
+<div class="modalGrid">
+<div><label>Distributeur *</label><select id="rdDistributeur" onchange="rdDistributeurChange()"></select></div>
+<div><label>Type *</label><select id="rdType" onchange="rdTypeChange()"><option value="especes">Espèces</option><option value="virement">Virement</option><option value="versement">Versement bancaire</option><option value="autre">Autre règlement</option></select></div>
+<div><label>Montant reçu DH *</label><input id="rdMontant" type="number" step="0.01" min="0" placeholder="Montant DH" oninput="rdMajInfo()"></div>
+<div><label>Date *</label><input id="rdDate" type="date"></div>
+<div><label>Compte de destination *</label><select id="rdCompte" onchange="rdMajInfo()"></select></div>
+<div><label>Client (optionnel)</label><select id="rdClient" onchange="rdMajInfo()"><option value="">Tous les clients — plus anciennes factures</option></select></div>
+<div><label>Référence</label><input id="rdReference" placeholder="Réf virement / versement"></div>
+<div><label>Photo / justificatif</label><input id="rdPhoto" type="file" accept="image/*" capture="environment" onchange="rdPhotoChange(this)"></div>
+<div style="grid-column:1/-1"><label>Note</label><input id="rdNote" placeholder="Note (obligatoire si Autre règlement)"></div>
+</div>
+<div id="rdInfo" style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:10px 11px;margin-top:10px;font-size:13px;line-height:1.55;color:#334155">Chargement…</div>
+<img id="rdPhotoPreview" style="display:none;width:100%;max-height:170px;object-fit:cover;border-radius:8px;margin-top:8px">
+<div class="row"><button class="btnG" id="btnSaveRegDist" style="flex:1" onclick="saveReglementDistributeur()">Enregistrer le règlement</button><button class="btn2" onclick="closeReglementDistributeur()">Fermer</button></div>
+<p id="rdMsg" style="font-size:12px;color:#666"></p></div></div>
 <div class="modal" id="transfertCard"><div class="modalBox"><button onclick="closeTransfert()" style="position:absolute;top:10px;right:12px;background:#eef2f7">X</button>
 <h3 id="transfertTitle">Transfert interne</h3>
 <p style="margin:2px 0 10px;color:#666;font-size:13px">Déplacer de l'argent entre deux comptes : versement espèces à la banque, retrait vers la caisse, ou entre banques. Ce n'est ni une recette ni une dépense.</p>
@@ -516,7 +535,7 @@ function appliquerVisibiliteUI(){
  function vis(sel,show){document.querySelectorAll(sel).forEach(function(b){b.style.display=show?'':'none'})}
  vis('.btnTransfert',!restreint);
  vis('.btnQuickVers',!restreint||mode==='session');
- vis('.btnQuickReg,.btnQuickDep',!restreint||mode==='session');
+ vis('.btnQuickReg,.btnQuickDep,.btnQuickDist',!restreint||mode==='session');
  vis('.mvtMainActions button[onclick="openForm()"]',!restreint||mode==='session');
  vis('.btnSoldes,.btnCSV',!restreint||mode==='session'||mode==='passation');
  vis('[onclick="imprimerRapport()"]',!restreint||mode==='session'||mode==='passation');
@@ -1854,6 +1873,234 @@ async function majReglementClient(){
   catch(e){$('regClientInfo').innerHTML='<span style="color:#991b1b;font-weight:800">'+esc(e.message||e)+'</span>'}
  }
  majReglementClientInfo();
+}
+
+/* ===== V13.24 — Règlement distributeur depuis Banque & Caisse (même logique que distributeur.html) ===== */
+var rdDistributeurs=[],rdVentes=[],rdCheques=[],rdReglements=[],rdPhotoData='',rdEncours=0,_savingRegDist=false;
+function rdArrondi(n){return Math.round((Number(n)||0)*100)/100}
+function rdNorm(x){return normTxt(x).replace(/[^a-z0-9]/g,'')}
+function rdAffectations(r){var a=r?r.affectations:null;if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a=[]}}return Array.isArray(a)?a:[]}
+function rdDistributeurSel(){var code=$('rdDistributeur')?$('rdDistributeur').value:'';return rdDistributeurs.find(function(d){return String(d.code)===String(code)})||null}
+function rdFacturesOuvertes(){
+ return rdVentes.filter(function(d){return d.type==='Facture'&&rdNorm(d.statut)!=='annule'&&(Number(d.montant||0)-Math.min(Number(d.montant||0),Math.max(0,Number(d.montant_paye||0))))>0.005})
+  .sort(function(a,b){return String(a.date_vente||'9999-12-31').localeCompare(String(b.date_vente||'9999-12-31'))||String(a.numero||'').localeCompare(String(b.numero||''),undefined,{numeric:true})});
+}
+function rdAffectationsAuto(montant,client){
+ var reste=rdArrondi(montant),aff=[];
+ if(reste<=0.005)return aff;
+ var liste=rdFacturesOuvertes();
+ if(client)liste=liste.filter(function(d){return normTxt(d.client)===normTxt(client)});
+ for(var i=0;i<liste.length&&reste>0.005;i++){
+  var d=liste[i],du=rdArrondi(Number(d.montant||0)-Math.min(Number(d.montant||0),Math.max(0,Number(d.montant_paye||0))));
+  var alloc=rdArrondi(Math.min(reste,du));if(alloc<=0.005)continue;
+  aff.push({vente_id:d.id,numero:d.numero||'',client:d.client||'',client_id:d.client_id||null,montant:alloc,auto:true});
+  reste=rdArrondi(reste-alloc);
+ }
+ return aff;
+}
+function rdCalculerEncours(){
+ var map={};
+ rdReglements.forEach(function(r){if(!r.affectations_appliquees)return;rdAffectations(r).forEach(function(a){if(a.vente_id!=null)map[String(a.vente_id)]=rdArrondi((map[String(a.vente_id)]||0)+(Number(a.montant)||0))})});
+ var factures=0,retours=0,direct=0,chqPaye=0,regs=0;
+ rdVentes.forEach(function(d){
+  if(rdNorm(d.statut)==='annule')return;var m=Number(d.montant||0);
+  if(d.type==='Facture'){factures+=m;var paye=Math.min(m,Math.max(0,Number(d.montant_paye||0)));direct+=Math.min(m,Math.max(0,paye-(map[String(d.id)]||0)))}
+  if(d.type==="Bon d'avoir")retours+=m;
+ });
+ rdCheques.forEach(function(c){var st=rdNorm(c.statut);if(st==='paye'||st==='encaisse')chqPaye+=Number(c.montant||0)});
+ rdReglements.forEach(function(r){if(r.statut==='valide'&&r.type!=='cheque'&&r.type!=='traite')regs+=Number(r.montant_valide!=null?r.montant_valide:r.montant||0)});
+ rdEncours=rdArrondi(factures-retours-direct-chqPaye-regs);
+ return rdEncours;
+}
+async function actionReglementDistributeur(){
+ if(!peutVoirCaisses())return alert('Accès non autorisé');
+ if(estUtilisateurCaisseSeulement()&&modeVisibiliteCaisse()!=='session')return alert('Ouvrez d’abord votre session pour enregistrer un règlement distributeur.');
+ if(!navigator.onLine||!supa)return alert('Règlement distributeur nécessite une connexion, pour mettre à jour l’encours, les factures et le compte en même temps.');
+ $('regDistCard').classList.add('open');window.scrollTo({top:0,behavior:'smooth'});
+ $('rdDate').value=todayStr();$('rdMontant').value='';$('rdReference').value='';$('rdNote').value='';$('rdPhoto').value='';rdPhotoData='';
+ $('rdPhotoPreview').style.display='none';$('rdMsg').textContent='';$('rdInfo').innerHTML='Chargement des distributeurs…';
+ var typeSel=$('rdType');
+ Array.prototype.forEach.call(typeSel.options,function(o){o.disabled=estUtilisateurCaisseSeulement()&&o.value!=='especes'});
+ typeSel.value='especes';
+ try{
+  var r=await supa.from('utilisateurs').select('*').eq('role','distributeur').order('code');
+  if(r.error)throw new Error(r.error.message);
+  rdDistributeurs=(r.data||[]).filter(function(d){return d.actif!==false});
+  if(!rdDistributeurs.length)rdDistributeurs=[{code:'DIST-001',nom:'Sellam'}];
+  $('rdDistributeur').innerHTML=rdDistributeurs.map(function(d){return '<option value="'+esc(d.code)+'">'+esc(d.code)+' — '+esc(d.nom||d.code)+'</option>'}).join('');
+  await rdDistributeurChange();
+ }catch(e){$('rdInfo').innerHTML='<span style="color:#991b1b;font-weight:800">'+esc(e.message||e)+'</span>'}
+}
+function closeReglementDistributeur(){$('regDistCard').classList.remove('open')}
+async function rdDistributeurChange(){
+ var d=rdDistributeurSel();if(!d)return;
+ $('rdInfo').innerHTML='Chargement de l’encours de '+esc(d.nom||d.code)+'…';
+ try{
+  var res=await Promise.all([
+   supa.from('ventes').select('*').eq('distributeur_code',d.code),
+   supa.from('ventes').select('*').ilike('description','%"commercial":"'+String(d.nom||'').replace(/"/g,'')+'"%'),
+   supa.from('cheques_clients').select('*').eq('distributeur_code',d.code),
+   supa.from('cheques_clients').select('*').eq('apporte_par',d.nom||''),
+   supa.from('reglements_distributeur').select('id,distributeur_code,type,montant,montant_valide,affectations,affectations_appliquees,statut').eq('distributeur_code',d.code)
+  ]);
+  for(var i=0;i<res.length;i++)if(res[i].error)throw new Error(res[i].error.message);
+  var merge=function(a,b){var m={};(a||[]).concat(b||[]).forEach(function(x){m[String(x.id)]=x});return Object.values(m)};
+  rdVentes=merge(res[0].data,res[1].data);rdCheques=merge(res[2].data,res[3].data);rdReglements=res[4].data||[];
+  rdCalculerEncours();
+  var vus={},clients=[];
+  rdFacturesOuvertes().forEach(function(v){var nom=String(v.client||'').trim();if(nom&&!vus[normTxt(nom)]){vus[normTxt(nom)]=1;clients.push(nom)}});
+  clients.sort(function(a,b){return a.localeCompare(b)});
+  $('rdClient').innerHTML='<option value="">Tous les clients — plus anciennes factures</option>'+clients.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('');
+  rdTypeChange();
+ }catch(e){$('rdInfo').innerHTML='<span style="color:#991b1b;font-weight:800">'+esc(e.message||e)+'</span>'}
+}
+function rdComptesPourType(type){
+ var source=estUtilisateurCaisseSeulement()?comptes:(comptesTous.length?comptesTous:comptes);
+ var list=source.filter(function(c){return c.info&&c.info.actif!==false});
+ if(type==='especes')list=list.filter(function(c){return c.type==='caisse'});
+ else if(type==='virement'||type==='versement')list=list.filter(function(c){return c.type==='banque'});
+ if(list.some(function(c){return c.type==='banque'}))list=trierBanques(list.filter(function(c){return c.type==='banque'})).concat(list.filter(function(c){return c.type!=='banque'}));
+ return list;
+}
+function rdTypeChange(){
+ var type=$('rdType').value,list=rdComptesPourType(type),sel=$('rdCompte');
+ sel.innerHTML=list.map(function(c){return '<option value="'+esc(compteCode(c))+'">'+esc(nomCompte(c))+' ('+esc(natureLabel(natureCompte(c)))+')</option>'}).join('');
+ var defaut=null;
+ if(type==='virement'||type==='versement')defaut=list.find(function(c){return nomCompte(c)==='BP-Personnel'});
+ if(!defaut)defaut=list.find(function(c){return c.info.principal})||list[0]||null;
+ if(defaut)sel.value=compteCode(defaut);
+ rdMajInfo();
+}
+function rdMajInfo(){
+ var info=$('rdInfo'),d=rdDistributeurSel();if(!info||!d)return;
+ var mo=rdArrondi(parseFloat(String($('rdMontant').value||'').replace(',','.'))||0);
+ var client=$('rdClient')?$('rdClient').value:'';
+ var aff=mo>0?rdAffectationsAuto(mo,client):[];
+ var totalAff=rdArrondi(aff.reduce(function(s,a){return s+a.montant},0));
+ var compte=compteByCodeTous($('rdCompte').value);
+ var html='Encours actuel de <b>'+esc(d.nom||d.code)+'</b> : <b>'+fmtDH(rdEncours)+'</b>';
+ if(mo>0)html+=' &nbsp;→&nbsp; après règlement : <b style="color:#065f46">'+fmtDH(rdArrondi(rdEncours-mo))+'</b>';
+ if(compte)html+='<br>Destination : <b>'+esc(estUtilisateurCaisseSeulement()&&compte.type==='banque'?'Banque':nomCompte(compte))+'</b>';
+ if(mo>0&&aff.length)html+='<br>Affectation automatique : '+aff.map(function(a){return esc(a.numero||'Facture')+(a.client?' ('+esc(a.client)+')':'')+' : '+fmtDH(a.montant)}).join(' ; ');
+ if(mo>0&&totalAff<mo-0.005)html+='<br><span style="color:#b45309;font-weight:700">Non affecté : '+fmtDH(rdArrondi(mo-totalAff))+' (aucune autre facture ouverte'+(client?' pour ce client':'')+') — seul l’encours diminuera pour cette partie.</span>';
+ if(estUtilisateurCaisseSeulement())html+='<br><small>Caissier : espèces uniquement, dans votre caisse et votre session.</small>';
+ info.innerHTML=html;
+}
+function rdPhotoChange(input){
+ var f=input.files&&input.files[0];if(!f)return;
+ var img=new Image(),url=URL.createObjectURL(f);
+ img.onload=function(){
+  var max=1200,scale=Math.min(1,max/Math.max(img.width,img.height));
+  var cv=document.createElement('canvas');cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  rdPhotoData=cv.toDataURL('image/jpeg',0.75);URL.revokeObjectURL(url);
+  var pv=$('rdPhotoPreview');pv.src=rdPhotoData;pv.style.display='block';
+ };
+ img.onerror=function(){URL.revokeObjectURL(url);alert('Photo illisible.')};
+ img.src=url;
+}
+async function saveReglementDistributeur(){
+ if(_savingRegDist)return;
+ var d=rdDistributeurSel();if(!d)return alert('Choisissez le distributeur.');
+ var type=$('rdType').value;
+ var mo=rdArrondi(parseFloat(String($('rdMontant').value||'').replace(',','.'))||0);
+ if(!(mo>0))return alert('Montant obligatoire.');
+ var dateReg=$('rdDate').value||todayStr();
+ if(dateReg>todayStr())return alert('La date du versement ne peut pas être dans le futur.');
+ if(type==='autre'&&!$('rdNote').value.trim())return alert('Précisez le mode de paiement dans la note.');
+ if(estUtilisateurCaisseSeulement()&&type!=='especes')return alert('Caissier : espèces uniquement. Virement / versement distributeur : Admin.');
+ if(estUtilisateurCaisseSeulement()&&modeVisibiliteCaisse()!=='session')return alert('Ouvrez d’abord votre session.');
+ if(!navigator.onLine||!supa)return alert('Connexion nécessaire.');
+ var compte=compteByCodeTous($('rdCompte').value);
+ if(!compte)return alert('Choisissez le compte de destination.');
+ if(estUtilisateurCaisseSeulement()&&!comptes.some(function(c){return compteCode(c)===compteCode(compte)}))return alert('Compte non autorisé.');
+ var methode=type==='especes'?'Especes':(type==='autre'?'Autre':'Virement');
+ var verif=verifierSessionMouvement(compte,methode);if(!verif.ok)return;
+ var clientChoisi=$('rdClient').value||'';
+ var aff=rdAffectationsAuto(mo,clientChoisi);
+ var totalAff=rdArrondi(aff.reduce(function(s,a){return s+a.montant},0));
+ var clientsAff=[];aff.forEach(function(a){if(a.client&&clientsAff.indexOf(a.client)<0)clientsAff.push(a.client)});
+ var clientIdsAff=[];aff.forEach(function(a){if(a.client_id!=null&&clientIdsAff.indexOf(String(a.client_id))<0)clientIdsAff.push(String(a.client_id))});
+ var labels={especes:'Espèces',virement:'Virement',versement:'Versement bancaire',autre:'Autre règlement'};
+ var texte='Règlement distributeur : '+(d.nom||d.code)+'\nType : '+labels[type]+'\nMontant reçu : '+fmtDH(mo)
+  +'\nDestination : '+(estUtilisateurCaisseSeulement()&&compte.type==='banque'?'Banque':nomCompte(compte))
+  +'\nEncours : '+fmtDH(rdEncours)+' → '+fmtDH(rdArrondi(rdEncours-mo))
+  +(aff.length?'\n\nAffectation aux plus anciennes factures :\n'+aff.map(function(a){return '• '+(a.numero||'Facture')+(a.client?' — '+a.client:'')+' : '+fmtDH(a.montant)}).join('\n'):'\n\nAucune facture ouverte à affecter.')
+  +(totalAff<mo-0.005?'\nNon affecté : '+fmtDH(rdArrondi(mo-totalAff)):'')
+  +'\n\nEnregistrer et valider immédiatement ?';
+ if(!confirm(texte))return;
+ _savingRegDist=true;var btn=$('btnSaveRegDist');if(btn){btn.disabled=true;btn.textContent='Enregistrement...'}
+ var s=sess()||{},cree=null,snapshots=[],mouvementCree=false;
+ try{
+  var payload={
+   distributeur_code:d.code,type:type,date_reglement:dateReg,montant:mo,montant_valide:mo,
+   client:clientsAff.length===1?clientsAff[0]:(clientChoisi||(clientsAff.length>1?'Plusieurs clients':null)),
+   client_id:clientIdsAff.length===1?clientIdsAff[0]:null,
+   affectations:aff,montant_affecte:totalAff,affectations_appliquees:false,date_affectation:null,
+   reference:$('rdReference').value.trim()||null,compte_destination:compteCode(compte),banque:null,date_echeance:null,
+   statut:'valide',note:$('rdNote').value.trim()||null,declare_par:nomSession()||(d.nom||d.code),
+   date_validation:new Date().toISOString(),valide_par:nomSession()||'Admin',
+   photo_recu:rdPhotoData||null,has_photo:!!rdPhotoData
+  };
+  var r=await supa.from('reglements_distributeur').insert([payload]).select('id').single();
+  if(r.error)throw new Error(r.error.message);
+  cree=r.data;
+  var appliquees=[],reste=mo;
+  for(var i=0;i<aff.length&&reste>0.005;i++){
+   var q=await supa.from('ventes').select('id,type,numero,client,client_id,montant,montant_paye,statut').eq('id',aff[i].vente_id).maybeSingle();
+   if(q.error)throw new Error(q.error.message);
+   var v=q.data;if(!v||v.type!=='Facture'||rdNorm(v.statut)==='annule')continue;
+   var du=rdArrondi(Number(v.montant||0)-Math.min(Number(v.montant||0),Math.max(0,Number(v.montant_paye||0))));
+   var alloc=rdArrondi(Math.min(aff[i].montant,reste,du));if(alloc<=0.005)continue;
+   var ancienPaye=Math.min(Number(v.montant||0),Math.max(0,Number(v.montant_paye||0)));
+   var nouveauPaye=rdArrondi(ancienPaye+alloc);
+   var nouveauStatut=nouveauPaye>=Number(v.montant||0)-0.005?'Payé':(nouveauPaye>0.005?'Partiel':'En attente');
+   snapshots.push({id:v.id,montant_paye:v.montant_paye,statut:v.statut});
+   var upd=await supa.from('ventes').update({montant_paye:nouveauPaye,statut:nouveauStatut}).eq('id',v.id).select('id');
+   if(upd.error)throw new Error(upd.error.message);
+   if(!upd.data||!upd.data.length)throw new Error('Facture '+(v.numero||'')+' non modifiée (0 ligne).');
+   appliquees.push({vente_id:v.id,numero:v.numero||aff[i].numero||'',client:v.client||aff[i].client||'',client_id:v.client_id||aff[i].client_id||null,montant:alloc,auto:true});
+   reste=rdArrondi(reste-alloc);
+  }
+  var totalApplique=rdArrondi(appliquees.reduce(function(x,a){return x+a.montant},0));
+  var maj={affectations:appliquees,montant_affecte:totalApplique,affectations_appliquees:true,date_affectation:new Date().toISOString()};
+  var cl2=[],ci2=[];appliquees.forEach(function(a){if(a.client&&cl2.indexOf(a.client)<0)cl2.push(a.client);if(a.client_id!=null&&ci2.indexOf(String(a.client_id))<0)ci2.push(String(a.client_id))});
+  if(cl2.length===1)maj.client=cl2[0];
+  if(ci2.length===1)maj.client_id=ci2[0];
+  var updR=await supa.from('reglements_distributeur').update(maj).eq('id',cree.id);
+  if(updR.error)throw new Error(updR.error.message);
+  var ref='DIST-REG-'+cree.id;
+  var ex=await supa.from('caisse_mouvements').select('id').eq('reference',ref);
+  if(ex.error)throw new Error(ex.error.message);
+  if(!ex.data||!ex.data.length){
+   var caissier=verif.session?verif.session.user_nom:(compte.type==='caisse'?nomSession():null);
+   var mvt={type:'Entree',type_mvt:'Entree',methode:methode,methode_paiement:methode,caisse:compteCode(compte),date_mvt:dateReg,
+    libelle:'Règlement distributeur - '+labels[type]+(payload.client?' - '+payload.client:''),tiers:d.nom||d.code,montant:mo,reference:ref,
+    photo:rdPhotoData||null,caissier:caissier||null,statut:'effectue',session_id:verif.session?verif.session.id:null,
+    user_code:s.code||null,username:s.username||null,saisi_at:new Date().toISOString()};
+   var ins=await supa.from('caisse_mouvements').insert([cleanPayload(mvt)]);
+   if(ins.error)throw new Error(ins.error.message);
+  }
+  mouvementCree=true;
+  var encoursApres=rdArrondi(rdEncours-mo);
+  closeReglementDistributeur();await load();
+  var tel=String(d.telephone||d.whatsapp||d.tel||'').replace(/[^0-9]/g,'');
+  if(tel&&confirm('Règlement enregistré et validé.\n'+(d.nom||d.code)+' : encours '+fmtDH(rdEncours)+' → '+fmtDH(encoursApres)+'\n\nOuvrir WhatsApp pour confirmer la réception ?')){
+   var msg='Bonjour '+(d.nom||'')+', nous avons bien reçu votre règlement de '+fmtDH(mo)+' ('+labels[type]+') le '+fmtDate(dateReg)+'. Votre nouvel encours est de '+fmtDH(encoursApres)+'. Merci.';
+   window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
+  }else{
+   alert('Règlement enregistré et validé.\n'+(d.nom||d.code)+' : encours '+fmtDH(rdEncours)+' → '+fmtDH(encoursApres)+(totalApplique>0.005?'\nAffecté aux factures : '+fmtDH(totalApplique):'\nAucune facture affectée.'));
+  }
+ }catch(e){
+  for(var j=snapshots.length-1;j>=0;j--){try{await supa.from('ventes').update({montant_paye:snapshots[j].montant_paye,statut:snapshots[j].statut}).eq('id',snapshots[j].id)}catch(x){}}
+  if(cree&&!mouvementCree){
+   try{await supa.from('caisse_mouvements').delete().eq('reference','DIST-REG-'+cree.id)}catch(x){}
+   try{await supa.from('reglements_distributeur').update({statut:'annule',affectations_appliquees:false}).eq('id',cree.id)}catch(x){}
+  }
+  alert('Règlement non enregistré, rien n’a été compté :\n\n'+(e.message||e));
+ }finally{
+  _savingRegDist=false;if(btn){btn.disabled=false;btn.textContent='Enregistrer le règlement'}
+ }
 }
 async function saveReglementClient(){
  var mo=Math.round((parseFloat($('montant').value)||0)*100)/100;

@@ -233,7 +233,7 @@ table.mvtTable td.actions .badge{display:block;white-space:normal;text-align:cen
 #pinBanner .pinNon{background:#ffffff2e;color:#fff}
 
 
-/* V13.22 — finition mobile uniquement : aucun changement de calcul, de donnees ou de synchronisation */
+/* V13.23 — finition mobile uniquement : aucun changement de calcul, de donnees ou de synchronisation */
 .mvtRef{font-size:10px;color:#94a3b8;word-break:break-all}
 @media(max-width:640px){
 body{font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif}
@@ -284,7 +284,7 @@ table.mvtTable td.actions .badgeSource{flex:1 1 46%;display:flex;align-items:cen
 .badge{padding:3px 8px;font-size:10.5px}
 }
 
-/* V13.22 — derniers reglages mobiles : aucun changement de calcul ou de donnees */
+/* V13.23 — derniers reglages mobiles : aucun changement de calcul ou de donnees */
 @media(max-width:640px){
 .top div{min-height:68px}
 .top span{min-height:24px}
@@ -295,6 +295,15 @@ table.mvtTable td.actions .badgeSource{flex:1 1 46%;display:flex;align-items:cen
 .toolGroup button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;line-height:1.25}
 .toolExport{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
 .toolExport button{width:100%;min-height:50px}
+}
+
+/* V13.23 — meme structure mobile pour Admin et caissier, contenu selon les droits */
+@media(max-width:640px){
+header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
+.top.topRestreint{grid-template-columns:1fr}
+.top.topRestreint>div:first-child{min-height:58px;flex-direction:row;align-items:center;gap:10px}
+.top.topRestreint>div:first-child span{min-height:0;font-size:11px}
+.top.topRestreint>div:first-child b{margin:0 0 0 auto;font-size:20px}
 }
 </style></head><body>
 <script>
@@ -329,7 +338,7 @@ table.mvtTable td.actions .badgeSource{flex:1 1 46%;display:flex;align-items:cen
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.22</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.23</p></div></div>
 <div class="headerActions" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="btnRetour" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button><button class="btn2" id="btnVerrouiller" style="padding:8px 18px" onclick="verrouillerManuel()">🔒 Verrouiller</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -496,7 +505,7 @@ function cacheKeyUtilisateur(base){
 }
 function appliquerVisibiliteUI(){
  var restreint=estUtilisateurCaisseSeulement(),mode=modeVisibiliteCaisse();
- var top=document.querySelector('.top');
+ var top=document.querySelector('.top');if(top)top.classList.toggle('topRestreint',restreint);
  if(top&&top.children.length>=4){
   top.children[1].style.display=restreint?'none':'';
   top.children[2].style.display=restreint?'none':'';
@@ -526,8 +535,8 @@ function appliquerVisibiliteUI(){
  if(h1)h1.textContent=restreint?'CHIMROND SARL — Ma Caisse':'CHIMROND SARL — Banque & Caisse';
  var sub=document.querySelector('header p');
  if(sub)sub.textContent=restreint
-  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.22':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.22')
-  :'Comptes multiples • Entrées / Sorties • V13.22';
+  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.23':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.23')
+  :'Comptes multiples • Entrées / Sorties • V13.23';
 }
 function tokensNom(x){return normTxt(x).replace(/\b(mr|mme|mlle|monsieur|madame)\b/g,' ').split(/[^a-z0-9]+/).filter(Boolean)}
 function nomsCorrespondent(a,b){var ta=tokensNom(a),tb=tokensNom(b);if(!ta.length||!tb.length)return false;if(ta.join(' ')===tb.join(' '))return true;var petit=ta.length<=tb.length?ta:tb,grand=ta.length<=tb.length?tb:ta;return petit.every(function(x){return grand.indexOf(x)>=0})}
@@ -1065,7 +1074,7 @@ async function lireMouvementsVisibles(cols){
  }
  return tous;
 }
-async function load(){if(!peutVoirCaisses())return;/* V13.22 — offline rapide : afficher le cache local d'abord, ne pas attendre Supabase hors ligne */if(!window._bcCacheAffiche){window._bcCacheAffiche=true;try{loadCache()}catch(e){}}if(!navigator.onLine){refreshSyncBar();var _stOff=$('syncStatus');if(_stOff)_stOff.textContent='Hors ligne — données locales';return}await loadComptes();await loadSessionsCaisse();appliquerVisibiliteComptes();allegerComptesTousRestreint();if(_comptesSource==='serveur')saveComptesCache();remplirComptesUI();if(!supa){loadCache();refreshSyncBar();return}try{var _cols='id,type,type_mvt,methode,methode_paiement,caisse,date_mvt,libelle,tiers,montant,reference,caissier,statut,session_id,user_code,username,saisi_at,created_at';var db;try{db=await lireMouvementsVisibles(_cols)}catch(eCols){console.warn('Colonnes mouvements',eCols);db=await lireMouvementsVisibles('*')}try{var rpRows=await lirePagesMouvements('id,caisse',function(q){return q.not('photo','is',null).neq('photo','')});photoIds={};rpRows.forEach(function(x){if(!estUtilisateurCaisseSeulement()||compteForRaw(x.caisse||'Caisse Principale'))photoIds[String(x.id)]=1})}catch(e){console.warn(e)}var pend=getPending();if(pend.length)pend.forEach(op=>{if(op.type==='insert'){if(!db.find(x=>String(x.id)===String(op.tempId)))db.push(op.data)}else if(op.type==='delete')db=db.filter(x=>String(x.id)!==String(op.id));else if(op.type==='update'){var idx=db.findIndex(x=>String(x.id)===String(op.id));if(idx>=0)for(var k in op.data)db[idx][k]=op.data[k]}});db.sort(function(a,b){var d=String(b.date_mvt||'').localeCompare(String(a.date_mvt||''));if(d)return d;return String(b.saisi_at||b.created_at||'').localeCompare(String(a.saisi_at||a.created_at||''))});if(mvts&&mvts.length){var _anciens={};mvts.forEach(function(x){_anciens[String(x.id)]=1});db.forEach(function(x){if(!_anciens[String(x.id)]&&String(x.id).indexOf('TEMP_')!==0)_nouveauxMvts[String(x.id)]=Date.now()})}mvts=db;saveCache();await loadChequesAttente();remplirComptesUI();$('syncStatus').textContent='Connecté';refreshSyncBar();show()}catch(e){$('syncStatus').textContent='Erreur: '+(e.message||e);if(!loadCache())$('liste').innerHTML='<tr><td colspan="7">Erreur: '+esc(e.message||e)+'</td></tr>';refreshSyncBar()}}
+async function load(){if(!peutVoirCaisses())return;/* V13.23 — offline rapide : afficher le cache local d'abord, ne pas attendre Supabase hors ligne */if(!window._bcCacheAffiche){window._bcCacheAffiche=true;try{loadCache()}catch(e){}}if(!navigator.onLine){refreshSyncBar();var _stOff=$('syncStatus');if(_stOff)_stOff.textContent='Hors ligne — données locales';return}await loadComptes();await loadSessionsCaisse();appliquerVisibiliteComptes();allegerComptesTousRestreint();if(_comptesSource==='serveur')saveComptesCache();remplirComptesUI();if(!supa){loadCache();refreshSyncBar();return}try{var _cols='id,type,type_mvt,methode,methode_paiement,caisse,date_mvt,libelle,tiers,montant,reference,caissier,statut,session_id,user_code,username,saisi_at,created_at';var db;try{db=await lireMouvementsVisibles(_cols)}catch(eCols){console.warn('Colonnes mouvements',eCols);db=await lireMouvementsVisibles('*')}try{var rpRows=await lirePagesMouvements('id,caisse',function(q){return q.not('photo','is',null).neq('photo','')});photoIds={};rpRows.forEach(function(x){if(!estUtilisateurCaisseSeulement()||compteForRaw(x.caisse||'Caisse Principale'))photoIds[String(x.id)]=1})}catch(e){console.warn(e)}var pend=getPending();if(pend.length)pend.forEach(op=>{if(op.type==='insert'){if(!db.find(x=>String(x.id)===String(op.tempId)))db.push(op.data)}else if(op.type==='delete')db=db.filter(x=>String(x.id)!==String(op.id));else if(op.type==='update'){var idx=db.findIndex(x=>String(x.id)===String(op.id));if(idx>=0)for(var k in op.data)db[idx][k]=op.data[k]}});db.sort(function(a,b){var d=String(b.date_mvt||'').localeCompare(String(a.date_mvt||''));if(d)return d;return String(b.saisi_at||b.created_at||'').localeCompare(String(a.saisi_at||a.created_at||''))});if(mvts&&mvts.length){var _anciens={};mvts.forEach(function(x){_anciens[String(x.id)]=1});db.forEach(function(x){if(!_anciens[String(x.id)]&&String(x.id).indexOf('TEMP_')!==0)_nouveauxMvts[String(x.id)]=Date.now()})}mvts=db;saveCache();await loadChequesAttente();remplirComptesUI();$('syncStatus').textContent='Connecté';refreshSyncBar();show()}catch(e){$('syncStatus').textContent='Erreur: '+(e.message||e);if(!loadCache())$('liste').innerHTML='<tr><td colspan="7">Erreur: '+esc(e.message||e)+'</td></tr>';refreshSyncBar()}}
 function setFType(f){filtreType=f;var s=$('fType');if(s)s.value=f;show()}
 function resetDates(){$('dateDe').value="";$('dateAu').value="";marquerPeriode('tout');show()}
 /* V12.6 — actions rapides, résumé du jour, rapport session, CSV (aucun changement de données) */
@@ -2257,7 +2266,7 @@ window.addEventListener('online',function(){majNet();setTimeout(actualisationAut
 document.addEventListener('visibilitychange',function(){if(!document.hidden){majNet();setTimeout(actualisationAuto,300)}});
 </script>
 <script>
-/* V13.22 — enregistrement service worker (offline) depuis pages/banque/ */
+/* V13.23 — enregistrement service worker (offline) depuis pages/banque/ */
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register(new URL('../../sw.js',window.location.href).href).catch(function(e){console.warn('SW',e)})})}
 </script>
 </body></html>

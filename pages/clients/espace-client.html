@@ -76,7 +76,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radiu
 <h1>CHIMROND — Espace Client</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px">Auto-sync : 30s</p>
-<p>Compte client • Factures • Paiements • Chèques • Relevé — V9 Anti-doublon paiements</p>
+<p>Compte client • Factures • Paiements • Chèques • Relevé — V10 Historique chronologique • Anti-doublon paiements</p>
 <div class="headBtns">
 <button class="btn2" id="btnRetour" onclick="location.href='../../index.html'">Retour</button>
 <button class="btn2" onclick="charger()">Actualiser</button>
@@ -411,7 +411,7 @@ function paiementsDetailClient(c){
     liste.forEach(function(r){
       var mo=Number(r.montant||0);if(!(mo>0))return;
       explique[String(d.id)]+=mo;
-      items.push({date:r.date||d.date_vente,titre:'Règlement client',detail:(r.methode||'')+' • Sur facture '+(d.numero||''),montant:mo});
+      items.push({date:r.date||d.date_vente,triDate:r.date_application||r.created_at||null,numeroFacture:d.numero||'',rangTri:items.length,titre:'Règlement client',detail:(r.methode||'')+' • Sur facture '+(d.numero||''),montant:mo});
     });
   });
   reglementsClient(c).forEach(function(r){
@@ -423,14 +423,14 @@ function paiementsDetailClient(c){
       var typeLabel={especes:'Espèces',virement:'Virement',versement:'Versement bancaire',cheque:'Chèque encaissé',traite:'Traite encaissée',autre:'Autre règlement'}[r.type]||r.type||'Versement';
       var numeroFacture=d.numero||a.numero||'';
       var totalVersement=Number(r.montant||r.montant_valide||r.montant_affecte||0);
-      items.push({date:r.date_reglement,titre:'Versement distributeur : affectation'+(numeroFacture?' sur '+numeroFacture:''),detail:typeLabel+(totalVersement>0?' • Versement total : '+fmt(totalVersement):''),montant:mo});
+      items.push({date:r.date_reglement,triDate:a.date_application||a.date_affectation||null,numeroFacture:numeroFacture,rangTri:items.length,titre:'Versement distributeur : affectation'+(numeroFacture?' sur '+numeroFacture:''),detail:typeLabel+(totalVersement>0?' • Versement total : '+fmt(totalVersement):''),montant:mo});
     });
   });
   docs.forEach(function(x){
     var d=x.d;if(norm(d.statut)==='annule'||d.type!=='Facture')return;
     var p=Math.min(Number(d.montant||0),Math.max(0,Number(d.montant_paye||0)));
     var reste=Math.round((p-(explique[String(d.id)]||0))*100)/100;
-    if(reste>0.005)items.push({date:d.date_vente,titre:'Paiement enregistré',detail:'Sur facture '+(d.numero||'')+' • '+(d.methode||''),montant:reste});
+    if(reste>0.005)items.push({date:d.date_vente,triDate:null,numeroFacture:d.numero||'',rangTri:items.length,titre:'Paiement enregistré',detail:'Sur facture '+(d.numero||'')+' • '+(d.methode||''),montant:reste});
   });
   return items;
 }
@@ -488,36 +488,68 @@ function totauxClient(c){
   });
   return t;
 }
+function jourTri(v){return String(v||'').slice(0,10)}
+function tempsTri(v){
+  if(!v||String(v).indexOf('T')<0)return null;
+  var t=Date.parse(v);
+  return isNaN(t)?null:t;
+}
+function comparerNumeroTri(a,b){
+  var na=a?String(a):'\uffff',nb=b?String(b):'\uffff';
+  return na.localeCompare(nb,undefined,{numeric:true,sensitivity:'base'});
+}
 function evenementsClient(c){
   var ev=[],ordre=0;
   docsClient(c).forEach(function(x){
     var d=x.d;
     if(norm(d.statut)==='annule')return;
     var m=Number(d.montant||0),p=Number(d.montant_paye||0);
+    var tri={date:d.date_vente,triDate:d.created_at||d.date_creation||null,numeroTri:(d.type==='Facture'?'1':d.type==="Bon d'avoir"?'2':'3')+(d.numero||''),typeTri:0,rangTri:0,ordre:ordre++};
     if(d.type==='Facture'){
-      ev.push({date:d.date_vente,ordre:ordre++,titre:'Facture '+(d.numero?'N° '+d.numero:''),detail:d.methode||'',debit:m,credit:0,delta:m});
+      ev.push(Object.assign({},tri,{titre:'Facture '+(d.numero?'N° '+d.numero:''),detail:d.methode||'',debit:m,credit:0,delta:m}));
     }else if(d.type==="Bon d'avoir"){
       var net=Math.max(0,m-p);
-      ev.push({date:d.date_vente,ordre:ordre++,titre:"Bon d'avoir "+(d.numero?'N° '+d.numero:''),detail:d.methode||'',debit:0,credit:net,delta:-net});
+      ev.push(Object.assign({},tri,{titre:"Bon d'avoir "+(d.numero?'N° '+d.numero:''),detail:d.methode||'',debit:0,credit:net,delta:-net}));
     }else{
-      ev.push({date:d.date_vente,ordre:ordre++,titre:(d.type||'Document')+' '+(d.numero?'N° '+d.numero:''),detail:'Document informatif, non compté dans le solde • '+fmt(m),debit:0,credit:0,delta:0});
+      ev.push(Object.assign({},tri,{titre:(d.type||'Document')+' '+(d.numero?'N° '+d.numero:''),detail:'Document informatif, non compté dans le solde • '+fmt(m),debit:0,credit:0,delta:0}));
     }
   });
   paiementsDetailClient(c).forEach(function(pay){
-    ev.push({date:pay.date,ordre:ordre++,titre:pay.titre,detail:pay.detail,debit:0,credit:pay.montant,delta:-pay.montant});
+    ev.push({date:pay.date,triDate:pay.triDate||null,numeroTri:'1'+(pay.numeroFacture||''),typeTri:1,rangTri:pay.rangTri||0,ordre:ordre++,titre:pay.titre,detail:pay.detail,debit:0,credit:pay.montant,delta:-pay.montant});
   });
   chequesClient(c).forEach(function(x){
     var ch=x.c,s=statutCheque(ch);
     ev.push({
       date:ch.date_echeance||ch.date_encaissement||ch.date_depot,
+      triDate:ch.created_at||null,
+      numeroTri:'9'+(ch.numero_cheque||''),
+      typeTri:2,
+      rangTri:0,
       ordre:ordre++,
       titre:'Chèque '+(ch.numero_cheque?'N° '+ch.numero_cheque:'')+' — '+s,
       detail:(ch.banque||'')+' • '+fmt(ch.montant)+(s==='Payé'?' • Encaissé, déjà compté dans le paiement':' • Non déduit du solde avant encaissement'),
       debit:0,credit:0,delta:0,cheque:true
     });
   });
+  /* Même jour : si toutes les opérations comptées ont une heure réelle
+     (created_at facture / date_application affectation), on suit cette heure.
+     Pour les anciennes opérations sans heure, on alterne facture puis son
+     paiement par numéro, au lieu de regrouper toutes les factures avant
+     tous les paiements. Le solde final ne change pas, seuls les soldes
+     intermédiaires deviennent lisibles dans le bon ordre. */
+  var jourSansHeure={};
+  ev.forEach(function(e){
+    if(e.delta!==0&&tempsTri(e.triDate)==null)jourSansHeure[jourTri(e.date)]=true;
+  });
   ev.sort(function(a,b){
-    return String(a.date||'').localeCompare(String(b.date||''))||a.ordre-b.ordre;
+    var ja=jourTri(a.date),jb=jourTri(b.date);
+    if(ja!==jb)return ja.localeCompare(jb);
+    var ta=tempsTri(a.triDate),tb=tempsTri(b.triDate);
+    if(!jourSansHeure[ja]&&ta!=null&&tb!=null&&ta!==tb)return ta-tb;
+    return comparerNumeroTri(a.numeroTri,b.numeroTri)
+      ||a.typeTri-b.typeTri
+      ||(a.rangTri||0)-(b.rangTri||0)
+      ||a.ordre-b.ordre;
   });
   var solde=0;
   ev.forEach(function(e){solde+=e.delta;e.solde=solde;});
@@ -608,7 +640,7 @@ function afficherHistorique(c){
 function afficherDocuments(c){
   currentDocs=docsClient(c).map(function(x){return x.d})
     .filter(function(d){return dansPeriode(d.date_vente)})
-    .sort(function(a,b){return String(b.date_vente||'').localeCompare(String(a.date_vente||''))});
+    .sort(function(a,b){return String(b.date_vente||'').localeCompare(String(a.date_vente||''))||comparerNumeroTri(b.numero,a.numero)});
   if(!currentDocs.length){$('liste').innerHTML='<div class="vide">Aucun document dans cette période.</div>';return;}
   $('liste').innerHTML=currentDocs.map(function(d,idx){
     var ex=extraOf(d),ls=linesOf(d),nbArt=ls.reduce(function(s,l){return s+(Number(l.qte)||0)},0);
@@ -701,7 +733,7 @@ function afficherCheques(c){
 }
 function afficherPaiements(c){
   var items=paiementsDetailClient(c).filter(function(x){return dansPeriode(x.date)});
-  items.sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+  items.sort(function(a,b){var ja=jourTri(a.date),jb=jourTri(b.date);if(ja!==jb)return jb.localeCompare(ja);var ta=tempsTri(a.triDate),tb=tempsTri(b.triDate);if(ta!=null&&tb!=null&&ta!==tb)return tb-ta;return comparerNumeroTri(b.numeroFacture,a.numeroFacture)||(b.rangTri||0)-(a.rangTri||0)});
   if(!items.length){$('liste').innerHTML='<div class="vide">Aucun paiement dans cette période.</div>';return;}
   var total=items.reduce(function(s,x){return s+Number(x.montant||0)},0);
   $('liste').innerHTML='<p class="formule" style="margin-bottom:10px">Détail des paiements de la période • Total : <b>'+fmt(total)+'</b></p>'+

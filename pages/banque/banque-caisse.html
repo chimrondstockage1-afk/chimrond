@@ -265,7 +265,7 @@ table.mvtTable td.actions .badge{display:block;white-space:normal;text-align:cen
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.19 Verrouillage auto</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • Photo — V13.20 Verrouillage auto</p></div></div>
 <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="btnRetour" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button><button class="btn2" id="btnVerrouiller" style="padding:8px 18px" onclick="verrouillerManuel()">🔒 Verrouiller</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -462,8 +462,8 @@ function appliquerVisibiliteUI(){
  if(h1)h1.textContent=restreint?'CHIMROND SARL — Ma Caisse':'CHIMROND SARL — Banque & Caisse';
  var sub=document.querySelector('header p');
  if(sub)sub.textContent=restreint
-  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.19':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.19')
-  :'Comptes multiples • Entrées / Sorties • Photo — V13.19 Verrouillage auto';
+  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.20':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.20')
+  :'Comptes multiples • Entrées / Sorties • Photo — V13.20 Verrouillage auto';
 }
 function tokensNom(x){return normTxt(x).replace(/\b(mr|mme|mlle|monsieur|madame)\b/g,' ').split(/[^a-z0-9]+/).filter(Boolean)}
 function nomsCorrespondent(a,b){var ta=tokensNom(a),tb=tokensNom(b);if(!ta.length||!tb.length)return false;if(ta.join(' ')===tb.join(' '))return true;var petit=ta.length<=tb.length?ta:tb,grand=ta.length<=tb.length?tb:ta;return petit.every(function(x){return grand.indexOf(x)>=0})}
@@ -964,7 +964,7 @@ function saveCache(){try{var source=estUtilisateurCaisseSeulement()?mvts.filter(
 function loadCache(){loadComptesCache();if(!comptesTous.length){comptesTous=comptesFallback();comptes=comptesTous.slice();appliquerVisibiliteComptes();remplirComptesUI()}try{var s=localStorage.getItem(cacheKeyUtilisateur('chimrond_caisse_cache'));if(!s&&!estUtilisateurCaisseSeulement())s=localStorage.getItem('chimrond_caisse_cache');if(!s)return false;mvts=JSON.parse(s);if(estUtilisateurCaisseSeulement())mvts=mvts.filter(function(m){return !!compteForMvt(m)});try{photoIds={};(JSON.parse(localStorage.getItem(cacheKeyUtilisateur('chimrond_caisse_photo_ids'))||'[]')).forEach(function(id){photoIds[String(id)]=1})}catch(e){}remplirComptesUI();show();return true}catch(e){return false}}
 function getPending(){try{var k=cacheKeyUtilisateur('chimrond_caisse_pending');var brut=localStorage.getItem(k);if(brut==null){var ancien=localStorage.getItem('chimrond_caisse_pending');if(ancien!=null){localStorage.setItem(k,ancien);localStorage.removeItem('chimrond_caisse_pending');brut=ancien}}return JSON.parse(brut||'[]')}catch(e){return[]}}
 function setPending(p){try{localStorage.setItem(cacheKeyUtilisateur('chimrond_caisse_pending'),JSON.stringify(p))}catch(e){}}
-function refreshSyncBar(){var p=getPending(),bar=$('syncBar'),cnt=$('syncCount'),st=$('syncStatus');if(cnt)cnt.textContent=p.length;if(bar)bar.style.display='none';if(st){if(p.length)st.textContent='⏳ '+p.length+' en attente';else if(!supa)st.textContent='Mode local';else if(!/^Erreur/.test(st.textContent||''))st.textContent='Connecté'}}
+function refreshSyncBar(){var p=getPending(),bar=$('syncBar'),cnt=$('syncCount'),st=$('syncStatus');if(cnt)cnt.textContent=p.length;if(bar)bar.style.display='none';if(st){if(p.length)st.textContent='⏳ '+p.length+' en attente';else if(!navigator.onLine)st.textContent='Hors ligne — données locales';else if(!supa)st.textContent='Mode local';else if(!/^Erreur/.test(st.textContent||''))st.textContent='Connecté'}}
 function isTemp(id){return String(id||'').indexOf('TEMP_')===0}
 function isPendingId(id){return getPending().some(p=>String(p.id)===String(id)||String(p.tempId)===String(id))}
 $('photoInput').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(ev){var im=new Image();im.onload=function(){var mx=1200,w=im.width,h=im.height;if(w>mx){h=Math.round(h*mx/w);w=mx}var cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);photoData=cv.toDataURL('image/jpeg',0.7);_photoSupprimee=false;var p=$('photoPreview');p.src=photoData;p.style.display='block';$('photoInfo').textContent="Photo prete"};im.src=ev.target.result};rd.readAsDataURL(f)});
@@ -1125,11 +1125,7 @@ function imprimerRapportSession(id){
  +(x.observation?'<div class="note"><b>Observation :</b> '+esc(x.observation)+'</div>':'')
  +detailJours
   +'<div class="sign"><div>Sortant : <b>'+esc(x.user_nom||x.username||'')+'</b><br><br>Signature</div><div>Entrant : <b>'+esc(entrant)+'</b><br><br>Signature</div></div>'
- +'<button onclick="window.print()">Imprimer</button></div><script>
-/* V13.20 — enregistrement service worker (offline) depuis pages/banque/ */
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register(new URL('../../sw.js',window.location.href).href).catch(function(e){console.warn('SW',e)})})}
-</script>
-</body></html>';
+ +'<button onclick="window.print()">Imprimer</button></div></body></html>';
  ouvrirFenetreRapport(html);
 }
 function texteSelection(id){var e=$(id);if(!e)return '';var o=e.options&&e.selectedIndex>=0?e.options[e.selectedIndex]:null;return o?o.textContent:e.value}
@@ -2195,5 +2191,9 @@ function logout(){try{sessionStorage.removeItem('chimrond_session')}catch(e){}tr
 window.onload=function(){if(bloquerAccesCaisses())return;afficherUtilisateurConnecte();initVerrouillageAuto();var _s=sess();var _b=$('btnControleCaisses');var _d=$('drawerControle');var _r=$('btnRetour');if(estAdminReel(_s)){if(_b)_b.style.display='';if(_d)_d.style.display='';if(_r)_r.style.display=''}else{if(_b)_b.style.display='none';if(_d)_d.style.display='none';if(_r)_r.style.display='none'}majNet();majFiltresUI();if(!$('dateDe').value&&!$('dateAu').value){var _d=new Date();$('dateAu').value=todayStr();_d.setMonth(_d.getMonth()-3);$('dateDe').value=_d.getFullYear()+'-'+('0'+(_d.getMonth()+1)).slice(-2)+'-'+('0'+_d.getDate()).slice(-2)}if(supa){load();setTimeout(tryAutoSync,1500)}else{loadCache();$('syncStatus').textContent='Mode local — pas de Supabase'}refreshSyncBar();setTimeout(function(){chargerTiers(false)},900);setInterval(tryAutoSync,15000);setInterval(actualisationAuto,20000)};
 window.addEventListener('online',function(){majNet();setTimeout(actualisationAuto,800);chargerTiers(true)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){majNet();setTimeout(actualisationAuto,300)}});
+</script>
+<script>
+/* V13.20 — enregistrement service worker (offline) depuis pages/banque/ */
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register(new URL('../../sw.js',window.location.href).href).catch(function(e){console.warn('SW',e)})})}
 </script>
 </body></html>

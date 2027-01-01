@@ -421,7 +421,9 @@ function paiementsDetailClient(c){
       var mo=Number(a.montant||0);if(!(mo>0))return;
       explique[String(d.id)]+=mo;
       var typeLabel={especes:'Espèces',virement:'Virement',versement:'Versement bancaire',cheque:'Chèque encaissé',traite:'Traite encaissée',autre:'Autre règlement'}[r.type]||r.type||'Versement';
-      items.push({date:r.date_reglement,titre:'Versement distributeur',detail:typeLabel+' • Sur facture '+(d.numero||d.numero||a.numero||''),montant:mo});
+      var numeroFacture=d.numero||a.numero||'';
+      var totalVersement=Number(r.montant||r.montant_valide||r.montant_affecte||0);
+      items.push({date:r.date_reglement,titre:'Versement distributeur : affectation'+(numeroFacture?' sur '+numeroFacture:''),detail:typeLabel+(totalVersement>0?' • Versement total : '+fmt(totalVersement):''),montant:mo});
     });
   });
   docs.forEach(function(x){
@@ -702,7 +704,7 @@ function afficherPaiements(c){
   items.sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
   if(!items.length){$('liste').innerHTML='<div class="vide">Aucun paiement dans cette période.</div>';return;}
   var total=items.reduce(function(s,x){return s+Number(x.montant||0)},0);
-  $('liste').innerHTML='<p class="formule" style="margin-bottom:10px">Détail des paiements de la période — chaque paiement une seule fois. Total : <b>'+fmt(total)+'</b></p>'+
+  $('liste').innerHTML='<p class="formule" style="margin-bottom:10px">Détail des paiements de la période • Total : <b>'+fmt(total)+'</b></p>'+
     items.map(function(x){
       return '<div class="item"><div style="min-width:0"><b>'+esc(x.titre)+'</b><small>'+esc(dateFR(x.date))+' • '+esc(x.detail)+'</small></div><div class="montant moins">− '+fmt(x.montant)+'</div></div>';
     }).join('');

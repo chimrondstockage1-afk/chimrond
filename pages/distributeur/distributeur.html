@@ -185,7 +185,7 @@ textarea{line-height:1.5;resize:vertical}
   button,.drawer,.jaugeBar{transition:none}
 }
 
-/* V31 : Affecter auto du restant non affecté après une première affectation partielle, avance en attente si aucune facture ouverte + V30 : affichage BMCE Banque + V29 : BP-ChimRond (1) / BP-Personnel (2, par défaut pour virement/versement distributeur), section repliée Opérations annulées/refusées hors listes actives, aucun compte générique « Banque » + V28 : destination rechargée à chaque changement de mode de paiement + V27 : destination confirmée à chaque validation, ordre stable des comptes, nettoyage des mouvements annulés/refusés + V26 : affectation automatique aux plus anciennes factures si aucune facture cochée + V25 : compte de destination (banque/caisse) + V24 : affectation des règlements aux factures, paiement direct déduit une seule fois, anti double-clic sur Enregistrer */
+/* V32 : date_application sur chaque affectation appliquée (historique client chronologique), affectations successives sur la même facture gardées séparées + V31 : Affecter auto du restant non affecté après une première affectation partielle, avance en attente si aucune facture ouverte + V30 : affichage BMCE Banque + V29 : BP-ChimRond (1) / BP-Personnel (2, par défaut pour virement/versement distributeur), section repliée Opérations annulées/refusées hors listes actives, aucun compte générique « Banque » + V28 : destination rechargée à chaque changement de mode de paiement + V27 : destination confirmée à chaque validation, ordre stable des comptes, nettoyage des mouvements annulés/refusés + V26 : affectation automatique aux plus anciennes factures si aucune facture cochée + V25 : compte de destination (banque/caisse) + V24 : affectation des règlements aux factures, paiement direct déduit une seule fois, anti double-clic sur Enregistrer */
 .affectBox{border:1px solid #cfe3d6;background:#f4fbf7;border-radius:13px;padding:11px}
 .affectListe{max-height:320px;overflow:auto;display:grid;gap:7px;margin-top:8px}
 .affectRow{display:grid;grid-template-columns:30px 1fr 112px;gap:8px;align-items:center;background:#fff;border:1px solid #dfe7e2;border-radius:11px;padding:8px}
@@ -249,7 +249,7 @@ textarea{line-height:1.5;resize:vertical}
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V31 Affecter auto du restant • BP-Personnel par défaut • BMCE Banque</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V32 Historique chronologique • Affecter auto du restant • BP-Personnel par défaut • BMCE Banque</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -1281,7 +1281,14 @@ function majResumeAffectation(){
 function listeAffectationsTexte(r){
   var aff=affectationsDe(r);
   if(!aff.length)return '';
-  return aff.map(function(a){
+  var ordre=[],parFacture={};
+  aff.forEach(function(a){
+    var cle=a.vente_id!=null?('id:'+a.vente_id):('num:'+(a.numero||'')+'|'+(a.client||''));
+    if(!parFacture[cle]){parFacture[cle]={numero:a.numero||'',client:a.client||'',montant:0};ordre.push(cle)}
+    parFacture[cle].montant=arrondi2(parFacture[cle].montant+(Number(a.montant)||0));
+  });
+  return ordre.map(function(cle){
+    var a=parFacture[cle];
     return 'Facture '+(a.numero?'N° '+a.numero:'')+(a.client?' • '+a.client:'')+' : '+fmt(a.montant);
   }).join(' ; ');
 }
@@ -1325,7 +1332,7 @@ async function appliquerAffectationsReglement(r,montantMax,affectationsDejaAppli
   var baseAffectations=(affectationsDejaAppliquees||[]).map(function(a){return Object.assign({},a)});
   var totalBase=totalAffectations(baseAffectations);
   var aff=affectationsDe(r),restant=arrondi2(montantMax!=null?montantMax:montantValide(r));
-  var appliquees=baseAffectations.slice(),modifications=[];
+  var appliquees=baseAffectations.slice(),modifications=[],dateApplication=new Date().toISOString();
   try{
     for(var i=0;i<aff.length&&restant>0.005;i++){
       var a=aff[i];
@@ -1340,7 +1347,11 @@ async function appliquerAffectationsReglement(r,montantMax,affectationsDejaAppli
       var upd=await supa.from('ventes').update({montant_paye:nouveauPaye,statut:nouveauStatut}).eq('id',d.id);
       if(upd.error)throw new Error(upd.error.message);
       modifications.push({id:d.id,ancien_paye:ancienPaye,ancien_statut:d.statut,nouveau_paye:nouveauPaye,nouveau_statut:nouveauStatut});
-      var existante=appliquees.find(function(x){return String(x.vente_id)===String(d.id)});
+      /* On ne fusionne qu'au sein du même lot d'application. Une affectation
+         supplémentaire plus tard sur la même facture reste une ligne séparée
+         avec sa propre date_application : l'espace client peut ainsi placer
+         chaque paiement à sa vraie place dans l'historique. */
+      var existante=appliquees.find(function(x){return String(x.vente_id)===String(d.id)&&x.date_application===dateApplication});
       if(existante){
         existante.montant=arrondi2((Number(existante.montant)||0)+alloc);
         existante.numero=existante.numero||d.numero||a.numero||'';
@@ -1348,7 +1359,7 @@ async function appliquerAffectationsReglement(r,montantMax,affectationsDejaAppli
         existante.client_id=existante.client_id||d.client_id||a.client_id||null;
         existante.auto=existante.auto===true&&a.auto===true;
       }else{
-        appliquees.push({vente_id:d.id,numero:d.numero||a.numero||'',client:d.client||a.client||'',client_id:d.client_id||a.client_id||null,montant:alloc,auto:a.auto===true});
+        appliquees.push({vente_id:d.id,numero:d.numero||a.numero||'',client:d.client||a.client||'',client_id:d.client_id||a.client_id||null,montant:alloc,auto:a.auto===true,date_application:dateApplication});
       }
       restant=arrondi2(restant-alloc);
     }
@@ -1358,7 +1369,7 @@ async function appliquerAffectationsReglement(r,montantMax,affectationsDejaAppli
       if(a.client&&clients.indexOf(a.client)<0)clients.push(a.client);
       if(a.client_id!=null&&clientIds.indexOf(String(a.client_id))<0)clientIds.push(String(a.client_id));
     });
-    var maj={affectations:appliquees,montant_affecte:total,affectations_appliquees:true,date_affectation:new Date().toISOString()};
+    var maj={affectations:appliquees,montant_affecte:total,affectations_appliquees:true,date_affectation:dateApplication};
     if(clients.length===1){maj.client=clients[0];if(clientIds.length===1)maj.client_id=String(clientIds[0]);}
     else if(clients.length>1){maj.client='Plusieurs clients';maj.client_id=null;}
     var updR=await supa.from('reglements_distributeur').update(maj).eq('id',r.id);

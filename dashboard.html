@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CHIMROND - Dashboard</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2a4a"><link rel="icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/chimrond-offline.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -84,7 +86,7 @@ header p{margin:3px 0 0;opacity:.82;font-size:12.5px}
 </style></head>
 <body><header><h1>CHIMROND - Dashboard V38</h1><p>Vue d'ensemble - Notifications - Clients & Fournisseurs</p></header>
 <div class="wrap">
-<div class="nav"><button onclick="go('index.html')">Accueil</button><button onclick="go('pages/ventes/clients.html')">Clients</button><button onclick="go('pages/achats/fournisseurs.html')">Fournisseurs</button><button onclick="go('pages/produits/produits.html')">Produits</button><button onclick="go('pages/banque/cheques-clients.html')">Cheques Clients</button><button onclick="go('pages/banque/cheques-fournisseurs.html')">Cheques Fournisseurs</button><button onclick="ouvrirMessagesClients()">✉ Espace Client</button><button onclick="go('pages/distributeur/distributeur.html')">🚚 Compte Distributeur</button></div>
+<div class="nav"><button onclick="go('index.html')">Accueil</button><button onclick="go('pages/ventes/clients.html')">Clients</button><button onclick="go('pages/achats/fournisseurs.html')">Fournisseurs</button><button onclick="go('pages/produits/produits-stock.html')">Produits</button><button onclick="go('pages/banque/cheques-clients.html')">Cheques Clients</button><button onclick="go('pages/banque/cheques-fournisseurs.html')">Cheques Fournisseurs</button><button onclick="ouvrirMessagesClients()">✉ Espace Client</button><button onclick="go('pages/distributeur/distributeur.html')">🚚 Compte Distributeur</button></div>
 <div class="box" id="notifBox"><h2>🔔 Notifications <span class="notifBadge" id="notifTotal" style="display:none">0</span></h2><div class="notifGrid"><button class="notifCard" id="notifClientsCard" onclick="ouvrirMessagesClients()"><small>✉ Messages clients nouveaux</small><b id="notifClientsNb">…</b><span class="muted" id="notifClientsDetail">Chargement...</span></button><button class="notifCard" id="notifDistCard" onclick="go('pages/distributeur/distributeur.html')"><small>🚚 Déclarations distributeurs en attente</small><b id="notifDistNb">…</b><span class="muted" id="notifDistDetail">Chargement...</span></button></div><p class="muted" id="notifInfo" style="margin-top:8px"></p></div>
 <div class="card" id="connBox" style="margin-bottom:14px"><h3 style="margin:0">Connexion Supabase</h3><p class="muted" id="msgConn">Connexion en cours...</p></div>
 <div class="grid">
@@ -240,6 +242,7 @@ async function chargerNotifications(){
     }
     idsNotifPrecedents=ids;
     afficherNotifications();
+    sauvegarderCacheDashboard();
     document.getElementById('notifInfo').textContent='Dernière vérification : '+new Date().toLocaleTimeString('fr-FR')+' • Auto-sync : 15s'+(erreurs.length?' • '+erreurs.join(', '):'');
   }catch(e){
     document.getElementById('notifInfo').textContent='Notifications indisponibles pour le moment : '+(e.message||e);
@@ -247,28 +250,65 @@ async function chargerNotifications(){
     chargementNotif=false;
   }
 }
-async function loadAll(){
-  var sb=clientSupabaseDashboard();
-  if(!sb){document.getElementById('msgConn').textContent='Supabase non chargé. Vérifiez la connexion.';return;}
-  chargerNotifications();
-  document.getElementById('msgConn').textContent='Connecte - chargement...';
+/* Offline V39 : cache local du dashboard (affichage immediat, aucun envoi) */
+var CLE_CACHE_DASHBOARD='chimrond_dashboard_cache';
+function sauvegarderCacheDashboard(){
+  try{localStorage.setItem(CLE_CACHE_DASHBOARD,JSON.stringify({
+    chClients:chClients,chFourn:chFourn,clients:clients,fournisseurs:fournisseurs,
+    notifClients:notifClients,notifDist:notifDist,nomsDistributeurs:nomsDistributeurs,
+    saved_at:new Date().toISOString()
+  }));}catch(e){}
+}
+function restaurerCacheDashboard(){
   try{
-    var r1=await sb.from('cheques_clients').select('*');
-    var r2=await sb.from('cheques_fournisseurs').select('*');
-    if(r1.data) chClients=r1.data;
-    if(r2.data) chFourn=r2.data;
-    var r3=await sb.from('clients').select('id,nom');
-    if(r3.data) clients=r3.data;
-    var r4=await sb.from('fournisseurs').select('id,nom');
-    if(r4.data) fournisseurs=r4.data;
-    document.getElementById('msgConn').textContent='Connecte - '+chClients.length+' cheques clients, '+chFourn.length+' cheques fournisseurs';
+    var brut=localStorage.getItem(CLE_CACHE_DASHBOARD);if(!brut)return null;
+    var c=JSON.parse(brut);
+    if(Array.isArray(c.chClients))chClients=c.chClients;
+    if(Array.isArray(c.chFourn))chFourn=c.chFourn;
+    if(Array.isArray(c.clients))clients=c.clients;
+    if(Array.isArray(c.fournisseurs))fournisseurs=c.fournisseurs;
+    if(Array.isArray(c.notifClients))notifClients=c.notifClients;
+    if(Array.isArray(c.notifDist))notifDist=c.notifDist;
+    if(c.nomsDistributeurs)nomsDistributeurs=c.nomsDistributeurs;
+    idsNotifPrecedents=notifClients.map(function(m){return 'c:'+m.id}).concat(notifDist.map(function(r){return 'd:'+r.id}));
+    refreshUI();afficherNotifications();
+    return c.saved_at||null;
+  }catch(e){return null;}
+}
+async function loadAll(){
+  var savedAt=restaurerCacheDashboard();
+  var msg=document.getElementById('msgConn');
+  if(!navigator.onLine){
+    msg.textContent=savedAt?('Hors ligne — données du '+new Date(savedAt).toLocaleString('fr-FR')):'Hors ligne — aucune donnée locale pour le moment';
+    return;
+  }
+  var sb=clientSupabaseDashboard();
+  if(!sb){msg.textContent=savedAt?'Supabase non chargé — données locales affichées':'Supabase non chargé. Vérifiez la connexion.';return;}
+  chargerNotifications();
+  if(!savedAt)msg.textContent='Connecte - chargement...';
+  try{
+    var resultats=await Promise.all([
+      sb.from('cheques_clients').select('*'),
+      sb.from('cheques_fournisseurs').select('*'),
+      sb.from('clients').select('id,nom'),
+      sb.from('fournisseurs').select('id,nom')
+    ]);
+    if(resultats[0].data)chClients=resultats[0].data;
+    if(resultats[1].data)chFourn=resultats[1].data;
+    if(resultats[2].data)clients=resultats[2].data;
+    if(resultats[3].data)fournisseurs=resultats[3].data;
+    msg.textContent='Connecte - '+chClients.length+' cheques clients, '+chFourn.length+' cheques fournisseurs';
     refreshUI();
-  }catch(e){document.getElementById('msgConn').textContent='Erreur: '+e.message;}
+    sauvegarderCacheDashboard();
+  }catch(e){
+    msg.textContent=savedAt?('Connexion impossible — données locales du '+new Date(savedAt).toLocaleString('fr-FR')):('Erreur: '+e.message);
+  }
 }
 window.onload=function(){
   loadAll();
   setInterval(function(){if(navigator.onLine&&!document.hidden)chargerNotifications();},15000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)chargerNotifications();});
   window.addEventListener('focus',function(){chargerNotifications();});
+  window.addEventListener('online',function(){loadAll();});
 };
 </script></body></html>

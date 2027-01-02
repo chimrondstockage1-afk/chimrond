@@ -58,7 +58,7 @@ th,td{border:1px solid #e5e7eb;padding:7px 8px;white-space:nowrap;text-align:lef
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header><div style="display:flex;gap:10px;align-items:center"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div><h1>CHIMROND SARL — Cheques Clients</h1><p>Cheques Clients • Photo • WhatsApp • Statut • Imprimer — V11 Caisse du chèque</p></div></div>
+<header><div style="display:flex;gap:10px;align-items:center"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div><h1>CHIMROND SARL — Cheques Clients</h1><p>Cheques Clients • Photo • WhatsApp • Statut • Imprimer — V12 Compteur échéance</p></div></div>
 <div style="display:flex;gap:6px;margin-top:10px"><button class="btn2" style="flex:1" onclick="location.href='../../index.html'">Retour</button><button class="btnG" style="flex:1" onclick="window.print()">Imprimer</button><button class="btn2" style="flex:1" onclick="syncPending()">Sync</button></div></header>
 <div style="margin:10px 14px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;font-size:11px"><span id="netStatus">Hors connexion</span> • Supabase : <b id="syncStatus">Mode local</b> • <span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div>
 <div class="top">
@@ -107,7 +107,21 @@ function telNorm(t){t=String(t||'').replace(/[^0-9+]/g,'');if(!t)return'';if(t.c
 function statutOf(c){var s=c.statut||'En attente';if(s==='Encaisse')s='Paye';return s}
 function statutBadge(s){if(s==='Impaye')return'<span class="badge b-imp">Impaye</span>';if(s==='Paye')return'<span class="badge b-paye">Paye</span>';if(s==='Annule')return'<span class="badge b-ann">Annule</span>';return'<span class="badge b-att">En attente</span>'}
 function diff(d){if(!d)return 9999;var t=new Date();t.setHours(0,0,0,0);var e=new Date(d);e.setHours(0,0,0,0);return Math.ceil((e-t)/86400000)}
-function badge(d){var x=diff(d);if(x===9999)return'<span class="badge" style="background:#888">Sans date</span>';if(x<0)return'<span class="badge b-imp">Depasse '+Math.abs(x)+'j</span>';if(x===0)return'<span class="badge b-att">Aujourd hui</span>';if(x<=7)return'<span class="badge b-att">Reste '+x+'j</span>';return'<span class="badge b-paye">Reste '+x+'j</span>'}
+function texteCompteurCheque(j){
+ if(j===null||j===undefined||isNaN(j))return '';
+ if(j<0)return '⏰ Dépassée de '+Math.abs(j)+' jour'+(Math.abs(j)>1?'s':'');
+ if(j===0)return '⏰ Échéance aujourd’hui';
+ if(j===1)return '⏳ Reste 1 jour (demain)';
+ var txt='⏳ Reste '+j+' jours';
+ if(j>=30){var m=Math.floor(j/30),r=j%30;txt+=' (≈ '+m+' mois'+(r?' '+r+' j':'')+')'}
+ return txt;
+}
+function styleCompteurCheque(j){
+ if(j<0||j===0)return 'background:#fee2e2;color:#b91c1c';
+ if(j<=7)return 'background:#fef3c7;color:#92400e';
+ return 'background:#dcfce7;color:#166534';
+}
+function badge(d){var x=diff(d);if(x===9999)return'<span class="badge" style="background:#888">Sans date</span>';return '<span class="badge" style="'+styleCompteurCheque(x)+'">'+texteCompteurCheque(x)+'</span>'}
 function saveCache(){try{localStorage.setItem('chimrond_chq_c_cache',JSON.stringify(cheques.map(c=>{var n={};for(var k in c)if(k!=='photo')n[k]=c[k];return n})))}catch(e){}}
 function loadCache(){try{var s=localStorage.getItem('chimrond_chq_c_cache');if(!s)return false;cheques=JSON.parse(s);show();return true}catch(e){return false}}
 function getPending(){try{return JSON.parse(localStorage.getItem('chimrond_chq_c_pending')||'[]')}catch(e){return[]}}

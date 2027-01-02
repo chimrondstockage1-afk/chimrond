@@ -109,7 +109,7 @@
 </div>
 <div class="row">
 <select id="fType" onchange="show()"><option value="tout">Tous types</option><option>Facture</option><option>Bon de réception</option><option>Commande</option><option>Bon d'avoir</option></select>
-<select id="fStatut" onchange="show()"><option value="tout">Tous statuts</option><option>Paye</option><option>Partiel</option><option>En attente</option><option>Annule</option></select>
+<select id="fStatut" onchange="show()"><option value="tout">Tous statuts</option><option>Paye</option><option>Partiel</option><option>En attente</option><option>Annule</option><option>Cheque en attente</option></select>
 <select id="fMethode" onchange="show()"><option value="tout">Toutes méthodes</option><option>Especes</option><option>Cheque</option><option>Virement</option><option>TPE</option><option>Autre</option></select>
 <button class="btn btn2" onclick="resetFiltres()">Effacer filtre</button>
 </div><div id="liste"></div></div>
@@ -124,9 +124,9 @@
 <div><label>Type *</label><select id="typeDoc" onchange="typeChange()"><option>Facture</option><option>Bon de réception</option><option>Commande</option><option>Bon d'avoir</option></select></div>
 <div><label id="numeroLabel">N° interne (auto +1)</label><input id="numero" readonly></div><div><label>N° facture fournisseur</label><input id="numeroFourn" placeholder="Ex : F-2026/123"></div>
 <div><label>Date *</label><input id="dateDoc" type="date" onchange="typeChange()"></div>
-<div><label>Méthode *</label><select id="methode"><option>Especes</option><option>Cheque</option><option>Virement</option><option>TPE</option><option>Autre</option></select></div>
+<div><label>Méthode *</label><select id="methode" onchange="toggleChequeBox()"><option>Especes</option><option>Cheque</option><option>Virement</option><option>TPE</option><option>Autre</option></select></div>
 <div><label>Échéance (si crédit)</label><input id="echeance" type="date"></div>
-<div><label>Dépôt</label><select id="depot" onchange="depotManuel=true"><option value="">-- Choisir dépôt --</option></select></div>
+<div class="full" id="chequeBox" style="display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px"><b style="color:#9a3412">🧾 Chèque fournisseur</b><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px"><div><label>N° du chèque *</label><input id="numeroCheque" placeholder="Ex : 1234567"></div><div><label>Banque</label><input id="banqueCheque" value="Banque Populaire"></div><div><label>Compte bancaire *</label><select id="compteChequeA"></select></div><div><label>Date d’émission</label><input id="dateEmissionCheque" type="date"></div></div><small style="color:#9a3412">Le montant du chèque = Montant payé. L’échéance du chèque = champ Échéance ci-dessus. Le chèque sera créé automatiquement dans Chèques fournisseurs.</small></div><div><label>Dépôt</label><select id="depot" onchange="depotManuel=true"><option value="">-- Choisir dépôt --</option></select></div>
 <div><label>Commercial</label><select id="commercial"><option value="">Admin (direct)</option></select></div>
 <div class="full"><label style="display:flex;align-items:center;gap:10px;background:#ecfdf5;border:1px solid #a7f3d0;padding:12px;border-radius:12px;cursor:pointer;font-size:14px;color:#065f46;font-weight:800"><input id="stockOn" type="checkbox" checked onchange="majStockWarn()" style="width:22px;height:22px;flex:none">📦 Marchandise reçue — Entrée en stock <small style="font-weight:400;color:#047857">(décocher si facture reçue sans marchandise)</small></label><div id="stockWarn" style="display:none;margin-top:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px;border-radius:10px;font-weight:800">⚠️ Attention : la marchandise ne va PAS entrer en stock</div></div>
 <div class="full"><label>Note</label><input id="noteDoc" placeholder="Note..."></div>
@@ -186,8 +186,18 @@ function typeOf(d){return d.type||'Facture'}
 function methodeOf(d){return d.methode||'Especes'}
 function dateOf(d){return d.date_achat||d.date||d.date_facture||extraOf(d).date_achat||''}
 function dateFR(s){if(!s)return'';var p=String(s).slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s}
-function statutOf(d){var t=+d.montant||0,p=+d.montant_paye||0;if(d.statut==='Annule')return'Annule';if(p>=t&&t>0)return'Paye';if(p>0)return'Partiel';return'En attente'}
+function statutOf(d){var t=+d.montant||0,p=+d.montant_paye||0;if(d.statut==='Annule')return'Annule';if(p>=t&&t>0)return methodeOf(d)==='Cheque'?'Cheque en attente':'Paye';if(p>0)return'Partiel';return'En attente'}
 function badge(s){return '<span class="badge '+(s==='Paye'?'b-paye':s==='Partiel'?'b-part':s==='Annule'?'b-ann':'b-att')+'">'+s+'</span>'}
+
+var comptesChequeA=[];
+function compteInfoA(r){try{var x=JSON.parse(r.adresse||'{}');return x&&typeof x==='object'?x:{}}catch(e){return{}}}
+async function loadComptesChequeA(selected){if(!supa||!navigator.onLine){remplirComptesChequeA(selected);return}try{var r=await supa.from('parametres').select('*').in('type',['comptes_bancaires','caisses']).order('id');if(!r.error)comptesChequeA=(r.data||[]).map(function(x){var f=compteInfoA(x);return{code:String(f.code||('PARAM_'+x.id)),label:x.valeur,type:x.type==='comptes_bancaires'?'banque':'caisse',principal:!!f.principal,actif:f.actif!==false}})}catch(e){}remplirComptesChequeA(selected)}
+function remplirComptesChequeA(selected){var sel=$('compteChequeA');if(!sel)return;var old=selected!==undefined?selected:sel.value;sel.innerHTML='<option value="">— Choisir le compte —</option>'+comptesChequeA.filter(function(c){return c.actif}).map(function(c){return '<option value="'+esc(c.code)+'">'+(c.type==='banque'?'🏦 ':'💵 ')+esc(c.label)+(c.principal?' - Principal':'')+'</option>'}).join('');var p=comptesChequeA.find(function(c){return c.type==='banque'&&c.principal&&c.actif})||comptesChequeA.find(function(c){return c.type==='banque'&&c.actif});sel.value=comptesChequeA.some(function(c){return c.code===old})?old:(p?p.code:'')}
+function toggleChequeBox(){var b=$('chequeBox');if(!b)return;var on=$('methode').value==='Cheque';b.style.display=on?'':'none';if(on){if(!$('dateEmissionCheque').value)$('dateEmissionCheque').value=$('dateDoc').value||todayStr();loadComptesChequeA()}calcTotals()}
+function chequeFormData(){var sel=$('compteChequeA');var c=comptesChequeA.find(function(x){return x.code===(sel?sel.value:'')});return{numero:$('numeroCheque').value.trim(),banque:$('banqueCheque').value.trim()||'Banque Populaire',compte_code:sel?sel.value:'',compte_label:c?c.label:(sel&&sel.selectedIndex>=0?sel.options[sel.selectedIndex].text:''),date_emission:$('dateEmissionCheque').value||todayStr()}}
+function queueChequeOffline(payload){try{var ex=extraOf(payload);if(payload.methode!=='Cheque'||!(+payload.montant_paye>0)||!ex.cheque)return;var pend=[];try{pend=JSON.parse(localStorage.getItem('chimrond_chq_f_pending')||'[]')}catch(e){}var data={client:payload.fournisseur,client_id:payload.fournisseur_id||null,numero_cheque:ex.cheque.numero,banque:ex.cheque.banque,montant:+payload.montant_paye,date_echeance:payload.echeance||null,date_depot:ex.cheque.date_emission||null,compte_code:ex.cheque.compte_code||null,compte_label:ex.cheque.compte_label||null,facture_id:isUuid(payload.id)?payload.id:null,facture_numero:payload.numero||'',statut:'En attente'};pend=pend.filter(function(op){return !(op.type==='insert'&&op.data&&op.data.facture_numero===data.facture_numero&&op.data.numero_cheque===data.numero_cheque)});var tmp='TEMP_'+Date.now();pend.push({type:'insert',tempId:tmp,id:tmp,data:Object.assign({id:tmp},data)});localStorage.setItem('chimrond_chq_f_pending',JSON.stringify(pend))}catch(e){console.warn(e)}}
+async function syncChequeDepuisFacture(payload){var ex=extraOf(payload);if(payload.methode!=='Cheque'||!(+payload.montant_paye>0)||!ex.cheque)return true;var data={client:payload.fournisseur,client_id:payload.fournisseur_id||null,numero_cheque:ex.cheque.numero,banque:ex.cheque.banque,montant:+payload.montant_paye,date_echeance:payload.echeance||null,date_depot:ex.cheque.date_emission||null,compte_code:ex.cheque.compte_code||null,compte_label:ex.cheque.compte_label||null,facture_id:isUuid(payload.id)?payload.id:null,facture_numero:payload.numero||''};try{var existing=null;if(data.facture_id){var q=await supa.from('cheques_fournisseurs').select('id,statut').eq('facture_id',data.facture_id).limit(1);if(!q.error&&q.data&&q.data.length)existing=q.data[0]}if(!existing){var q2=await supa.from('cheques_fournisseurs').select('id,statut').eq('numero_cheque',data.numero_cheque).eq('client',data.client).limit(1);if(!q2.error&&q2.data&&q2.data.length)existing=q2.data[0]}var r;if(existing)r=await supa.from('cheques_fournisseurs').update(data).eq('id',existing.id);else r=await supa.from('cheques_fournisseurs').insert([Object.assign({statut:'En attente'},data)]);if(r.error&&/facture_/i.test(r.error.message||'')){var d2=Object.assign({},data);delete d2.facture_id;delete d2.facture_numero;if(existing)r=await supa.from('cheques_fournisseurs').update(d2).eq('id',existing.id);else r=await supa.from('cheques_fournisseurs').insert([Object.assign({statut:'En attente'},d2)])}if(r.error)throw r.error;return true}catch(e){console.warn('syncChequeDepuisFacture',e);queueChequeOffline(payload);alert('Facture enregistrée, mais le chèque n’a pas pu être envoyé à Supabase. Il est mis en attente hors-ligne : ouvrez Chèques fournisseurs pour le synchroniser.');return false}}
+
 function extraOf(d){try{var m=String(d.description||'').split('||JSON||');if(m[1])return JSON.parse(m[1])}catch(e){}return{}}
 function linesOf(d){var ex=extraOf(d);return ex.lignes&&ex.lignes.length?JSON.parse(JSON.stringify(ex.lignes)):[{produit:d.produit||'',qte:1,prix:+d.montant||0,remise:0}]}
 function remiseDH(l){var brut=(+l.qte||0)*(+l.prix||0);return l.remise_type==='%'?brut*(+l.remise||0)/100:(+l.remise||0)} function lineTotal(l){return Math.max(0,(+l.qte||0)*(+l.prix||0)-remiseDH(l))} function remiseTxt(l){if(!+l.remise)return'';return l.remise_type==='%'?('-'+(+l.remise)+'% = -'+remiseDH(l).toFixed(2)+' DH'):('-'+(+l.remise).toFixed(2)+' DH')}
@@ -313,7 +323,7 @@ function calcTotals(){
  $('totTimbre').textContent=fmt(timbre);
  $('totSous').textContent=fmt(sous);$('totTva').textContent=fmt(tva);$('totTTC').textContent=fmt(ttc);
  $('totReste').textContent=fmt(Math.max(0,ttc-pay));
- var s=pay>=ttc&&ttc>0?'Paye':pay>0?'Partiel':'En attente';
+ var s=pay>=ttc&&ttc>0?($('methode').value==='Cheque'?'Cheque en attente':'Paye'):pay>0?'Partiel':'En attente';
  $('statutAuto').textContent=s;$('statutAuto').className='badge '+(s==='Paye'?'b-paye':s==='Partiel'?'b-part':'b-att');
  return{sous:sous,remG:remG,tvaP:tvaP,tva:tva,timbre:timbre,total:ttc,paye:pay,statut:s}}
 
@@ -325,7 +335,7 @@ function unlockForm(){setReadonly(false);$('formTitle').textContent='Modifier';c
 function openForm(type,titre){editId=null;curLines=[];$('formTitle').textContent=titre;
  $('cliNom').value='';$('cliSelect').value='';$('tel').value='';$('numeroFourn').value='';$('typeDoc').value=type;depotManuel=false;afficherInfosFournisseur(null);
  $('dateDoc').value=todayStr();$('numero').value=nextNumero(type);$('numeroLabel').textContent='N° interne (auto +1)';
- $('methode').value='Especes';$('echeance').value='';$('noteDoc').value='';
+ $('methode').value='Especes';$('echeance').value='';$('numeroCheque').value='';$('banqueCheque').value='Banque Populaire';$('dateEmissionCheque').value=todayStr();toggleChequeBox();$('noteDoc').value='';
  if(!$('depot').value&&$('depot').options.length>1)$('depot').selectedIndex=1;renderCommercialOptions('');
  $('remiseG').value='';$('timbreOn').checked=false;$('tvaP').value='';$('montantPaye').value='';
  $('stockOn').checked=true;majStockWarn();setReadonly(false);addLine();$('formModal').classList.add('open')}
@@ -333,7 +343,7 @@ function voirDoc(id){var d=docs.find(x=>String(x.id)===String(id));if(!d)return;
  editId=d.id;curLines=linesOf(d);$('formTitle').textContent='Voir — '+nom(d);
  $('cliNom').value=nom(d);$('cliSelect').value=d.fournisseur_id||'';$('numeroFourn').value=d.numero_fournisseur||ex.numero_fournisseur||'';$('tel').value=ex.tel||'';
  $('typeDoc').value=typeOf(d);$('numero').value=d.numero||'';$('dateDoc').value=dateOf(d)||todayStr();
- $('methode').value=methodeOf(d);$('echeance').value=ex.echeance||'';$('noteDoc').value=ex.note||'';
+ $('methode').value=methodeOf(d);$('echeance').value=ex.echeance||d.echeance||'';var chq=ex.cheque||{};$('numeroCheque').value=chq.numero||'';$('banqueCheque').value=chq.banque||'Banque Populaire';$('dateEmissionCheque').value=chq.date_emission||dateOf(d)||todayStr();toggleChequeBox();loadComptesChequeA(chq.compte_code||'');$('noteDoc').value=ex.note||'';
  setDepot(ex.depot||'');depotManuel=false;setCommercialFromDoc(d);var fVoir=tousClients().find(c=>normaliser(c.nom)===normaliser(nom(d)));afficherInfosFournisseur(fVoir?Object.assign({},fVoir,{tel:ex.tel||fVoir.tel,ice:ex.ice||fVoir.ice,adresse:ex.adresse||fVoir.adresse,depot:ex.depot||fVoir.depot}):{nom:nom(d),tel:ex.tel||'',ice:ex.ice||'',adresse:ex.adresse||'',depot:ex.depot||''});$('stockOn').checked=(ex.stock_entree!==false);majStockWarn();
  $('remiseG').value=valOuVide(ex.remise_globale);$('timbreOn').checked=(+ex.timbre||0)>0;
  $('tvaP').value=valOuVide(ex.tva_pourcent);$('montantPaye').value=valOuVide(d.montant_paye);
@@ -429,7 +439,7 @@ async function saveDoc(){if(saveEnCours)return;saveEnCours=true;var b=$('btnSave
 async function saveDocInterne(){
  var nm=$('cliNom').value.trim();if(!nm)return alert('Nom obligatoire');
  if(!curLines.some(l=>l.produit.trim()))return alert('Ajoutez un produit');
- var t=calcTotals();if(t.total<=0)return alert('Total > 0');
+ var t=calcTotals();if(t.total<=0)return alert('Total > 0');if($('methode').value==='Cheque'){if(!(t.paye>0))return alert('Chèque : saisissez le Montant payé, il sera le montant du chèque');if(!$('numeroCheque').value.trim())return alert('Chèque : N° du chèque obligatoire');if(!$('compteChequeA').value)return alert('Chèque : choisissez le compte bancaire');if(!$('echeance').value)return alert('Chèque : date d’échéance obligatoire')}
   if($('stockOn').checked&&!$('depot').value)return alert('⚠️ اختار Dépôt قبل التسجيل، السلعة خاصها تدخل لديبو معروف');
   if(!editId){var numCheck=$('numero').value.trim()||nextNumero($('typeDoc').value);var doublonExact=docs.some(d=>typeOf(d)===$('typeDoc').value&&String(d.numero||'').trim().toLowerCase()===numCheck.toLowerCase()&&normaliser(nom(d))===normaliser(nm)&&Math.abs((+d.montant||0)-t.total)<0.005);if(doublonExact)return alert('⛔ Cette facture existe déjà : même numéro, même fournisseur et même montant.\n\nAucune nouvelle facture n\'a été créée. Utilisez Modifier sur la facture existante.');var doublonNum=docs.some(d=>typeOf(d)===$('typeDoc').value&&String(d.numero||'').trim().toLowerCase()===numCheck.toLowerCase());if(doublonNum&&!confirm('Attention : le numéro '+numCheck+' existe déjà pour ce type de document. Enregistrer quand même ?'))return}
   var resume=curLines.filter(l=>l.produit.trim()).map(l=>l.produit+' : '+l.qte+' x '+(+l.prix||0).toFixed(2)+(remiseTxt(l)?'  Remise '+remiseTxt(l):'')+'  = '+lineTotal(l).toFixed(2)+' DH').join('\n');
@@ -440,7 +450,7 @@ async function saveDocInterne(){
  var lignesPropres=curLines.filter(l=>l.produit.trim()).map(l=>({produit:l.produit,ref:l.ref||'',qte:+l.qte||0,prix:+l.prix||0,remise:+l.remise||0,remise_type:l.remise_type==='%'?'%':'DH'}));
  var ex={date_achat:$('dateDoc').value||todayStr(),tel:$('tel').value.trim(),ice:cliInfo.ice||'',adresse:cliInfo.adresse||'',echeance:$('echeance').value,
   note:$('noteDoc').value.trim(),depot:$('depot').value,commercial:commercialSelection().nom,commercial_code:commercialSelection().code,
-  stock_entree:$('stockOn').checked,remise_globale:t.remG,timbre:t.timbre||0,tva_pourcent:t.tvaP,lignes:lignesPropres};
+  stock_entree:$('stockOn').checked,cheque:$('methode').value==='Cheque'?chequeFormData():null,remise_globale:t.remG,timbre:t.timbre||0,tva_pourcent:t.tvaP,lignes:lignesPropres};
  var clientId=$('cliSelect').value||null;
  if(!isUuid(clientId))clientId=null;
  var payload={fournisseur:nm,fournisseur_id:clientId,fournisseur_code:cliInfo.code||'',numero_fournisseur:$('numeroFourn').value.trim(),echeance:$('echeance').value||null,type:$('typeDoc').value,numero:$('numero').value.trim(),

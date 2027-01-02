@@ -341,7 +341,7 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.27</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.28</p></div></div>
 <div class="headerActions" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="btnRetour" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btn2" style="padding:8px 18px;background:#6d28d9;color:#fff" onclick="location.href='cheques-clients.html'">🧾 Chèques Clients</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button><button class="btn2" id="btnVerrouiller" style="padding:8px 18px" onclick="verrouillerManuel()">🔒 Verrouiller</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -556,8 +556,8 @@ function appliquerVisibiliteUI(){
  if(h1)h1.textContent=restreint?'CHIMROND SARL — Ma Caisse':'CHIMROND SARL — Banque & Caisse';
  var sub=document.querySelector('header p');
  if(sub)sub.textContent=restreint
-  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.27':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.27')
-  :'Comptes multiples • Entrées / Sorties • V13.27';
+  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.28':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.28')
+  :'Comptes multiples • Entrées / Sorties • V13.28';
 }
 function tokensNom(x){return normTxt(x).replace(/\b(mr|mme|mlle|monsieur|madame)\b/g,' ').split(/[^a-z0-9]+/).filter(Boolean)}
 function nomsCorrespondent(a,b){var ta=tokensNom(a),tb=tokensNom(b);if(!ta.length||!tb.length)return false;if(ta.join(' ')===tb.join(' '))return true;var petit=ta.length<=tb.length?ta:tb,grand=ta.length<=tb.length?tb:ta;return petit.every(function(x){return grand.indexOf(x)>=0})}
@@ -892,6 +892,26 @@ function caisseDuCheque(c){
  var source=comptesTous.length?comptesTous:comptes;
  return source.find(function(x){return x.type==='caisse'&&compteNoms(x).some(function(n){return normTxt(n)===normTxt(c.caisse_code)})})||null;
 }
+function texteCompteurCheque(j){
+ if(j===null||j===undefined||isNaN(j))return '';
+ if(j<0)return '⏰ Dépassée de '+Math.abs(j)+' jour'+(Math.abs(j)>1?'s':'');
+ if(j===0)return '⏰ Échéance aujourd’hui';
+ if(j===1)return '⏳ Reste 1 jour (demain)';
+ var txt='⏳ Reste '+j+' jours';
+ if(j>=30){var m=Math.floor(j/30),r=j%30;txt+=' (≈ '+m+' mois'+(r?' '+r+' j':'')+')'}
+ return txt;
+}
+function styleCompteurCheque(j){
+ if(j<0||j===0)return 'background:#fee2e2;color:#b91c1c';
+ if(j<=7)return 'background:#fef3c7;color:#92400e';
+ return 'background:#dcfce7;color:#166534';
+}
+function compteurChequeHTML(c){
+ if(!c||!c.date_echeance)return '';
+ var a=new Date(todayStr()+'T00:00:00'),b=new Date(String(c.date_echeance).slice(0,10)+'T00:00:00');
+ var j=Math.round((b-a)/86400000);
+ return ' <span class="chqBadge" style="'+styleCompteurCheque(j)+'">'+texteCompteurCheque(j)+'</span>';
+}
 function renderChequesCaisse(){
  var box=$('chequesCaisseCard');if(!box)return;
  if(estUtilisateurCaisseSeulement()&&!peutVoirMontantsCaisse()){box.innerHTML='';return}
@@ -903,7 +923,7 @@ function renderChequesCaisse(){
  }).sort(function(a,b){return String(a.date_echeance||'9999').localeCompare(String(b.date_echeance||'9999'))});
  var total=liste.reduce(function(t,c){return t+Number(c.montant||0)},0);
  var html='<section class="chequesCaisse"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h2>🧾 Chèques clients dans la caisse</h2><small>Chèques En attente, pas encore déposés en banque. Ils ne sont pas comptés dans le solde espèces.</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>'+liste.length+' chèque(s) • '+total.toFixed(2)+' DH</b><button class="btn2" style="background:#6d28d9;color:#fff" onclick="location.href=\'cheques-clients.html\'">Ouvrir Chèques Clients</button></div></div>';
- if(chequesCaisseSansColonne)html+='<p style="color:#b45309;font-weight:700">⚠️ Colonne caisse_code absente : exécutez le SQL V13.27 dans Supabase pour classer les chèques par caisse.</p>';
+ if(chequesCaisseSansColonne)html+='<p style="color:#b45309;font-weight:700">⚠️ Colonne caisse_code absente : exécutez le SQL V13.28 dans Supabase pour classer les chèques par caisse.</p>';
  if(!liste.length)html+='<p style="color:#64748b;margin:10px 0 0">Aucun chèque en attente dans '+(estUtilisateurCaisseSeulement()?'votre caisse':'les caisses')+'.</p>';
  html+=liste.map(function(c){
   var cc=caisseDuCheque(c);
@@ -924,7 +944,7 @@ async function classerChequeCaisse(id){
  if(!n||n<1||n>list.length)return alert('Numéro invalide.');
  var c=list[n-1];
  var r=await supa.from('cheques_clients').update({caisse_code:compteCode(c),caisse_label:nomCompte(c)}).eq('id',id);
- if(r.error)return alert('Erreur : '+r.error.message+'\nExécutez le SQL V13.27 si la colonne caisse_code est absente.');
+ if(r.error)return alert('Erreur : '+r.error.message+'\nExécutez le SQL V13.28 si la colonne caisse_code est absente.');
  await loadChequesAttente();show();
 }
 async function deposerChequeCaisse(id){
@@ -1196,7 +1216,7 @@ function actionVersementBanque(){
  setTimeout(function(){var r=$('trMontant');if(r)r.focus()},250);
 }
 
-/* ===== V13.27 — Règlement distributeur depuis Banque & Caisse =====
+/* ===== V13.28 — Règlement distributeur depuis Banque & Caisse =====
    Même logique que distributeur.html : encours total toutes dates, affectation
    automatique aux plus anciennes factures ouvertes si aucun choix manuel,
    chèque non déduit avant encaissement (statut Payé dans Chèques Clients),
@@ -1489,12 +1509,12 @@ async function drCreerOuLierChequeClient(r,recu,code,nom,caisse){
    if(!confirm('Ce chèque existe déjà dans Chèques Clients, apporté par : '+apporteur+'.\nClient : '+(exact.client||'')+'\nN° '+(exact.numero_cheque||'')+' • '+fmtDH(exact.montant)+'\nStatut : '+drStatutCheque(exact)+'\n\nLe lier à '+nom+' sans créer de doublon ?'))return{ok:false,aborted:true,message:''};
    var maj=await drMajChequeClient(exact.id,majPayload);
    if(maj.error)return{ok:false,message:'Erreur liaison du chèque existant : '+maj.error.message};
-   return{ok:true,message:'Chèque déjà enregistré : lié à '+nom+', aucun doublon créé.'+(maj.sansClientCode?'\nColonne absente (client_code ou caisse_code) : exécutez le SQL V13.27.':'')};
+   return{ok:true,message:'Chèque déjà enregistré : lié à '+nom+', aucun doublon créé.'+(maj.sansClientCode?'\nColonne absente (client_code ou caisse_code) : exécutez le SQL V13.28.':'')};
   }
   if(majPayload.client_code||majPayload.client_id||majPayload.caisse_code){
    var maj2=await drMajChequeClient(exact.id,majPayload);
    if(maj2.error)return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.\nLiaison client non complétée : '+maj2.error.message};
-   if(maj2.sansClientCode)return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.\nColonne absente (client_code ou caisse_code) : exécutez le SQL V13.27.'};
+   if(maj2.sansClientCode)return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.\nColonne absente (client_code ou caisse_code) : exécutez le SQL V13.28.'};
   }
   return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.'};
  }
@@ -1508,7 +1528,7 @@ async function drCreerOuLierChequeClient(r,recu,code,nom,caisse){
   sansClientCode=!ins.error;
  }
  if(ins.error)return{ok:false,message:'Erreur création dans Chèques Clients : '+ins.error.message};
- return{ok:true,message:'Chèque créé dans Chèques Clients (En attente), apporté par '+nom+'.'+(cli.avertissement?'\n'+cli.avertissement:'')+(sansClientCode?'\nColonne absente (client_code ou caisse_code) : exécutez le SQL V13.27.':'')};
+ return{ok:true,message:'Chèque créé dans Chèques Clients (En attente), apporté par '+nom+'.'+(cli.avertissement?'\n'+cli.avertissement:'')+(sansClientCode?'\nColonne absente (client_code ou caisse_code) : exécutez le SQL V13.28.':'')};
 }
 async function drAppliquerAffectations(r,montantMax){
  if(!r||r.id==null)return{ok:false,message:'Règlement introuvable.'};

@@ -307,6 +307,7 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 .top.topRestreint>div:first-child span{min-height:0;font-size:11px}
 .top.topRestreint>div:first-child b{margin:0 0 0 auto;font-size:20px}
 }
+.chequesCaisse{margin:0 14px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;box-shadow:0 4px 18px #0f172a14}.chequesCaisse h2{margin:0;font-size:18px}.chequesCaisse .chqRow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #eef2f7;padding:10px 0}.chequesCaisse small{color:#64748b}.chqBadge{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800}.chqBadge.sans{background:#fef3c7;color:#92400e}
 </style></head><body>
 <script>
 (function(){
@@ -340,8 +341,8 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.26</p></div></div>
-<div class="headerActions" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="btnRetour" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button><button class="btn2" id="btnVerrouiller" style="padding:8px 18px" onclick="verrouillerManuel()">🔒 Verrouiller</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.27</p></div></div>
+<div class="headerActions" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="btnRetour" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btn2" style="padding:8px 18px;background:#6d28d9;color:#fff" onclick="location.href='cheques-clients.html'">🧾 Chèques Clients</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button><button class="btn2" id="btnVerrouiller" style="padding:8px 18px" onclick="verrouillerManuel()">🔒 Verrouiller</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
 <div><span>Solde officiel</span><b id="tSoldeOfficiel">0,00</b></div>
@@ -355,7 +356,7 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 <div>Total entrées <b id="tInTot">0,00</b></div>
 <div>Total sorties <b id="tOutTot">0,00</b></div>
 </div>
-<div id="comptesCards" class="comptesWrap"></div>
+<div id="comptesCards" class="comptesWrap"></div><div id="chequesCaisseCard"></div>
 <main><section class="card mouvementsCard">
 <div class="mvtHead">
  <div class="mvtTitle"><h2>Banque &amp; Caisse - Mouvements</h2><p>Entrées / Sorties • Espèces • Chèque • Virement • TPE • Transfert interne • Photo</p></div>
@@ -398,7 +399,7 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 <div><label>Date *</label><input id="drDate" type="date" onchange="drMajInfo()"></div>
 <div><label>Montant DH *</label><input id="drMontant" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Montant DH *" oninput="drMajInfo()"></div>
 <div id="drDestinationWrap"><label id="drDestinationLabel">Caisse de destination *</label><select id="drDestination" onchange="drMajInfo()"></select><small id="drDestinationInfo" style="display:block;margin-top:4px;color:#64748b;font-size:11px;line-height:1.35"></small></div>
-<div><label id="drClientLabel">Client</label><input id="drClient" list="drClientsList" autocomplete="off" placeholder="Client (optionnel)" oninput="drMajInfo()"><datalist id="drClientsList"></datalist></div>
+<div><label id="drClientLabel">Client</label><select id="drClient" onchange="drMajInfo()"><option value="">— Choisir le client —</option></select><small id="drClientInfo" style="display:block;margin-top:4px;color:#64748b;font-size:11px;line-height:1.35">Liste automatique : clients avec factures ouvertes chez ce distributeur, puis toutes les fiches clients.</small></div>
 <div><label id="drReferenceLabel">Référence / N° reçu</label><input id="drReference" placeholder="Référence (optionnel)" oninput="drMajInfo()"></div>
 <div id="drBanqueWrap"><label id="drBanqueLabel">Banque</label><input id="drBanque" placeholder="Banque (optionnel)" oninput="drMajInfo()"></div>
 <div id="drEcheanceWrap"><label>Date d’échéance *</label><input id="drEcheance" type="date" onchange="drMajInfo()"></div>
@@ -555,8 +556,8 @@ function appliquerVisibiliteUI(){
  if(h1)h1.textContent=restreint?'CHIMROND SARL — Ma Caisse':'CHIMROND SARL — Banque & Caisse';
  var sub=document.querySelector('header p');
  if(sub)sub.textContent=restreint
-  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.26':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.26')
-  :'Comptes multiples • Entrées / Sorties • V13.26';
+  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.27':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.27')
+  :'Comptes multiples • Entrées / Sorties • V13.27';
 }
 function tokensNom(x){return normTxt(x).replace(/\b(mr|mme|mlle|monsieur|madame)\b/g,' ').split(/[^a-z0-9]+/).filter(Boolean)}
 function nomsCorrespondent(a,b){var ta=tokensNom(a),tb=tokensNom(b);if(!ta.length||!tb.length)return false;if(ta.join(' ')===tb.join(' '))return true;var petit=ta.length<=tb.length?ta:tb,grand=ta.length<=tb.length?tb:ta;return petit.every(function(x){return grand.indexOf(x)>=0})}
@@ -856,17 +857,27 @@ async function saveSessionAction(){
   $('sessionMsg').innerHTML='<span style="color:#b91c1c">Erreur : '+esc(e.message||e)+'</span>';
  }finally{btn.disabled=false}
 }
+var chequesCaisseDetail=[],chequesCaisseSansColonne=false;
 async function loadChequesAttente(){
- chequesAttente={cli:[],frs:[]};
- if(!supa||!navigator.onLine)return;
- /* V13.18 — chargement limité : chèques en attente de ma caisse seulement */
+ chequesAttente={cli:[],frs:[]};chequesCaisseDetail=[];chequesCaisseSansColonne=false;
+ if(!supa||!navigator.onLine){renderChequesCaisse();return}
  var codes=estUtilisateurCaisseSeulement()?comptes.map(function(c){return compteCode(c)}):null;
- if(codes&&!codes.length)return;
+ if(codes&&!codes.length){renderChequesCaisse();return}
+ var cols='id,client,numero_cheque,banque,montant,date_echeance,date_depot,apporte_par,compte_code,compte_label,caisse_code,caisse_label,statut';
+ async function lireCli(filtre){
+  var q=supa.from('cheques_clients').select(cols);q=filtre(q);var r=await q;
+  if(r.error&&/caisse_(code|label)/i.test(r.error.message||'')){chequesCaisseSansColonne=true;q=supa.from('cheques_clients').select(cols.replace(',caisse_code,caisse_label',''));q=filtre(q);r=await q}
+  return r.error?[]:(r.data||[]);
+ }
  try{
-  var qa=supa.from('cheques_clients').select('compte_code,montant,statut');
-  if(codes)qa=qa.in('compte_code',codes);
-  var a=await qa;
-  if(!a.error)chequesAttente.cli=(a.data||[]).filter(function(c){return (c.statut||'En attente')==='En attente'&&c.compte_code});
+  var rows=[];
+  if(codes){
+   var r1=await lireCli(function(q){return q.in('compte_code',codes)});
+   var r2=chequesCaisseSansColonne?[]:await lireCli(function(q){return q.in('caisse_code',codes)});
+   var map={};r1.concat(r2).forEach(function(x){map[String(x.id)]=x});rows=Object.values(map);
+  }else rows=await lireCli(function(q){return q});
+  chequesCaisseDetail=rows.filter(function(c){return (c.statut||'En attente')==='En attente'});
+  chequesAttente.cli=chequesCaisseDetail.filter(function(c){return c.compte_code});
  }catch(e){}
  try{
   var qb=supa.from('cheques_fournisseurs').select('compte_code,montant,statut');
@@ -874,11 +885,61 @@ async function loadChequesAttente(){
   var b=await qb;
   if(!b.error)chequesAttente.frs=(b.data||[]).filter(function(c){return (c.statut||'En attente')==='En attente'&&c.compte_code});
  }catch(e){}
+ renderChequesCaisse();
+}
+function caisseDuCheque(c){
+ if(!c||!c.caisse_code)return null;
+ var source=comptesTous.length?comptesTous:comptes;
+ return source.find(function(x){return x.type==='caisse'&&compteNoms(x).some(function(n){return normTxt(n)===normTxt(c.caisse_code)})})||null;
+}
+function renderChequesCaisse(){
+ var box=$('chequesCaisseCard');if(!box)return;
+ if(estUtilisateurCaisseSeulement()&&!peutVoirMontantsCaisse()){box.innerHTML='';return}
+ var mesCodes=comptes.filter(function(c){return c.type==='caisse'}).map(function(c){return compteCode(c)});
+ var liste=(chequesCaisseDetail||[]).filter(function(c){
+  if(c.date_depot)return false;
+  if(!estUtilisateurCaisseSeulement())return true;
+  var cc=caisseDuCheque(c);return cc&&mesCodes.indexOf(compteCode(cc))>=0;
+ }).sort(function(a,b){return String(a.date_echeance||'9999').localeCompare(String(b.date_echeance||'9999'))});
+ var total=liste.reduce(function(t,c){return t+Number(c.montant||0)},0);
+ var html='<section class="chequesCaisse"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h2>🧾 Chèques clients dans la caisse</h2><small>Chèques En attente, pas encore déposés en banque. Ils ne sont pas comptés dans le solde espèces.</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>'+liste.length+' chèque(s) • '+total.toFixed(2)+' DH</b><button class="btn2" style="background:#6d28d9;color:#fff" onclick="location.href=\'cheques-clients.html\'">Ouvrir Chèques Clients</button></div></div>';
+ if(chequesCaisseSansColonne)html+='<p style="color:#b45309;font-weight:700">⚠️ Colonne caisse_code absente : exécutez le SQL V13.27 dans Supabase pour classer les chèques par caisse.</p>';
+ if(!liste.length)html+='<p style="color:#64748b;margin:10px 0 0">Aucun chèque en attente dans '+(estUtilisateurCaisseSeulement()?'votre caisse':'les caisses')+'.</p>';
+ html+=liste.map(function(c){
+  var cc=caisseDuCheque(c);
+  var badge=cc?'<span class="chqBadge">💵 '+esc(nomCompte(cc))+'</span>':'<span class="chqBadge sans">⚠️ Sans caisse</span>';
+  var actions='';
+  if(!cc&&!estUtilisateurCaisseSeulement())actions+='<button class="btn2" onclick="classerChequeCaisse(\''+c.id+'\')">Classer dans une caisse</button> ';
+  actions+='<button class="btnG" onclick="deposerChequeCaisse(\''+c.id+'\')">🏦 Déposé en banque</button>';
+  return '<div class="chqRow"><div><b>'+esc(c.client||'Sans nom')+'</b> • '+Number(c.montant||0).toFixed(2)+' DH '+badge+'<br><small>N° '+esc(c.numero_cheque||'-')+' • '+esc(c.banque||'')+(c.date_echeance?' • Échéance '+esc(fmtDate(c.date_echeance)):'')+(c.apporte_par?' • Apporté par '+esc(c.apporte_par):'')+'</small></div><div>'+actions+'</div></div>';
+ }).join('');
+ box.innerHTML=html+'</section>';
+}
+async function classerChequeCaisse(id){
+ if(estUtilisateurCaisseSeulement())return alert('Classement : Admin seulement.');
+ var list=(comptesTous.length?comptesTous:comptes).filter(function(c){return c.type==='caisse'&&c.info.actif!==false});
+ if(!list.length)return alert('Aucune caisse active dans Paramètres.');
+ var saisie=prompt('Dans quelle caisse ce chèque est-il gardé ?\n\n'+list.map(function(c,i){return (i+1)+'. '+nomCompte(c)}).join('\n')+'\n\nÉcrivez le numéro :','1');
+ if(saisie===null)return;var n=parseInt(saisie,10);
+ if(!n||n<1||n>list.length)return alert('Numéro invalide.');
+ var c=list[n-1];
+ var r=await supa.from('cheques_clients').update({caisse_code:compteCode(c),caisse_label:nomCompte(c)}).eq('id',id);
+ if(r.error)return alert('Erreur : '+r.error.message+'\nExécutez le SQL V13.27 si la colonne caisse_code est absente.');
+ await loadChequesAttente();show();
+}
+async function deposerChequeCaisse(id){
+ var c=(chequesCaisseDetail||[]).find(function(x){return String(x.id)===String(id)});
+ if(!c)return;
+ if(!confirm('Marquer ce chèque comme déposé en banque aujourd’hui ?\n\nClient : '+(c.client||'')+'\nMontant : '+Number(c.montant||0).toFixed(2)+' DH\n\nIl sortira de la caisse. L’encours ne diminuera qu’après encaissement (statut Payé dans Chèques Clients).'))return;
+ var r=await supa.from('cheques_clients').update({date_depot:todayStr(),caisse_code:null,caisse_label:null}).eq('id',id);
+ if(r.error&&/caisse_(code|label)/i.test(r.error.message||''))r=await supa.from('cheques_clients').update({date_depot:todayStr()}).eq('id',id);
+ if(r.error)return alert('Erreur : '+r.error.message);
+ await loadChequesAttente();show();
 }
 function attenteCompte(c){
  var code=compteCode(c),plus=0,moins=0;
- chequesAttente.cli.forEach(function(x){if(x.compte_code===code)plus+=Number(x.montant||0)});
- chequesAttente.frs.forEach(function(x){if(x.compte_code===code)moins+=Number(x.montant||0)});
+ var noms=compteNoms(c).map(function(n){return normTxt(n)});chequesAttente.cli.forEach(function(x){if(noms.indexOf(normTxt(x.compte_code))>=0)plus+=Number(x.montant||0)});
+ chequesAttente.frs.forEach(function(x){if(noms.indexOf(normTxt(x.compte_code))>=0)moins+=Number(x.montant||0)});
  return{plus:plus,moins:moins,net:plus-moins};
 }
 function nomSession(){var s=sess();return (s&&(s.name||s.nom||s.username))||''}
@@ -1135,7 +1196,7 @@ function actionVersementBanque(){
  setTimeout(function(){var r=$('trMontant');if(r)r.focus()},250);
 }
 
-/* ===== V13.26 — Règlement distributeur depuis Banque & Caisse =====
+/* ===== V13.27 — Règlement distributeur depuis Banque & Caisse =====
    Même logique que distributeur.html : encours total toutes dates, affectation
    automatique aux plus anciennes factures ouvertes si aucun choix manuel,
    chèque non déduit avant encaissement (statut Payé dans Chèques Clients),
@@ -1242,27 +1303,35 @@ async function drChargerDonnees(code){
  drRemplirClients();drMajInfo();
  return true;
 }
-function drRemplirClients(){
- var dl=$('drClientsList');if(!dl)return;
- var vus={},noms=[];
- (_dr.ventes||[]).forEach(function(d){
-  var nom=String(d.client||'').trim(),cle=drNorm(nom);
-  if(nom&&!vus[cle]){vus[cle]=1;noms.push(nom)}
+async function drRemplirClients(){
+ var sel=$('drClient');if(!sel)return;var avant=sel.value;
+ var parCle={};
+ drFacturesOuvertes(_dr.ventes).forEach(function(d){
+  var nom=String(d.client||'').trim();if(!nom)return;var cle=drNorm(nom);
+  if(!parCle[cle])parCle[cle]={nom:nom,reste:0,nb:0};
+  parCle[cle].reste=arrondi2(parCle[cle].reste+drResteFacture(d));parCle[cle].nb++;
  });
- noms.sort(function(a,b){return a.localeCompare(b)});
- dl.innerHTML=noms.map(function(n){return '<option value="'+esc(n)+'"></option>'}).join('');
+ var ouverts=Object.values(parCle).sort(function(a,b){return a.nom.localeCompare(b.nom)});
+ var fiches=[];
+ try{var q=await supa.from('clients_fiches').select('id,code,intitule,stat');if(!q.error&&q.data)fiches=q.data.filter(function(f){var st=drNorm(f.stat);return f.intitule&&st!=='archive'&&st!=='inactif'}).map(function(f){return f.intitule})}catch(e){}
+ var autres=fiches.filter(function(n){return !parCle[drNorm(n)]}).sort(function(a,b){return a.localeCompare(b)});
+ var html='<option value="">— Choisir le client —</option>';
+ if(ouverts.length)html+='<optgroup label="Clients avec factures ouvertes chez '+esc(_dr.nom)+'">'+ouverts.map(function(x){return '<option value="'+esc(x.nom)+'">'+esc(x.nom)+' — reste '+fmtDH(x.reste)+' ('+x.nb+' facture'+(x.nb>1?'s':'')+')</option>'}).join('')+'</optgroup>';
+ if(autres.length)html+='<optgroup label="Toutes les fiches clients">'+autres.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('')+'</optgroup>';
+ sel.innerHTML=html;
+ if(avant&&Array.from(sel.options).some(function(o){return o.value===avant}))sel.value=avant;
+ var info=$('drClientInfo');if(info)info.textContent=ouverts.length?ouverts.length+' client(s) avec factures ouvertes chez ce distributeur, puis toutes les fiches clients.':'Aucune facture ouverte chez ce distributeur : liste de toutes les fiches clients.';
 }
 function drComptesDestination(type){
- if(type==='cheque')return[];
- var source=type==='especes'
+ var source=(type==='especes'||type==='cheque')
   ?(estUtilisateurCaisseSeulement()?comptes:(comptesTous.length?comptesTous:comptes))
   :(comptesTous.length?comptesTous:comptes);
- var list=source.filter(function(c){return c.info.actif!==false&&c.type===(type==='especes'?'caisse':'banque')});
- return type==='especes'?list:trierBanques(list);
+ var list=source.filter(function(c){return c.info.actif!==false&&c.type===((type==='especes'||type==='cheque')?'caisse':'banque')});
+ return (type==='especes'||type==='cheque')?list:trierBanques(list);
 }
 function drCompteDestinationDefaut(type,list){
  if(!list.length)return null;
- if(type==='especes'){
+ if(type==='especes'||type==='cheque'){
   var mine=sessionActiveMienne();
   if(mine){var c=list.find(function(x){return compteCode(x)===mine.compte_code||compteNoms(x).indexOf(mine.compte_code)>=0});if(c)return c}
   return list.find(function(x){return x.info.principal})||list[0];
@@ -1273,9 +1342,9 @@ function drRemplirDestination(forcer){
  var type=$('drType').value,sel=$('drDestination'),wrap=$('drDestinationWrap');
  var list=drComptesDestination(type);
  wrap.style.display=list.length?'':'none';
- $('drDestinationLabel').textContent=type==='especes'?'Caisse de destination *':'Compte bancaire de destination *';
+ $('drDestinationLabel').textContent=type==='cheque'?'Caisse où le chèque est gardé *':type==='especes'?'Caisse de destination *':'Compte bancaire de destination *';
  var avant=sel.value,def=drCompteDestinationDefaut(type,list);
- if(estUtilisateurCaisseSeulement()&&type!=='especes'){
+ if(estUtilisateurCaisseSeulement()&&type!=='especes'&&type!=='cheque'){
   sel.innerHTML=def?'<option value="'+esc(compteCode(def))+'">Banque</option>':'';
   sel.value=def?compteCode(def):'';sel.disabled=true;
  }else{
@@ -1285,7 +1354,7 @@ function drRemplirDestination(forcer){
  }
  $('drDestinationInfo').textContent=type==='especes'
   ?'Les espèces entreront dans cette caisse et dans sa session ouverte.'
-  :(type==='cheque'?'':'Le montant est déjà en banque : il ne passera pas par la caisse.');
+  :(type==='cheque'?'Le chèque restera visible dans cette caisse jusqu’au dépôt en banque. Il n’est pas compté dans le solde espèces.':'Le montant est déjà en banque : il ne passera pas par la caisse.');
 }
 function drMontant(){return arrondi2(parseFloat(String(($('drMontant')&&$('drMontant').value)||'').replace(',','.'))||0)}
 function drAffectationsPreview(){return _dr.charge?drAffectationsAutomatiques(drMontant(),$('drClient').value.trim(),_dr.ventes):[]}
@@ -1315,7 +1384,7 @@ function drTypeChange(forcerDestination){
  $('drBanqueWrap').style.display=type==='especes'?'none':'';
  $('drEcheanceWrap').style.display=type==='cheque'?'':'none';
  $('drClientLabel').textContent=type==='cheque'?'Client *':'Client';
- $('drClient').placeholder=type==='cheque'?'Nom du client (obligatoire)':'Client (optionnel)';
+ 
  $('drReferenceLabel').textContent=type==='cheque'?'N° du chèque *':type==='virement'?'Référence du virement':type==='versement'?'N° du bordereau de versement':'Référence / N° reçu';
  $('drReference').placeholder=type==='cheque'?'Numéro obligatoire':'Référence (optionnel)';
  $('drBanqueLabel').textContent=type==='cheque'?'Banque *':'Banque';
@@ -1353,10 +1422,11 @@ function closeDistributeurModal(){
 function drChequeCorrespond(c,r,montant){return drStatutCheque(c)!=='Annulé'&&drNormNumero(c.numero_cheque)===drNormNumero(r.reference)&&drNorm(c.banque)===drNorm(r.banque)&&Math.abs(Number(c.montant||0)-Number(montant||0))<0.005}
 function drEstUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v||'').trim())}
 function drErreurClientCode(e){return /client_code/i.test(String((e&&e.message)||e||''))}
+function drErreurCaisseCode(e){return /caisse_(code|label)/i.test(String((e&&e.message)||e||''))}
 async function drMajChequeClient(id,payload){
  var maj=await supa.from('cheques_clients').update(payload).eq('id',id);
- if(maj.error&&payload.client_code!=null&&drErreurClientCode(maj.error)){
-  var copie=Object.assign({},payload);delete copie.client_code;
+ if(maj.error&&(drErreurClientCode(maj.error)||drErreurCaisseCode(maj.error))){
+  var copie=Object.assign({},payload);delete copie.client_code;delete copie.caisse_code;delete copie.caisse_label;
   maj=await supa.from('cheques_clients').update(copie).eq('id',id);
   if(!maj.error)maj.sansClientCode=true;
  }
@@ -1395,10 +1465,10 @@ async function drResoudreClientCheque(nomClient){
  }catch(e2){}
  return{id:null,code:null,nom:nomClient,avertissement:'Client introuvable dans les fiches : chèque créé avec le nom saisi, client non lié.'};
 }
-async function drCreerOuLierChequeClient(r,recu,code,nom){
- var colsCheque='id,client,client_id,client_code,numero_cheque,banque,montant,date_echeance,apporte_par,apporte_par_code,distributeur_code,statut';
+async function drCreerOuLierChequeClient(r,recu,code,nom,caisse){
+ var colsCheque='id,client,client_id,client_code,numero_cheque,banque,montant,date_echeance,apporte_par,apporte_par_code,distributeur_code,caisse_code,caisse_label,statut';
  var tous=await supa.from('cheques_clients').select(colsCheque);
- if(tous.error&&drErreurClientCode(tous.error))tous=await supa.from('cheques_clients').select(colsCheque.replace(',client_code',''));
+ if(tous.error&&(drErreurClientCode(tous.error)||drErreurCaisseCode(tous.error)))tous=await supa.from('cheques_clients').select(colsCheque.replace(',client_code','').replace(',caisse_code,caisse_label',''));
  if(tous.error)return{ok:false,message:'Erreur lecture Chèques Clients : '+tous.error.message};
  var existants=(tous.data||[]).filter(function(c){return drStatutCheque(c)!=='Annulé'&&drNormNumero(c.numero_cheque)===drNormNumero(r.reference)&&drNorm(c.banque)===drNorm(r.banque)});
  var exact=null,possible=null;
@@ -1411,7 +1481,7 @@ async function drCreerOuLierChequeClient(r,recu,code,nom){
  var cli=await drResoudreClientCheque(r.client);
  if(exact){
   var dejaLie=String(exact.distributeur_code||'')===String(code)||String(exact.apporte_par_code||'')===String(code)||drNorm(exact.apporte_par)===drNorm(nom);
-  var majPayload={apporte_par:nom,apporte_par_code:code,distributeur_code:code};
+  var majPayload={apporte_par:nom,apporte_par_code:code,distributeur_code:code};if(caisse&&!exact.caisse_code){majPayload.caisse_code=compteCode(caisse);majPayload.caisse_label=nomCompte(caisse)}
   if(cli.code&&!exact.client_code)majPayload.client_code=cli.code;
   if(cli.id&&!exact.client_id)majPayload.client_id=cli.id;
   if(!dejaLie){
@@ -1419,26 +1489,26 @@ async function drCreerOuLierChequeClient(r,recu,code,nom){
    if(!confirm('Ce chèque existe déjà dans Chèques Clients, apporté par : '+apporteur+'.\nClient : '+(exact.client||'')+'\nN° '+(exact.numero_cheque||'')+' • '+fmtDH(exact.montant)+'\nStatut : '+drStatutCheque(exact)+'\n\nLe lier à '+nom+' sans créer de doublon ?'))return{ok:false,aborted:true,message:''};
    var maj=await drMajChequeClient(exact.id,majPayload);
    if(maj.error)return{ok:false,message:'Erreur liaison du chèque existant : '+maj.error.message};
-   return{ok:true,message:'Chèque déjà enregistré : lié à '+nom+', aucun doublon créé.'+(maj.sansClientCode?'\nColonne client_code absente : exécutez le SQL V13.26.':'')};
+   return{ok:true,message:'Chèque déjà enregistré : lié à '+nom+', aucun doublon créé.'+(maj.sansClientCode?'\nColonne absente (client_code ou caisse_code) : exécutez le SQL V13.27.':'')};
   }
-  if(majPayload.client_code||majPayload.client_id){
+  if(majPayload.client_code||majPayload.client_id||majPayload.caisse_code){
    var maj2=await drMajChequeClient(exact.id,majPayload);
    if(maj2.error)return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.\nLiaison client non complétée : '+maj2.error.message};
-   if(maj2.sansClientCode)return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.\nColonne client_code absente : exécutez le SQL V13.26.'};
+   if(maj2.sansClientCode)return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.\nColonne absente (client_code ou caisse_code) : exécutez le SQL V13.27.'};
   }
   return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.'};
  }
  if(possible&&!confirm('Attention : un chèque avec le même numéro et la même banque existe déjà.\nClient : '+(possible.client||'')+'\nMontant : '+fmtDH(possible.montant)+'\nStatut : '+drStatutCheque(possible)+'\n\nCréer quand même ce chèque pour '+(r.client||'')+' ?'))return{ok:false,aborted:true,message:''};
- var payload={client:cli.nom||r.client,client_id:cli.id||null,client_code:cli.code||null,numero_cheque:r.reference,banque:r.banque,montant:recu,date_echeance:r.date_echeance||null,date_depot:null,apporte_par:nom,apporte_par_code:code,distributeur_code:code,date_encaissement:null,statut:'En attente',photo:null,note_impaye:null,date_statut:todayStr()};
+ var banquePrincipale=principalBanqueTous();var payload={client:cli.nom||r.client,client_id:cli.id||null,client_code:cli.code||null,numero_cheque:r.reference,banque:r.banque,montant:recu,date_echeance:r.date_echeance||null,date_depot:null,apporte_par:nom,apporte_par_code:code,distributeur_code:code,compte_code:banquePrincipale?compteCode(banquePrincipale):null,compte_label:banquePrincipale?nomCompte(banquePrincipale):null,caisse_code:caisse?compteCode(caisse):null,caisse_label:caisse?nomCompte(caisse):null,date_encaissement:null,statut:'En attente',photo:null,note_impaye:null,date_statut:todayStr()};
  var ins=await supa.from('cheques_clients').insert([payload]);
  var sansClientCode=false;
- if(ins.error&&payload.client_code!=null&&drErreurClientCode(ins.error)){
-  var copie=Object.assign({},payload);delete copie.client_code;
+ if(ins.error&&(drErreurClientCode(ins.error)||drErreurCaisseCode(ins.error))){
+  var copie=Object.assign({},payload);delete copie.client_code;delete copie.caisse_code;delete copie.caisse_label;
   ins=await supa.from('cheques_clients').insert([copie]);
   sansClientCode=!ins.error;
  }
  if(ins.error)return{ok:false,message:'Erreur création dans Chèques Clients : '+ins.error.message};
- return{ok:true,message:'Chèque créé dans Chèques Clients (En attente), apporté par '+nom+'.'+(cli.avertissement?'\n'+cli.avertissement:'')+(sansClientCode?'\nColonne client_code absente : exécutez le SQL V13.26.':'')};
+ return{ok:true,message:'Chèque créé dans Chèques Clients (En attente), apporté par '+nom+'.'+(cli.avertissement?'\n'+cli.avertissement:'')+(sansClientCode?'\nColonne absente (client_code ou caisse_code) : exécutez le SQL V13.27.':'')};
 }
 async function drAppliquerAffectations(r,montantMax){
  if(!r||r.id==null)return{ok:false,message:'Règlement introuvable.'};
@@ -1533,7 +1603,7 @@ async function saveReglementDistributeurInterne(){
  if(type==='cheque'&&!reference)return alert('Numéro du chèque obligatoire.');
  if(type==='cheque'&&!banque)return alert('Banque obligatoire pour un chèque.');
  if(type==='cheque'&&!echeance)return alert('Date d’échéance obligatoire pour un chèque.');
- if(type!=='cheque'&&!$('drDestination').value)return alert('Choisissez le compte de destination.');
+ if(!$('drDestination').value)return alert(type==='cheque'?'Choisissez la caisse où le chèque est gardé.':'Choisissez le compte de destination.');
  /* Actualisation fraîche avant écriture : encours, factures ouvertes et affectation recalculés */
  _dr.code=code;
  try{
@@ -1543,9 +1613,9 @@ async function saveReglementDistributeurInterne(){
   await drChargerDonnees(code);
  }catch(e){return alert('Actualisation impossible, rien n’a été enregistré : '+(e.message||e))}
  drRemplirDestination(false);
- var compte=type==='cheque'?null:compteByCodeTous($('drDestination').value);
- if(type!=='cheque'&&!compte)return alert('Compte de destination introuvable. Actualisez la page.');
- if(estUtilisateurCaisseSeulement()&&type==='especes'&&!comptes.some(function(c){return compteCode(c)===compteCode(compte)}))return alert('Espèces : choisissez votre propre caisse.');
+ var compte=compteByCodeTous($('drDestination').value);
+ if(!compte)return alert('Compte de destination introuvable. Actualisez la page.');
+ if(estUtilisateurCaisseSeulement()&&(type==='especes'||type==='cheque')&&!comptes.some(function(c){return compteCode(c)===compteCode(compte)}))return alert('Choisissez votre propre caisse.');
  var verif={ok:true,session:null};
  if(type==='especes'){
   verif=verifierSessionMouvement(compte,'Especes');
@@ -1559,7 +1629,7 @@ async function saveReglementDistributeurInterne(){
   if(a.client_id!=null&&clientIdsAff.indexOf(String(a.client_id))<0)clientIdsAff.push(String(a.client_id));
  });
  var encoursAvant=_dr.encours;
- var destinationLabel=type==='cheque'?'Chèques Clients (En attente)':(estUtilisateurCaisseSeulement()&&compte.type==='banque'?'Banque':nomCompte(compte));
+ var destinationLabel=type==='cheque'?('Chèques Clients (En attente), gardé dans '+nomCompte(compte)):(estUtilisateurCaisseSeulement()&&compte.type==='banque'?'Banque':nomCompte(compte));
  var texte='Règlement distributeur : '+_dr.nom+'\nType : '+drLabelType(type)+'\nMontant : '+fmtDH(mo)+'\nDate : '+dateReg
   +(clientSaisi?'\nClient : '+clientSaisi:'')
   +(reference?'\n'+(type==='cheque'?'N° du chèque : ':'Référence : ')+reference:'')
@@ -1582,14 +1652,14 @@ async function saveReglementDistributeurInterne(){
   client:clientsAff.length===1?clientsAff[0]:(clientSaisi||(clientsAff.length>1?'Plusieurs clients':null)),
   client_id:clientIdsAff.length===1?clientIdsAff[0]:null,
   affectations:affectations,montant_affecte:totalAffecte,affectations_appliquees:false,date_affectation:null,
-  reference:reference||null,compte_destination:type==='cheque'?null:compteCode(compte),
+  reference:reference||null,compte_destination:compteCode(compte),
   banque:type==='especes'?null:(banque||null),date_echeance:type==='cheque'?echeance:null,
   statut:'valide',note:$('drNote').value.trim()||null,declare_par:qui,
   date_validation:new Date().toISOString(),valide_par:qui,photo_recu:null,has_photo:false
  };
  var messageCheque='';
  if(type==='cheque'){
-  var resCh=await drCreerOuLierChequeClient(payload,mo,code,_dr.nom);
+  var resCh=await drCreerOuLierChequeClient(payload,mo,code,_dr.nom,compte);
   if(!resCh.ok){if(!resCh.aborted)alert(resCh.message);return}
   messageCheque=resCh.message;
  }

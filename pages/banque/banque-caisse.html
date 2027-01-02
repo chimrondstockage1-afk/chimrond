@@ -358,7 +358,7 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.31</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.32</p></div></div>
 <div class="headerActions" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="btnRetour" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btn2" style="padding:8px 18px;background:#6d28d9;color:#fff" onclick="location.href='cheques-clients.html'">🧾 Chèques Clients</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button><button class="btn2" id="btnVerrouiller" style="padding:8px 18px" onclick="verrouillerManuel()">🔒 Verrouiller</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -591,8 +591,8 @@ function appliquerVisibiliteUI(){
  if(h1)h1.textContent=restreint?'CHIMROND SARL — Ma Caisse':'CHIMROND SARL — Banque & Caisse';
  var sub=document.querySelector('header p');
  if(sub)sub.textContent=restreint
-  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.31':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.31')
-  :'Comptes multiples • Entrées / Sorties • V13.31';
+  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.32':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.32')
+  :'Comptes multiples • Entrées / Sorties • V13.32';
 }
 function tokensNom(x){return normTxt(x).replace(/\b(mr|mme|mlle|monsieur|madame)\b/g,' ').split(/[^a-z0-9]+/).filter(Boolean)}
 function nomsCorrespondent(a,b){var ta=tokensNom(a),tb=tokensNom(b);if(!ta.length||!tb.length)return false;if(ta.join(' ')===tb.join(' '))return true;var petit=ta.length<=tb.length?ta:tb,grand=ta.length<=tb.length?tb:ta;return petit.every(function(x){return grand.indexOf(x)>=0})}
@@ -975,6 +975,7 @@ function renderChequesCaisse(){
   var badge=cc?'<span class="chqBadge">💵 '+esc(nomCompte(cc))+'</span>':'<span class="chqBadge sans">⚠️ Sans caisse</span>';
   var actions='';
   if(!cc&&!estUtilisateurCaisseSeulement())actions+='<button class="btn2" onclick="classerChequeCaisse(\''+c.id+'\')">Classer dans une caisse</button> ';
+  if(cc&&!estUtilisateurCaisseSeulement())actions+='<button class="btn2" onclick="transfererChequeCaisse(\''+c.id+'\')">↔ Transférer</button> ';
   actions+='<button class="btnG" onclick="deposerChequeCaisse(\''+c.id+'\')">🏦 Déposé en banque</button>';
   var meta='<span><label>N° du chèque</label>'+esc(c.numero_cheque||'-')+'</span>'
    +'<span><label>Banque</label>'+esc(c.banque||'-')+'</span>'
@@ -996,6 +997,24 @@ async function classerChequeCaisse(id){
  var r=await supa.from('cheques_clients').update({caisse_code:compteCode(c),caisse_label:nomCompte(c)}).eq('id',id);
  if(r.error)return alert('Erreur : '+r.error.message+'\nExécutez le SQL V13.28 si la colonne caisse_code est absente.');
  await loadChequesAttente();show();
+}
+async function transfererChequeCaisse(id){
+ if(estUtilisateurCaisseSeulement())return alert('Transfert de chèque : Admin seulement.');
+ var ch=(chequesCaisseDetail||[]).find(function(x){return String(x.id)===String(id)});
+ if(!ch)return;
+ if(ch.date_depot)return alert('Ce chèque est déjà déposé en banque : il n’est plus dans une caisse.');
+ var actuelle=caisseDuCheque(ch);
+ var list=(comptesTous.length?comptesTous:comptes).filter(function(c){return c.type==='caisse'&&c.info.actif!==false&&(!actuelle||compteCode(c)!==compteCode(actuelle))});
+ if(!list.length)return alert('Aucune autre caisse active dans Paramètres.');
+ var saisie=prompt('Transférer ce chèque vers quelle caisse ?\n\nClient : '+(ch.client||'')+'\nN° : '+(ch.numero_cheque||'-')+' • '+fmtDH(ch.montant)+'\nCaisse actuelle : '+(actuelle?nomCompte(actuelle):(ch.caisse_label||'Sans caisse'))+'\n\n'+list.map(function(c,i){return (i+1)+'. '+nomCompte(c)}).join('\n')+'\n\nÉcrivez le numéro de la caisse de destination :','1');
+ if(saisie===null)return;var n=parseInt(saisie,10);
+ if(!n||n<1||n>list.length)return alert('Numéro invalide.');
+ var dest=list[n-1];
+ if(!confirm('Confirmer le transfert du chèque ?\n\nClient : '+(ch.client||'')+'\nN° : '+(ch.numero_cheque||'-')+'\nMontant : '+fmtDH(ch.montant)+'\nDe : '+(actuelle?nomCompte(actuelle):(ch.caisse_label||'Sans caisse'))+'\nVers : '+nomCompte(dest)+'\n\nAucun mouvement d’espèces ni de banque. Statut et encours inchangés.'))return;
+ var r=await supa.from('cheques_clients').update({caisse_code:compteCode(dest),caisse_label:nomCompte(dest)}).eq('id',id);
+ if(r.error)return alert('Erreur : '+r.error.message);
+ await loadChequesAttente();show();
+ alert('Chèque transféré vers '+nomCompte(dest)+' ✓');
 }
 async function deposerChequeCaisse(id){
  var c=(chequesCaisseDetail||[]).find(function(x){return String(x.id)===String(id)});

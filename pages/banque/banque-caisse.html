@@ -308,7 +308,23 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 .top.topRestreint>div:first-child span{min-height:0;font-size:11px}
 .top.topRestreint>div:first-child b{margin:0 0 0 auto;font-size:20px}
 }
-.chequesCaisse{margin:0 14px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;box-shadow:0 4px 18px #0f172a14}.chequesCaisse h2{margin:0;font-size:18px}.chequesCaisse .chqRow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #eef2f7;padding:10px 0}.chequesCaisse small{color:#64748b}.chqBadge{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800}.chqBadge.sans{background:#fef3c7;color:#92400e}
+.chequesCaisse{margin:0 14px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;box-shadow:0 4px 18px #0f172a14}.chequesCaisse h2{margin:0;font-size:18px}.chequesCaisse small{color:#64748b}
+.chqHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-bottom:10px}
+.chqResume{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chqResume span{background:#f1f5f9;color:#334155;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800}
+.chqResume span.total{background:#ede9fe;color:#4c1d95}.chqResume span.alerte{background:#fee2e2;color:#991b1b}.chqResume span.proche{background:#fef3c7;color:#92400e}
+.chqListe{display:grid;gap:9px}
+.chqRow{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid #e2e8f0;border-left:5px solid #22c55e;border-radius:13px;padding:11px 13px;background:#fcfdff}
+.chqRow.urg-proche{border-left-color:#f59e0b;background:#fffbeb}.chqRow.urg-retard{border-left-color:#ef4444;background:#fef2f2}
+.chqMain{flex:1;min-width:0}.chqTop{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.chqTop b{font-size:15.5px;color:#0f172a}
+.chqMeta{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:7px;font-size:12.5px;color:#334155}
+.chqMeta label{display:block;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#94a3b8}
+.chqSide{text-align:right;display:grid;gap:7px;justify-items:end}
+.chqMontant{font-size:17px;font-weight:900;color:#0f172a;white-space:nowrap}
+.chqBadge{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800}
+.chqBadge.sans{background:#fef3c7;color:#92400e}
+@media(max-width:640px){.chqRow{flex-direction:column;align-items:stretch}.chqSide{display:flex;justify-content:space-between;align-items:center}.chqMeta{gap:6px 14px}}
 </style></head><body>
 <script>
 (function(){
@@ -342,7 +358,7 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.30</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.31</p></div></div>
 <div class="headerActions" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="btnRetour" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btn2" style="padding:8px 18px;background:#6d28d9;color:#fff" onclick="location.href='cheques-clients.html'">🧾 Chèques Clients</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button><button class="btn2" id="btnVerrouiller" style="padding:8px 18px" onclick="verrouillerManuel()">🔒 Verrouiller</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -575,8 +591,8 @@ function appliquerVisibiliteUI(){
  if(h1)h1.textContent=restreint?'CHIMROND SARL — Ma Caisse':'CHIMROND SARL — Banque & Caisse';
  var sub=document.querySelector('header p');
  if(sub)sub.textContent=restreint
-  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.30':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.30')
-  :'Comptes multiples • Entrées / Sorties • V13.30';
+  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.31':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.31')
+  :'Comptes multiples • Entrées / Sorties • V13.31';
 }
 function tokensNom(x){return normTxt(x).replace(/\b(mr|mme|mlle|monsieur|madame)\b/g,' ').split(/[^a-z0-9]+/).filter(Boolean)}
 function nomsCorrespondent(a,b){var ta=tokensNom(a),tb=tokensNom(b);if(!ta.length||!tb.length)return false;if(ta.join(' ')===tb.join(' '))return true;var petit=ta.length<=tb.length?ta:tb,grand=ta.length<=tb.length?tb:ta;return petit.every(function(x){return grand.indexOf(x)>=0})}
@@ -925,11 +941,14 @@ function styleCompteurCheque(j){
  if(j<=7)return 'background:#fef3c7;color:#92400e';
  return 'background:#dcfce7;color:#166534';
 }
-function compteurChequeHTML(c){
- if(!c||!c.date_echeance)return '';
+function joursJusquaCheque(c){
+ if(!c||!c.date_echeance)return null;
  var a=new Date(todayStr()+'T00:00:00'),b=new Date(String(c.date_echeance).slice(0,10)+'T00:00:00');
- var j=Math.round((b-a)/86400000);
- return ' <span class="chqBadge" style="'+styleCompteurCheque(j)+'">'+texteCompteurCheque(j)+'</span>';
+ return Math.round((b-a)/86400000);
+}
+function compteurChequeHTML(c){
+ var j=joursJusquaCheque(c);if(j===null)return '';
+ return '<span class="chqBadge" style="'+styleCompteurCheque(j)+'">'+texteCompteurCheque(j)+'</span>';
 }
 function renderChequesCaisse(){
  var box=$('chequesCaisseCard');if(!box)return;
@@ -941,17 +960,29 @@ function renderChequesCaisse(){
   var cc=caisseDuCheque(c);return cc&&mesCodes.indexOf(compteCode(cc))>=0;
  }).sort(function(a,b){return String(a.date_echeance||'9999').localeCompare(String(b.date_echeance||'9999'))});
  var total=liste.reduce(function(t,c){return t+Number(c.montant||0)},0);
- var html='<section class="chequesCaisse"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h2>🧾 Chèques clients dans la caisse</h2><small>Chèques En attente, pas encore déposés en banque. Ils ne sont pas comptés dans le solde espèces.</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>'+liste.length+' chèque(s) • '+total.toFixed(2)+' DH</b><button class="btn2" style="background:#6d28d9;color:#fff" onclick="location.href=\'cheques-clients.html\'">Ouvrir Chèques Clients</button></div></div>';
+ var nbRetard=liste.filter(function(c){var j=joursJusquaCheque(c);return j!==null&&j<=0}).length;
+ var nbProche=liste.filter(function(c){var j=joursJusquaCheque(c);return j!==null&&j>0&&j<=7}).length;
+ var resume='<span>🧾 '+liste.length+' chèque(s)</span><span class="total">Total : '+fmtDH(total)+'</span>'
+  +(liste.length&&liste[0].date_echeance?'<span>📅 Prochaine échéance : '+esc(fmtDate(liste[0].date_echeance))+'</span>':'')
+  +(nbRetard?'<span class="alerte">⏰ '+nbRetard+' en retard / aujourd’hui</span>':'')
+  +(nbProche?'<span class="proche">⏳ '+nbProche+' sous 7 jours</span>':'');
+ var html='<section class="chequesCaisse"><div class="chqHead"><div><h2>🧾 Chèques clients dans la caisse</h2><small>En attente, pas encore déposés en banque. Non comptés dans le solde espèces. Triés par échéance.</small></div><div class="chqResume">'+resume+'<button class="btn2" style="background:#6d28d9;color:#fff" onclick="location.href=\'cheques-clients.html\'">Ouvrir Chèques Clients</button></div></div>';
  if(chequesCaisseSansColonne)html+='<p style="color:#b45309;font-weight:700">⚠️ Colonne caisse_code absente : exécutez le SQL V13.28 dans Supabase pour classer les chèques par caisse.</p>';
  if(!liste.length)html+='<p style="color:#64748b;margin:10px 0 0">Aucun chèque en attente dans '+(estUtilisateurCaisseSeulement()?'votre caisse':'les caisses')+'.</p>';
- html+=liste.map(function(c){
-  var cc=caisseDuCheque(c);
+ html+='<div class="chqListe">'+liste.map(function(c){
+  var cc=caisseDuCheque(c),j=joursJusquaCheque(c);
+  var urg=j===null?'':j<=0?' urg-retard':j<=7?' urg-proche':'';
   var badge=cc?'<span class="chqBadge">💵 '+esc(nomCompte(cc))+'</span>':'<span class="chqBadge sans">⚠️ Sans caisse</span>';
   var actions='';
   if(!cc&&!estUtilisateurCaisseSeulement())actions+='<button class="btn2" onclick="classerChequeCaisse(\''+c.id+'\')">Classer dans une caisse</button> ';
   actions+='<button class="btnG" onclick="deposerChequeCaisse(\''+c.id+'\')">🏦 Déposé en banque</button>';
-  return '<div class="chqRow"><div><b>'+esc(c.client||'Sans nom')+'</b> • '+Number(c.montant||0).toFixed(2)+' DH '+badge+'<br><small>N° '+esc(c.numero_cheque||'-')+' • '+esc(c.banque||'')+(c.date_echeance?' • Échéance '+esc(fmtDate(c.date_echeance)):'')+compteurChequeHTML(c)+(c.apporte_par?' • Apporté par '+esc(c.apporte_par):'')+'</small></div><div>'+actions+'</div></div>';
- }).join('');
+  var meta='<span><label>N° du chèque</label>'+esc(c.numero_cheque||'-')+'</span>'
+   +'<span><label>Banque</label>'+esc(c.banque||'-')+'</span>'
+   +'<span><label>Échéance</label>'+(c.date_echeance?esc(fmtDate(c.date_echeance)):'-')+'</span>'
+   +(c.apporte_par?'<span><label>Apporté par</label>'+esc(c.apporte_par)+'</span>':'');
+  return '<div class="chqRow'+urg+'"><div class="chqMain"><div class="chqTop"><b>'+esc(c.client||'Sans nom')+'</b>'+badge+compteurChequeHTML(c)+'</div><div class="chqMeta">'+meta+'</div></div>'
+   +'<div class="chqSide"><div class="chqMontant">'+fmtDH(c.montant)+'</div><div>'+actions+'</div></div></div>';
+ }).join('')+'</div>';
  box.innerHTML=html+'</section>';
 }
 async function classerChequeCaisse(id){

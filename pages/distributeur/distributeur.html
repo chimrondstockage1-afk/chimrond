@@ -58,6 +58,10 @@ textarea{line-height:1.5;resize:vertical}
 .chqResume{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .chqResume span{background:#f1f5f9;color:#334155;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800}
 .chqResume span.att{background:#fff7ed;color:#9a3412}.chqResume span.paye{background:#dcfce7;color:#166534}.chqResume span.imp{background:#fee2e2;color:#991b1b}
+.chqSectionTitre{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin:16px 0 4px;font-size:15px;font-weight:900;color:#0f172a}
+.chqSectionTitre.premier{margin-top:2px}.chqSectionTitre span:last-child{white-space:nowrap;background:#f1f5f9;border-radius:999px;padding:2px 9px;font-size:12px}
+.chqSectionInfo{color:#667085;font-size:12px;line-height:1.45;margin:0 0 9px}
+.chqVide{color:#667085;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:12px;text-align:center;font-size:13px;margin-bottom:9px}
 .chqCard{border:1px solid #e2e6ec;border-left:5px solid #22c55e;border-radius:13px;padding:12px 13px;margin-bottom:9px;background:#fff}
 .chqCard.urg-proche{border-left-color:#f59e0b;background:#fffbeb}.chqCard.urg-retard{border-left-color:#ef4444;background:#fef2f2}
 .chqCard.st-paye{border-left-color:#0a7a42}.chqCard.st-impaye{border-left-color:#b91c1c;background:#fef2f2}.chqCard.st-annule{border-left-color:#94a3b8;opacity:.75}
@@ -261,7 +265,7 @@ textarea{line-height:1.5;resize:vertical}
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V36 Liste chèques organisée • Historique chronologique • Affecter auto du restant • BP-Personnel par défaut • BMCE Banque</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V37 Chèques ouverts toutes dates • Liste chèques organisée • Historique chronologique • Affecter auto du restant • BP-Personnel par défaut • BMCE Banque</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -305,7 +309,7 @@ textarea{line-height:1.5;resize:vertical}
 <div><label>Du</label><input id="fDateDe" type="date" onchange="appliquerFiltre()"></div>
 <div><label>Au</label><input id="fDateAu" type="date" onchange="appliquerFiltre()"></div>
 </div>
-<p class="formule" id="filtreInfo" style="margin-top:8px">3 derniers mois : les cartes et les listes montrent les factures et les paiements des 3 derniers mois. L’encours total reste complet.</p>
+<p class="formule" id="filtreInfo" style="margin-top:8px">3 derniers mois : les cartes et les listes montrent les factures et les paiements des 3 derniers mois. L’encours total reste complet. Les chèques en attente et impayés restent affichés en total, toutes dates.</p>
 </section>
 
 <div class="kpis" id="kpisCard">
@@ -313,9 +317,9 @@ textarea{line-height:1.5;resize:vertical}
 <div class="kpi"><span id="kCALabel">Chiffre d’affaires — 3 derniers mois</span><b id="kFactures">0,00 DH</b><small id="kCAInfo">Factures des 3 derniers mois</small></div>
 <div class="kpi"><span id="kSoldeLabel">Solde de la période</span><b id="kSoldePeriode">0,00 DH</b><small>Factures − retours − paiements directs − chèques payés − règlements validés</small></div>
 <div class="kpi"><span>Retours / Avoirs</span><b id="kRetours">0,00 DH</b></div>
-<div class="kpi"><span>Chèques en attente</span><b id="kChqAtt">0,00 DH</b></div>
-<div class="kpi"><span>Chèques payés</span><b id="kChqPaye">0,00 DH</b></div>
-<div class="kpi"><span>Chèques impayés</span><b id="kChqImp">0,00 DH</b></div>
+<div class="kpi"><span>Chèques en attente — total (toutes dates)</span><b id="kChqAtt">0,00 DH</b><small>Toujours affichés, même hors période. Non déduits avant encaissement</small></div>
+<div class="kpi"><span>Chèques payés — période</span><b id="kChqPaye">0,00 DH</b><small>Période choisie, selon la date d’encaissement</small></div>
+<div class="kpi"><span>Chèques impayés — total (toutes dates)</span><b id="kChqImp">0,00 DH</b><small>Toujours affichés, même hors période. Non déduits</small></div>
 <div class="kpi"><span>Règlements validés déduits</span><b id="kReglements">0,00 DH</b></div>
 <div class="kpi"><span>Paiements directs sur factures</span><b id="kPaiementsFactures">0,00 DH</b><small>Montant payé saisi dans la facture, hors règlements déjà affectés</small></div>
 <div class="kpi"><span>Déclarations en attente</span><b id="kDeclarationsAttente">0,00 DH</b><small>Non déduites de l’encours</small></div>
@@ -791,7 +795,7 @@ function listeChequesHTMLPrint(liste){
     +lignePrint('Impayés',fmt(totaux.impaye)));
   return pagePrint('LISTE DES CHÈQUES',textePeriodePrint()+' • Distributeur : '+(selectedName||'-'),
     table+'<div style="margin-top:20px">'+recap+'</div>'
-    +notePrint('Période calculée comme dans les cartes : chèques payés selon la date d’encaissement, autres chèques selon la date d’échéance. Les chèques annulés sont exclus. Seuls les chèques encaissés diminuent l’encours.')
+    +notePrint('Liste de la période choisie : chèques payés selon la date d’encaissement, autres chèques selon la date d’échéance. Les chèques en attente et impayés hors période ne sont pas dans cette impression : ils restent affichés en total, toutes dates, dans la page Chèques. Les chèques annulés sont exclus. Seuls les chèques encaissés diminuent l’encours.')
     +signaturesPrint());
 }
 function imprimerChequesPeriode(){
@@ -900,9 +904,10 @@ function releveDonnees(){
   var liste=tous.filter(function(m){return dansPeriode(m.date)});
   var totalDebit=liste.reduce(function(s,m){return s+m.debit},0);
   var totalCredit=liste.reduce(function(s,m){return s+m.credit},0);
+  // Total toutes dates : un chèque ouvert ne doit jamais disparaître avec le filtre de période.
   var chqNonDeduit=cheques.filter(function(c){
     var s=statutCheque(c);
-    return (s==='En attente'||s==='Impayé')&&dansPeriode(dateChequeFiltre(c));
+    return s==='En attente'||s==='Impayé';
   }).reduce(function(s,c){return s+Number(c.montant||0)},0);
   var declarationsAttente=reglements.filter(function(r){
     return r.statut==='en_attente'&&dansPeriode(r.date_reglement);
@@ -928,7 +933,7 @@ function releveHTMLPrint(){
     lignePrint('Solde d’ouverture',fmt(d.soldeOuverture))
     +lignePrint('Total débit de la période',fmt(d.totalDebit))
     +lignePrint('Total crédit de la période',fmt(d.totalCredit))
-    +lignePrint('Chèques en attente / impayés non déduits',fmt(d.chqNonDeduit))
+    +lignePrint('Chèques en attente / impayés non déduits — total, toutes dates',fmt(d.chqNonDeduit))
     +lignePrint('Déclarations en attente non déduites',fmt(d.declarationsAttente)));
   return pagePrint('RELEVÉ DE COMPTE',textePeriodePrint()+' • Distributeur : '+(selectedName||'-'),
     table+'<div style="margin-top:20px">'+recap+'</div>'
@@ -1086,7 +1091,7 @@ function exporterExcel(){
   rowsReleve.push(ligneExcel(['Total débit de la période','','',argentExcel(d.totalDebit),'','']));
   rowsReleve.push(ligneExcel(['Total crédit de la période','','','',argentExcel(d.totalCredit),'']));
   rowsReleve.push(ligneExcel(['Solde de clôture','','','','',argentExcel(d.soldeCloture)]));
-  rowsReleve.push(ligneExcel(['Chèques en attente / impayés non déduits','','','','',argentExcel(d.chqNonDeduit)]));
+  rowsReleve.push(ligneExcel(['Chèques en attente / impayés non déduits — total, toutes dates','','','','',argentExcel(d.chqNonDeduit)]));
   rowsReleve.push(ligneExcel(['Déclarations en attente non déduites','','','','',argentExcel(d.declarationsAttente)]));
 
   var rowsFactures=[enteteExcel(['Date','Type','Numéro','Client','Mode','Statut','Montant','Montant payé','Reste','Paiement direct déduit','Compté dans encours'])];
@@ -1806,7 +1811,7 @@ function preparerFormulaireReglement(){
   majFormulaireType(true);
   rendreAffectations();
 }
-function setTab(t){onglet=t;afficherAnnulees=false;['Historique','Documents','Cheques','Reglements'].forEach(function(x){$('tab'+x).classList.toggle('actif',norm(x)===t)});var titres={historique:'Historique',documents:'Factures et documents',cheques:'Chèques',reglements:'Versements et règlements'};if($('listeTitre'))$('listeTitre').textContent=titres[t]||'Historique';afficher()}
+function setTab(t){onglet=t;afficherAnnulees=false;['Historique','Documents','Cheques','Reglements'].forEach(function(x){$('tab'+x).classList.toggle('actif',norm(x)===t)});var titres={historique:'Historique',documents:'Factures et documents',cheques:'Chèques',reglements:'Versements et règlements'};if($('listeTitre'))$('listeTitre').textContent=titres[t]||'Historique';calculer();afficher()}
 async function chargerDistributeurs(){
   var s=sess();
   if(s.isAdmin){
@@ -1984,11 +1989,12 @@ function totaux(){
     }
     if(d.type==="Bon d'avoir"){tot.retours+=m;if(enPeriode)t.retours+=m;}
   });
+  // Chèques en attente et impayés : total toutes dates. Chèques payés : période seulement.
   cheques.forEach(function(c){
     var s=statutCheque(c),m=Number(c.montant||0),enPeriode=dansPeriode(dateChequeFiltre(c));
     if(s==='Payé'){tot.chqPaye+=m;if(enPeriode)t.chqPaye+=m;}
-    else if(enPeriode&&s==='Impayé')t.chqImp+=m;
-    else if(enPeriode&&s==='En attente')t.chqAtt+=m;
+    else if(s==='Impayé')t.chqImp+=m;
+    else if(s==='En attente')t.chqAtt+=m;
   });
   reglements.forEach(function(r){
     if(estDeductible(r)){var m=montantValide(r);tot.reglements+=m;if(dansPeriode(r.date_reglement))t.reglements+=m;}
@@ -2039,11 +2045,11 @@ function calculer(){
   $('kDeclarationsAttente').textContent=fmt(t.declarationsAttente);
   var info=$('filtreInfo');
   var libelleMode={mois:'Mois actuel',mois_passe:'Mois passé','15jours':'15 derniers jours','3mois':'3 derniers mois',annee:'Cette année',annee_passee:'Année passée',aujourdhui:'Aujourd’hui'}[periodeMode]||'';
-  if(info)info.textContent=actif?((libelleMode?libelleMode+' — ':'Période : ')+(p.de?('du '+dateFR(p.de)):'depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'jusqu’à aujourd’hui')+' — les listes et les cartes de période suivent ce filtre. L’encours total reste complet ; le chiffre d’affaires est limité à 3 mois maximum.'):'Toutes les dates pour les listes — l’encours total reste complet ; le chiffre d’affaires reste limité aux 3 derniers mois.';
+  if(info)info.textContent=actif?((libelleMode?libelleMode+' — ':'Période : ')+(p.de?('du '+dateFR(p.de)):'depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'jusqu’à aujourd’hui')+' — les listes et les cartes de période suivent ce filtre. L’encours total reste complet ; les chèques en attente et impayés restent affichés en total, toutes dates ; le chiffre d’affaires est limité à 3 mois maximum.'):'Toutes les dates pour les listes — l’encours total reste complet ; le chiffre d’affaires reste limité aux 3 derniers mois.';
   var badge=$('periodeBadge');
   if(badge)badge.textContent=libelleMode||(actif?((p.de?('Du '+dateFR(p.de)):'Depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'à aujourd’hui')):'Toutes les dates');
   var infoListe=$('listePeriodeInfo');
-  if(infoListe)infoListe.textContent=actif?('Période : '+(p.de?('du '+dateFR(p.de)):'depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'jusqu’à aujourd’hui')+' — modifiable dans le filtre ci-dessus.'):'Toutes les dates';
+  if(infoListe)infoListe.textContent=actif?('Période : '+(p.de?('du '+dateFR(p.de)):'depuis le début')+' '+(p.au?('au '+dateFR(p.au)):'jusqu’à aujourd’hui')+' — modifiable dans le filtre ci-dessus.'+(onglet==='cheques'?' Les chèques en attente et impayés restent affichés en total, toutes dates.':'')):'Toutes les dates';
   majBoutonsPeriode();
   afficherAlertes();
   afficherPlafond(t);
@@ -2091,7 +2097,9 @@ function afficher(){
     htmlAnnulees=docsAnn.map(rendreDoc).join('');
     nbAnnulees=docsAnn.length;
   }else if(onglet==='cheques'){
-    var chequesTous=cheques.filter(function(c){return dansPeriode(dateChequeFiltre(c))&&correspondRecherche([c.client,c.numero_cheque,c.banque,statutCheque(c),c.montant,dateFR(c.date_echeance)])}).sort(function(a,b){return String(a.date_echeance||'9999').localeCompare(String(b.date_echeance||'9999'))});
+    function correspondCheque(c){return correspondRecherche([c.client,c.numero_cheque,c.banque,statutCheque(c),c.montant,dateFR(c.date_echeance),dateFR(c.date_depot),dateFR(c.date_encaissement),c.caisse_label])}
+    function triCheques(a,b){return String(a.date_echeance||'9999').localeCompare(String(b.date_echeance||'9999'))||String(a.numero_cheque||'').localeCompare(String(b.numero_cheque||''))}
+    function estChequeOuvert(c){var s=statutCheque(c);return s==='En attente'||s==='Impayé'}
     function rendreCheque(c){
       var s=statutCheque(c),j=joursJusqua(c.date_echeance);
       var classe=s==='Payé'?' st-paye':s==='Impayé'?' st-impaye':s==='Annulé'?' st-annule'
@@ -2108,15 +2116,28 @@ function afficher(){
         +'<div class="chqMeta">'+meta+'</div>'
         +'<div class="actions">'+(c.photo?'<button class="btn2" onclick="voirPhotoCheque(\''+esc(c.id)+'\')">Voir photo</button>':'')+'<button class="btn" onclick="imprimerCheque(\''+esc(c.id)+'\')">🖨 Imprimer</button></div></div>';
     }
-    var chequesAnn=chequesTous.filter(function(c){return statutCheque(c)==='Annulé'});
-    var chequesActifs=chequesTous.filter(function(c){return statutCheque(c)!=='Annulé'});
-    var totAtt=chequesActifs.filter(function(c){return statutCheque(c)==='En attente'}).reduce(function(t,c){return t+Number(c.montant||0)},0);
-    var totPaye=chequesActifs.filter(function(c){return statutCheque(c)==='Payé'}).reduce(function(t,c){return t+Number(c.montant||0)},0);
-    var nbImp=chequesActifs.filter(function(c){return statutCheque(c)==='Impayé'}).length;
-    var resumeChq=chequesActifs.length?'<div class="chqResume"><span>🧾 '+chequesActifs.length+' chèque(s)</span>'
-      +'<span class="att">⏳ En attente : '+fmt(totAtt)+'</span><span class="paye">✅ Payés : '+fmt(totPaye)+'</span>'
-      +(nbImp?'<span class="imp">⚠️ Impayés : '+nbImp+'</span>':'')+'</div>':'';
-    html=resumeChq+chequesActifs.map(rendreCheque).join('');
+    var chequesRecherche=cheques.filter(correspondCheque);
+    var chequesOuverts=chequesRecherche.filter(estChequeOuvert).sort(triCheques);
+    var chequesPeriode=chequesRecherche.filter(function(c){return statutCheque(c)==='Payé'&&dansPeriode(dateChequeFiltre(c))}).sort(triCheques);
+    var chequesAnn=chequesRecherche.filter(function(c){return statutCheque(c)==='Annulé'&&dansPeriode(dateChequeFiltre(c))}).sort(triCheques);
+    var totAtt=chequesOuverts.filter(function(c){return statutCheque(c)==='En attente'}).reduce(function(t,c){return t+Number(c.montant||0)},0);
+    var totImp=chequesOuverts.filter(function(c){return statutCheque(c)==='Impayé'}).reduce(function(t,c){return t+Number(c.montant||0)},0);
+    var nbImp=chequesOuverts.filter(function(c){return statutCheque(c)==='Impayé'}).length;
+    var totPaye=chequesPeriode.reduce(function(t,c){return t+Number(c.montant||0)},0);
+    var nbAffiches=chequesOuverts.length+chequesPeriode.length;
+    var resumeChq=nbAffiches?'<div class="chqResume"><span>🧾 '+nbAffiches+' chèque(s) affiché(s)</span>'
+      +'<span class="att">⏳ En attente — toutes dates : '+fmt(totAtt)+'</span>'
+      +(nbImp?'<span class="imp">⚠️ Impayés — toutes dates : '+nbImp+' • '+fmt(totImp)+'</span>':'')
+      +'<span class="paye">✅ Payés — période : '+fmt(totPaye)+'</span></div>':'';
+    if(nbAffiches){
+      html=resumeChq
+        +'<div class="chqSectionTitre premier"><span>⏳ Chèques ouverts — toutes dates</span><span>'+chequesOuverts.length+'</span></div>'
+        +'<p class="chqSectionInfo">En attente et impayés : toujours affichés, même si leur échéance est hors de la période choisie.</p>'
+        +(chequesOuverts.length?chequesOuverts.map(rendreCheque).join(''):'<div class="chqVide">'+(texteRecherche()?'Aucun chèque en attente ou impayé pour cette recherche.':'Aucun chèque en attente ou impayé.')+'</div>')
+        +'<div class="chqSectionTitre"><span>✅ Autres chèques de la période</span><span>'+chequesPeriode.length+'</span></div>'
+        +'<p class="chqSectionInfo">'+(filtreActif()?'Chèques payés de la période choisie, selon la date d’encaissement.':'Chèques payés, toutes les dates.')+' Les chèques ouverts ci-dessus ne sont pas répétés ici.</p>'
+        +(chequesPeriode.length?chequesPeriode.map(rendreCheque).join(''):'<div class="chqVide">'+(texteRecherche()?'Aucun chèque payé de la période pour cette recherche.':'Aucun chèque payé dans cette période.')+'</div>');
+    }
     htmlAnnulees=chequesAnn.map(rendreCheque).join('');
     nbAnnulees=chequesAnn.length;
   }else if(onglet==='reglements'){

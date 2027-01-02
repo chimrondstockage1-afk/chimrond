@@ -69,7 +69,8 @@ td{vertical-align:middle}.montantCell{text-align:right}.actions button{padding:6
 .badgeSessionOuverte{background:#d8f3e3;color:#0a7a42}.badgeSessionPassation{background:#ffedd5;color:#b45309}.badgeSessionFermee{background:#e5e7eb;color:#475569}.sessionBox b{display:inline!important;font-size:inherit!important;margin:0!important}.sessionBox{margin-top:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;font-size:12px;line-height:1.5}.sessionActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.sessionActions button{padding:7px 10px;font-size:12px}.denoms{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px}.denoms input{width:100%}.badgePrincipal{background:#dbeafe;color:#1d4ed8}.badgeOfficiel{background:#e0e7ff;color:#3730a3}.badgeNonOfficiel{background:#ffedd5;color:#9a3412}.badgeMixte{background:#fef9c3;color:#854d0e}.badgeActif{background:#d8f3e3;color:#0a7a42}.badgeInactif{background:#eee;color:#777}
 .quickBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.quickBar .sep{flex:1}.quickBar button{padding:8px 11px;font-size:12px}.btnQuickReg{background:#145a8a;color:#fff}.btnQuickDep{background:#b45309;color:#fff}.btnQuickVers{background:#0f766e;color:#fff}.btnQuickDist{background:#6d28d9;color:#fff}
 #distributeurCard .modalBox{max-width:640px}.drInfo{grid-column:1/-1;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:10px 11px;font-size:13px;line-height:1.55;color:#334155}.drInfo b{color:#4c1d95}.drWarn{color:#991b1b;font-weight:800}.drOk{color:#065f46;font-weight:800}
-@media(max-width:640px){#distributeurCard .modalGrid{grid-template-columns:1fr}}.headerUserWrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+.drMixteBloc{border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin:0 0 10px;background:#fff}.drMixteBloc h4{margin:0 0 8px;font-size:14px;color:#334155}.drMixteGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.drMixteGrid input,.drMixteGrid select{width:100%}.drMixChequeRow{border:1px dashed #c4b5fd;border-radius:10px;padding:9px;margin:0 0 9px;background:#faf5ff}.drMixChequeHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}.drMixChequeHead button{background:#fee2e2;color:#991b1b;border-radius:8px;padding:5px 9px;font-size:12px}.drMixteTotaux{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.drMixteTotaux span{background:#ede9fe;color:#4c1d95;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800}.drMixteTotaux span.diff{background:#fef3c7;color:#92400e}
+@media(max-width:640px){#distributeurCard .modalGrid{grid-template-columns:1fr}.drMixteGrid{grid-template-columns:1fr}}.headerUserWrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
 .syncBadge{background:#ffffff22;border:1px solid #ffffff66;color:#fff;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;white-space:nowrap}
 .syncBadge b{font-weight:900}
 button:disabled{opacity:.55;cursor:wait}
@@ -341,7 +342,7 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 <a href="#" class="logout" onclick="logout();return false">⏻ Déconnexion</a>
 </nav>
 </aside>
-<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.28</p></div></div>
+<header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;min-width:0"><button onclick="openMenu()" aria-label="Menu" style="width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff22;color:#fff;font-size:20px">☰</button><div style="min-width:0"><h1>CHIMROND SARL — Banque &amp; Caisse</h1><p>Comptes multiples • Entrées / Sorties • V13.29</p></div></div>
 <div class="headerActions" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn2" id="btnRetour" style="padding:8px 18px" onclick="location.href='../../index.html'">← Retour</button><button class="btnG" style="padding:8px 18px" onclick="imprimerRapport()">🖨 Rapport</button><button class="btn2" style="padding:8px 18px" onclick="actualiserMaintenant()">Sync</button><button class="btn2" style="padding:8px 18px;background:#6d28d9;color:#fff" onclick="location.href='cheques-clients.html'">🧾 Chèques Clients</button><button class="btnO" id="btnControleCaisses" style="padding:8px 18px;display:none" onclick="location.href='controle-caisses.html'">🎛️ Contrôle des caisses</button><button class="btn2" id="btnVerrouiller" style="padding:8px 18px" onclick="verrouillerManuel()">🔒 Verrouiller</button></div></div><div class="headerUserWrap"><div id="utilisateurConnecte" style="background:#ffffff2e;border:1.5px solid #ffffff77;border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:9px;color:#fff;max-width:100%;align-self:center">👤 Chargement...</div><div id="syncBadge" class="syncBadge horsLigne" title="État de connexion et synchronisation"><span id="netStatus">Hors connexion</span><span>•</span><span>Supabase : <b id="syncStatus">Mode local</b></span><span>•</span><span id="autoRefreshStatus">Auto : active</span><span id="syncBar" style="display:none">⏳ <span id="syncCount">0</span> en attente</span></div></div></header>
 <div class="top">
 <div><span>Solde Gestion (tous comptes)</span><b id="tSolde">0,00</b></div>
@@ -392,17 +393,35 @@ header>div:first-child{flex:1 1 100%;width:100%;min-width:0}
 <div class="row"><button class="btnG" id="btnSave" style="flex:1" onclick="saveMvt()">Ajouter Mouvement</button><button class="btn2" id="btnDelPhoto" style="display:none" onclick="delPhoto()">Supprimer photo</button><button class="btnR" id="btnDel" style="display:none" onclick="delFromForm()">Supprimer ce mouvement</button><button class="btn2" onclick="closeForm()">Fermer</button></div><p id="msgAdd" style="font-size:12px;color:#666"></p></div></div>
 <div class="modal" id="distributeurCard"><div class="modalBox"><button onclick="closeDistributeurModal()" style="position:absolute;top:10px;right:12px;background:#eef2f7">X</button>
 <h3>Ajouter un règlement distributeur</h3>
-<p style="margin:2px 0 10px;color:#666;font-size:13px">Espèces, virement, versement bancaire ou chèque reçu d’un distributeur. L’encours et l’affectation automatique aux plus anciennes factures ouvertes sont calculés comme dans la page Distributeur.</p>
+<p style="margin:2px 0 10px;color:#666;font-size:13px">Espèces, virement, versement, chèque, ou règlement mixte (espèces + banque + plusieurs chèques) reçu d’un distributeur. L’encours et l’affectation automatique aux plus anciennes factures ouvertes sont calculés comme dans la page Distributeur.</p>
 <div class="modalGrid">
 <div style="grid-column:1/-1"><label>Distributeur *</label><select id="drDistributeur" onchange="drDistributeurChange()"></select></div>
-<div><label>Type de règlement *</label><select id="drType" onchange="drTypeChange()"><option value="especes">Espèces</option><option value="virement">Virement</option><option value="versement">Versement bancaire</option><option value="cheque">Chèque</option></select></div>
+<div><label>Type de règlement *</label><select id="drType" onchange="drTypeChange()"><option value="especes">Espèces</option><option value="virement">Virement</option><option value="versement">Versement bancaire</option><option value="cheque">Chèque</option><option value="mixte">Mixte (espèces + banque + chèques)</option></select></div>
 <div><label>Date *</label><input id="drDate" type="date" onchange="drMajInfo()"></div>
-<div><label>Montant DH *</label><input id="drMontant" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Montant DH *" oninput="drMajInfo()"></div>
+<div id="drMontantWrap"><label>Montant DH *</label><input id="drMontant" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Montant DH *" oninput="drMajInfo()"></div>
 <div id="drDestinationWrap"><label id="drDestinationLabel">Caisse de destination *</label><select id="drDestination" onchange="drMajInfo()"></select><small id="drDestinationInfo" style="display:block;margin-top:4px;color:#64748b;font-size:11px;line-height:1.35"></small></div>
 <div><label id="drClientLabel">Client</label><select id="drClient" onchange="drMajInfo()"><option value="">— Choisir le client —</option></select><small id="drClientInfo" style="display:block;margin-top:4px;color:#64748b;font-size:11px;line-height:1.35">Liste automatique : clients avec factures ouvertes chez ce distributeur, puis toutes les fiches clients.</small></div>
-<div><label id="drReferenceLabel">Référence / N° reçu</label><input id="drReference" placeholder="Référence (optionnel)" oninput="drMajInfo()"></div>
+<div id="drReferenceWrap"><label id="drReferenceLabel">Référence / N° reçu</label><input id="drReference" placeholder="Référence (optionnel)" oninput="drMajInfo()"></div>
 <div id="drBanqueWrap"><label id="drBanqueLabel">Banque</label><input id="drBanque" placeholder="Banque (optionnel)" oninput="drMajInfo()"></div>
 <div id="drEcheanceWrap"><label>Date d’échéance *</label><input id="drEcheance" type="date" onchange="drMajInfo()"></div>
+
+<div id="drMixteWrap" style="grid-column:1/-1;display:none">
+<div class="drMixteBloc"><h4>💵 Espèces</h4><div class="drMixteGrid">
+<div><label>Montant espèces DH</label><input id="drMixEspeces" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" oninput="drMajInfo()"></div>
+<div><label>Caisse de destination</label><select id="drMixCaisse" onchange="drMixCaisseChange()"></select></div>
+</div></div>
+<div class="drMixteBloc"><h4>🏦 Banque</h4><div class="drMixteGrid">
+<div><label>Type</label><select id="drMixBanqueType" onchange="drRemplirMixteDestinations(false);drMajInfo()"><option value="virement">Virement</option><option value="versement">Versement bancaire</option></select></div>
+<div><label>Montant banque DH</label><input id="drMixBanqueMontant" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" oninput="drMajInfo()"></div>
+<div><label>Compte de destination</label><select id="drMixBanqueDest" onchange="drMajInfo()"></select></div>
+<div><label>Référence</label><input id="drMixBanqueRef" placeholder="Référence (optionnel)"></div>
+<div><label>Banque émettrice</label><input id="drMixBanqueNom" placeholder="Banque (optionnel)"></div>
+</div></div>
+<div class="drMixteBloc"><h4>🧾 Chèques</h4><div id="drMixCheques"></div>
+<button type="button" class="btn2" onclick="drAjouterChequeMixte()">+ Ajouter un chèque</button>
+<small style="display:block;margin-top:6px;color:#64748b;font-size:11px;line-height:1.4">Chaque chèque a son client, son numéro et son échéance. Il ne diminuera l’encours qu’après encaissement.</small></div>
+<div class="drMixteTotaux" id="drMixTotaux"></div>
+</div>
 <div style="grid-column:1/-1"><label>Note</label><input id="drNote" placeholder="Note (optionnel)"></div>
 <div class="drInfo" id="drInfo">Chargement…</div>
 </div>
@@ -556,8 +575,8 @@ function appliquerVisibiliteUI(){
  if(h1)h1.textContent=restreint?'CHIMROND SARL — Ma Caisse':'CHIMROND SARL — Banque & Caisse';
  var sub=document.querySelector('header p');
  if(sub)sub.textContent=restreint
-  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.28':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.28')
-  :'Comptes multiples • Entrées / Sorties • V13.28';
+  ?(mode==='session'?'Ma caisse uniquement — session ouverte — V13.29':'Ma caisse uniquement — ouvrez votre session pour voir les montants — V13.29')
+  :'Comptes multiples • Entrées / Sorties • V13.29';
 }
 function tokensNom(x){return normTxt(x).replace(/\b(mr|mme|mlle|monsieur|madame)\b/g,' ').split(/[^a-z0-9]+/).filter(Boolean)}
 function nomsCorrespondent(a,b){var ta=tokensNom(a),tb=tokensNom(b);if(!ta.length||!tb.length)return false;if(ta.join(' ')===tb.join(' '))return true;var petit=ta.length<=tb.length?ta:tb,grand=ta.length<=tb.length?tb:ta;return petit.every(function(x){return grand.indexOf(x)>=0})}
@@ -1340,7 +1359,7 @@ async function drRemplirClients(){
  if(autres.length)html+='<optgroup label="Toutes les fiches clients">'+autres.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('')+'</optgroup>';
  sel.innerHTML=html;
  if(avant&&Array.from(sel.options).some(function(o){return o.value===avant}))sel.value=avant;
- var info=$('drClientInfo');if(info)info.textContent=ouverts.length?ouverts.length+' client(s) avec factures ouvertes chez ce distributeur, puis toutes les fiches clients.':'Aucune facture ouverte chez ce distributeur : liste de toutes les fiches clients.';
+ drSyncClientsMixtes();var info=$('drClientInfo');if(info)info.textContent=ouverts.length?ouverts.length+' client(s) avec factures ouvertes chez ce distributeur, puis toutes les fiches clients.':'Aucune facture ouverte chez ce distributeur : liste de toutes les fiches clients.';
 }
 function drComptesDestination(type){
  var source=(type==='especes'||type==='cheque')
@@ -1378,11 +1397,161 @@ function drRemplirDestination(forcer){
 }
 function drMontant(){return arrondi2(parseFloat(String(($('drMontant')&&$('drMontant').value)||'').replace(',','.'))||0)}
 function drAffectationsPreview(){return _dr.charge?drAffectationsAutomatiques(drMontant(),$('drClient').value.trim(),_dr.ventes):[]}
+
+/* ===== V13.29 — Règlement mixte distributeur =====
+   Un seul formulaire, plusieurs lignes reglements_distributeur liées par la
+   même référence de groupe dans la note (MIX-...). Espèces/banque déduits
+   immédiatement, chaque chèque seulement après encaissement. Aucun SQL. */
+function drNombre(id){var el=$(id);return arrondi2(parseFloat(String((el&&el.value)||'').replace(',','.'))||0)}
+function drOptionsCaissesMixte(selected){
+ var list=drComptesDestination('cheque');
+ return list.map(function(c){return '<option value="'+esc(compteCode(c))+'"'+(compteCode(c)===selected?' selected':'')+'>'+esc(nomCompte(c))+'</option>'}).join('');
+}
+function drSyncClientsMixtes(){
+ var source=$('drClient');if(!source)return;
+ document.querySelectorAll('.drMixChClient').forEach(function(sel){
+  var avant=sel.value;sel.innerHTML=source.innerHTML;
+  sel.value=Array.from(sel.options).some(function(o){return o.value===avant})?avant:'';
+ });
+}
+function drRenumeroterChequesMixtes(){
+ document.querySelectorAll('.drMixChequeRow .drMixNum').forEach(function(el,i){el.textContent=String(i+1)});
+}
+function drAjouterChequeMixte(){
+ var zone=$('drMixCheques');if(!zone)return;
+ var caisseDefaut=($('drMixCaisse')&&$('drMixCaisse').value)||'';
+ var div=document.createElement('div');div.className='drMixChequeRow';
+ div.innerHTML='<div class="drMixChequeHead"><b>Chèque <span class="drMixNum"></span></b><button type="button" onclick="drSupprimerChequeMixte(this)">Supprimer</button></div>'
+  +'<div class="drMixteGrid">'
+  +'<div><label>Client *</label><select class="drMixChClient" onchange="drMajInfo()"></select></div>'
+  +'<div><label>Montant DH *</label><input class="drMixChMontant" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Montant DH *" oninput="drMajInfo()"></div>'
+  +'<div><label>N° du chèque *</label><input class="drMixChNumero" placeholder="Numéro obligatoire"></div>'
+  +'<div><label>Banque *</label><input class="drMixChBanque" placeholder="Banque obligatoire"></div>'
+  +'<div><label>Date d’échéance *</label><input class="drMixChEcheance" type="date" onchange="drMajInfo()"></div>'
+  +'<div><label>Caisse où il est gardé *</label><select class="drMixChCaisse" data-auto="1" onchange="this.dataset.auto=\'0\';drMajInfo()">'+drOptionsCaissesMixte(caisseDefaut)+'</select></div>'
+  +'</div>';
+ zone.appendChild(div);
+ drSyncClientsMixtes();drRenumeroterChequesMixtes();drMajInfo();
+}
+function drSupprimerChequeMixte(btn){
+ var row=btn.closest('.drMixChequeRow');if(row)row.remove();
+ drRenumeroterChequesMixtes();drMajInfo();
+}
+function drMixCaisseChange(){
+ var code=$('drMixCaisse').value;
+ document.querySelectorAll('.drMixChCaisse').forEach(function(sel){
+  if(sel.dataset.auto!=='0'&&Array.from(sel.options).some(function(o){return o.value===code}))sel.value=code;
+ });
+ drMajInfo();
+}
+function drRemplirMixteDestinations(forcer){
+ var selEsp=$('drMixCaisse'),selBanq=$('drMixBanqueDest');if(!selEsp||!selBanq)return;
+ var listEsp=drComptesDestination('especes'),avantEsp=selEsp.value,defEsp=drCompteDestinationDefaut('especes',listEsp);
+ selEsp.innerHTML=listEsp.map(function(c){return '<option value="'+esc(compteCode(c))+'">'+esc(nomCompte(c))+'</option>'}).join('');
+ selEsp.value=(!forcer&&listEsp.some(function(c){return compteCode(c)===avantEsp}))?avantEsp:(defEsp?compteCode(defEsp):'');
+ var typeBanq=$('drMixBanqueType').value,listBanq=drComptesDestination(typeBanq),avantBanq=selBanq.value,defBanq=drCompteDestinationDefaut(typeBanq,listBanq);
+ if(estUtilisateurCaisseSeulement()){
+  selBanq.innerHTML=defBanq?'<option value="'+esc(compteCode(defBanq))+'">Banque</option>':'';
+  selBanq.value=defBanq?compteCode(defBanq):'';selBanq.disabled=true;
+ }else{
+  selBanq.disabled=false;
+  selBanq.innerHTML=listBanq.map(function(c){return '<option value="'+esc(compteCode(c))+'">'+esc(nomCompte(c))+(nomCompte(c)==='BP-Personnel'?' • Par défaut':(c.info.principal?' - Principal':''))+'</option>'}).join('');
+  selBanq.value=(!forcer&&listBanq.some(function(c){return compteCode(c)===avantBanq}))?avantBanq:(defBanq?compteCode(defBanq):'');
+ }
+ document.querySelectorAll('.drMixChCaisse').forEach(function(sel){
+  var avant=sel.value;sel.innerHTML=drOptionsCaissesMixte(avant);
+  if(!Array.from(sel.options).some(function(o){return o.value===avant}))sel.value=selEsp.value;
+ });
+}
+function drLireChequesMixtes(){
+ var liste=[];
+ document.querySelectorAll('.drMixChequeRow').forEach(function(row){
+  var q=function(cl){var el=row.querySelector('.'+cl);return el?String(el.value||'').trim():''};
+  var ch={client:q('drMixChClient'),montant:arrondi2(parseFloat(q('drMixChMontant').replace(',','.'))||0),
+   numero:q('drMixChNumero'),banque:q('drMixChBanque'),echeance:q('drMixChEcheance'),caisse:q('drMixChCaisse')};
+  if(ch.client||ch.montant>0||ch.numero||ch.banque||ch.echeance)liste.push(ch);
+ });
+ return liste;
+}
+function drTotauxMixtes(){
+ var especes=drNombre('drMixEspeces'),banque=drNombre('drMixBanqueMontant'),cheques=drLireChequesMixtes();
+ var totalCheques=arrondi2(cheques.reduce(function(s,c){return s+c.montant},0));
+ return{especes:especes,banque:banque,cheques:cheques,totalCheques:totalCheques,
+  immediat:arrondi2(especes+banque),total:arrondi2(especes+banque+totalCheques)};
+}
+function drAffectationsReservees(montant,clientFiltre,reserve){
+ var restant=arrondi2(montant);if(restant<=0.005)return[];
+ var filtre=String(clientFiltre||'').trim();
+ if(drMemeClient(filtre,'Plusieurs clients'))filtre='';
+ var liste=drFacturesOuvertes(_dr.ventes);
+ if(filtre){
+  var parNom=liste.filter(function(d){return drMemeClient(d.client,filtre)});
+  liste=parNom.length?parNom:liste.filter(function(d){var c=drNorm(d.client||''),f=drNorm(filtre);return c.indexOf(f)>=0||f.indexOf(c)>=0});
+ }
+ var aff=[];
+ for(var i=0;i<liste.length&&restant>0.005;i++){
+  var d=liste[i],libre=arrondi2(drResteFacture(d)-((reserve||{})[String(d.id)]||0));
+  var alloc=arrondi2(Math.min(restant,Math.max(0,libre)));
+  if(alloc<=0.005)continue;
+  aff.push({vente_id:d.id,numero:d.numero||'',client:d.client||'',client_id:d.client_id||null,montant:alloc,auto:true});
+  restant=arrondi2(restant-alloc);
+ }
+ return aff;
+}
+function drReserverAffectations(aff,reserve){
+ (aff||[]).forEach(function(a){reserve[String(a.vente_id)]=arrondi2((reserve[String(a.vente_id)]||0)+Number(a.montant||0))});
+}
+function drDecouperAffectations(aff,limites){
+ var restes=limites.slice(),resultat=limites.map(function(){return[]});
+ (aff||[]).forEach(function(a){
+  var reste=arrondi2(a.montant);
+  for(var i=0;i<limites.length&&reste>0.005;i++){
+   var part=arrondi2(Math.min(reste,restes[i]));
+   if(part<=0.005)continue;
+   resultat[i].push({vente_id:a.vente_id,numero:a.numero||'',client:a.client||'',client_id:a.client_id||null,montant:part,auto:true});
+   restes[i]=arrondi2(restes[i]-part);reste=arrondi2(reste-part);
+  }
+ });
+ return resultat;
+}
+function drCalculMixte(totaux,clientImmediat){
+ /* Les chèques réservent d’abord les factures de leur client, puis
+    l’immédiat (espèces/banque) affecte le reste des plus anciennes. */
+ var reserve={},affCheques=totaux.cheques.map(function(ch){
+  var aff=drAffectationsReservees(ch.montant,ch.client,reserve);
+  drReserverAffectations(aff,reserve);return aff;
+ });
+ var affImmediat=drAffectationsReservees(totaux.immediat,clientImmediat,reserve);
+ var decoupe=drDecouperAffectations(affImmediat,[totaux.especes,totaux.banque]);
+ return{affCheques:affCheques,affImmediat:affImmediat,affEspeces:decoupe[0],affBanque:decoupe[1]};
+}
+function drTexteAffectations(aff){
+ return (aff||[]).map(function(a){return 'Facture '+(a.numero?'N° '+esc(a.numero):'')+(a.client?' • '+esc(a.client):'')+' : '+fmtDH(a.montant)}).join(' ; ');
+}
+function drMajInfoMixte(){
+ var info=$('drInfo'),t=drTotauxMixtes(),zone=$('drMixTotaux');
+ if(zone)zone.innerHTML='<span>Total : '+fmtDH(t.total)+'</span><span>Immédiat : '+fmtDH(t.immediat)+'</span><span class="diff">Chèques différés : '+fmtDH(t.totalCheques)+'</span>';
+ if(!_dr.charge||_dr.encours==null){info.innerHTML='Chargement de l’encours…';return}
+ var html='Encours actuel de <b>'+esc(_dr.nom)+'</b> : <b>'+fmtDH(_dr.encours)+'</b>';
+ if(t.total>0){
+  var calc=drCalculMixte(t,$('drClient').value.trim());
+  html+='<br>Après espèces/banque : <b>'+fmtDH(_dr.encours-t.immediat)+'</b>'
+   +'<br>Après encaissement de tous les chèques : <b>'+fmtDH(_dr.encours-t.total)+'</b>';
+  if(t.immediat>0)html+='<br>Affectation immédiate : '+(calc.affImmediat.length?drTexteAffectations(calc.affImmediat):'aucune facture ouverte (seul l’encours diminuera)')+'.';
+  t.cheques.forEach(function(ch,i){
+   html+='<br>Chèque '+(i+1)+(ch.numero?' N° '+esc(ch.numero):'')+' ('+fmtDH(ch.montant)+') : '
+    +(calc.affCheques[i].length?'affectation après encaissement → '+drTexteAffectations(calc.affCheques[i]):'<span class="drWarn">aucune facture ouverte pour ce client</span>')+'.';
+  });
+ }
+ html+='<br><small>Un seul enregistrement : espèces dans la caisse, banque sur le compte choisi, chaque chèque créé dans Chèques Clients (En attente).</small>';
+ info.innerHTML=html;
+}
 function drMajInfo(message){
  var info=$('drInfo');if(!info)return;
  if(message){info.innerHTML=esc(message);return}
  if(!_dr.distributeurs.length){info.innerHTML='<span class="drWarn">Aucun distributeur trouvé dans Utilisateurs.</span>';return}
  if(!_dr.charge||_dr.encours==null){info.innerHTML='Chargement de l’encours…';return}
+ if($('drType').value==='mixte'){drMajInfoMixte();return}
  var type=$('drType').value,mo=drMontant(),aff=drAffectationsPreview(),totalAff=drTotalAffectations(aff);
  var html='Encours actuel de <b>'+esc(_dr.nom)+'</b> : <b>'+fmtDH(_dr.encours)+'</b>';
  if(mo>0){
@@ -1400,10 +1569,19 @@ function drMajInfo(message){
  info.innerHTML=html;
 }
 function drTypeChange(forcerDestination){
- var type=$('drType').value;
- $('drBanqueWrap').style.display=type==='especes'?'none':'';
+ var type=$('drType').value,mixte=type==='mixte';
+ $('drMixteWrap').style.display=mixte?'':'none';
+ $('drMontantWrap').style.display=mixte?'none':'';
+ $('drDestinationWrap').style.display=mixte?'none':'';
+ $('drReferenceWrap').style.display=mixte?'none':'';
+ $('drBanqueWrap').style.display=(mixte||type==='especes')?'none':'';
  $('drEcheanceWrap').style.display=type==='cheque'?'':'none';
- $('drClientLabel').textContent=type==='cheque'?'Client *':'Client';
+ $('drClientLabel').textContent=type==='cheque'?'Client *':mixte?'Client pour espèces / banque (optionnel)':'Client';
+ if(mixte){
+  drRemplirMixteDestinations(!!forcerDestination);
+  if(!document.querySelector('.drMixChequeRow'))drAjouterChequeMixte();
+  drMajInfo();return;
+ }
  
  $('drReferenceLabel').textContent=type==='cheque'?'N° du chèque *':type==='virement'?'Référence du virement':type==='versement'?'N° du bordereau de versement':'Référence / N° reçu';
  $('drReference').placeholder=type==='cheque'?'Numéro obligatoire':'Référence (optionnel)';
@@ -1422,7 +1600,7 @@ async function actionReglementDistributeur(){
  if(estUtilisateurCaisseSeulement()&&modeVisibiliteCaisse()!=='session')return alert('Ouvrez d’abord votre session pour enregistrer un règlement distributeur.');
  if(!navigator.onLine||!supa)return alert('Connexion nécessaire pour enregistrer un règlement distributeur, pour mettre à jour l’encours en même temps que la caisse.');
  $('drInfo').textContent='Chargement des distributeurs…';
- $('drType').value='especes';$('drDate').value=todayStr();$('drMontant').value='';$('drClient').value='';$('drReference').value='';$('drBanque').value='';$('drEcheance').value='';$('drNote').value='';
+ $('drType').value='especes';$('drMixEspeces').value='';$('drMixBanqueMontant').value='';$('drMixBanqueType').value='virement';$('drMixBanqueRef').value='';$('drMixBanqueNom').value='';$('drMixCheques').innerHTML='';$('drDate').value=todayStr();$('drMontant').value='';$('drClient').value='';$('drReference').value='';$('drBanque').value='';$('drEcheance').value='';$('drNote').value='';
  drTypeChange(true);$('drInfo').textContent='Chargement des distributeurs…';
  $('distributeurCard').classList.add('open');window.scrollTo({top:0,behavior:'smooth'});
  try{
@@ -1595,12 +1773,158 @@ async function drSyncMouvement(r,compte,verif){
  var caissier=(verif&&verif.session)?verif.session.user_nom:(nomSession()||null);
  var payload={type:'Entree',type_mvt:'Entree',methode:r.type==='especes'?'Especes':'Virement',methode_paiement:r.type==='especes'?'Especes':'Virement',
   caisse:compteCode(compte),date_mvt:r.date_reglement||todayStr(),
-  libelle:'Règlement distributeur - '+drLabelType(r.type)+(r.client?' - '+r.client:''),
+  libelle:'Règlement distributeur - '+drLabelType(r.type)+(r.note&&/Règlement mixte/.test(r.note)?' (mixte)':'')+(r.client?' - '+r.client:''),
   tiers:_dr.nom,montant:drMontantValide(r),reference:ref,photo:null,caissier:caissier,
   session_id:(verif&&verif.session)?verif.session.id:null,user_code:s.code||null,username:s.username||null,saisi_at:new Date().toISOString()};
  var ins=await supa.from('caisse_mouvements').insert([cleanPayload(payload)]);
  if(ins.error)throw new Error(ins.error.message);
  return{ok:true};
+}
+
+async function saveReglementMixteInterne(code,dateReg){
+ var t=drTotauxMixtes();
+ var nbComposantes=(t.especes>0?1:0)+(t.banque>0?1:0)+t.cheques.length;
+ if(!(t.total>0))return alert('Montant obligatoire : remplissez au moins espèces, banque ou un chèque.');
+ if(nbComposantes<2)return alert('Règlement mixte : il faut au moins deux composantes (ex. espèces + chèque, ou deux chèques). Pour une seule composante, utilisez le type simple.');
+ var vus={};
+ for(var i=0;i<t.cheques.length;i++){
+  var ch=t.cheques[i],n=i+1;
+  if(!ch.client)return alert('Chèque '+n+' : client obligatoire.');
+  if(!(ch.montant>0))return alert('Chèque '+n+' : montant obligatoire.');
+  if(!ch.numero)return alert('Chèque '+n+' : numéro obligatoire.');
+  if(!ch.banque)return alert('Chèque '+n+' : banque obligatoire.');
+  if(!ch.echeance)return alert('Chèque '+n+' : date d’échéance obligatoire.');
+  if(!ch.caisse)return alert('Chèque '+n+' : choisissez la caisse où il est gardé.');
+  var cle=drNormNumero(ch.numero)+'|'+drNorm(ch.banque);
+  if(vus[cle])return alert('Chèque '+n+' : même numéro et même banque que le chèque '+vus[cle]+' dans ce formulaire.');
+  vus[cle]=n;
+ }
+ if(t.especes>0&&!$('drMixCaisse').value)return alert('Choisissez la caisse de destination des espèces.');
+ if(t.banque>0&&!$('drMixBanqueDest').value)return alert('Choisissez le compte bancaire de destination.');
+ /* Actualisation fraîche avant écriture, comme le règlement simple */
+ _dr.code=code;
+ try{
+  await drChargerDistributeurs();
+  if(!_dr.distributeurs.some(function(d){return String(d.code)===String(code)}))return alert('Ce distributeur n’existe plus dans Utilisateurs. Actualisez la page.');
+  $('drDistributeur').value=code;
+  await drChargerDonnees(code);
+ }catch(e){return alert('Actualisation impossible, rien n’a été enregistré : '+(e.message||e))}
+ drRemplirMixteDestinations(false);
+ t=drTotauxMixtes();
+ var compteEspeces=t.especes>0?compteByCodeTous($('drMixCaisse').value):null;
+ var typeBanque=$('drMixBanqueType').value;
+ var compteBanque=t.banque>0?compteByCodeTous($('drMixBanqueDest').value):null;
+ if(t.especes>0&&!compteEspeces)return alert('Caisse espèces introuvable. Actualisez la page.');
+ if(t.banque>0&&!compteBanque)return alert('Compte bancaire introuvable. Actualisez la page.');
+ var comptesCheques=t.cheques.map(function(ch){return compteByCodeTous(ch.caisse)});
+ if(comptesCheques.some(function(c){return !c}))return alert('Caisse d’un chèque introuvable. Actualisez la page.');
+ if(estUtilisateurCaisseSeulement()){
+  var mesCaisses=comptes.map(function(c){return compteCode(c)});
+  if(compteEspeces&&mesCaisses.indexOf(compteCode(compteEspeces))<0)return alert('Choisissez votre propre caisse pour les espèces.');
+  if(comptesCheques.some(function(c){return mesCaisses.indexOf(compteCode(c))<0}))return alert('Choisissez votre propre caisse pour garder les chèques.');
+ }
+ var verif={ok:true,session:null};
+ if(t.especes>0){
+  verif=verifierSessionMouvement(compteEspeces,'Especes');
+  if(!verif.ok)return;
+ }
+ var clientImmediat=$('drClient').value.trim();
+ var calc=drCalculMixte(t,clientImmediat);
+ var encoursAvant=_dr.encours;
+ var lignes=['Règlement MIXTE : '+_dr.nom,'Date : '+dateReg,'Total : '+fmtDH(t.total),''];
+ if(t.especes>0)lignes.push('💵 Espèces : '+fmtDH(t.especes)+' → '+nomCompte(compteEspeces)+(verif.session?' (session '+verif.session.user_nom+')':''));
+ if(t.banque>0)lignes.push('🏦 '+drLabelType(typeBanque)+' : '+fmtDH(t.banque)+' → '+(estUtilisateurCaisseSeulement()?'Banque':nomCompte(compteBanque))+($('drMixBanqueRef').value.trim()?' • Réf. '+$('drMixBanqueRef').value.trim():''));
+ t.cheques.forEach(function(ch,i){
+  lignes.push('🧾 Chèque '+(i+1)+' : '+fmtDH(ch.montant)+' • '+ch.client+' • N° '+ch.numero+' • '+ch.banque+' • Échéance '+ch.echeance+' • gardé dans '+nomCompte(comptesCheques[i]));
+ });
+ lignes.push('','Encours actuel : '+fmtDH(encoursAvant),
+  'Après espèces/banque : '+fmtDH(encoursAvant-t.immediat),
+  'Après encaissement de tous les chèques : '+fmtDH(encoursAvant-t.total),'',
+  'Affectation immédiate : '+(calc.affImmediat.length?calc.affImmediat.map(function(a){return 'Facture '+(a.numero?'N° '+a.numero:'')+(a.client?' • '+a.client:'')+' : '+fmtDH(a.montant)}).join(' ; '):'aucune facture ouverte'));
+ t.cheques.forEach(function(ch,i){
+  lignes.push('Affectation chèque '+(i+1)+' après encaissement : '+(calc.affCheques[i].length?calc.affCheques[i].map(function(a){return 'Facture '+(a.numero?'N° '+a.numero:'')+(a.client?' • '+a.client:'')+' : '+fmtDH(a.montant)}).join(' ; '):'aucune facture ouverte pour ce client'));
+ });
+ lignes.push('','Enregistrer ce règlement mixte en une seule opération ?');
+ if(!confirm(lignes.join('\n')))return;
+ var groupe='MIX-'+dateReg.replace(/-/g,'')+'-'+Date.now().toString(36).toUpperCase();
+ var noteBase=$('drNote').value.trim();
+ var noteMixte=(noteBase?noteBase+' | ':'')+'Règlement mixte '+groupe+' — total '+fmtDH(t.total);
+ /* 1) Chèques Clients d’abord (anti-doublon), comme le règlement simple */
+ var messagesCheques=[];
+ for(var j=0;j<t.cheques.length;j++){
+  var chj=t.cheques[j];
+  var resCh=await drCreerOuLierChequeClient(
+   {client:chj.client,reference:chj.numero,banque:chj.banque,date_echeance:chj.echeance},
+   chj.montant,code,_dr.nom,comptesCheques[j]);
+  if(!resCh.ok){
+   if(!resCh.aborted)alert('Chèque '+(j+1)+' : '+resCh.message);
+   if(messagesCheques.length)alert('Attention : '+messagesCheques.length+' chèque(s) déjà créé(s)/lié(s) dans Chèques Clients, mais aucun règlement distributeur enregistré.\n'+messagesCheques.join('\n')+'\nRéessayez le règlement mixte : les chèques ne seront pas créés en double.');
+   return;
+  }
+  messagesCheques.push('Chèque '+(j+1)+' : '+resCh.message);
+ }
+ /* 2) Une ligne reglements_distributeur par composante, même groupe */
+ var s=sess()||{},qui=nomSession()||s.username||'';
+ function payloadMixte(type,montant,aff,clientSaisi,reference,compte,banque,echeance){
+  var clientsAff=[],idsAff=[];
+  (aff||[]).forEach(function(a){
+   if(a.client&&clientsAff.indexOf(a.client)<0)clientsAff.push(a.client);
+   if(a.client_id!=null&&idsAff.indexOf(String(a.client_id))<0)idsAff.push(String(a.client_id));
+  });
+  return{distributeur_code:code,type:type,date_reglement:dateReg,montant:montant,montant_valide:montant,
+   client:clientsAff.length===1?clientsAff[0]:(clientSaisi||(clientsAff.length>1?'Plusieurs clients':null)),
+   client_id:idsAff.length===1?idsAff[0]:null,
+   affectations:aff||[],montant_affecte:drTotalAffectations(aff||[]),affectations_appliquees:false,date_affectation:null,
+   reference:reference||null,compte_destination:compte?compteCode(compte):null,
+   banque:banque||null,date_echeance:echeance||null,
+   statut:'valide',note:noteMixte,declare_par:qui,
+   date_validation:new Date().toISOString(),valide_par:qui,photo_recu:null,has_photo:false};
+ }
+ var composantes=[];
+ if(t.especes>0)composantes.push({label:'Espèces',compte:compteEspeces,immediat:true,
+  payload:payloadMixte('especes',t.especes,calc.affEspeces,clientImmediat,groupe,compteEspeces,null,null)});
+ if(t.banque>0)composantes.push({label:drLabelType(typeBanque),compte:compteBanque,immediat:true,
+  payload:payloadMixte(typeBanque,t.banque,calc.affBanque,clientImmediat,$('drMixBanqueRef').value.trim()||groupe,compteBanque,$('drMixBanqueNom').value.trim()||null,null)});
+ t.cheques.forEach(function(ch,i){
+  composantes.push({label:'Chèque '+(i+1),compte:comptesCheques[i],immediat:false,
+   payload:payloadMixte('cheque',ch.montant,calc.affCheques[i],ch.client,ch.numero,comptesCheques[i],ch.banque,ch.echeance)});
+ });
+ var crees=[],avertissements=[];
+ for(var k=0;k<composantes.length;k++){
+  var comp=composantes[k];
+  var r=await supa.from('reglements_distributeur').insert([comp.payload])
+   .select('id,distributeur_code,type,date_reglement,montant,montant_valide,client,client_id,affectations,montant_affecte,affectations_appliquees,date_affectation,reference,banque,compte_destination,date_echeance,statut,note,has_photo').single();
+  if(r.error){
+   avertissements.push('❌ '+comp.label+' non enregistré : '+r.error.message);
+   for(var m=k+1;m<composantes.length;m++)avertissements.push('❌ '+composantes[m].label+' non tenté (arrêt après erreur).');
+   break;
+  }
+  comp.cree=r.data;crees.push(comp);
+ }
+ /* 3) Affectations + entrées caisse/banque pour l’immédiat créé */
+ for(var n2=0;n2<crees.length;n2++){
+  var c2=crees[n2];
+  if(!c2.immediat)continue;
+  var resAff=await drAppliquerAffectations(c2.cree,drMontantValide(c2.cree));
+  if(!resAff.ok)avertissements.push('Affectation '+c2.label+' non appliquée : '+resAff.message+'\nUtilisez « Affecter auto (plus anciennes) » dans la page Distributeur.');
+  try{await drSyncMouvement(c2.cree,c2.compte,verif)}
+  catch(e){avertissements.push('Entrée '+c2.label+' non créée : '+(e.message||e)+'\nNe réenregistrez pas : l’Admin doit corriger l’entrée manquante.')}
+ }
+ var encoursApres=null;
+ try{await drChargerDonnees(code);encoursApres=_dr.encours}catch(e){}
+ try{await load()}catch(e){}
+ $('distributeurCard').classList.remove('open');
+ var complet=crees.length===composantes.length;
+ var final=(complet&&!avertissements.length?'✅ ':'⚠️ ')
+  +'Règlement mixte '+groupe+' de '+_dr.nom+' : '+fmtDH(t.total)
+  +'\nComposantes enregistrées : '+crees.length+'/'+composantes.length
+  +'\nImmédiat (espèces/banque) : '+fmtDH(t.immediat)
+  +'\nChèques différés : '+fmtDH(t.totalCheques)
+  +'\nEncours : '+fmtDH(encoursAvant)+' → '+fmtDH(encoursApres!=null?encoursApres:encoursAvant-t.immediat)
+  +'\nAprès encaissement de tous les chèques : '+fmtDH((encoursApres!=null?encoursApres:encoursAvant-t.immediat)-t.totalCheques)
+  +(messagesCheques.length?'\n'+messagesCheques.join('\n'):'')
+  +(avertissements.length?'\n\n'+avertissements.join('\n\n')+'\n\nNe réenregistrez pas tout le règlement mixte : corrigez seulement la composante manquante.':'');
+ alert(final);
 }
 async function saveReglementDistributeur(){
  if(_drSaving)return;
@@ -1616,8 +1940,9 @@ async function saveReglementDistributeurInterne(){
  if(!navigator.onLine||!supa)return alert('Connexion nécessaire pour enregistrer un règlement distributeur.');
  var code=$('drDistributeur').value,type=$('drType').value,mo=drMontant(),dateReg=$('drDate').value||todayStr();
  if(!code)return alert('Choisissez le distributeur.');
- if(!(mo>0))return alert('Montant obligatoire.');
  if(dateReg>todayStr())return alert('La date du règlement ne peut pas être dans le futur.');
+ if(type==='mixte')return saveReglementMixteInterne(code,dateReg);
+ if(!(mo>0))return alert('Montant obligatoire.');
  var clientSaisi=$('drClient').value.trim(),reference=$('drReference').value.trim(),banque=$('drBanque').value.trim(),echeance=$('drEcheance').value;
  if(type==='cheque'&&!clientSaisi)return alert('Client obligatoire pour un chèque.');
  if(type==='cheque'&&!reference)return alert('Numéro du chèque obligatoire.');

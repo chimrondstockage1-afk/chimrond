@@ -185,7 +185,7 @@ textarea{line-height:1.5;resize:vertical}
   button,.drawer,.jaugeBar{transition:none}
 }
 
-/* V34 : chèque client lié par client_code (clients_fiches.id numérique ne va plus dans client_id uuid) + V32 : date_application sur chaque affectation appliquée (historique client chronologique), affectations successives sur la même facture gardées séparées + V31 : Affecter auto du restant non affecté après une première affectation partielle, avance en attente si aucune facture ouverte + V30 : affichage BMCE Banque + V29 : BP-ChimRond (1) / BP-Personnel (2, par défaut pour virement/versement distributeur), section repliée Opérations annulées/refusées hors listes actives, aucun compte générique « Banque » + V28 : destination rechargée à chaque changement de mode de paiement + V27 : destination confirmée à chaque validation, ordre stable des comptes, nettoyage des mouvements annulés/refusés + V26 : affectation automatique aux plus anciennes factures si aucune facture cochée + V25 : compte de destination (banque/caisse) + V24 : affectation des règlements aux factures, paiement direct déduit une seule fois, anti double-clic sur Enregistrer */
+/* V35 : chèque client lié par client_code (clients_fiches.id numérique ne va plus dans client_id uuid) + V32 : date_application sur chaque affectation appliquée (historique client chronologique), affectations successives sur la même facture gardées séparées + V31 : Affecter auto du restant non affecté après une première affectation partielle, avance en attente si aucune facture ouverte + V30 : affichage BMCE Banque + V29 : BP-ChimRond (1) / BP-Personnel (2, par défaut pour virement/versement distributeur), section repliée Opérations annulées/refusées hors listes actives, aucun compte générique « Banque » + V28 : destination rechargée à chaque changement de mode de paiement + V27 : destination confirmée à chaque validation, ordre stable des comptes, nettoyage des mouvements annulés/refusés + V26 : affectation automatique aux plus anciennes factures si aucune facture cochée + V25 : compte de destination (banque/caisse) + V24 : affectation des règlements aux factures, paiement direct déduit une seule fois, anti double-clic sur Enregistrer */
 .affectBox{border:1px solid #cfe3d6;background:#f4fbf7;border-radius:13px;padding:11px}
 .affectListe{max-height:320px;overflow:auto;display:grid;gap:7px;margin-top:8px}
 .affectRow{display:grid;grid-template-columns:30px 1fr 112px;gap:8px;align-items:center;background:#fff;border:1px solid #dfe7e2;border-radius:11px;padding:8px}
@@ -249,7 +249,7 @@ textarea{line-height:1.5;resize:vertical}
 <h1 id="titrePage">CHIMROND — Espace Distributeur</h1>
 <p id="who">Chargement...</p>
 <p id="syncInfo" style="font-size:11px;opacity:.9">Auto-sync : 15s</p>
-<p>Mon compte • Factures • Chèques • Versements • Rapports — V34 Liaison chèque client_code • Historique chronologique • Affecter auto du restant • BP-Personnel par défaut • BMCE Banque</p>
+<p>Mon compte • Factures • Chèques • Versements • Rapports — V35 Liaison chèque client_code • Historique chronologique • Affecter auto du restant • BP-Personnel par défaut • BMCE Banque</p>
 </div></div>
 <div class="headBtns">
 <button class="btn2" onclick="location.href='../../index.html'">Retour</button>
@@ -1111,6 +1111,25 @@ function exporterExcel(){
 
 function mergeById(a,b){var map={};(a||[]).concat(b||[]).forEach(function(x){map[String(x.id)]=x});return Object.values(map)}
 function statutCheque(c){var s=norm(c.statut);if(s==='paye'||s==='encaisse')return 'Payé';if(s==='impaye')return 'Impayé';if(s==='annule')return 'Annulé';return 'En attente'}
+function texteCompteurCheque(j){
+ if(j===null||j===undefined||isNaN(j))return '';
+ if(j<0)return '⏰ Dépassée de '+Math.abs(j)+' jour'+(Math.abs(j)>1?'s':'');
+ if(j===0)return '⏰ Échéance aujourd’hui';
+ if(j===1)return '⏳ Reste 1 jour (demain)';
+ var txt='⏳ Reste '+j+' jours';
+ if(j>=30){var m=Math.floor(j/30),r=j%30;txt+=' (≈ '+m+' mois'+(r?' '+r+' j':'')+')'}
+ return txt;
+}
+function styleCompteurCheque(j){
+ if(j<0||j===0)return 'background:#fee2e2;color:#b91c1c';
+ if(j<=7)return 'background:#fef3c7;color:#92400e';
+ return 'background:#dcfce7;color:#166534';
+}
+function compteurChequeHTML(c){
+ if(!c||statutCheque(c)!=='En attente')return '';
+ var j=joursJusqua(c.date_echeance);if(j===null)return '';
+ return '<span class="badge" style="'+styleCompteurCheque(j)+'">'+texteCompteurCheque(j)+'</span>';
+}
 function badgeCheque(s){var cl=s==='Payé'?'b-paye':s==='Impayé'?'b-imp':s==='Annulé'?'b-ann':'b-att';return '<span class="badge '+cl+'">'+esc(s)+'</span>'}
 function montantValide(r){return r.montant_valide!=null?Number(r.montant_valide||0):Number(r.montant||0)}
 function labelReglement(r){var m={especes:'Espèces',virement:'Virement',versement:'Versement bancaire',cheque:'Chèque',traite:'Traite',autre:'Autre règlement'};return m[r.type]||(r.type||'Règlement')}
@@ -1573,12 +1592,12 @@ async function creerOuLierChequeClient(r,recu,photoFournie){
       if(!confirm('Ce chèque existe déjà dans Chèques Clients, apporté par : '+apporteur+'.\nClient : '+(exact.client||'')+'\nN° '+(exact.numero_cheque||'')+' • '+fmt(exact.montant)+'\nStatut : '+statutCheque(exact)+'\n\nLe lier à '+selectedName+' sans créer de doublon ?'))return{ok:false,aborted:true,message:''};
       var maj=await majChequeClient(exact.id,majPayload);
       if(maj.error)return{ok:false,message:'Erreur liaison du chèque existant : '+maj.error.message};
-      return{ok:true,message:'Chèque déjà enregistré : lié à '+selectedName+', aucun doublon créé.'+(maj.sansClientCode?'\nColonne absente (client_code ou caisse_code) : exécutez le SQL V34.':'')};
+      return{ok:true,message:'Chèque déjà enregistré : lié à '+selectedName+', aucun doublon créé.'+(maj.sansClientCode?'\nColonne absente (client_code ou caisse_code) : exécutez le SQL V35.':'')};
     }
     if(majPayload.client_code||majPayload.client_id||majPayload.caisse_code){
       var maj2=await majChequeClient(exact.id,majPayload);
       if(maj2.error)return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.\nLiaison client non complétée : '+maj2.error.message};
-      if(maj2.sansClientCode)return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.\nColonne absente (client_code ou caisse_code) : exécutez le SQL V34.'};
+      if(maj2.sansClientCode)return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.\nColonne absente (client_code ou caisse_code) : exécutez le SQL V35.'};
     }
     return{ok:true,message:'Chèque déjà enregistré dans Chèques Clients : aucun doublon créé.'};
   }
@@ -1596,7 +1615,7 @@ async function creerOuLierChequeClient(r,recu,photoFournie){
     sansClientCode=!ins.error;
   }
   if(ins.error)return{ok:false,message:'Erreur création dans Chèques Clients : '+ins.error.message};
-  return{ok:true,message:'Chèque créé dans Chèques Clients (En attente), apporté par '+selectedName+'.'+(cli.avertissement?'\n'+cli.avertissement:'')+(sansClientCode?'\nColonne absente (client_code ou caisse_code) : exécutez le SQL V34.':'')};
+  return{ok:true,message:'Chèque créé dans Chèques Clients (En attente), apporté par '+selectedName+'.'+(cli.avertissement?'\n'+cli.avertissement:'')+(sansClientCode?'\nColonne absente (client_code ou caisse_code) : exécutez le SQL V35.':'')};
 }
 async function lierChequeReglement(id){
   var s=sess();if(!s.isAdmin)return;
@@ -2063,7 +2082,7 @@ function afficher(){
     var chequesTous=cheques.filter(function(c){return dansPeriode(dateChequeFiltre(c))&&correspondRecherche([c.client,c.numero_cheque,c.banque,statutCheque(c),c.montant,dateFR(c.date_echeance)])}).sort(function(a,b){return String(a.date_echeance||'9999').localeCompare(String(b.date_echeance||'9999'))});
     function rendreCheque(c){
       var s=statutCheque(c);
-      return '<div class="item"><div style="flex:1"><b>'+esc(c.client||'Sans nom')+'</b><small>Chèque '+(c.numero_cheque?'N° '+esc(c.numero_cheque):'')+' • '+esc(c.banque||'')+'<br>Échéance : '+esc(dateFR(c.date_echeance))+' • Dépôt : '+esc(dateFR(c.date_depot))+' • Encaissement : '+esc(dateFR(c.date_encaissement))+'</small>'+badgeCheque(s)+'<div class="actions">'+(c.photo?'<button class="btn2" onclick="voirPhotoCheque(\''+esc(c.id)+'\')">Voir photo</button>':'')+'<button class="btn" onclick="imprimerCheque(\''+esc(c.id)+'\')">🖨 Imprimer</button></div></div><div class="montant">'+fmt(c.montant)+'</div></div>';
+      return '<div class="item"><div style="flex:1"><b>'+esc(c.client||'Sans nom')+'</b><small>Chèque '+(c.numero_cheque?'N° '+esc(c.numero_cheque):'')+' • '+esc(c.banque||'')+'<br>Échéance : '+esc(dateFR(c.date_echeance))+' • Dépôt : '+esc(dateFR(c.date_depot))+' • Encaissement : '+esc(dateFR(c.date_encaissement))+'</small>'+badgeCheque(s)+compteurChequeHTML(c)+'<div class="actions">'+(c.photo?'<button class="btn2" onclick="voirPhotoCheque(\''+esc(c.id)+'\')">Voir photo</button>':'')+'<button class="btn" onclick="imprimerCheque(\''+esc(c.id)+'\')">🖨 Imprimer</button></div></div><div class="montant">'+fmt(c.montant)+'</div></div>';
     }
     var chequesAnn=chequesTous.filter(function(c){return statutCheque(c)==='Annulé'});
     html=chequesTous.filter(function(c){return statutCheque(c)!=='Annulé'}).map(rendreCheque).join('');
@@ -2107,7 +2126,7 @@ function afficher(){
       var montant=s==='Payé'?'− '+fmt(c.montant):fmt(c.montant);
       var classe=s==='Payé'?'moins':'zero';
       var cible=s==='Annulé'?mouvementsAnnulees:mouvements;
-      cible.push(itemHistorique(date,'Chèque '+(c.numero_cheque||''),c.client||'',montant,classe,badgeCheque(s),'<button class="btn" onclick="imprimerCheque(\''+esc(c.id)+'\')">🖨 Imprimer</button>',[c.client,c.numero_cheque,c.banque,s,c.montant].join(' ')));
+      cible.push(itemHistorique(date,'Chèque '+(c.numero_cheque||''),c.client||'',montant,classe,badgeCheque(s)+compteurChequeHTML(c),'<button class="btn" onclick="imprimerCheque(\''+esc(c.id)+'\')">🖨 Imprimer</button>',[c.client,c.numero_cheque,c.banque,s,c.montant].join(' ')));
     });
     reglements.forEach(function(r){
       var detail=(r.client||'')+(r.reference?(r.client?' • ':'')+(estDiffere(r)?'N° ':'Réf. ')+r.reference:'')+(r.banque?' • '+r.banque:'')+(r.compte_destination?' • → '+labelCompteDest(r.compte_destination):'')+(r.date_echeance?' • Échéance '+dateFR(r.date_echeance):'')+(listeAffectationsTexte(r)?' • '+listeAffectationsTexte(r):'');
